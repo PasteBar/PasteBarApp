@@ -782,6 +782,7 @@ export default function ClipboardHistoryQuickPastePage() {
                           const historyId = item.historyId
                           return (
                             <ClipboardHistoryQuickPasteRow
+                              key={historyId}
                               isPinnedTop
                               isScrolling={isScrolling}
                               setKeyboardSelected={id => {
