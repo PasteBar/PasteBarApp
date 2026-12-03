@@ -28,7 +28,9 @@ changes are merged to `main` through their own pull requests.
 | 19 | Quick Paste remembers its size however it is closed | Only when closed with its close button | | #347 |
 | 20 | New option: keep multiple clips open | Opening a clip always closed the other one | | #348 |
 | 21 | The main window opens from the tray menu, tray icon and hotkey when it is minimized | It stayed minimized | | #347 |
-| 22 | Pull requests are built on Windows and macOS | No automatic build | | #340 (merged) |
+| 22 | History and Boards stay in separate windows until you join them | Closing the history window joined them | | #349 |
+| 23 | The tray menu opens the history window, the boards window or both, joins them, and opens Quick Paste | It only opened PasteBar | | #349 |
+| 24 | Pull requests are built on Windows and macOS | No automatic build | | #340 (merged) |
 
 Already on `main` since 0.7.0: the first version of Traditional Chinese and a global
 hotkey fix (#333), and missing list keys in Quick Paste (#339).
@@ -208,6 +210,40 @@ After each step, wait two seconds before you quit. Then quit from the tray menu 
 - [ ] S9. Minimize the main window and choose Open PasteBar in the tray menu. It opens in front.
 - [ ] S10. Minimize it again and open it with the hotkey, and on Windows with a double-click on
       the tray icon. It opens the first time.
+
+## Part V: split view and tray menu (22, 23), Windows and Mac
+
+**Split view**
+- [ ] V1. Split the view with the button in the navigation bar. Close the history window. The
+      main window still shows only the boards.
+- [ ] V2. In the tray menu, choose Open PasteBar > History Window. It opens in the same place.
+      Do the same with Boards Window and Both Windows.
+- [ ] V3. Minimize a window and open it from the tray menu. It opens in front.
+- [ ] V4. Quit from the tray menu and start again. The view is still split, and the windows that
+      were open last are open.
+- [ ] V5. Give both windows another size and place. Choose Join Windows in the tray menu. The
+      main window is as it was before the split. Split again: both are as you left them.
+- [ ] V6. Join with Ctrl+N (Mac: Cmd+N), and with the menu of the history window.
+- [ ] V7. Split the view, then show only the history panel in User Preferences. The windows are
+      joined.
+- [ ] V8. Right after the first start of this version: if the view was split before, it still is.
+
+**Tray icon and hotkey, while split**
+- [ ] V9. With both windows open, use the show/hide hotkey. Both are hidden. Use it again: both
+      are back.
+- [ ] V10. Close the history window, then use the hotkey twice. Only the boards come back.
+- [ ] V11. Windows: repeat V9 and V10 with the tray icon, with "Double-click toggles app
+      visibility", then with "Left-click toggles app visibility".
+- [ ] V12. Windows: turn on "Disable left-click context menu". A left-click opens no menu, and a
+      right-click does.
+
+**Quick Paste from the tray menu**
+- [ ] V13. Click into Notepad or a browser field. Choose Open Quick Paste in the tray menu and
+      press Enter on an item. It is pasted there. If not, write down which app was in front.
+- [ ] V14. Choose it again while it is open. It stays open and comes to the front.
+
+**Locked**
+- [ ] V15. Lock PasteBar. The tray menu has Unlock PasteBar, and not the new commands.
 
 ## Part W: Windows only (11)
 
