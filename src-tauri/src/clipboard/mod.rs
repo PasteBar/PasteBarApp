@@ -57,6 +57,27 @@ fn get_active_app_name() -> Option<String> {
     .map(|active_window| active_window.app_name)
 }
 
+/// Looks up the app name only when another window is in front, because that opens the
+/// process and reads the version information of its file.
+#[cfg(target_os = "windows")]
+fn cached_active_app_name() -> impl Fn() -> Option<String> {
+  let last_window = std::cell::RefCell::new(None);
+
+  move || {
+    let window = unsafe { winapi::um::winuser::GetForegroundWindow() } as usize;
+    let mut last_window = last_window.borrow_mut();
+
+    match last_window.as_ref() {
+      Some((last_window, app_name)) if *last_window == window => Option::clone(app_name),
+      _ => {
+        let app_name = get_active_app_name();
+        *last_window = Some((window, app_name.clone()));
+        app_name
+      }
+    }
+  }
+}
+
 /// Where the clipboard content comes from.
 struct ClipboardSource {
   /// The app to show in history
@@ -120,9 +141,16 @@ fn capture_quiet_clipboard<N: PartialEq, C>(
     }
 
     let content = read();
-    if get_sequence_number() == sequence_number {
+
+    let new_sequence_number = get_sequence_number();
+    if new_sequence_number == sequence_number {
       return Some((sequence_number, source, content));
     }
+
+    // Now, because the app of the new copy can be gone after the next wait
+    sequence_number = new_sequence_number;
+    source.app_name = get_app_name();
+    source.possible_app_names.extend(source.app_name.clone());
   }
 
   None
@@ -176,13 +204,12 @@ where
       .unwrap_or(default_value)
   }
 
-  fn read_content(&self) -> ClipboardContent {
+  fn read_text(&self) -> Option<ClipboardContent> {
     let clipboard_manager = self.clipboard_manager.lock().unwrap();
+    clipboard_manager.read_text().ok().map(ClipboardContent::Text)
+  }
 
-    if let Ok(text) = clipboard_manager.read_text() {
-      return ClipboardContent::Text(text);
-    }
-
+  fn read_image(&self) -> ClipboardContent {
     // Check first if image capturing is disabled, before reading the image
     if self.get_bool_setting("isImageCaptureDisabled", false) {
       debug_output(|| {
@@ -191,6 +218,7 @@ where
       return ClipboardContent::Unsupported;
     }
 
+    let clipboard_manager = self.clipboard_manager.lock().unwrap();
     match clipboard_manager.get_image_binary() {
       Ok(image) => ClipboardContent::Image(image),
       Err(_) => ClipboardContent::Unsupported,
@@ -220,25 +248,29 @@ where
 
       let captured = capture_quiet_clipboard(
         clipboard_win::seq_num,
-        get_active_app_name,
+        cached_active_app_name(),
         || std::thread::sleep(CLIPBOARD_CHECK_INTERVAL),
-        || self.read_content(),
+        || self.read_text().unwrap_or_else(|| self.read_image()),
       );
 
       match captured {
-        // Nothing could be read: the next event for this content tries again
-        None | Some((_, _, ClipboardContent::Unsupported)) => return CallbackResult::Next,
         Some((sequence_number, source, content)) => {
-          self.last_sequence_number = sequence_number;
+          // Otherwise the next event for this content tries again
+          if !matches!(content, ClipboardContent::Unsupported) {
+            self.last_sequence_number = sequence_number;
+          }
           (source, content)
         }
+        None => (ClipboardSource::new(None), ClipboardContent::Unsupported),
       }
     };
 
     #[cfg(not(target_os = "windows"))]
     let (source, content) = {
-      let content = self.read_content();
-      (ClipboardSource::new(get_active_app_name()), content)
+      let text = self.read_text();
+      // Before the image, which can take a while to read
+      let source = ClipboardSource::new(get_active_app_name());
+      (source, text.unwrap_or_else(|| self.read_image()))
     };
 
     let app_settings = self.app_handle.state::<Mutex<HashMap<String, Setting>>>();
@@ -396,6 +428,12 @@ where
         }
       }
     } else if let ClipboardContent::Image(image_binary) = content {
+      // Again, in case it was turned off while the image was being read
+      let is_image_capture_disabled = settings_map
+        .get("isImageCaptureDisabled")
+        .and_then(|s| s.value_bool)
+        .unwrap_or(false);
+
       let mut is_app_excluded = false;
 
       if let Some(setting) = settings_map.get("isExclusionAppListEnabled") {
@@ -413,7 +451,7 @@ where
         }
       }
 
-      if !is_app_excluded {
+      if !is_app_excluded && !is_image_capture_disabled {
         do_refresh_clipboard = Some(history_service::add_clipboard_history_from_image(
           image_binary,
           should_auto_star_on_double_copy,
@@ -732,6 +770,15 @@ mod tests {
     timeline.push((2, "KeePass"));
     let (sequence_number, source, content) = capture(&timeline).unwrap();
     assert_eq!((sequence_number, content), (2, 2));
+    assert!(is_excluded(&source));
+  }
+
+  #[test]
+  fn excluded_app_seen_only_right_after_the_read_is_excluded() {
+    let mut timeline = vec![(1, "Editor"); CLIPBOARD_QUIET_CHECKS + 1];
+    timeline.extend([(2, "KeePass"), (2, "Browser")]);
+    let (_, source, content) = capture(&timeline).unwrap();
+    assert_eq!(content, 2);
     assert!(is_excluded(&source));
   }
 
