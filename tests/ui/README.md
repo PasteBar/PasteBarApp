@@ -17,6 +17,7 @@ node run.js
   `npx vite build`, then `npx vite preview --port 4472`, and here `QP_URL=http://localhost:4472`)
 - `delete-run.cjs`: the question before deleting, with single and double clicks and held keys
 - `limit-run.cjs`: the maximum number of history items
+- `compact-run.cjs`: the six switches of the card "Compact Window"
 - `links-run.cjs`: links in Quick Paste, and the setting for them
 - `dates-run.cjs`: `{{date}}` and `{{time}}` in clips, and their setting
 - `split-run.cjs`: history and boards in two windows

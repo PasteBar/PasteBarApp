@@ -175,10 +175,14 @@ pub fn count_history_items_over_limit(
   history_service::count_items_over_limit(limit, &app_settings.all()).map_err(|e| e.to_string())
 }
 
-/// After the limit was turned on or changed
+/// After the limit was turned on or changed. Deletes nothing when the number that the user
+/// agreed to could not be saved.
 #[tauri::command(async)]
-pub fn apply_history_limit(app_handle: tauri::AppHandle) -> Result<usize, String> {
+pub fn apply_history_limit(app_handle: tauri::AppHandle, limit: i64) -> Result<usize, String> {
   let settings = app_handle.state::<AppSettings>().all();
+  if history_service::history_limit(&settings) != Some(limit) {
+    return Err("The limit was not saved".to_string());
+  }
   let deleted = history_service::apply_history_limit(&settings).map_err(|e| e.to_string())?;
   if deleted > 0 {
     // The windows and the tray menu load the history again

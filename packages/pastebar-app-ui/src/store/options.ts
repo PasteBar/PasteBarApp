@@ -15,6 +15,13 @@ export const defaultOptions = {
   historyLimit: 1000,
   /** Only in the Quick Paste window */
   isQuickPastePlainLinks: false,
+  /** The card "Compact Window". `isSmallWindowAllowed` is read in Rust. */
+  isHistoryTimeHidden: false,
+  isMoreLinesOnRight: false,
+  isBottomBarHidden: false,
+  isTitleBarHidden: false,
+  isEscapeHidesWindow: false,
+  isSmallWindowAllowed: false,
   /** These three are read in Rust, when a clip is copied */
   isDatePlaceholdersEnabled: false,
   datePlaceholderFormat: 'YYYY-MM-DD',

@@ -335,6 +335,21 @@ const scenarios = {
     check('24 auto-update off, scroll by mouse, then search: first result is visible', num(s) === 1 && s.visible, s)
     await browser.close()
   },
+  async 'compact window'() {
+    const first = [{ valueMorePreviewLines: 7, value: 'a\nb\nc', valuePreview: 'a\nb\nc' }]
+    const on = { isHistoryTimeHidden: { valueBool: true }, isMoreLinesOnRight: { valueBool: true } }
+    for (const [number, name, saved, want] of [
+      [32, 'off: times, and the number of hidden lines on the left', {}, [true, true]],
+      [33, 'on: no times, and the number of hidden lines on the right', on, [false, false]],
+    ]) {
+      const { browser, page } = await open({ first, saved })
+      const label = await page.getByText('+7 lines').boundingBox()
+      const got = [(await page.getByText(/ago$/).count()) > 0, label.x < 100]
+      check(`${number} compact window ${name}`, String(got) === String(want), got)
+      if (process.env.PICTURES) await page.screenshot({ path: `${process.env.PICTURES}/quick-${number}.png` })
+      await browser.close()
+    }
+  },
 }
 
 ;(async () => {
@@ -344,5 +359,5 @@ const scenarios = {
     try { await run() } catch (e) { check(name, false, String(e).slice(0, 300)) }
   }
   console.log(`\n${results.filter(Boolean).length} of ${results.length} passed`)
-  process.exit(0)
+  process.exit(results.every(Boolean) ? 0 : 1)
 })()

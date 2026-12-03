@@ -28,6 +28,7 @@ import { useToast } from './components/ui/use-toast'
 import { keepFirstClipboardHistoryPage } from './hooks/queries/use-history-items'
 import { copiedItem, pastedItem } from './hooks/use-copypaste-history-item'
 import { NavBarHistoryWindow } from './layout/NavBarHistoryWindow'
+import { TitleBar } from './layout/TitleBar'
 import { appReady, splitWindows } from './lib/commands'
 import { appWindow } from './lib/window'
 import { emitToWindows, listenToWindows } from './lib/window-events'
@@ -696,7 +697,9 @@ function App() {
                 : 'rounded-md _shadow-window _border-gray-300 _dark:border-gray-800 '
             } relative`}
           >
-            {window.isHistoryWindow ? <NavBarHistoryWindow /> : <NavBar />}
+            <TitleBar>
+              {window.isHistoryWindow ? <NavBarHistoryWindow /> : <NavBar />}
+            </TitleBar>
             <Outlet />
           </div>
         </div>

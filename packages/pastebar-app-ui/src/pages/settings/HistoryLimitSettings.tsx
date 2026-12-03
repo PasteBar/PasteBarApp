@@ -44,7 +44,13 @@ export default function HistoryLimitSettings() {
 
     await setOption('historyLimit', limit)
     await setOption('isHistoryLimitEnabled', true)
-    await invoke('apply_history_limit')
+    try {
+      await invoke('apply_history_limit', { limit })
+    } catch (error) {
+      // Nothing was deleted, and later copies must not do it either
+      console.error('Failed to apply the history limit:', error)
+      await setOption('isHistoryLimitEnabled', false)
+    }
   }
 
   return (

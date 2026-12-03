@@ -14,7 +14,7 @@ import {
 
 import { defaultOptions, OptionName } from '~/store/options'
 
-type SwitchName = {
+export type SwitchName = {
   [Name in OptionName]: (typeof defaultOptions)[Name] extends boolean ? Name : never
 }[OptionName]
 

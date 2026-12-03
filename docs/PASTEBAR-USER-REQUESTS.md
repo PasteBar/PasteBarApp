@@ -44,12 +44,12 @@ Priority while you work: **open bugs first, then the agreed features, then optio
 | 3 | | Export only app settings | Feature | Reporter A | 2025-12-08 | Windows | — | Open |
 | 4 | | Limit on number of clipboard history items | Feature | Reporter A | 2025-12-08 | Windows | — | **Done** in 0.8.0 as a setting (off), not released yet |
 | 5 | | Show emails/links in Quick Paste as plain text | Feature | Reporter C | 2025-12-08 | Mac | Suggested not clicking the link; use keys or the copy icon | **Done** in 0.8.0 as a setting (off), not released yet |
-| 6 | | Hide relative timestamps ("11 minutes ago") | Compact UI | Reporter A | 2025-12-08 | Windows 10 | Declined compact UI for now (use the current layout) | Open (low priority / optional) |
-| 7 | | Move "+ N lines" label to bottom-right | Compact UI | Reporter A | 2025-12-08 | Windows 10 | Declined compact UI for now | Open (low priority / optional) |
-| 8 | | Hide bottom bar (Clipboard History / Paste Menu) | Compact UI | Reporter A | 2025-12-08 | Windows 10 | Declined compact UI for now | Open (low priority / optional) |
-| 9 | | Hide window title bar / menu (View, Help) | Compact UI | Reporter A | 2025-12-08 | Windows 10 | Declined compact UI for now | Open (low priority / optional) |
-| 10 | | Close the main window with Esc | Compact UI | Reporter A | 2025-12-08 | Windows 10 | Declined compact UI for now | Open (low priority / optional) |
-| 11 | | Allow a smaller window (~300×400) | Compact UI | Reporter A | 2025-12-08 | Windows 10 | Declined compact UI for now | Open (low priority / optional) |
+| 6 | | Hide relative timestamps ("11 minutes ago") | Compact UI | Reporter A | 2025-12-08 | Windows 10 | Declined compact UI for now (use the current layout) | **Done** in 0.8.0 as a setting (off), not released yet |
+| 7 | | Move "+ N lines" label to bottom-right | Compact UI | Reporter A | 2025-12-08 | Windows 10 | Declined compact UI for now | **Done** in 0.8.0 as a setting (off), not released yet |
+| 8 | | Hide bottom bar (Clipboard History / Paste Menu) | Compact UI | Reporter A | 2025-12-08 | Windows 10 | Declined compact UI for now | **Done** in 0.8.0 as a setting (off), not released yet |
+| 9 | | Hide window title bar / menu (View, Help) | Compact UI | Reporter A | 2025-12-08 | Windows 10 | Declined compact UI for now | **Done** in 0.8.0 as a setting (off), not released yet |
+| 10 | | Close the main window with Esc | Compact UI | Reporter A | 2025-12-08 | Windows 10 | Declined compact UI for now | **Done** in 0.8.0 as a setting (off), not released yet |
+| 11 | | Allow a smaller window (~300×400) | Compact UI | Reporter A | 2025-12-08 | Windows 10 | Declined compact UI for now | **Done** in 0.8.0 as a setting (off), not released yet |
 | 12 | | Option to disable delete confirmation | Compact UI | Reporter A | 2025-12-08 | Windows 10 | Declined compact UI for now | **Done** in 0.8.0 as a setting (off), not released yet. With #330 |
 | 13 | | Cursor jumping in the clip name field | Bug | Reporter D | 2026-09-18 | — (most reported bug) | — | **Fixed** (committed, not necessarily released) |
 | 14 | | Slow drag-and-drop on boards with 40+ clips | Performance | Reporter D | 2026-09-19 to 2026-09-22 | Windows (i5-11400, 32 GB); offered to test | Planned to optimize for the next release | **Fixed** in 0.8.0, not released yet |
@@ -192,7 +192,7 @@ Priority while you work: **open bugs first, then the agreed features, then optio
 - **Category:** Compact UI
 - **Reporter / date:** Reporter A, 8 December 2025
 - **Platform:** Windows 10 (using PasteBar as a replacement for the Windows 10 clipboard history)
-- **Status:** Open — **low priority / optional**
+- **Status:** **Done** on `feat/tauri-v2` as a setting that is off by default. Not released yet.
 
 **What the user asked:** Ability to hide labels like «11 минут назад», to save vertical space.
 
@@ -202,6 +202,8 @@ Priority while you work: **open bugs first, then the agreed features, then optio
 
 **Suggested acceptance criteria (if done later):** A setting hides relative timestamps in history / Quick Paste rows and reclaims the vertical space, without breaking other row actions.
 
+**Done in 0.8.0:** Settings > User Preferences > "Compact Window" > "Hide the times between history items". In the main window, the history window and Quick Paste. The exact time is still shown when the mouse is on an item, and the button that scrolls back to the top still shows a time. Checks: `tests/ui/compact-run.cjs` and `quickpaste-run.cjs`.
+
 ---
 
 ## 7. Move the “+ N lines” label to the bottom-right
@@ -209,7 +211,7 @@ Priority while you work: **open bugs first, then the agreed features, then optio
 - **Category:** Compact UI
 - **Reporter / date:** Reporter A, 8 December 2025
 - **Platform:** Windows 10
-- **Status:** Open — **low priority / optional**
+- **Status:** **Done** on `feat/tauri-v2` as a setting that is off by default. Not released yet.
 
 **What the user asked:** Move the «+ 8 строк» label to the **bottom-right** corner of the panel so the start of the last visible line stays readable.
 
@@ -219,6 +221,8 @@ Priority while you work: **open bugs first, then the agreed features, then optio
 
 **Suggested acceptance criteria (if done later):** The “+ N lines” / “+ N chars” control sits at the bottom-right and does not cover the beginning of the last preview line.
 
+**Done in 0.8.0:** Settings > User Preferences > "Compact Window" > "Show the number of hidden lines on the right". It is next to the type labels, and still opens the item. Also in Quick Paste. Checks: `tests/ui/compact-run.cjs` and `quickpaste-run.cjs`.
+
 ---
 
 ## 8. Hide the bottom bar (Clipboard History / Paste Menu)
@@ -226,7 +230,7 @@ Priority while you work: **open bugs first, then the agreed features, then optio
 - **Category:** Compact UI
 - **Reporter / date:** Reporter A, 8 December 2025
 - **Platform:** Windows 10
-- **Status:** Open — **low priority / optional**
+- **Status:** **Done** on `feat/tauri-v2` as a setting that is off by default. Not released yet.
 
 **What the user asked:** Ability to hide the bottom bar with the «История буфера» and «Меню вставки» buttons. He does not need it when using the app as a replacement for the Windows 10 advanced clipboard.
 
@@ -236,6 +240,8 @@ Priority while you work: **open bugs first, then the agreed features, then optio
 
 **Suggested acceptance criteria (if done later):** An opt-in setting hides that bottom bar and the layout still works for a history-only / Win10-clipboard-style workflow. Existing layout flags should not be broken.
 
+**Done in 0.8.0:** Settings > User Preferences > "Compact Window" > "Hide the bar below the clipboard history". The list uses the space. The bar comes back while items are dragged (trash) or selected (Alt+S). The Paste Menu page keeps it. The shortcuts in it still work. Checks: `tests/ui/compact-run.cjs`.
+
 ---
 
 ## 9. Hide the window title bar / menu (View, Help)
@@ -243,7 +249,7 @@ Priority while you work: **open bugs first, then the agreed features, then optio
 - **Category:** Compact UI
 - **Reporter / date:** Reporter A, 8 December 2025
 - **Platform:** Windows 10
-- **Status:** Open — **low priority / optional**
+- **Status:** **Done** on `feat/tauri-v2` as a setting that is off by default. Not released yet.
 
 **What the user asked:** Ability to hide the window title bar that contains View, Help, and similar menus, to save vertical space.
 
@@ -253,6 +259,8 @@ Priority while you work: **open bugs first, then the agreed features, then optio
 
 **Suggested acceptance criteria (if done later):** An opt-in setting hides the in-app title/menu bar (View, Help, etc.) and saves vertical space. Window move/close/minimize and essential actions must remain reachable (tray, hotkey, or another chrome).
 
+**Done in 0.8.0:** Settings > User Preferences > "Compact Window" > "Hide the title bar". It slides over the page when the mouse stays at the top edge for a moment, and stays while one of its menus or the global search is open. The shortcuts in it still work. It is not shown over the lock screen, where it could not be used before either. Checks: `tests/ui/compact-run.cjs`.
+
 ---
 
 ## 10. Close the main window with Esc
@@ -260,7 +268,7 @@ Priority while you work: **open bugs first, then the agreed features, then optio
 - **Category:** Compact UI
 - **Reporter / date:** Reporter A, 8 December 2025
 - **Platform:** Windows 10
-- **Status:** Open — **low priority / optional**
+- **Status:** **Done** on `feat/tauri-v2` as a setting that is off by default. Not released yet.
 
 **What the user asked:** Close the window with Esc, like the Windows 10 clipboard history.
 
@@ -270,6 +278,8 @@ Priority while you work: **open bugs first, then the agreed features, then optio
 
 **Suggested acceptance criteria (if done later):** Esc hides/closes the main window when no modal, menu, or in-progress edit is open (those should cancel first). Quick Paste Esc behavior stays as it is. Feels like Win10 clipboard history for the history-only workflow.
 
+**Done in 0.8.0:** Settings > User Preferences > "Compact Window" > "Hide the window with Escape". Only when nothing else is open: a search, menu, dialog, large view, selection or edit field is closed first. Not on the lock screen. Also for the separate history window. Quick Paste is not changed. Checks: `tests/ui/compact-run.cjs`.
+
 ---
 
 ## 11. Allow a smaller window (~300×400)
@@ -277,7 +287,7 @@ Priority while you work: **open bugs first, then the agreed features, then optio
 - **Category:** Compact UI
 - **Reporter / date:** Reporter A, 8 December 2025
 - **Platform:** Windows 10
-- **Status:** Open — **low priority / optional**
+- **Status:** **Done** on `feat/tauri-v2` as a setting that is off by default. Not released yet.
 
 **What the user asked:** Allow shrinking the window to about **300×400** pixels. It is currently too large and covers too much of the screen when several apps are open.
 
@@ -286,6 +296,8 @@ Priority while you work: **open bugs first, then the agreed features, then optio
 **Finding:** Not done as requested. In `src-tauri/src/main_window.rs`, the main window minimum is **720×620** (width **310** only in history-only layout; height still **620**). Quick Paste minimum is **310×420**. Recent work remembers size and position (`c174168e`, `remember-main-window-size.md`, `remember-quick-paste-size.md`) but does not lower the main-window minimum to 300×400.
 
 **Suggested acceptance criteria (if done later):** In a compact / history-only mode, the main window can be resized to about 300×400 and remain usable. Remembered size still works and does not snap back to 720×620 after restart.
+
+**Done in 0.8.0:** Settings > User Preferences > "Compact Window" > "Allow a smaller window". With "history only", the smallest size is 300 × 400 instead of 310 × 620, without a restart, and it is remembered. When it is turned off, or the boards are shown again, a window that is too small grows to the normal minimum. Checks: `tests/ui/compact-run.cjs`, Rust test in `main_window.rs`.
 
 ---
 

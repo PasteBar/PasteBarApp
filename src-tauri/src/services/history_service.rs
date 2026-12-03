@@ -823,7 +823,7 @@ fn delete_items_over_limit(
 }
 
 /// The saved limit, or nothing when there is none
-fn history_limit(settings: &SettingsMap) -> Option<i64> {
+pub fn history_limit(settings: &SettingsMap) -> Option<i64> {
   settings
     .get("isHistoryLimitEnabled")
     .and_then(|s| s.value_bool)

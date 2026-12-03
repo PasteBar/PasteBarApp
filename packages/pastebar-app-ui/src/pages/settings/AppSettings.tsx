@@ -41,8 +41,8 @@ export default function AppSettingsPage() {
             <Box
               className={`${
                 isSimplifiedLayout
-                  ? 'h-[calc(100vh-40px)]'
-                  : 'h-[calc(100vh-70px)] shadow-sm rounded-xl'
+                  ? 'h-[calc(100vh-var(--title-bar))]'
+                  : 'h-[calc(100vh-var(--title-bar)-30px)] shadow-sm rounded-xl'
               } flex flex-col bg-slate-200 dark:bg-gray-800 dark:border-gray-700 dark:shadow-slate-700/[.8] py-6 px-3 pr-3`}
             >
               <Box className="animate-in fade-in">
@@ -161,8 +161,8 @@ export default function AppSettingsPage() {
             <Box
               className={`${
                 isSimplifiedLayout
-                  ? 'h-[calc(100vh-40px)]'
-                  : 'h-[calc(100vh-70px)] shadow-sm rounded-xl border-0'
+                  ? 'h-[calc(100vh-var(--title-bar))]'
+                  : 'h-[calc(100vh-var(--title-bar)-30px)] shadow-sm rounded-xl border-0'
               } flex flex-col ${
                 !isSimplifiedLayout
                   ? 'bg-slate-50 dark:bg-gray-800 dark:border-gray-700 dark:shadow-slate-700/[.7]'

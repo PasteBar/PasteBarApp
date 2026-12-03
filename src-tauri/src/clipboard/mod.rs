@@ -680,7 +680,9 @@ where
 
     if let Some(refresh_value) = &do_refresh_clipboard {
       if refresh_value == "ok" {
-        if let Err(e) = history_service::apply_history_limit(&settings_map) {
+        // Not the settings from before, because a large image takes a while
+        let settings = self.app_handle.state::<AppSettings>().all();
+        if let Err(e) = history_service::apply_history_limit(&settings) {
           eprintln!("Failed to apply the history limit: {}", e);
         }
         let _ = self.app_handle.emit(

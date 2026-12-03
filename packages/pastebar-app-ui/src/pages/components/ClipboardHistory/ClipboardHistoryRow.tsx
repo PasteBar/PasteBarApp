@@ -67,6 +67,7 @@ interface ClipboardHistoryRowProps {
   isSelected?: boolean
   isDeleting?: boolean
   showTimeAgo?: boolean
+  isMoreLinesOnRight?: boolean
   selectedItemsCount?: number
   isLinkCardPreviewEnabled?: boolean
   isAutoGenerateLinkCardsEnabled?: boolean
@@ -158,6 +159,7 @@ export function ClipboardHistoryRowComponent({
   selectedItemsCount = 0,
   timeAgo = null,
   showTimeAgo = false,
+  isMoreLinesOnRight = false,
   showSelectHistoryItems,
   isCopied,
   isPasted,
@@ -416,6 +418,64 @@ export function ClipboardHistoryRowComponent({
                     ? 'bg-teal-50/90 dark:bg-sky-950'
                     : 'bg-white dark:bg-slate-950/80'
   }`
+
+  const moreLines = (valueMorePreviewLines || valueMorePreviewChars) &&
+    !isCopiedOrPasted && (
+      <Box
+        className={`flex flex-row items-center rounded pl-0.5 whitespace-nowrap ${
+          isMoreLinesOnRight ? '' : 'absolute left-1 bottom-1 mb-[2px]'
+        } ${bgToolsPanel}`}
+      >
+        <Box
+          ref={expandCollapseButtonRef}
+          className={`text-xs text-muted-foreground px-1 cursor-pointer`}
+          onClick={e => {
+            e.stopPropagation()
+            e.preventDefault()
+            setExpanded(clipboard.historyId, !isExpanded)
+          }}
+        >
+          {!isExpanded ? (
+            valueMorePreviewChars ? (
+              <>
+                +{valueMorePreviewChars} {t('chars', { ns: 'common' })}
+              </>
+            ) : (
+              <>
+                +{valueMorePreviewLines} {t('lines', { ns: 'common' })}
+              </>
+            )
+          ) : (
+            <>- {t('show less', { ns: 'common' })}</>
+          )}
+        </Box>
+        {isExpanded && (
+          <Box
+            ref={wrapTextButtonRef} // Applied ref
+            className={`text-xs text-muted-foreground px-1.5 cursor-pointer`}
+            onClick={() => setWrapText(clipboard.historyId, !isWrapText)}
+          >
+            <ToolTip
+              text={
+                !isWrapText
+                  ? t('Lines Wrap', { ns: 'common' })
+                  : t('No Wrap', { ns: 'common' })
+              }
+              delayDuration={2000}
+              isCompact
+              side="bottom"
+              sideOffset={10}
+            >
+              {!isWrapText ? (
+                <WrapIcon width={20} height={20} />
+              ) : (
+                <NoWrapIcon width={20} height={20} />
+              )}
+            </ToolTip>
+          </Box>
+        )}
+      </Box>
+    )
 
   return (
     <Box
@@ -879,61 +939,7 @@ export function ClipboardHistoryRowComponent({
                     )}
                   </Box>
                 )}
-                {(valueMorePreviewLines || valueMorePreviewChars) &&
-                  !isCopiedOrPasted && (
-                    <Box
-                      className={`absolute left-1 bottom-1 flex flex-row items-center rounded mb-[2px] pl-0.5 ${bgToolsPanel}`}
-                    >
-                      <Box
-                        ref={expandCollapseButtonRef}
-                        className={`text-xs text-muted-foreground px-1 cursor-pointer`}
-                        onClick={e => {
-                          e.stopPropagation()
-                          e.preventDefault()
-                          setExpanded(clipboard.historyId, !isExpanded)
-                        }}
-                      >
-                        {!isExpanded ? (
-                          valueMorePreviewChars ? (
-                            <>
-                              +{valueMorePreviewChars} {t('chars', { ns: 'common' })}
-                            </>
-                          ) : (
-                            <>
-                              +{valueMorePreviewLines} {t('lines', { ns: 'common' })}
-                            </>
-                          )
-                        ) : (
-                          <>- {t('show less', { ns: 'common' })}</>
-                        )}
-                      </Box>
-                      {isExpanded && (
-                        <Box
-                          ref={wrapTextButtonRef} // Applied ref
-                          className={`text-xs text-muted-foreground px-1.5 cursor-pointer`}
-                          onClick={() => setWrapText(clipboard.historyId, !isWrapText)}
-                        >
-                          <ToolTip
-                            text={
-                              !isWrapText
-                                ? t('Lines Wrap', { ns: 'common' })
-                                : t('No Wrap', { ns: 'common' })
-                            }
-                            delayDuration={2000}
-                            isCompact
-                            side="bottom"
-                            sideOffset={10}
-                          >
-                            {!isWrapText ? (
-                              <WrapIcon width={20} height={20} />
-                            ) : (
-                              <NoWrapIcon width={20} height={20} />
-                            )}
-                          </ToolTip>
-                        </Box>
-                      )}
-                    </Box>
-                  )}
+                {!isMoreLinesOnRight && moreLines}
                 {clipboard.isImage && !clipboard.isLink && (
                   <Box className="absolute left-1 bottom-1 flex flex-row gap-1 rounded items-center pb-0.5 pl-0.5 z-100">
                     <Box
@@ -966,6 +972,7 @@ export function ClipboardHistoryRowComponent({
                 <Box
                   className={`absolute right-1 bottom-1 flex flex-row gap-1 items-center pb-0 pl-0.5 mb-[2px] rounded`}
                 >
+                  {isMoreLinesOnRight && moreLines}
                   {isHovering || isSelected ? (
                     <div className={`flex ${bgToolsPanel}`} key="hover-panel">
                       {isPinnedTop ? (

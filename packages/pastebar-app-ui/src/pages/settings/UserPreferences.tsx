@@ -61,6 +61,7 @@ import {
 import md from '~/store/example.md?raw'
 
 import { NoteIconType } from '../components/Dashboard/components/utils'
+import { CompactWindowSettings } from './CompactWindowSettings'
 import CustomDatabaseLocationSettings from './CustomDatabaseLocationSettings'
 import DatePlaceholdersSettings from './DatePlaceholdersSettings'
 import GlobalTemplatesSettings from './GlobalTemplatesSettings'
@@ -793,6 +794,8 @@ export default function UserPreferences() {
                     </CardContent>
                   </Card>
                 </Box>
+
+                <CompactWindowSettings />
 
                 <Box className="animate-in fade-in max-w-xl mt-4">
                   <Card

@@ -267,6 +267,26 @@ Use a test profile, because this deletes history items.
       `clipboard-images` in the data folder: the files of deleted images are gone.
 - [ ] R27. Pin an old item, with "Keep Pinned Items" on. It stays after many new copies.
 
+**Compact window (6 to 11).** Settings > User Preferences > "Compact Window", six switches. With all of them off, nothing
+is different.
+- [ ] R28. (6) "Hide the times between history items": no times in the history and in Quick Paste, and no empty space where
+      they were. The rows do not overlap, also after scrolling far down.
+- [ ] R29. (7) "Show the number of hidden lines on the right": copy 12 lines of code. "+7 lines" is on the right, next to the
+      name of the language, and a click on it opens the item.
+- [ ] R30. (8) "Hide the bar below the clipboard history": the list goes down to the end of the window. Drag an item: the trash
+      is there. Alt+S for selecting: the bar is there. The Paste Menu page (View > Paste Menu) still has it. The same in the
+      separate history window.
+- [ ] R31. (9) "Hide the title bar": the bar is gone at once. Move the mouse to the top edge and wait a moment: it is there.
+      Open View, and move down into the menu: both stay. Drag the window by the bar, minimize, maximize and close it. Resize
+      the window at its top edge. The same in the separate history window, and with a maximized window.
+      *On a Mac, all of this is new code. Also check that the three window buttons do not appear.*
+- [ ] R32. (10) "Hide the window with Escape": Escape hides the window, and the hotkey or the tray icon opens it again. With a
+      text in the search, an open menu, a large view or a clip that is being edited, Escape does not hide the window.
+      While an item is dragged, Escape only ends that. *On a Mac, check that the app before it gets the focus back.*
+- [ ] R33. (11) "Allow a smaller window": with View > "Show History Panel Only", the window can be made 300 × 400 at once. Restart
+      PasteBar: it has the same size. Turn the switch off: it grows to 620 in height. Turn it on, make it small, and show both
+      panels again: it grows to 720 × 620.
+
 ## Before the release
 
 These need the real keys, so only the owner can do them:

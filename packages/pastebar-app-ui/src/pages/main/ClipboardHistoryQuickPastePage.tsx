@@ -137,6 +137,8 @@ export default function ClipboardHistoryQuickPastePage() {
     isSingleClickToCopyPaste,
     isSingleClickKeyboardFocus,
     isQuickPastePlainLinks,
+    isHistoryTimeHidden,
+    isMoreLinesOnRight,
     isSingleClickToCopyPasteQuickWindow,
     historyPreviewLineLimit,
   } = useAtomValue(settingsStoreAtom)
@@ -970,6 +972,7 @@ export default function ClipboardHistoryQuickPastePage() {
                             setBrokenImageItem={setBrokenImageItem}
                             isBrokenImage={brokenImageItems.includes(historyId)}
                             showTimeAgo={false}
+                            isMoreLinesOnRight={isMoreLinesOnRight}
                             isExpanded={expandedItems.includes(historyId)}
                             isWrapText={wrappedTextItems.includes(historyId)}
                             searchTerm={hasSearchOrFilter ? debouncedSearchTerm : ''}
@@ -1175,8 +1178,9 @@ export default function ClipboardHistoryQuickPastePage() {
                               isSelected={false}
                               setBrokenImageItem={setBrokenImageItem}
                               isBrokenImage={brokenImageItems.includes(historyId)}
-                              showTimeAgo={showTimeAgo}
+                              showTimeAgo={showTimeAgo && !isHistoryTimeHidden}
                               timeAgo={timeAgo}
+                              isMoreLinesOnRight={isMoreLinesOnRight}
                               isExpanded={expandedItems.includes(historyId)}
                               isWrapText={wrappedTextItems.includes(historyId)}
                               searchTerm={hasSearchOrFilter ? debouncedSearchTerm : ''}

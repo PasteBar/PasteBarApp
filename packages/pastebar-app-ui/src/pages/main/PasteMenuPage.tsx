@@ -398,8 +398,8 @@ export default function PasteMenuPage() {
           <Box
             className={`${
               isSimplifiedLayout
-                ? 'h-[calc(100vh-40px)]'
-                : 'h-[calc(100vh-70px)] shadow-sm rounded-xl'
+                ? 'h-[calc(100vh-var(--title-bar))]'
+                : 'h-[calc(100vh-var(--title-bar)-30px)] shadow-sm rounded-xl'
             } flex flex-col ${
               isSimplifiedLayout
                 ? 'bg-slate-200/90 dark:bg-gray-800'
@@ -414,7 +414,7 @@ export default function PasteMenuPage() {
                 currentCollectionId && (
                   <Box
                     className={`flex flex-col ${
-                      isSimplifiedLayout ? 'h-[calc(100vh-70px)]' : 'h-[calc(100vh-95px)]'
+                      isSimplifiedLayout ? 'h-[calc(100vh-var(--title-bar)-30px)]' : 'h-[calc(100vh-var(--title-bar)-55px)]'
                     } relative`}
                     id="side-panel_tour"
                   >
@@ -626,8 +626,8 @@ export default function PasteMenuPage() {
             <Box
               className={`${
                 isSimplifiedLayout
-                  ? 'h-[calc(100vh-40px)]'
-                  : 'h-[calc(100vh-70px)] shadow-sm rounded-xl border'
+                  ? 'h-[calc(100vh-var(--title-bar))]'
+                  : 'h-[calc(100vh-var(--title-bar)-30px)] shadow-sm rounded-xl border'
               } select-none flex flex-col ${
                 !isSimplifiedLayout
                   ? 'bg-slate-50 border-gray-200 dark:bg-gray-900/60 dark:border-gray-800 dark:shadow-slate-700/[.7]'

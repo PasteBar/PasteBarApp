@@ -534,8 +534,17 @@ body .simplified-layout .history-box {
   animation: pulsePlay 2s cubic-bezier(0.4, 0, 0.6, 1) infinite;
 }
 
+/* Set by TitleBar.tsx */
+:root.title-bar-hidden {
+  --title-bar: 0px;
+}
+:root.title-bar-hidden .below-title-bar {
+  top: 0;
+}
+
 @layer base {
   :root {
+    --title-bar: 40px;
     --player-progress-width: 0;
     --buffered-width: 0;
     --buffered-left: 0;

@@ -52,6 +52,7 @@ import { appWindow } from '~/lib/window'
 
 import { useDeleteClipboardHistoryByIds } from '~/hooks/queries/use-history-items'
 import { useDeleteItemById } from '~/hooks/queries/use-items'
+import { useEscapeHidesWindow } from '~/hooks/use-escape-hides-window'
 import { useSignal } from '~/hooks/use-signal'
 
 import { PlayerMenu } from '../components/audio-player/PlayerMenu'
@@ -176,6 +177,8 @@ export function NavBarHistoryWindow() {
       closeWindow()
     }
   })
+
+  useEscapeHidesWindow(closeWindow)
 
   useEffect(() => {
     if (showInvalidTrackWarningAddSong.value) {

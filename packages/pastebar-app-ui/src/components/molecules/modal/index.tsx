@@ -68,7 +68,7 @@ const Overlay: React.FC<
         outOutsideClick()
       }}
       className={`bg-slate-900/80 fixed ${
-        isNavVisible ? 'top-10' : 'top-0'
+        isNavVisible ? 'top-10 below-title-bar' : 'top-0'
       } bottom-0 left-0 right-0 z-50 grid place-items-center overflow-y-auto`}
     >
       {children}
