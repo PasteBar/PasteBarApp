@@ -112,11 +112,16 @@ The other A steps are the same on both systems. Doing them on Windows is enough.
 
 **Windows and menu bar (22, 23)**
 - [ ] M7. The menu bar menu starts with Open PasteBar, and Open Quick Paste is right below it.
-- [ ] M8. Cmd+W closes the history window and the view stays split. Minimize a window with
-      the yellow button. The menu opens it again.
+- [ ] M8. Cmd+W closes the history window and the view stays split. Do it also with the main
+      window, and when it is the only open window: let go of W first and of Cmd after it.
+      PasteBar does not crash (29). Minimize a window with the minimize button or menu item of PasteBar. The menu opens
+      it again.
 - [ ] M9. Hide PasteBar with Cmd+H, then open it with the menu and with the hotkey.
-- [ ] M10. The red, yellow and green buttons are in the right place in both windows, also after
-      resizing, joining and splitting again.
+- [ ] M10. The red, yellow and green buttons of macOS are not shown in either window (28): at the
+      start, after splitting, joining and splitting again, resizing, Cmd+H and opening again,
+      minimizing and opening again, and switching between light and dark mode. PasteBar has no
+      menu item for full screen: try Fn+F (Globe+F). If the window goes to full screen, the
+      buttons are shown there, and hidden again after leaving it.
 - [ ] M11. Turn on the option that hides the Dock icon, restart, and repeat V2 and V9.
 - [ ] M12. Put the main window in full screen, leave it, and restart. It has its normal size.
 
@@ -519,8 +524,25 @@ Checked by commands on the same machine:
 Still open on Windows: W1 to W15 with the real apps, V, S, Q and A. The owner also used the app
 with the first version of changes 25 and 26, and it worked well.
 
-**macOS:** nothing tested yet. Changes 25 and 26 only affect Windows. On a Mac, M5 checks that
-the app shown in history is still right.
+**macOS** 27.2.1, Apple M6, 1 monitor (4K). Rust 1.99, Node 26.13 with npm 11.20: `npm install`
+worked without `--allow-git`.
+
+| Passed | Notes |
+|---|---|
+| V4, part of V1 and V2 | After a restart, only the window that was open last opens: history only, boards only, or both. Failed at first in `npm start`, fixed by change 27 |
+| M10 at the start and after a restart | The buttons of macOS were shown over the logo of the main window. Fixed by change 28 |
+| Part of M8 | Cmd+W crashed a debug build when it hid the last window. Fixed by change 29 |
+
+Checked by commands on the same machine:
+
+- `cargo test`: all 25 tests pass. A fresh checkout first needs `npm run build` in
+  `packages/pastebar-app-ui`: without `dist-ui`, `generate_context!` stops the build
+- `cargo clippy`: no errors. The changed code has warnings, but only on a Mac: deprecated `cocoa`
+  calls in `quickpaste_position.rs`, as elsewhere, and a few style warnings
+- TypeScript: the same 408 errors as on `main`, none new
+
+Still open on a Mac: M1 to M7, M9, M11, M12, Q, S, the rest of V, and A. Changes 25 and 26 only
+affect Windows. On a Mac, M5 checks that the app shown in history is still right.
 
 ---
 
@@ -554,6 +576,9 @@ the app shown in history is still right.
 | 24 | Pull requests are built on Windows and macOS | No automatic build | | #340 (merged) |
 | 25 | Windows: copied text no longer ends with invisible characters | Text from `clip` and some other apps was saved with NUL characters and a line break at the end | | #345 |
 | 26 | Windows: history shows the app that copied | It showed the app in front, which is wrong for scripts and password managers, and the exclusion list missed those | | #345 |
+| 27 | macOS, development builds: a closed main window stays closed at the start | The developer tools opened it, and both windows were then saved as open | | |
+| 28 | macOS: the red, yellow and green buttons stay hidden | They could appear over the logo, for example after a restart or a split | | |
+| 29 | macOS, debug builds: Cmd+W no longer crashes PasteBar when it hides the last window, nor does a window that is on no screen | Letting go of W ended PasteBar with "null reference produced" | | |
 
 Already on `main` since 0.7.0: the first version of Traditional Chinese and a global
 hotkey fix (#333), and missing list keys in Quick Paste (#339).
