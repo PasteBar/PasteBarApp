@@ -331,6 +331,12 @@ export interface ClipDragData {
 }
 
 // eslint-disable-next-line sonarjs/cognitive-complexity
+/** The open clips that are on the page now. Others can be open on another tab. */
+const shownOpenClips = new Set<string>()
+
+const isKeyOfClip = (key: string, clipId: UniqueIdentifier, isPinnedBoard?: boolean) =>
+  key.startsWith(`${clipId}:::`) && key.endsWith(':::pinned') === Boolean(isPinnedBoard)
+
 export function ClipCard({
   clip,
   boardColor,
@@ -547,17 +553,31 @@ export function ClipCard({
   }, [isSearch.value])
 
   useEffect(() => {
+    if (!isShowDetails || isLargeView || isDragPreview) {
+      return
+    }
+    shownOpenClips.add(hoverId)
+    return () => {
+      shownOpenClips.delete(hoverId)
+    }
+  }, [isShowDetails, isLargeView, isDragPreview, hoverId])
+
+  useEffect(() => {
     if (!isShowDetails || !showClipFindKeyPressed.value) {
       return
     }
 
-    // With several open clips, search in the one under the mouse or the one opened last
-    const openIds = (isPinnedBoard ? openPinnedClipIds : openClipIds).value
-    if (!isLargeView && openIds.length > 1) {
-      const hoveredId = openIds.find(
-        id => hoveringClipIdBoardId.value?.toString().startsWith(`${id}:::`)
-      )
-      if (clip.id !== (hoveredId ?? openIds[openIds.length - 1])) {
+    // With several open clips on the page, search in the one under the mouse or the one
+    // opened last
+    if (!isLargeView) {
+      const shownKeys = (isPinnedBoard ? openPinnedClipIds : openClipIds).value
+        .map(id => [...shownOpenClips].find(key => isKeyOfClip(key, id, isPinnedBoard)))
+        .filter(Boolean)
+      const targetKey =
+        shownKeys.find(key => key === hoveringClipIdBoardId.value) ??
+        shownKeys[shownKeys.length - 1]
+
+      if (targetKey && targetKey !== hoverId) {
         return
       }
     }

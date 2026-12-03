@@ -17,13 +17,12 @@ import {
   DEFAULT_SPECIAL_PASTE_CATEGORIES,
   DEFAULT_SPECIAL_PASTE_OPERATIONS,
 } from './constants'
+import { closeAllButLastClip } from './openClips'
 import {
   availableVersionBody,
   availableVersionDate,
   availableVersionDateISO,
   availableVersionNumber,
-  openClipIds,
-  openPinnedClipIds,
   showRestartAfterUpdate,
   showUpdateAppIsLatest,
   showUpdateAvailable,
@@ -846,9 +845,7 @@ export const settingsStore = createStore<SettingsStoreState & Settings>()((set, 
   },
   setIsMultipleClipsOpenEnabled: async (isEnabled: boolean) => {
     if (!isEnabled) {
-      // Only the clip that was opened last stays open
-      openClipIds.value = openClipIds.value.slice(-1)
-      openPinnedClipIds.value = openPinnedClipIds.value.slice(-1)
+      closeAllButLastClip()
     }
     get().syncStateUpdate('isMultipleClipsOpenEnabled', isEnabled)
     return get().updateSetting('isMultipleClipsOpenEnabled', isEnabled)
@@ -1279,6 +1276,15 @@ export const listenToSettingsStoreEvents = listen('settings-store-sync', async e
     (window.isHistoryWindow && event.windowLabel !== 'history') ||
     (window.isMainWindow && event.windowLabel !== 'main')
   ) {
+    // The boards can be in the other window
+    if (setting === 'isMultipleClipsOpenEnabled' && typeof value === 'boolean') {
+      settingsStore.setState({ isMultipleClipsOpenEnabled: value })
+      if (!value) {
+        closeAllButLastClip()
+      }
+      return
+    }
+
     if (
       setting === 'userSelectedLanguage' &&
       settingsStore.getState().userSelectedLanguage !== value &&

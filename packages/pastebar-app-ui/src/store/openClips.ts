@@ -1,6 +1,7 @@
 import { UniqueIdentifier } from '@dnd-kit/core'
 import { Signal } from '@preact/signals-react'
 
+import { collectionsStore } from './collectionStore'
 import { settingsStore } from './settingsStore'
 import { openClipIds, openPinnedClipIds } from './signalStore'
 
@@ -30,3 +31,15 @@ export const setPinnedClipOpen = (
   clipId: UniqueIdentifier | null | undefined,
   isOpen: boolean
 ) => setClipOpen(openPinnedClipIds, clipId, isOpen)
+
+/** When only one clip can be open: keeps the one that was opened last and still exists. */
+export function closeAllButLastClip() {
+  const { clipItems } = collectionsStore.getState()
+
+  openClipIds.value = openClipIds.value
+    .filter(id => clipItems.some(item => item.itemId === id))
+    .slice(-1)
+  openPinnedClipIds.value = openPinnedClipIds.value
+    .filter(id => clipItems.some(item => item.itemId === id && item.isPinned))
+    .slice(-1)
+}
