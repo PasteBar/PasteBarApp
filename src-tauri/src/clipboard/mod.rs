@@ -27,6 +27,51 @@ use crate::models::Setting;
 use crate::services::history_service;
 use crate::services::utils::debug_output;
 
+// How long to wait before reading a changed clipboard.
+//
+// .NET and other OLE apps first offer their data on request and then store it right
+// away. Reading in between keeps the clipboard open while Windows asks that app for
+// the data, and the app cannot answer because it is waiting for the clipboard. It
+// gives up after about a second with CLIPBRD_E_CANT_OPEN.
+#[cfg(target_os = "windows")]
+const CLIPBOARD_SETTLE_DELAY: std::time::Duration = std::time::Duration::from_millis(50);
+
+// Read anyway when an app keeps changing the clipboard
+#[cfg(target_os = "windows")]
+const CLIPBOARD_SETTLE_ATTEMPTS: usize = 10;
+
+fn get_active_app_name() -> Option<String> {
+  get_active_window()
+    .ok()
+    .map(|active_window| active_window.app_name)
+}
+
+/// Waits until the clipboard has not changed for a moment. Returns its sequence number
+/// and the app that was in front for that change, so that content is never attributed
+/// to the app of an earlier change, which could get around the excluded apps.
+#[cfg(target_os = "windows")]
+fn wait_for_settled_clipboard<T: PartialEq>(
+  mut get_sequence_number: impl FnMut() -> T,
+  mut get_app_name: impl FnMut() -> Option<String>,
+  mut wait: impl FnMut(),
+) -> (T, Option<String>) {
+  let mut sequence_number = get_sequence_number();
+  let mut app_name = get_app_name();
+
+  for _ in 0..CLIPBOARD_SETTLE_ATTEMPTS {
+    wait();
+
+    let new_sequence_number = get_sequence_number();
+    if new_sequence_number == sequence_number {
+      break;
+    }
+    sequence_number = new_sequence_number;
+    app_name = get_app_name();
+  }
+
+  (sequence_number, app_name)
+}
+
 #[derive(Debug)]
 pub struct LanguageDetectOptions {
   pub should_detect_language: bool,
@@ -44,6 +89,8 @@ where
   app_handle: tauri::AppHandle<R>,
   running: Arc<Mutex<bool>>,
   clipboard_manager: Arc<Mutex<ClipboardManager>>,
+  #[cfg(target_os = "windows")]
+  last_sequence_number: Option<std::num::NonZeroU32>,
 }
 
 impl<R> ClipboardMonitor<R>
@@ -59,7 +106,18 @@ where
       app_handle: app_handle,
       running,
       clipboard_manager,
+      #[cfg(target_os = "windows")]
+      last_sequence_number: None,
     }
+  }
+
+  fn is_history_enabled(&self) -> bool {
+    let app_settings = self.app_handle.state::<Mutex<HashMap<String, Setting>>>();
+    let settings_map = app_settings.lock().unwrap();
+    settings_map
+      .get("isHistoryEnabled")
+      .and_then(|setting| setting.value_bool)
+      .unwrap_or(true)
   }
 }
 
@@ -68,6 +126,29 @@ where
   R: Runtime,
 {
   fn on_clipboard_change(&mut self) -> CallbackResult {
+    // Also checked below, in case it is turned off during the wait
+    if !self.is_history_enabled() {
+      println!("History capturing is disabled, no event will be send!");
+      return CallbackResult::Next;
+    }
+
+    #[cfg(target_os = "windows")]
+    let (sequence_number, copied_from_app) = wait_for_settled_clipboard(
+      clipboard_win::seq_num,
+      get_active_app_name,
+      || std::thread::sleep(CLIPBOARD_SETTLE_DELAY),
+    );
+
+    // Offering and storing the data are two changes. When the first one is handled
+    // after both, there is nothing new for the second.
+    #[cfg(target_os = "windows")]
+    if sequence_number.is_some() && sequence_number == self.last_sequence_number {
+      return CallbackResult::Next;
+    }
+
+    #[cfg(not(target_os = "windows"))]
+    let copied_from_app = get_active_app_name();
+
     let clipboard_manager = self.clipboard_manager.lock().unwrap();
     let app_settings = self.app_handle.state::<Mutex<HashMap<String, Setting>>>();
     let settings_map = app_settings.lock().unwrap();
@@ -82,6 +163,12 @@ where
     }
 
     let clipboard_text = clipboard_manager.read_text();
+
+    // Not after a failed read, so that the next event for this content tries again
+    #[cfg(target_os = "windows")]
+    if clipboard_text.is_ok() {
+      self.last_sequence_number = sequence_number;
+    }
 
     history_service::increment_history_insert_count();
 
@@ -98,11 +185,6 @@ where
       .get("isAutoFavoriteOnDoubleCopyEnabled")
       .and_then(|s| s.value_bool)
       .unwrap_or(true);
-
-    let copied_from_app = match get_active_window() {
-      Ok(active_window) => Some(active_window.app_name),
-      Err(()) => None,
-    };
 
     if let Ok(mut text) = clipboard_text {
       let trim_text_history = settings_map
@@ -250,6 +332,11 @@ where
 
       // Only try to get image from clipboard if capture is enabled
       if let Ok(image_binary) = clipboard_manager.get_image_binary() {
+        #[cfg(target_os = "windows")]
+        {
+          self.last_sequence_number = sequence_number;
+        }
+
         let mut is_app_excluded = false;
 
         if let Some(setting) = settings_map.get("isExclusionAppListEnabled") {
@@ -528,4 +615,45 @@ pub fn init<R: Runtime>() -> TauriPlugin<R> {
       Ok(())
     })
     .build()
+}
+
+#[cfg(all(test, target_os = "windows"))]
+mod tests {
+  use super::*;
+
+  // Each wait moves on to the next (sequence number, app in front)
+  fn settle(changes: &[(u32, &str)]) -> (u32, Option<String>, usize) {
+    let step = std::cell::Cell::new(0);
+    let now = || changes[step.get().min(changes.len() - 1)];
+    let (sequence_number, app_name) = wait_for_settled_clipboard(
+      || now().0,
+      || Some(now().1.to_string()),
+      || step.set(step.get() + 1),
+    );
+    (sequence_number, app_name, step.get())
+  }
+
+  #[test]
+  fn reads_after_one_quiet_wait() {
+    assert_eq!(settle(&[(1, "A"), (1, "A")]), (1, Some("A".into()), 1));
+  }
+
+  #[test]
+  fn a_newer_copy_gets_its_own_wait_and_app() {
+    assert_eq!(
+      settle(&[(1, "Editor"), (2, "Password manager"), (2, "Password manager")]),
+      (2, Some("Password manager".into()), 2)
+    );
+  }
+
+  #[test]
+  fn keeps_the_app_when_only_the_window_changes() {
+    assert_eq!(settle(&[(1, "A"), (1, "B")]), (1, Some("A".into()), 1));
+  }
+
+  #[test]
+  fn stops_waiting_for_an_app_that_never_stops() {
+    let changes: Vec<(u32, &str)> = (0..50).map(|n| (n, "A")).collect();
+    assert_eq!(settle(&changes).2, CLIPBOARD_SETTLE_ATTEMPTS);
+  }
 }
