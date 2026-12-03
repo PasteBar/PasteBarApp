@@ -79,11 +79,6 @@ type Settings = {
   isSkipAutoStartPrompt: boolean
   /** When false, no product analytics events are sent. */
   isAnonymousAnalyticsEnabled: boolean
-  /**
-   * True only after DB settings have been loaded into this webview.
-   * Until then, analytics must not treat the default "enabled" as a real preference.
-   */
-  isAnalyticsPreferenceReady: boolean
   isHideCollectionsOnNavBar: boolean
   isShowNavBarItemsOnHoverOnly: boolean
   isKeepMainWindowClosedOnRestartEnabled: boolean
@@ -134,6 +129,11 @@ type Constants = {
 }
 
 export interface SettingsStoreState {
+  /**
+   * True only after DB settings have been loaded into this webview.
+   * Until then, analytics must not treat the default "enabled" as a real preference.
+   */
+  isAnalyticsPreferenceReady: boolean
   setCustomDbPath: (path: string | null) => void
   validateCustomDbPath: (path: string) => Promise<void>
   applyCustomDbPath: (newPath: string, operation: 'copy' | 'none') => Promise<string>
