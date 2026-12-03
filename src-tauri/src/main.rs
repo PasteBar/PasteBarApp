@@ -118,12 +118,13 @@ async fn return_focus_to_previous_window_on_main_thread(
 ) -> Result<(), String> {
   let (sender, receiver) = tokio::sync::oneshot::channel();
   let app_handle_clone = app_handle.clone();
+  let requested_at = Instant::now();
 
   app_handle
     .run_on_main_thread(move || {
-      // The caller gave up waiting: hiding the app now would pull away a window
-      // the user may have opened in the meantime.
-      if sender.is_closed() {
+      // Too late: hiding the app now would pull away a window the user may have
+      // opened in the meantime. Dropping the sender reports the failure.
+      if sender.is_closed() || requested_at.elapsed() >= FOCUS_RESTORE_TIMEOUT {
         return;
       }
       let _ = sender.send(return_focus_to_previous_window(&app_handle_clone));
@@ -179,27 +180,33 @@ async fn quickpaste_hide_paste_close(
   // Return focus to the previous window
   #[cfg(target_os = "macos")]
   if let Err(focus_error) = return_focus_to_previous_window_on_main_thread(&app_handle).await {
+    // Before the copy, which can take a while for a large image
+    if let Some(skip_hide) = skip_hide_on_close {
+      skip_hide.store(true, std::sync::atomic::Ordering::SeqCst);
+    }
+
     // Focus was not returned, so a simulated paste would land in the wrong
     // application. Still put the item on the clipboard so the user can paste it
     // manually, then tear the Quick Paste window down so it cannot be orphaned.
     let copy_result = clipboard_commands::copy_history_item(app_handle.clone(), history_id);
-    if copy_result == "ok" {
-      // The window closes as it does after a paste, so say that nothing was pasted
-      tauri::api::dialog::message(
-        None::<&tauri::Window>,
-        "PasteBar",
-        Translations::get("quick_paste_copied_only"),
-      );
-    } else {
+    if copy_result != "ok" {
       eprintln!(
         "Failed to copy history item after focus restoration error: {}",
         copy_result
       );
     }
 
-    if let Some(skip_hide) = skip_hide_on_close {
-      skip_hide.store(true, std::sync::atomic::Ordering::SeqCst);
-    }
+    // The window closes as it does after a paste, so say that nothing was pasted
+    tauri::api::dialog::message(
+      None::<&tauri::Window>,
+      "PasteBar",
+      Translations::get(if copy_result == "ok" {
+        "quick_paste_copied_only"
+      } else {
+        "quick_paste_failed"
+      }),
+    );
+
     if let Err(close_error) = window.close() {
       eprintln!(
         "Failed to close Quick Paste window after focus restoration error: {}",
@@ -740,8 +747,10 @@ async fn open_quickpaste_window(app_handle: tauri::AppHandle, title: String) -> 
             .map_err(|e| eprintln!("Failed to close window: {}", e));
         }
         #[cfg(target_os = "macos")]
-        if let Err(e) = return_focus_to_previous_window(&app_handle_clone) {
-          eprintln!("Failed to return focus to previous window: {}", e);
+        if !skip_hide_on_close.load(std::sync::atomic::Ordering::SeqCst) {
+          if let Err(e) = return_focus_to_previous_window(&app_handle_clone) {
+            eprintln!("Failed to return focus to previous window: {}", e);
+          }
         }
       }
       _ => {}
