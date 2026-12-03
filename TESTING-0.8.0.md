@@ -8,8 +8,8 @@ The branch is `feat/tauri-v2`.
 
 | Your machine | Read |
 |---|---|
-| Mac | [Rules](#rules), [Start](#start), [Part 1](#part-1-macos) with [Quick Paste](#quick-paste-on-a-mac), [Part 4](#part-4-all-systems) |
-| Windows 11 | [Rules](#rules), [Start](#start), [Part 2](#part-2-windows), [Part 4](#part-4-all-systems) |
+| Mac | [Rules](#rules), [Start](#start), [Part 1](#part-1-macos) with [Quick Paste](#quick-paste-on-a-mac), [Part 4](#part-4-all-systems), [Part 5](#part-5-requests-from-users) |
+| Windows 11 | [Rules](#rules), [Start](#start), [Part 2](#part-2-windows), [Part 4](#part-4-all-systems), [Part 5](#part-5-requests-from-users) |
 | Windows on ARM | The same, and [Part 3](#part-3-windows-on-arm) |
 
 Letters with numbers such as V13 are steps in TESTING-0.7.1.md. How to report is described there too.
@@ -199,6 +199,23 @@ and describe what. Do not merge it. If everything passes, say so, and it can be 
 - [ ] E8. Restart the computer with autostart on.
 - [ ] E9. Start PasteBar a second time from the Start menu or Launchpad. The window opens.
 - [ ] E10. Use it for a day as your normal clipboard manager.
+
+## Part 5: requests from users
+
+For all systems. They are described in [PASTEBAR-USER-REQUESTS.md](docs/PASTEBAR-USER-REQUESTS.md). Everything new here
+is a setting that is **off by default**, or a bug fix. So test two things each time: with the setting off, PasteBar is
+as before, and with it on, it does what is described. *Text like this says what is new code on a Mac.*
+
+**Dragging on boards (14, 13).** A bug fix, without a setting. Use a board with at least 40 clips of 20 to 30 lines.
+- [ ] R1. Right-click the tab > Organize Layout. Grab clips quickly, without waiting. Each drag starts at once, and the new
+      order is still there after a restart. The same with a board and a tab, by their dots.
+- [ ] R2. Drag a clip to another board, to another tab, and to the pinned clips.
+- [ ] R3. Press Escape during a drag. The clip goes back.
+- [ ] R4. Done Organize. Hold the mouse on a clip for a second: the clips of this board can be moved, after holding one for
+      0.6 seconds, as before.
+- [ ] R5. While organizing: a right click on a clip opens its menu, and all its actions work. Rename a clip and select
+      text with the mouse: the clip does not move.
+- [ ] R6. Drag an item from the history to a board.
 
 ## Before the release
 

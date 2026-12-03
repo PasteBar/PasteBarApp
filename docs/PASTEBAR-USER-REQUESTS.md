@@ -52,7 +52,7 @@ Priority while you work: **open bugs first, then the agreed features, then optio
 | 11 | | Allow a smaller window (~300×400) | Compact UI | Reporter A | 2025-12-08 | Windows 10 | Declined compact UI for now | Open (low priority / optional) |
 | 12 | | Option to disable delete confirmation | Compact UI | Reporter A | 2025-12-08 | Windows 10 | Declined compact UI for now | Open (low priority / optional) |
 | 13 | | Cursor jumping in the clip name field | Bug | Reporter D | 2026-09-18 | — (most reported bug) | — | **Fixed** (committed, not necessarily released) |
-| 14 | | Slow drag-and-drop on boards with 40+ clips | Performance | Reporter D | 2026-09-19 to 2026-09-22 | Windows (i5-11400, 32 GB); offered to test | Planned to optimize for the next release | Open |
+| 14 | | Slow drag-and-drop on boards with 40+ clips | Performance | Reporter D | 2026-09-19 to 2026-09-22 | Windows (i5-11400, 32 GB); offered to test | Planned to optimize for the next release | **Fixed** in 0.8.0, not released yet |
 | 15 | | Quick Paste pinned clips: Down arrow closes the pinned section | Bug | Reporter B | 2026-09-24 | Windows 10 (two PCs); mostly fresh installs, faded after a day | Could not reproduce on Mac; would try Windows later | **Partly addressed** |
 | 16 | | Hotkeys fail in the Windows portable build; Ctrl+~ shown as "CTRL + Undefined" | Bug | Reporter A | 2025-12-08 | Windows 10 portable | Suggested triple combos and trying the full install; hotkeys work on his Win10 | **Partly addressed** |
 | 17 | | Mac hotkey stops after a few uses; some 3-key combos never work | Bug | Reporter C | 2025-12-08 | Mac | Some combos (e.g. Command+/) are already taken; suggested Command+Control+V / P | **Partly addressed** |
@@ -327,7 +327,7 @@ Priority while you work: **open bugs first, then the agreed features, then optio
 - **Category:** Performance (bug)
 - **Reporter / date:** Reporter D, 19–22 September 2026
 - **Platform:** Windows, i5-11400 / 32 GB RAM. Reporter D offered to test a fix.
-- **Status:** Open
+- **Status:** **Fixed** on `feat/tauri-v2`, not released yet. Ask Reporter D to test it.
 
 **What the user asked:** Drag-and-drop on a board becomes very laggy past about **40 clips**, each with **20–30 lines**, and often **never starts**. Moving clips from the context menu works fine.
 
@@ -341,6 +341,8 @@ Priority while you work: **open bugs first, then the agreed features, then optio
 - Context-menu move keeps working.
 - Title editing is still not turned into a drag (item 13).
 - Ask Reporter D to retest on similar hardware (i5-11400, 32 GB) if possible.
+
+**Done in 0.8.0:** Two causes. While organizing, every clip built its closed context menu, and each menu built the tree of all boards six times, so 120 clips kept the page busy for seconds. And "Organize Layout" waited 60 ms before a drag, and cancelled it without a word if the mouse moved before. Now only the clip under the mouse has a menu, and the drag starts after 5 pixels. Measured on a computer slowed down four times: with 40 clips it never started, now after 0.3 seconds. With 120 clips after 0.5 seconds. Checks: `tests/ui/drag-run.cjs`.
 
 ---
 

@@ -377,7 +377,7 @@ export function ClipCard({
   const { updateItemById } = useUpdateItemById()
   const longPressHandlers = useLongPress(
     () => {
-      if (isClipEdit || isShowDetails || isPinnedBoard) {
+      if (isClipEdit || isShowDetails || isPinnedBoard || isShowOrganizeLayoutValue) {
         return
       }
       showClipsMoveOnBoardId.value = clip.parentId
@@ -509,11 +509,8 @@ export function ClipCard({
     [clip.id, isPinnedBoard, clip.parentId]
   )
 
-  const isHover =
-    hoveringClipIdBoardId.value === hoverId ||
-    isShowOrganizeLayoutValue ||
-    canReorangeItems ||
-    isCopyInProgress
+  const isMouseOver = hoveringClipIdBoardId.value === hoverId || isCopyInProgress
+  const isHover = isMouseOver || isShowOrganizeLayoutValue || canReorangeItems
 
   const titleText =
     !isClipEdit && !isExpanded && (isNewlyCreated || clip.isPinned || clip.isFavorite)
@@ -1595,7 +1592,8 @@ export function ClipCard({
           </Card>
         </Box>
       </ContextMenuTrigger>
-      {(isHover || contextMenuOpen.value) && (
+      {/* Not for all clips while organizing: each menu builds the tree of all boards */}
+      {(isMouseOver || contextMenuOpen.value) && (
         <ClipsCardContextMenu
           itemId={clip.id}
           isSelected={isSelected}
