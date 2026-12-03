@@ -114,7 +114,6 @@ fn main() {
         app.set_activation_policy(tauri::ActivationPolicy::Accessory);
       }
 
-      // Before the lock, because a save loads all settings again, and the lock can be only in memory
       #[cfg(target_os = "windows")]
       tray::save_missing_click_settings(app.handle());
 

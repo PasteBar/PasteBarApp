@@ -16,6 +16,8 @@ pub struct AppSettings {
   current: RwLock<Arc<SettingsMap>>,
   /// One save at a time, so that memory and database have the same order
   saving: Mutex<()>,
+  /// What could not be saved. It is used until it is saved, or until the next start.
+  unsaved: Mutex<SettingsMap>,
 }
 
 impl AppSettings {
@@ -23,6 +25,7 @@ impl AppSettings {
     Self {
       current: RwLock::new(Arc::new(map)),
       saving: Mutex::new(()),
+      unsaved: Mutex::new(SettingsMap::new()),
     }
   }
 
@@ -48,6 +51,12 @@ impl AppSettings {
 
   /// Changes it until the next start, without saving it.
   pub fn set_in_memory(&self, setting: Setting) {
+    self
+      .unsaved
+      .lock()
+      .unwrap_or_else(PoisonError::into_inner)
+      .insert(setting.name.clone(), setting.clone());
+
     let mut current = self
       .current
       .write()
@@ -58,24 +67,44 @@ impl AppSettings {
   }
 
   pub fn save(&self, setting: &Setting) -> Result<(), Error> {
-    let _saving = self.saving.lock().unwrap_or_else(PoisonError::into_inner);
-    let mut connection = try_db_connection()?;
+    self.save_all(std::slice::from_ref(setting))
+  }
 
-    save_setting(&mut connection, setting)?;
+  /// Saves all of them or none.
+  pub fn save_all(&self, changed: &[Setting]) -> Result<(), Error> {
+    self.save_with(&mut try_db_connection()?, changed)
+  }
+
+  fn save_with(&self, connection: &mut DbConnection, changed: &[Setting]) -> Result<(), Error> {
+    let _saving = self.saving.lock().unwrap_or_else(PoisonError::into_inner);
+
+    connection.immediate_transaction(|connection| {
+      changed
+        .iter()
+        .try_for_each(|setting| save_setting(connection, setting))
+    })?;
+
+    let mut unsaved = self.unsaved.lock().unwrap_or_else(PoisonError::into_inner);
+    for setting in changed {
+      unsaved.remove(&setting.name);
+    }
 
     // All of them, because the database can be another one since the last time
-    match load_settings(&mut connection) {
-      Ok(map) => {
-        *self
-          .current
-          .write()
-          .unwrap_or_else(PoisonError::into_inner) = Arc::new(map)
-      }
-      Err(e) => {
-        eprintln!("Failed to load the settings: {}", e);
-        self.set_in_memory(setting.clone());
-      }
-    }
+    let mut map = load_settings(connection).unwrap_or_else(|e| {
+      eprintln!("Failed to load the settings: {}", e);
+      let mut map = (*self.all()).clone();
+      map.extend(
+        changed
+          .iter()
+          .map(|setting| (setting.name.clone(), setting.clone())),
+      );
+      map
+    });
+    map.extend(unsaved.clone());
+    *self
+      .current
+      .write()
+      .unwrap_or_else(PoisonError::into_inner) = Arc::new(map);
     Ok(())
   }
 }
@@ -96,10 +125,11 @@ pub fn auto_mask_words(map: &SettingsMap) -> Vec<String> {
 }
 
 pub fn load_all_settings() -> Result<SettingsMap, Error> {
-  load_settings(&mut try_db_connection()?)
+  let mut connection = try_db_connection()?;
+  load_settings(&mut connection)
 }
 
-fn load_settings(connection: &mut DbConnection) -> Result<SettingsMap, Error> {
+fn load_settings(connection: &mut SqliteConnection) -> Result<SettingsMap, Error> {
   Ok(
     settings
       .load::<Setting>(connection)?
@@ -109,7 +139,7 @@ fn load_settings(connection: &mut DbConnection) -> Result<SettingsMap, Error> {
   )
 }
 
-fn save_setting(connection: &mut DbConnection, setting: &Setting) -> Result<(), Error> {
+fn save_setting(connection: &mut SqliteConnection, setting: &Setting) -> Result<(), Error> {
   let updated = diesel::update(settings.find(&setting.name))
     .set((
       value_text.eq(&setting.value_text),
@@ -183,6 +213,23 @@ mod tests {
     assert_eq!(words(Some(true)), ["one", "two words"]);
     assert!(words(Some(false)).is_empty());
     assert!(words(None).is_empty());
+  }
+
+  #[test]
+  fn keeps_what_could_not_be_saved() {
+    let mut connection = crate::db::memory_connection();
+    let app_settings = app_settings(vec![]);
+    app_settings.set_in_memory(setting("isAppLocked", None, Some(true)));
+
+    let other = [setting("a", None, Some(true)), setting("b", None, Some(true))];
+    app_settings.save_with(&mut connection, &other).unwrap();
+    assert!(app_settings.get_bool("isAppLocked", false));
+    assert!(app_settings.get_bool("a", false) && app_settings.get_bool("b", false));
+
+    // Unlocked again
+    let unlocked = [setting("isAppLocked", None, Some(false))];
+    app_settings.save_with(&mut connection, &unlocked).unwrap();
+    assert!(!app_settings.get_bool("isAppLocked", true));
   }
 
   #[test]

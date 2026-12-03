@@ -128,7 +128,6 @@ Branch `v2/sync-client-data-db-level-encryption` (also the tag `archive/*`), las
 
 **Lock**
 - If PasteBar locks in the same moment in which Quick Paste opens, it can stay open. Check the lock again after creating the window, before showing it.
-- If the lock cannot be saved (disk full), only the main window is locked. Keep the lock also in memory, outside the list of settings that is loaded again after each change.
 
 **Clipboard (Windows)**
 - Programs without a window, and those that copy through WebView2, are not recognized when they copy in the background. For WebView2, the parent process of `msedgewebview2.exe` is the app.
