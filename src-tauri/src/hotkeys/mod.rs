@@ -5,6 +5,7 @@
 //! system while the settings are locked.
 
 mod keys;
+mod layout;
 mod registry;
 
 use std::collections::HashMap;
@@ -61,8 +62,14 @@ impl HotkeyBackend for PluginBackend {
         }
       })
       .map_err(|e| {
-        eprintln!("Failed to register the hotkey {}: {}", shortcut, e);
-        Problem::Unavailable
+        let error = e.to_string();
+        eprintln!("Failed to register the hotkey {}: {}", shortcut, error);
+        // Not every key that has a name exists on this system
+        if error.contains("Unknown") {
+          Problem::UnsupportedKey
+        } else {
+          Problem::Unavailable
+        }
       })
   }
 
@@ -293,8 +300,8 @@ pub fn on_window_event(app: &AppHandle, label: &str, event: &WindowEvent) {
   }
 }
 
-/// Registers and saves a recorded hotkey. This ends the recording, except when these keys cannot
-/// be a hotkey at all.
+/// Registers and saves a recorded hotkey, which ends the recording. When these keys cannot be used,
+/// the recording goes on, so that the user can press others.
 #[tauri::command]
 pub async fn set_hotkey(
   app_handle: AppHandle,
@@ -302,7 +309,9 @@ pub async fn set_hotkey(
   keys: RecordedKeys,
 ) -> Result<(), Problem> {
   let shortcut = keys.to_shortcut().ok_or(Problem::UnsupportedKey)?;
-  keys::check(&shortcut)?;
+  on_main_thread(&app_handle, move |_| keys::check(&shortcut))
+    .await
+    .map_err(not_saved)??;
   change_hotkey(&app_handle, action, Some(shortcut)).await
 }
 
@@ -311,23 +320,29 @@ pub async fn clear_hotkey(app_handle: AppHandle, action: HotkeyAction) -> Result
   change_hotkey(&app_handle, action, None).await
 }
 
+fn not_saved(error: String) -> Problem {
+  eprintln!("Failed to change the hotkey: {}", error);
+  Problem::NotSaved
+}
+
 async fn change_hotkey(
   app: &AppHandle,
   action: HotkeyAction,
   shortcut: Option<Shortcut>,
 ) -> Result<(), Problem> {
   let _change = CHANGE.lock().await;
-  let not_saved = |e: String| {
-    eprintln!("Failed to change the hotkey: {}", e);
-    Problem::NotSaved
-  };
-
   let mut saved = read_saved_async(app).await.map_err(not_saved)?;
   let before = saved.clone();
   let mut result = on_main_thread(app, move |state| {
     // First the old ones, because they stay when the new one does not work
+    let recording = state.recording.clone();
     state.stop_recording(&before);
-    state.registry.change(action, shortcut)
+    let result = state.registry.change(action, shortcut);
+    if result.is_err() && recording.is_some() {
+      state.recording = recording;
+      state.registry.pause();
+    }
+    result
   })
   .await
   .map_err(not_saved)?;

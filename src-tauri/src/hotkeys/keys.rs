@@ -6,7 +6,7 @@
 use serde::Deserialize;
 use tauri_plugin_global_shortcut::{Code, Modifiers, Shortcut};
 
-use super::Problem;
+use super::{layout, Problem};
 
 /// Other names that can be saved, but that the parser does not know
 const MODIFIER_NAMES: [(&str, &str); 4] = [
@@ -93,6 +93,14 @@ const PUNCTUATION: [(Code, u32, &str); 11] = [
   (Code::Quote, 0xDE, "'"),
 ];
 
+#[cfg(target_os = "windows")]
+pub fn windows_key_of_punctuation(key: Code) -> Option<u32> {
+  PUNCTUATION
+    .iter()
+    .find(|(code, ..)| *code == key)
+    .map(|(_, windows_key, _)| *windows_key)
+}
+
 const NAMED_WINDOWS_KEYS: [(u32, Code); 22] = [
   (0x08, Code::Backspace),
   (0x09, Code::Tab),
@@ -143,7 +151,7 @@ fn is_function_key(key: Code) -> bool {
     .is_some_and(|number| number.parse::<u8>().is_ok())
 }
 
-/// Not for hotkeys that are already saved. They stay as they are.
+/// Not for hotkeys that are already saved. They stay as they are. Must run on the main thread.
 pub fn check(shortcut: &Shortcut) -> Result<(), Problem> {
   let modifiers = shortcut.mods;
 
@@ -152,15 +160,15 @@ pub fn check(shortcut: &Shortcut) -> Result<(), Problem> {
     return Err(Problem::NeedsModifier);
   }
 
-  // Every app needs these, and PasteBar itself pastes with one of them
-  let is_editing = matches!(
-    shortcut.key,
-    Code::KeyA | Code::KeyC | Code::KeyV | Code::KeyX | Code::KeyZ
-  ) && (modifiers == Modifiers::CONTROL
-    || (cfg!(target_os = "macos") && modifiers == Modifiers::SUPER));
+  // Every app needs these, and PasteBar itself pastes with one of them. They belong to the letter
+  // on the key, which is at another place on some layouts.
+  let key = key_label(shortcut.key);
+  let is_editing = matches!(key.as_str(), "A" | "C" | "V" | "X" | "Z")
+    && (modifiers == Modifiers::CONTROL
+      || (cfg!(target_os = "macos") && modifiers == Modifiers::SUPER));
 
   let is_for_the_system = if cfg!(target_os = "macos") {
-    modifiers == Modifiers::SUPER && matches!(shortcut.key, Code::KeyQ | Code::KeyW | Code::Tab)
+    modifiers == Modifiers::SUPER && matches!(key.as_str(), "Q" | "W" | "Tab")
   } else {
     modifiers == Modifiers::ALT && matches!(shortcut.key, Code::F4 | Code::Tab)
   };
@@ -210,7 +218,7 @@ pub fn to_text(shortcut: &Shortcut) -> String {
   tokens.join("+")
 }
 
-/// For the user
+/// For the user. Must run on the main thread.
 pub fn to_label(shortcut: &Shortcut) -> String {
   let key = key_label(shortcut.key);
   if cfg!(target_os = "macos") {
@@ -248,33 +256,10 @@ fn key_label(key: Code) -> String {
     Code::NumpadMultiply => "Num *",
     Code::NumpadDivide => "Num /",
     Code::NumpadDecimal => "Num .",
-    _ => {
-      return match PUNCTUATION.iter().find(|(code, ..)| *code == key) {
-        Some((_, windows_key, character)) => {
-          label_on_layout(*windows_key).unwrap_or_else(|| character.to_string())
-        }
-        None => key_to_text(key).replace("Numpad", "Num "),
-      }
-    }
+    Code::Backslash => return layout::label(key).unwrap_or_else(|| "\\".to_string()),
+    _ => return layout::label(key).unwrap_or_else(|| key_to_text(key).replace("Numpad", "Num ")),
   };
   name.to_string()
-}
-
-/// What is printed on the key, for example "ù" on a French keyboard
-#[cfg(target_os = "windows")]
-fn label_on_layout(windows_key: u32) -> Option<String> {
-  use winapi::um::winuser::{MapVirtualKeyW, MAPVK_VK_TO_CHAR};
-
-  // The highest bit is set for a key that puts an accent on the next letter
-  let character = unsafe { MapVirtualKeyW(windows_key, MAPVK_VK_TO_CHAR) } & 0x7FFF_FFFF;
-  char::from_u32(character)
-    .filter(|character| !character.is_control() && !character.is_whitespace())
-    .map(|character| character.to_uppercase().to_string())
-}
-
-#[cfg(not(target_os = "windows"))]
-fn label_on_layout(_windows_key: u32) -> Option<String> {
-  None
 }
 
 #[cfg(test)]

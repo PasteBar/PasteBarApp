@@ -23,9 +23,6 @@ import { Box, Button, Flex } from '~/components/ui'
 
 const MODIFIER_KEYS = ['Control', 'Shift', 'Alt', 'AltGraph', 'Meta']
 
-/** After these, the user can simply press other keys */
-const KEYS_PROBLEMS: HotkeyProblem[] = ['unsupportedKey', 'needsModifier', 'reserved']
-
 function getModifiers(event: KeyboardEvent, isWindows: boolean) {
   // For Windows, AltGr is Ctrl and Alt
   const isAltGraph = isWindows && event.getModifierState('AltGraph')
@@ -78,15 +75,21 @@ export default function HotkeySettings() {
     }
   }, [])
 
+  const cancelRecording = () => {
+    setError(null)
+    setRecording(null)
+  }
+
   const change = async (action: HotkeyAction, call: () => Promise<unknown>) => {
     try {
       await call()
       setError(null)
       setRecording(null)
     } catch (e) {
+      // The recording goes on, so that the user can press other keys
       const problem = e as HotkeyProblem
       setError({ action, problem })
-      if (!KEYS_PROBLEMS.includes(problem)) {
+      if (problem === 'notSaved') {
         setRecording(null)
       }
     }
@@ -97,8 +100,6 @@ export default function HotkeySettings() {
 
     let isStarted = false
     let isSaving = false
-    const stop = () => setRecording(null)
-
     const handleKeyDown = async (event: KeyboardEvent) => {
       // Before the shortcuts of this page get it
       event.preventDefault()
@@ -111,7 +112,7 @@ export default function HotkeySettings() {
 
       const hasModifier = Object.values(modifiers).some(Boolean)
       if (event.code === 'Escape' && !hasModifier) {
-        stop()
+        cancelRecording()
         return
       }
 
@@ -135,18 +136,19 @@ export default function HotkeySettings() {
       setPressedModifiers(getModifiersLabel(getModifiers(event, isWindows), isMacOSX))
     }
 
-    const handlePointerDown = (event: PointerEvent) => {
-      if (!recordingBoxRef.current?.contains(event.target as Node)) stop()
+    // Not when the mouse is pressed: the page changes then, and the click would hit another button
+    const handleClick = (event: MouseEvent) => {
+      if (!recordingBoxRef.current?.contains(event.target as Node)) cancelRecording()
     }
 
     const handleVisibilityChange = () => {
-      if (document.hidden) stop()
+      if (document.hidden) cancelRecording()
     }
 
     window.addEventListener('keydown', handleKeyDown, true)
     window.addEventListener('keyup', handleKeyUp, true)
-    window.addEventListener('pointerdown', handlePointerDown, true)
-    window.addEventListener('blur', stop)
+    window.addEventListener('click', handleClick, true)
+    window.addEventListener('blur', cancelRecording)
     document.addEventListener('visibilitychange', handleVisibilityChange)
 
     startRecordingHotkey()
@@ -155,14 +157,14 @@ export default function HotkeySettings() {
       })
       .catch(e => {
         console.error(e)
-        stop()
+        cancelRecording()
       })
 
     return () => {
       window.removeEventListener('keydown', handleKeyDown, true)
       window.removeEventListener('keyup', handleKeyUp, true)
-      window.removeEventListener('pointerdown', handlePointerDown, true)
-      window.removeEventListener('blur', stop)
+      window.removeEventListener('click', handleClick, true)
+      window.removeEventListener('blur', cancelRecording)
       document.removeEventListener('visibilitychange', handleVisibilityChange)
       setPressedModifiers('')
       stopRecordingHotkey().catch(e => console.error(e))
@@ -182,8 +184,13 @@ export default function HotkeySettings() {
           error?.action === action ? error.problem : isRecording ? null : savedProblem
 
         return (
-          <Box key={action} className="mb-4 last:mb-0" data-hotkey={action}>
-            <div className="relative" ref={isRecording ? recordingBoxRef : undefined}>
+          <Box
+            key={action}
+            className="mb-4 last:mb-0"
+            data-hotkey={action}
+            ref={isRecording ? recordingBoxRef : undefined}
+          >
+            <div className="relative">
               <InputField
                 label={getHotkeyName(t, action)}
                 value={isRecording ? pressedModifiers : label ?? ''}
@@ -210,7 +217,7 @@ export default function HotkeySettings() {
             </div>
             <Flex className="mt-2 gap-2 justify-start">
               {isRecording ? (
-                <Button variant="secondary" size="sm" onClick={() => setRecording(null)}>
+                <Button variant="secondary" size="sm" onClick={cancelRecording}>
                   {t('Cancel', { ns: 'common' })}
                 </Button>
               ) : (
