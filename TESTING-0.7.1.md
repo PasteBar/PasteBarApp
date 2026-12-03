@@ -164,7 +164,11 @@ With two or more monitors:
       the normal size on both.
 - [ ] Q14. Place one monitor to the left of the main one, or above it, in the display
       settings, and repeat Q10.
-- [ ] Q15. Make the window larger, close it and open it again. It has the same size.
+- [ ] Q15. Make the window larger, close it with its close button and open it again. It has
+      the same size. With Escape or the hotkey the size is not saved, as before.
+- [ ] Q16. Make it as high as possible on a large monitor, close it with its close button, and
+      open it on a smaller one. It fits on the screen.
+- [ ] Q17. On a Mac, open it with the cursor near the Dock. It does not go behind the Dock.
 
 ## Part W: Windows only (11)
 
