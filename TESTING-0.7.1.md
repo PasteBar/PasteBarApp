@@ -10,7 +10,8 @@ requests, after these tests.
 | Windows 11, also on ARM | [Rules](#rules), then [Part 2: Windows 11](#part-2-windows-11) |
 
 Both parts say which steps of [Part 3](#part-3-steps-for-both) to do, and in which order. The
-list of all changes is [at the end](#all-changes).
+list of all changes is [at the end](#all-changes). What already passed on Windows 11 is in
+[Results so far](#results-so-far).
 
 ## Rules
 
@@ -72,6 +73,8 @@ npm start
 - The first build takes several minutes.
 - If `npm install` cannot download from `git@github.com`, this machine has no SSH key for
   GitHub. Ask the owner.
+- With Node 26 or later (npm 12), `npm install` stops with `EALLOWGIT`, because npm no longer
+  downloads packages from git by default. Run `npm install --allow-git=root` instead.
 - macOS asks for the Accessibility permission, which PasteBar needs for pasting. Under
   `npm start` it belongs to the terminal app. Allow it and start again.
 
@@ -166,6 +169,8 @@ npm start
 - The first build takes several minutes.
 - If `npm install` cannot download from `git@github.com`, this machine has no SSH key for
   GitHub. Ask the owner.
+- With Node 26 or later (npm 12), `npm install` stops with `EALLOWGIT`, because npm no longer
+  downloads packages from git by default. Run `npm install --allow-git=root` instead.
 - Windows 11 hides new tray icons. Drag PasteBar's icon out of the `^` menu to the taskbar, so
   that clicks on it can be tested.
 
@@ -176,7 +181,7 @@ Write down the Windows build (`winver`), ARM64 or x64, and the monitors with the
 | | What | Why | Steps |
 |---|---|---|---|
 | 1 | **It runs on ARM** | Only tried on x64 until now | T1 |
-| 2 | **Copying** | The clipboard capture is new | W1 to W5 |
+| 2 | **Copying** | The clipboard capture is new, and so is the source app | W1 to W5, W11 to W14 |
 | 3 | **Split view and tray menu** | New, and Windows 11 has another taskbar | V1 to V17, W6 to W9 |
 | 4 | **Theme** | Known problem #319, needs facts from Windows 11 | T2 to T9 |
 | 5 | **Size and position of the main window** | Rewritten | S1 to S10, W10 |
@@ -246,6 +251,17 @@ matchMedia('(prefers-color-scheme: dark)').matches
       to history. Do the same with your password manager, and switch to another window right
       after copying. Use a made-up password.
 
+**Copied text and its app (25, 26).** Run the commands in PowerShell.
+- [ ] W11. Run `"PasteBar NUL test" | clip`. History shows `PasteBar NUL test`. Paste it
+      from PasteBar into Notepad: there is no empty line and no strange character after it.
+- [ ] W12. Copy text in a browser and in Notepad. History shows that app, as before.
+- [ ] W13. Run this, and click into Notepad within 3 seconds:
+      `powershell -STA -c "Start-Sleep 3; Add-Type -A System.Windows.Forms; [Windows.Forms.Clipboard]::SetText('PasteBar owner test')"`.
+      History shows `Windows PowerShell` for it, not Notepad: the app that copied, not the app
+      in front.
+- [ ] W14. Add `Windows PowerShell` to the excluded apps and repeat W13. Nothing is added to
+      history, although Notepad was in front. Remove it from the list again.
+
 **Tray icon (21, 22, 23).** The settings are in User Preferences > Tray Icon Behavior on
 Windows.
 - [ ] W6. The tray menu ends with Open Quick Paste, Open PasteBar and Quit, in this order.
@@ -271,6 +287,9 @@ Windows.
 npx tauri build --debug --bundles none
 src-tauri\target\debug\PasteBar.exe
 ```
+
+In Git Bash, start it with `./src-tauri/target/debug/PasteBar.exe`. It prints `Appdata path is
+...AppData\Roaming\...`, but it still uses the test database in the repository folder.
 
 Then do C1 to C3 in Part 3.
 
@@ -473,6 +492,33 @@ Quit the test version, run `git checkout main` and start the installed PasteBar.
 
 ---
 
+# Results so far
+
+**Windows 11** Home 26H1 build 28000.3501, ARM64 (Snapdragon), 1 monitor 1920x1080 at 100%,
+WebView2 158.0.4370.45, no contrast theme. Before changes 25 and 26.
+
+| Passed | Notes |
+|---|---|
+| T1 | PasteBar runs as an ARM64 process |
+| T2 to T9 | "System" follows the app mode of Windows in all four rows. #319 did not happen on this machine |
+| W1 to W4 | Copied by a script: 10 copies 0.4 s apart without an error, each in history once, double copy starred, two images saved once each |
+| C1 to C3 | Restore, and data location there and back |
+
+Checked by commands on the same machine:
+
+- `cargo test`: 38 tests pass, 5 of them for changes 25 and 26
+- `cargo clippy`: no errors, no new warnings in the changed code
+- TypeScript: the same 408 errors as on `main`, none new. `npx tsc --noEmit` in
+  `packages/pastebar-app-ui` stops first with TS6305, also on `main`
+- Pull request builds on Windows x64, Windows ARM64 and macOS pass
+
+Still open on Windows: W5 to W14, V, S, Q, A, and changes 25 and 26 in the real app.
+
+**macOS:** nothing tested yet. Changes 25 and 26 only affect Windows. On a Mac, M5 checks that
+the app shown in history is still right.
+
+---
+
 # All changes
 
 | # | Change | Before | Issue | PR |
@@ -501,6 +547,8 @@ Quit the test version, run `git checkout main` and start the installed PasteBar.
 | 22 | History and Boards stay in separate windows until you join them | Closing the history window joined them | | #349 |
 | 23 | The tray menu opens the history window, the boards window or both, joins them, and opens Quick Paste | It only opened PasteBar | | #349 |
 | 24 | Pull requests are built on Windows and macOS | No automatic build | | #340 (merged) |
+| 25 | Windows: copied text no longer ends with invisible characters | Text from `clip` and some other apps was saved with NUL characters and a line break at the end | | #345 (to add) |
+| 26 | Windows: history shows the app that copied | It showed the app in front, which is wrong for scripts and password managers, and the exclusion list missed those | | #345 (to add) |
 
 Already on `main` since 0.7.0: the first version of Traditional Chinese and a global
 hotkey fix (#333), and missing list keys in Quick Paste (#339).
