@@ -171,6 +171,8 @@ Branch `v2/sync-client-data-db-level-encryption` (also the tag `archive/*`), las
 - `create_backup` copies the database file while it is in use. A copy during a write could be damaged. Use `VACUUM INTO` or the backup function of SQLite.
 - Clearing the history deletes all its image files first, and then the items. An image copied in that moment can lose its file.
 
+- Settings file: somebody who edits it can give both hotkeys the same keys, or use a media key. Then one of them does not work, and has to be set again. The import reads the file on the main thread, because the check of the hotkeys needs it, so a file on a very slow network drive stops the windows for a moment.
+
 **Update from 0.7.0**
 - 0.7.0 starts one installation for each time it looked for updates. Normally the first one ends PasteBar, and the others with it. On a very fast connection, a second installer can show "Error opening file for writing". Abort is right, because the first one worked.
 
