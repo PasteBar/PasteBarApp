@@ -82,7 +82,11 @@ const renderWithBadges = (
     )
 
     const matchedGlobalTemplate = globalTemplates.find(
-      gt => gt.isEnabled && gt.name?.toLocaleLowerCase() === part.toLocaleLowerCase()
+      gt =>
+        gt.isEnabled &&
+        (gt.isCaseSensitive
+          ? gt.name === part
+          : gt.name?.toLocaleLowerCase() === part.toLocaleLowerCase())
     )
 
     if (matchedField) {

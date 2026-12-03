@@ -5,7 +5,7 @@ const check = (name, got, want) => { all++; const ok = JSON.stringify(got) === J
 
 const options = JSON.stringify({ templateOptions: [{ id: '1', type: 'text', label: 'name', value: 'Anna', isEnable: true }], templateOutputFormat: 'text' })
 const items = [
-  { id: 'letter', orderNumber: 0, value: 'On {{date}} at {{time:HH}} for {{unknown}}' },
+  { id: 'letter', orderNumber: 0, value: 'On {{date}} at {{time:HH}} or {{time:hh A}} for {{unknown}}' },
   { id: 'program', orderNumber: 0, isCode: true, isText: false, detectedLanguage: 'javascript', value: 'const a = "{{date}}"' },
   { id: 'reply', orderNumber: 0, isTemplate: true, isText: false, value: 'Hello {{name}}, it is {{date:DD.MM.YYYY}}', formTemplateOptions: options },
 ]
@@ -56,11 +56,11 @@ async function settings() {
   await toggle.click()
   await page.waitForTimeout(500)
   const format = page.getByRole('combobox', { name: 'Date format' })
-  check('settings: the standard format', await format.innerText(), `${year}-${month}-${day}`)
+  check('settings: the standard format', await format.innerText(), `${year}-${month}-${day} (YYYY-MM-DD)`)
   await format.click()
   await page.getByRole('option').nth(1).click()
   await page.waitForTimeout(400)
-  check('settings: another format', await format.innerText(), `${day}.${month}.${year}`)
+  check('settings: another format', await format.innerText(), `${day}.${month}.${year} (DD.MM.YYYY)`)
   check('settings: saved', await page.evaluate(() => [window.__saved.isDatePlaceholdersEnabled, window.__saved.datePlaceholderFormat]), [true, 'DD.MM.YYYY'])
   await t.browser.close()
 }

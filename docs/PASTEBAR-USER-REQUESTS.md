@@ -43,7 +43,7 @@ Priority while you work: **open bugs first, then the agreed features, then optio
 | 2 | | `${date}` variable / template in clips | Feature | Reporter B | 2026-09-24 | Windows | Agreed, worth adding | **Done** in 0.8.0 as a setting (off), not released yet. With `{{date}}` instead of `${date}` |
 | 3 | | Export only app settings | Feature | Reporter A | 2025-12-08 | Windows | — | Open |
 | 4 | | Limit on number of clipboard history items | Feature | Reporter A | 2025-12-08 | Windows | — | Open |
-| 5 | | Show emails/links in Quick Paste as plain text | Feature | Reporter C | 2025-12-08 | Mac | Suggested not clicking the link; use keys or the copy icon | Open |
+| 5 | | Show emails/links in Quick Paste as plain text | Feature | Reporter C | 2025-12-08 | Mac | Suggested not clicking the link; use keys or the copy icon | **Done** in 0.8.0 as a setting (off), not released yet |
 | 6 | | Hide relative timestamps ("11 minutes ago") | Compact UI | Reporter A | 2025-12-08 | Windows 10 | Declined compact UI for now (use the current layout) | Open (low priority / optional) |
 | 7 | | Move "+ N lines" label to bottom-right | Compact UI | Reporter A | 2025-12-08 | Windows 10 | Declined compact UI for now | Open (low priority / optional) |
 | 8 | | Hide bottom bar (Clipboard History / Paste Menu) | Compact UI | Reporter A | 2025-12-08 | Windows 10 | Declined compact UI for now | Open (low priority / optional) |
@@ -167,7 +167,7 @@ Priority while you work: **open bugs first, then the agreed features, then optio
 - **Category:** Feature
 - **Reporter / date:** Reporter C, 8 December 2025
 - **Platform:** Mac
-- **Status:** Open
+- **Status:** **Done** on `feat/tauri-v2` as a setting that is off by default. Not released yet.
 
 **What the user asked:** In the Quick Paste (fast) menu, emails appear as hyperlinks. Clicking one opens the Mail app. He wants them shown as ordinary text so a click does not launch Mail. (“вот тут гиперссылку превратить в обычный текст, чтобы по клику на нее не реагировало приложение mail”)
 
@@ -180,6 +180,8 @@ Priority while you work: **open bugs first, then the agreed features, then optio
 - An option (or a safer default in Quick Paste) shows emails and URLs as plain text so a click copies/selects/pastes the item instead of opening Mail or a browser.
 - Keyboard selection and the copy icon keep working as they do now.
 - If link cards stay available, they should not steal the primary click used to pick a clip.
+
+**Done in 0.8.0:** Settings > User Preferences > Quick Paste Window Options > "Do not open links with a click". Links, emails, link cards and videos then look and act like text in Quick Paste: a click selects the item, or pastes it if a single click pastes. Ctrl+click (Cmd on a Mac) still opens them. The main window is not changed. Checks: `tests/ui/links-run.cjs`.
 
 ---
 

@@ -116,6 +116,7 @@ export default function UserPreferences() {
     isMultipleClipsOpenEnabled,
     setIsMultipleClipsOpenEnabled,
     deleteConfirmation,
+    isQuickPastePlainLinks,
     setOption,
     setIsSingleClickToCopyPaste,
     isSingleClickKeyboardFocus, // New state
@@ -1512,6 +1513,29 @@ export default function UserPreferences() {
                                   error
                                 )
                               }
+                            }}
+                          />
+                        </div>
+
+                        <div className="flex items-center justify-between">
+                          <div>
+                            <Text className="text-[15px] font-semibold">
+                              {t('Do not open links with a click', { ns: 'settings2' })}
+                            </Text>
+                            <Text className="text-xs text-muted-foreground">
+                              {t(
+                                'When enabled, links, emails and videos look and act like plain text in the Quick Paste window. A click only selects or pastes the item. Hold Ctrl, or Command on a Mac, to open them.',
+                                { ns: 'settings2' }
+                              )}
+                            </Text>
+                          </div>
+                          <Switch
+                            aria-label={t('Do not open links with a click', {
+                              ns: 'settings2',
+                            })}
+                            checked={isQuickPastePlainLinks}
+                            onCheckedChange={checked => {
+                              setOption('isQuickPastePlainLinks', checked)
                             }}
                           />
                         </div>

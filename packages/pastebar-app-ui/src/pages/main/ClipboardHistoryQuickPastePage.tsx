@@ -136,6 +136,7 @@ export default function ClipboardHistoryQuickPastePage() {
     isQuickPasteAutoClose,
     isSingleClickToCopyPaste,
     isSingleClickKeyboardFocus,
+    isQuickPastePlainLinks,
     isSingleClickToCopyPasteQuickWindow,
     historyPreviewLineLimit,
   } = useAtomValue(settingsStoreAtom)
@@ -914,6 +915,7 @@ export default function ClipboardHistoryQuickPastePage() {
                           <ClipboardHistoryQuickPasteRow
                             key={historyId}
                             isPinnedTop
+                            isPlainLinks={isQuickPastePlainLinks}
                             isScrolling={isScrolling}
                             setKeyboardSelected={id => {
                               const index = pinnedClipboardHistory.findIndex(
@@ -1195,6 +1197,7 @@ export default function ClipboardHistoryQuickPastePage() {
                                 isSingleClickToCopyPasteQuickWindow
                               }
                               isSingleClickKeyboardFocus={isSingleClickKeyboardFocus}
+                              isPlainLinks={isQuickPastePlainLinks}
                               historyPreviewLineLimit={historyPreviewLineLimit}
                               index={index}
                               style={style}

@@ -391,7 +391,7 @@ fn create_new_history(
 lazy_static! {
   /// Markdown signs, and what stays of them. Links first, because the address can have signs too.
   static ref MARKDOWN_SIGNS: Vec<(Regex, &'static str)> = [
-    (r"(?m)^[ \t]*(?:```\w*|[-*_=]{3,}|\|[-: |\t]+\|)[ \t]*$", ""),
+    (r"(?m)^[ \t]*(?:[-*_=]{3,}|\|[-: |\t]+\|)[ \t]*$", ""),
     (r"(?m)^[ \t]*(?:(?:>|#{1,6}|[-*+]|\d+[.)]|\[[ xX]\])[ \t]+)+", ""),
     (r"!?\[([^\]\n]*)\]\([^)\n]*\)", "$1"),
     (r"\*\*\*([^*\n]+)\*\*\*", "$1"),
@@ -405,6 +405,8 @@ lazy_static! {
   .into_iter()
   .map(|(signs, text)| (Regex::new(signs).unwrap(), text))
   .collect();
+
+  static ref MARKDOWN_CODE_FENCE: Regex = Regex::new(r"(?m)^[ \t]*```[^`\n]*$").unwrap();
 
   /// Only used while the setting is on
   static ref LAST_TEXT_COPY: Mutex<Option<TextCopy>> = Mutex::new(None);
@@ -421,7 +423,18 @@ fn words(text: &str) -> String {
 }
 
 fn text_without_markdown(text: &str) -> String {
-  let mut text = text.replace("\r\n", "\n");
+  let text = text.replace("\r\n", "\n");
+  // Every second part is code between two ``` lines, and stays as it is
+  let parts: Vec<String> = MARKDOWN_CODE_FENCE
+    .split(&text)
+    .enumerate()
+    .map(|(i, part)| if i % 2 == 1 { part.to_string() } else { text_without_signs(part) })
+    .collect();
+  words(&parts.join("\n"))
+}
+
+fn text_without_signs(text: &str) -> String {
+  let mut text = text.to_string();
   for (signs, rest) in MARKDOWN_SIGNS.iter() {
     text = signs.replace_all(&text, *rest).to_string();
   }
@@ -433,7 +446,7 @@ fn text_without_markdown(text: &str) -> String {
       line.to_string()
     }
   });
-  words(&rows.collect::<Vec<_>>().join("\n"))
+  rows.collect::<Vec<_>>().join("\n")
 }
 
 /// Whether an app copied the same text twice: as plain text, and right after that as Markdown
@@ -1377,6 +1390,7 @@ mod tests {
       ("a task\nanother", "- [ ] a task\n- [x] another"),
       ("see the page", "see [the page](https://example.com/a_b?b=c)"),
       ("let a = 1", "```js\nlet a = 1\n```"),
+      ("Run\n# a comment\na = b * c * d", "**Run**\n\n```python\n# a comment\na = b * c * d\n```\n"),
       ("snake_case name", "snake\\_case **name**"),
       ("run npm start now", "run `npm start` now"),
       ("жирный текст", "**жирный** текст"),

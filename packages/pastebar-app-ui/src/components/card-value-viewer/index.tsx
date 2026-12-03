@@ -115,7 +115,11 @@ const renderWithGlobalTemplateBadges = (
     // Check if this is a template reference (odd indices are matches from regex split)
     if (index % 2 === 1) {
       const matchedGlobalTemplate = globalTemplates.find(
-        gt => gt.isEnabled && gt.name?.toLowerCase() === part.toLowerCase()
+        gt =>
+          gt.isEnabled &&
+          (gt.isCaseSensitive
+            ? gt.name === part
+            : gt.name?.toLowerCase() === part.toLowerCase())
       )
 
       if (matchedGlobalTemplate) {

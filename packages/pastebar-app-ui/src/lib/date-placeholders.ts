@@ -68,6 +68,7 @@ export function datePlaceholderTemplates(text: string, options: DateOptions) {
   }
   return [...text.matchAll(/\{\{\s*(.*?)\s*\}\}/g)].flatMap(([, name]) => {
     const value = datePlaceholderValue(name, options)
-    return value === null ? [] : [{ id: `date-${name}`, name, value, isEnabled: true }]
+    // HH and hh are different
+    return value === null ? [] : [{ name, value, isEnabled: true, isCaseSensitive: true }]
   })
 }

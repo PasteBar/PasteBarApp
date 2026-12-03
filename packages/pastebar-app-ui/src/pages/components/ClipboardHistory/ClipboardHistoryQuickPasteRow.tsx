@@ -105,6 +105,7 @@ interface ClipboardHistoryQuickPasteRowProps {
   setAppFilters?: Dispatch<SetStateAction<string[]>>
   isSingleClickToCopyPaste?: boolean
   isSingleClickKeyboardFocus?: boolean
+  isPlainLinks?: boolean
   historyPreviewLineLimit?: number | null
 }
 
@@ -157,6 +158,7 @@ export function ClipboardHistoryQuickPasteRowComponent({
   setRowHeight = () => {},
   isSingleClickToCopyPaste = false,
   isSingleClickKeyboardFocus = false,
+  isPlainLinks = false,
   historyPreviewLineLimit,
 }: ClipboardHistoryQuickPasteRowProps) {
   const { t } = useTranslation()
@@ -393,6 +395,10 @@ export function ClipboardHistoryQuickPasteRowComponent({
         >
           <Box
             className={`rounded-md justify-start duration-300 relative px-3 py-0.5 my-0.5 shadow-none border-2 flex flex-col ${
+              isPlainLinks
+                ? '[&_[data-opens-link]]:!no-underline [&_span[data-opens-link]]:!text-inherit '
+                : ''
+            }${
               index === 0 &&
               clipboard.updatedAt > Date.now() - MINUTE_IN_MS &&
               !isCopiedOrPasted &&
@@ -425,6 +431,15 @@ export function ClipboardHistoryQuickPasteRowComponent({
                           }`
             }`}
             onClickCapture={e => {
+              if (isPlainLinks && (e.target as Element).closest('[data-opens-link]')) {
+                if (e.ctrlKey || e.metaKey) {
+                  // Opens the link
+                  return
+                }
+                // The click is only for the item
+                e.stopPropagation()
+              }
+
               if (e.shiftKey) {
                 e.preventDefault()
                 e.stopPropagation()
@@ -467,6 +482,9 @@ export function ClipboardHistoryQuickPasteRowComponent({
               hoveringHistoryRowId.value = null
             }}
             onDoubleClickCapture={e => {
+              if (isPlainLinks && (e.ctrlKey || e.metaKey)) {
+                return
+              }
               if (!isSingleClickToCopyPaste) {
                 onCopyPaste(clipboard.historyId)
               }
@@ -660,7 +678,8 @@ export function ClipboardHistoryQuickPasteRowComponent({
                       {searchTerm
                         ? highlightWithPreviewMatchedText(textValue ?? '', searchTerm)
                         : hyperlinkTextWithPreview({
-                            previewLinkCard: !hasLinkCard && isLinkCardPreviewEnabled,
+                            previewLinkCard:
+                              !hasLinkCard && isLinkCardPreviewEnabled && !isPlainLinks,
                             isPreviewError: hasClipboardHistoryURLErrors,
                             value: valuePreview ?? '',
                             links: clipboard.arrLinks,

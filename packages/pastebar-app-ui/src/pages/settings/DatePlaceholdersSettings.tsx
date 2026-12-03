@@ -75,13 +75,14 @@ export default function DatePlaceholdersSettings() {
                     setOption(name, value)
                   }}
                 >
-                  <SelectTrigger aria-label={label} className="w-44">
+                  <SelectTrigger aria-label={label} className="w-56">
                     <SelectValue />
                   </SelectTrigger>
                   <SelectContent>
                     {choices.map(format => (
                       <SelectItem key={format} value={format}>
                         {formatDate(new Date(), format)}
+                        <span className="text-muted-foreground"> ({format})</span>
                       </SelectItem>
                     ))}
                   </SelectContent>

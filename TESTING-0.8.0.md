@@ -252,6 +252,12 @@ so please test it there too.
       tab "Result" shows the date. With a global template named `date`, its value is used.
 - [ ] R20. Change both formats in the settings. The next copy uses them, also from the tray menu.
 
+**Links in Quick Paste (5).** Settings > User Preferences > Quick Paste Window Options > "Do not open links with a click".
+- [ ] R21. Switch off (default): links are blue and underlined, and open as before.
+- [ ] R22. Switch on: copy a link, an email address and a YouTube link. In Quick Paste they look like text. A click only
+      selects them, a double click pastes them. With "Single Click Copy/Paste action", one click pastes and nothing opens.
+- [ ] R23. Switch on: Ctrl+click opens the link. On a Mac it is Cmd+click, and that is new code there.
+
 ## Before the release
 
 These need the real keys, so only the owner can do them:
