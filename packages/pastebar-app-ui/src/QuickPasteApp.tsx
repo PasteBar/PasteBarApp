@@ -17,7 +17,7 @@ import { appSettings } from './lib/commands'
 import ClipboardHistoryQuickPastePage from './pages/main/ClipboardHistoryQuickPastePage'
 import { clipboardHistoryStoreAtom } from './store/clipboardHistoryStore'
 import { settingsStoreAtom } from './store/settingsStore'
-import { isAppLocked } from './store/signalStore'
+import { isAppLocked, isQuickPasteSelectionMoved } from './store/signalStore'
 import { uiStoreAtom } from './store/uiStore'
 
 function QuickPasteApp() {
@@ -180,23 +180,29 @@ function QuickPasteApp() {
             queryKey: ['get_clipboard_history_pinned'],
           })
 
-          setTimeout(() => {
-            clipboardHistoryStore.scrollToTopHistoryList()
-          }, 100)
+          // Show the new item and start again with the first page, unless the user is
+          // already moving through the list
+          if (!isQuickPasteSelectionMoved.value) {
+            setTimeout(() => {
+              clipboardHistoryStore.scrollToTopHistoryList()
+            }, 100)
 
-          setTimeout(() => {
-            queryClient.setQueryData(
-              ['get_clipboard_history'],
-              (oldData: { pages: unknown[]; pageParams: unknown[] }) => {
-                if (!oldData) return undefined
-                return {
-                  ...oldData,
-                  pages: oldData.pages.slice(0, 1),
-                  pageParams: oldData.pageParams.slice(0, 1),
+            setTimeout(() => {
+              if (isQuickPasteSelectionMoved.value) return
+
+              queryClient.setQueryData(
+                ['get_clipboard_history'],
+                (oldData: { pages: unknown[]; pageParams: unknown[] }) => {
+                  if (!oldData) return undefined
+                  return {
+                    ...oldData,
+                    pages: oldData.pages.slice(0, 1),
+                    pageParams: oldData.pageParams.slice(0, 1),
+                  }
                 }
-              }
-            )
-          }, 1000)
+              )
+            }, 1000)
+          }
 
           invoke('build_system_menu')
         }
@@ -213,7 +219,7 @@ function QuickPasteApp() {
         await queryClient.invalidateQueries({
           queryKey: ['get_clipboard_history'],
         })
-        clipboardHistoryStore.updateClipboardHistory()
+        clipboardHistoryStore.updateClipboardHistory(!isQuickPasteSelectionMoved.value)
       }
     )
 
