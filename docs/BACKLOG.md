@@ -1,0 +1,152 @@
+# Backlog: after 0.8.0
+
+Written on 2026-12-03, from the code of 0.7.x, so that the research does not have to be repeated. File names are from before the move to Tauri 2. Check them first.
+
+| | Topic | Size | Why not in 0.8.0 |
+|---|---|---|---|
+| 1 | Pasting into the right app, reliably | medium | Needs tests with the real clipboard and many apps |
+| 2 | Quick Paste opens at once | medium | Changes when windows exist and what they do while hidden |
+| 3 | Pasting from the main window | small, after 1 | Uses the same code as 1 |
+| 4 | Sync between devices | large | Unfinished, and its database changes break older versions |
+| 5 | Requests from users | small to large | New features |
+| 6 | Known limits and loose ends | small each | Rare |
+
+## 1. Pasting
+
+### How it works today
+
+- `VKey.press_paste()` in `src-tauri/libs/inputbot` sends the keys.
+  - **Windows** (`src/windows/mod.rs`, `send_paste_input`): four separate `SendInput` calls: Ctrl down, V down, V up, Ctrl up, with the key codes `0xA2` and `0x56`.
+  - **macOS** (`src/mac/mod.rs`): key code of V with the Command flag, 50 ms, release, 100 ms.
+- `paste_clipboard`, `copy_paste*`, `run_form_fill` and `simulate_key_press` in `src/commands/clipboard_commands.rs` call it. All of them answer "ok", also when nothing was pasted.
+- **Quick Paste** (`quickpaste_hide_paste_close` in `main.rs`): hide the window, give the focus back (macOS hides the whole app), wait a fixed 200 ms, copy, paste, close.
+- **Tray menu:** for a history item, a fixed wait of **3 seconds on Windows**, inside the event handler, so the windows of PasteBar do not react during that time. Saved clips wait in their own thread.
+- **Main window:** the interface counts down `copyPasteDelay` seconds (2 by default on Windows), and the user clicks into the target in the meantime.
+
+### Problems
+
+1. **Keys that are still held.** The user often still holds Ctrl+Shift or Alt from the hotkey. Then the target gets Ctrl+Shift+V or Alt+Ctrl+V instead of Ctrl+V. Nothing releases them today.
+2. **The target is not known.** PasteBar does not remember which window was in front, and does not check it before pasting. If the user switches apps, or another PasteBar window gets the focus, the text lands there (left open in #341). After opening Quick Paste from the tray menu, the taskbar was in front, not the app.
+3. **Fixed waits** are too long on fast computers and too short on slow ones.
+4. **Failures are silent.** Windows does not let a normal program send keys to one that runs as administrator. On macOS, password fields can block them. The user sees "pasted".
+5. **macOS with Dvorak, Colemak and similar layouts.** The key code of V is the position of V on a US keyboard, and another letter is there. Cyrillic and similar layouts should work, because apps fall back to the Latin letter. On Windows the code means the letter, so there is no problem. Needs a test.
+6. `paste_clipboard` waits for `delay` **twice**. The interface always passes 0, so nobody notices. Remove one.
+
+### What to build
+
+1. **One module** for pasting that all places use, with a result that says what happened: pasted, only copied and why, or failed.
+2. **Remember the target** when PasteBar comes to the front: the window (`GetForegroundWindow`) on Windows, the process of the frontmost app (`NSWorkspace.frontmostApplication`) on macOS. Not windows of PasteBar, and not the taskbar (`Shell_TrayWnd`, `NotifyIconOverflowWindow`, `TopLevelWindowForOverflowXamlIsland`): keep the one before.
+3. **Before pasting,** check what is in front:
+   - the target, or another app that the user chose on purpose: paste
+   - a window of PasteBar, or the taskbar: bring the target back (`SetForegroundWindow`, or `activateWithOptions:`), wait up to about 50 ms, check again, and try a second time
+   - the target is gone: only copy, and tell the user. The texts `quick_paste_copied_only` and `quick_paste_failed` exist already.
+4. **Release Shift, Alt, Win/Command and Ctrl first,** wait about 30 ms, then send the keys in **one** `SendInput` call, so that nothing gets in between. Always release the modifier, also after an error. If only the release fails, the paste still worked.
+5. **Wait for the state, not for a time:** poll until the target is in front, up to a limit, instead of 200 ms and 3 s. About 60 ms between writing the clipboard and pasting lets slow programs notice the change.
+6. **Run as administrator:** compare the integrity level of the target with ours (`OpenProcessToken`, `TokenIntegrityLevel`). If it is higher, only copy and say so.
+7. **macOS layouts:** find the key code that gives "v" in the current layout (`TISCopyCurrentKeyboardLayoutInputSource`, `UCKeyTranslate`), and use 9 if there is none.
+8. **Option: put the old clipboard back after pasting,** about 150 ms later. Off by default. Text only is easy. Images and formatted text have to be saved completely or not at all, and PasteBar must not add its own restore to the history.
+
+Must keep working: images, formatted text, Enter/Tab after pasting, forms with several fields, sequences of pinned items, copy-only mode, the countdown, and the clipboard capture (it skips what PasteBar writes).
+
+A ready-made library for the keys is `enigo`. With it, always send V by its code (`Key::Other(0x56)` or `Key::Other(9)`), never as a character: on a Russian layout it types "v" instead of pasting.
+
+### How to test
+
+- **Windows:** Notepad, a browser field, Word, Windows Terminal (Ctrl+V and Ctrl+Shift+V), VS Code, a program started as administrator, Remote Desktop.
+- **macOS:** Notes, Safari, Terminal, a password field, Stage Manager, full screen, two desktops.
+- With Ctrl+Shift+V as the hotkey, still held while pressing Enter. With Russian, German, French and Dvorak layouts.
+- Switch apps during the wait. Close the target. Open Quick Paste from the tray menu.
+- Large images, and 20 pastes in a row.
+
+## 2. Quick Paste opens at once
+
+**Today** the window and its page are created every time (`create_quickpaste_window`), and destroyed when it closes. **Measure first:** the time from the hotkey to the first visible list, cold and warm, on both systems. If it is under about 150 ms, this is not worth it.
+
+**Idea:** create it hidden after the start, and only show and hide it.
+
+What has to change with it:
+- **When it is shown:** clear the search, select the first item, scroll to the top, load the newest history, then show it. Otherwise the old list flashes.
+- **While it is hidden:** do not refresh the list after every copy. Mark it as outdated and load when shown.
+- **Position and size:** `quickpaste_position.rs` places a new window. A reused one keeps the scale of its last monitor, so place it, read the size again, place it again. The size the user chose is saved on `Resized`, but showing it smaller on a small monitor must not be saved.
+- **Lock:** it is closed when PasteBar locks. A hidden window must also drop its data, because its page still has the history in memory. Never show it while locked.
+- **Closing** becomes hiding for Escape, the hotkey, the close button and after pasting. Statistics count `Quick Paste Open` when the page loads, so count when it is shown instead.
+- **macOS:** the app is hidden to give the focus back. A shown window must not bring the main window with it.
+- Memory of one more page, about 50 to 100 MB. Maybe only create it after the first use, or make it an option.
+
+**Related:** #305 and #308 ask for an overlay that does not switch apps on macOS (Stage Manager). That needs a panel that does not activate the app (`NSPanel` with `nonactivatingPanel`). If it is built, the target keeps the focus, and most of topic 1 is simpler on macOS.
+
+## 3. Paste from the main window
+
+#332 and #318: double-click or a button pastes into the app used before, and closes or hides PasteBar, as Quick Paste does. With topic 1 this is: remember the target, hide the windows, paste. As an option, next to `copyPasteDelay`. #318 also asks to close the window when clicking outside, and for shortcuts to switch tabs.
+
+## 4. Sync between devices (#116, partly #127)
+
+Branch `v2/sync-client-data-db-level-encryption` (also the tag `archive/*`), last change 2026-02-27, about 3,500 lines in `src-tauri/src/sync`. Read there: `docs/sync/README.md`, `docs/plans/2026-02-26-device-sync-and-encryption.md`, `Device_Sync_and_Encryption_Implementation_Review.md`.
+
+**Exists:** pairing, keys and encryption, change log with clocks (HLC), cursors, snapshots, pending and failed changes, a list of missing images, device window.
+
+**Does not work:** history sync and pings. The review in the branch explains it: everything is sent as UDP broadcast. Packets of 48 KB get lost, and with several network adapters the broadcast leaves through the wrong one.
+
+**Plan from that review:** a small HTTP server in the app (`axum`) and `reqwest` as the client, mDNS only to find addresses, the existing encrypted envelope for all bodies, images fetched separately by their hash.
+
+**Before it can be merged:**
+- The triggers call `sync_triggers_disabled()`, which only this version of PasteBar defines. **An older version that opens the database can then no longer create or edit clips.** This happened in the development database. Create the triggers when sync is turned on and drop them when it is turned off, so nothing changes for people who do not use sync.
+- Triggers exist only for `items`. History, collections and tabs need a decision.
+- Excluded apps, masked text and locked collections must never leave the device by accident.
+- Port to Tauri 2: commands, events, permissions, and the firewall question of Windows at the first start of the server.
+
+## 5. Requests from users
+
+| Issue | Request | Notes |
+|---|---|---|
+| #330 | A second click must not confirm a delete | A quick double-click confirms the question. Ignore the confirmation for about 400 ms, or make it an option |
+| #290 | Move or copy several selected clips to another board or tab | Today only one is moved. Several can already be selected |
+| #326 | Mask text copied from chosen apps, such as KeePass | Since 0.8.0 the app that copied is known also when it is in the background (Windows). A third choice next to "exclude": save it masked. Also respect `ExcludeClipboardContentFromMonitorProcessing`, `CanIncludeInClipboardHistory` (Windows) and `org.nspasteboard.ConcealedType` (macOS), which password managers set |
+| #336 | No second history entry with Markdown (Joplin) | The app writes the clipboard twice. Join two captures from the same app within about a second if one contains the other |
+| #328 | Paste as plain text | Pasting from PasteBar is already plain. Say so in the help, or add a hotkey "paste as plain text" |
+| #308, #305 | Bar or overlay for Quick Paste | See topic 2 |
+| #327 | Newest history item at the bottom | Open question of how it should scroll |
+| #215 | ArcGIS cannot paste while PasteBar runs | Probably the same cause as #323, which is fixed in 0.8.0. Ask for a new test first |
+| #307 | Tray menu sometimes does not open (Windows 10) | 0.8.0 has a new tray library and does not rebuild an open menu. Ask for a new test |
+| #301 | PasteBar does not start, without a message | 0.8.0 has a start log and an error message. Ask for the log |
+| #317, #295 | Hotkeys | Fixed with the new hotkeys in 0.8.0. Ask for a test with `Ctrl+ù` |
+| #319 | "System" theme is always dark on Windows 11 | Worked in all four combinations on Windows 11 26H1 ARM64. Tauri 2 reads the setting in another way. Ask the reporter (IoT Enterprise LTSC 24H2, build 26100) |
+| #300 | Update winget | With every release |
+| #127 | Google Drive, tags | Not decided |
+
+## 6. Known limits and loose ends
+
+**Images**
+- If the file of an image is missing, a placeholder image is copied and reported as copied (`IMAGE_NOT_FOUND_BASE64` in `clipboard_commands.rs`). Return an error and show it.
+- Files left over from deletions before 0.8.0 are still on disk (#331). Add a clean-up that deletes only files no history item and no clip uses. `services/image_files_service.rs` already decides that for one file. Show the size first, and make a backup or ask.
+
+**Windows**
+- Moved and then maximized within one second: unmaximizing goes back to the place before the move.
+- A window wider than its monitor can open maximized on the next one.
+- macOS with a Retina and a normal monitor: a maximized window can open on the other one, because saved positions are in pixels of the monitor. Save points instead, and convert old files.
+
+**Lock**
+- If PasteBar locks in the same moment in which Quick Paste opens, it can stay open. Check the lock again after creating the window, before showing it.
+- If the lock cannot be saved (disk full), only the main window is locked. Keep the lock also in memory, outside the list of settings that is loaded again after each change.
+
+**Clipboard (Windows)**
+- Programs without a window, and those that copy through WebView2, are not recognized when they copy in the background. For WebView2, the parent process of `msedgewebview2.exe` is the app.
+
+**Quick Paste and history**
+- A search shows at most 100 results. If the last one is selected and another match is copied, the one before it is selected. Keep the selected ID.
+- With auto-update off, loading older history gets slower after thousands of new copies. Load after the last shown item (`updated_date`, ID) instead of by position.
+
+**Several open clips**
+- The find shortcut prefers a board clip to a pinned one that was opened later. Turning the option off right after deleting a clip in another collection can close one too many.
+
+**Usage statistics:** counts that are slightly wrong, all listed in #342. Decided: not worth more work.
+
+**Texts**
+- Missing in `test/0.7.1`: German 87, French 97, Italian 91, Russian 109, Turkish 94, Ukrainian 107, Simplified Chinese 100. Traditional Chinese is complete. Spanish: `esES/settings.yaml` cannot be read by a strict YAML reader (near line 138), so it could not be counted. Fix that first.
+- Copy the new texts since #344 to the `pastebar-localization` repository (several open clips, joining windows, usage statistics, hotkeys).
+- To ask a native speaker: Traditional Chinese for New (新建立 or 新), Found (已找到 or 結果) and Usage statistics (使用統計資料 or 使用狀況統計). Turkish "Pano Penceresi" for the boards window, because "pano" also means clipboard.
+- `ClipEditWebScraping.tsx` has an untranslated `placeholder="Replace Value"`.
+
+**Code**
+- 408 TypeScript errors are known and hidden, because `npx tsc --noEmit` stops earlier with TS6305. Fix the project references, then lower the number step by step, and check it in pull requests.
+- The local copies `inputbot`, `auto-launch` and `mid-hardware-id` could be replaced. `inputbot` goes away with topic 1.
