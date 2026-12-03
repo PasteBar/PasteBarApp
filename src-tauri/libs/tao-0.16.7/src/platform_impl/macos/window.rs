@@ -1306,30 +1306,31 @@ impl UnownedWindow {
   #[inline]
   // Allow directly accessing the current monitor internally without unwrapping.
   pub(crate) fn current_monitor_inner(&self) -> RootMonitorHandle {
-    unsafe {
-      // A window that is not on any screen, for example after its monitor was disconnected, has
-      // none. A message to nil is a null reference in Rust, which debug builds stop at.
-      let screen: id = msg_send![*self.ns_window, screen];
-      let value = if screen == nil {
-        nil
-      } else {
-        let desc = NSScreen::deviceDescription(screen);
-        let key = util::ns_string_id_ref("NSScreenNumber");
-        NSDictionary::valueForKey_(desc, *key)
-      };
-      let inner = if value == nil {
-        monitor::primary_monitor()
-      } else {
-        let display_id: NSUInteger = msg_send![value, unsignedIntegerValue];
-        MonitorHandle::new(display_id.try_into().unwrap())
-      };
-      RootMonitorHandle { inner }
-    }
+    self.current_monitor().unwrap_or_else(|| RootMonitorHandle {
+      inner: monitor::primary_monitor(),
+    })
   }
 
   #[inline]
   pub fn current_monitor(&self) -> Option<RootMonitorHandle> {
-    Some(self.current_monitor_inner())
+    unsafe {
+      // A window that is not on any screen, for example after its monitor was disconnected, has
+      // none. A message to nil is a null reference in Rust, which debug builds stop at.
+      let screen: id = msg_send![*self.ns_window, screen];
+      if screen == nil {
+        return None;
+      }
+      let desc = NSScreen::deviceDescription(screen);
+      let key = util::ns_string_id_ref("NSScreenNumber");
+      let value = NSDictionary::valueForKey_(desc, *key);
+      if value == nil {
+        return None;
+      }
+      let display_id: NSUInteger = msg_send![value, unsignedIntegerValue];
+      Some(RootMonitorHandle {
+        inner: MonitorHandle::new(display_id.try_into().unwrap()),
+      })
+    }
   }
   #[inline]
   pub fn monitor_from_point(&self, x: f64, y: f64) -> Option<RootMonitorHandle> {

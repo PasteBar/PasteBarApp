@@ -490,19 +490,20 @@ fn windows_at_start(is_split: bool, last_open: OpenWindows, is_main_hidden: bool
   }
 }
 
+fn get_windows_at_start(app: &AppHandle) -> OpenWindows {
+  let is_main_hidden = get_setting(app, "isKeepMainWindowClosedOnRestartEnabled")
+    .and_then(|setting| setting.value_bool)
+    .unwrap_or(false);
+  windows_at_start(is_split(app), last_open_windows(app), is_main_hidden)
+}
+
 /// Opens the windows that were open when PasteBar was closed.
-pub fn spawn_open_at_start(app: &AppHandle, is_main_hidden: bool) {
+pub fn spawn_open_at_start(app: &AppHandle) {
   let app = app.clone();
   tauri::async_runtime::spawn(async move {
     let _change = CHANGE.lock().await;
-    let last_open = last_open_windows(&app);
-    let windows = windows_at_start(is_split(&app), last_open, is_main_hidden);
-    debug_output(|| {
-      println!(
-        "Windows at start: {:?}, open last: {:?}, main hidden: {}",
-        windows, last_open, is_main_hidden
-      )
-    });
+    let windows = get_windows_at_start(&app);
+    debug_output(|| println!("Windows at start: {:?}", windows));
     if let Err(e) = show(&app, windows) {
       eprintln!("Failed to open the windows: {}", e);
     }
@@ -516,6 +517,17 @@ pub fn spawn_open_at_start(app: &AppHandle, is_main_hidden: bool) {
       }
     }
   });
+}
+
+/// Opened before the page has loaded, so that its errors can be seen. Not when the main window
+/// stays closed: on macOS they are docked in it, and opening them would show it.
+#[cfg(debug_assertions)]
+pub fn open_devtools_at_start(app: &AppHandle) {
+  if get_windows_at_start(app).main {
+    if let Some(window) = app.get_window(MAIN) {
+      window.open_devtools();
+    }
+  }
 }
 
 #[cfg(test)]
