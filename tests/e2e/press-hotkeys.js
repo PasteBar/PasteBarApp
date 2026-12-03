@@ -24,7 +24,9 @@ function equal(name, got, want) {
 }
 
 const CTRL = 0xa2, ALT = 0xa4, SHIFT = 0xa0
-const BACKQUOTE = [CTRL, 0xc0]
+// Ctrl+` if no other program on this computer has it. Otherwise PasteBar has to refuse it.
+let BACKQUOTE = [CTRL, 0xc0]
+let backquoteName = 'Ctrl+`'
 const CTRL_ALT_F10 = [CTRL, ALT, 0x79]
 const CTRL_SHIFT_F10 = [CTRL, SHIFT, 0x79]
 const press = (keys, times = 1, pause = 60) =>
@@ -55,16 +57,24 @@ async function main() {
     await app.setting(name, value)
   }
   const keys = (code, modifiers) => ({ code, keyCode: code === 'Backquote' ? 0xc0 : 0x79, ctrl: false, alt: false, shift: false, meta: false, ...modifiers })
-  equal('Ctrl+` is accepted', await app.invoke('set_hotkey', { action: 'toggleWindows', keys: keys('Backquote', { ctrl: true }) }), null)
+  const setBackquote = modifiers => app.invoke('set_hotkey', { action: 'toggleWindows', keys: keys('Backquote', modifiers) })
+  if (await win.call('hotkey_free', { modifiers: 0x2, key: 0xc0 })) {
+    equal('Ctrl+` is accepted', await setBackquote({ ctrl: true }), null)
+  } else {
+    equal('Ctrl+` is used by another program, and refused', await setBackquote({ ctrl: true }), { rejected: 'unavailable' })
+    BACKQUOTE = [CTRL, ALT, 0xc0]
+    backquoteName = 'Ctrl+Alt+`'
+    equal('Ctrl+Alt+` is accepted', await setBackquote({ ctrl: true, alt: true }), null)
+  }
   equal('Ctrl+Alt+F10 is accepted', await app.invoke('set_hotkey', { action: 'quickPaste', keys: keys('F10', { ctrl: true, alt: true }) }), null)
-  equal('their names', (await app.invoke('get_hotkeys')).map(h => h.label), ['Ctrl+`', 'Ctrl+Alt+F10'])
+  equal('their names', (await app.invoke('get_hotkeys')).map(h => h.label), [backquoteName, 'Ctrl+Alt+F10'])
 
-  await many('30 times Ctrl+` (main window)', BACKQUOTE, isMainOpen, 30)
+  await many(`30 times ${backquoteName} (main window)`, BACKQUOTE, isMainOpen, 30)
   await many('30 times Ctrl+Alt+F10 (Quick Paste)', CTRL_ALT_F10, isQuickPasteOpen, 30)
 
   await app.restart()
   await sleep(1500)
-  await many('after a restart: 10 times Ctrl+`', BACKQUOTE, isMainOpen, 10)
+  await many(`after a restart: 10 times ${backquoteName}`, BACKQUOTE, isMainOpen, 10)
   await many('after a restart: 10 times Ctrl+Alt+F10', CTRL_ALT_F10, isQuickPasteOpen, 10)
 
   equal('another hotkey for Quick Paste', await app.invoke('set_hotkey', { action: 'quickPaste', keys: keys('F10', { ctrl: true, shift: true }) }), null)
@@ -83,7 +93,7 @@ async function main() {
   await goTo(page, '/app-settings/preferences')
   await sleep(800)
   const names = await page.evaluate(() => [...document.querySelectorAll('input')].map(i => i.value).filter(v => /Ctrl|undefined/i.test(v)))
-  equal('the settings show the names', names, ['Ctrl+`', 'Ctrl+Shift+F10'])
+  equal('the settings show the names', names, [backquoteName, 'Ctrl+Shift+F10'])
   equal('no errors in the pages', app.errors.filter(e => !/img-srcset|Content-Security/.test(e)), [])
 
   await app.quit()

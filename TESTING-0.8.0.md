@@ -341,6 +341,12 @@ Then try these in this order, and stop at the first one that passes all tests. E
 
 **Report** which of A, B and C worked, with the macOS version, and push the branch. Do not merge it.
 
+**Hotkeys in the portable version for Windows (16).** Tested automatically on Windows 10.
+- [ ] R48. On Windows 11, start the portable version from a folder with a space in its name. Set Ctrl+` for the main window and
+      Ctrl+Alt+V for Quick Paste. If the settings say that another program uses the keys, take others. Press each 20 times, restart
+      PasteBar, and press them again.
+- [ ] R49. With a French or Belgian keyboard: Ctrl+ù has its name in the settings and works.
+
 ## Before the release
 
 These need the real keys, so only the owner can do them:

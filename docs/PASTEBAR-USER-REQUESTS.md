@@ -54,11 +54,11 @@ Priority while you work: **open bugs first, then the agreed features, then optio
 | 13 | | Cursor jumping in the clip name field | Bug | Reporter D | 2026-09-18 | — (most reported bug) | — | **Fixed** in 0.8.0, not released yet |
 | 14 | | Slow drag-and-drop on boards with 40+ clips | Performance | Reporter D | 2026-09-19 to 2026-09-22 | Windows (i5-11400, 32 GB); offered to test | Planned to optimize for the next release | **Fixed** in 0.8.0, not released yet |
 | 15 | | Quick Paste pinned clips: Down arrow closes the pinned section | Bug | Reporter B | 2026-09-24 | Windows 10 (two PCs); mostly fresh installs, faded after a day | Could not reproduce on Mac; would try Windows later | **Fixed** in 0.8.0, not released yet |
-| 16 | | Hotkeys fail in the Windows portable build; Ctrl+~ shown as "CTRL + Undefined" | Bug | Reporter A | 2025-12-08 | Windows 10 portable | Suggested triple combos and trying the full install; hotkeys work on his Win10 | **Partly addressed** |
+| 16 | | Hotkeys fail in the Windows portable build; Ctrl+~ shown as "CTRL + Undefined" | Bug | Reporter A | 2025-12-08 | Windows 10 portable | Suggested triple combos and trying the full install; hotkeys work on his Win10 | **Fixed** in 0.8.0, not released yet. Tested with a portable copy on Windows 10 |
 | 17 | | Mac hotkey stops after a few uses; some 3-key combos never work | Bug | Reporter C | 2025-12-08 | Mac | Some combos (e.g. Command+/) are already taken; suggested Command+Control+V / P | **Rewritten** in 0.8.0, needs the test on a Mac |
 | 18 | | Quick Paste not shown over a full-screen app on Mac | Bug (behavior dispute) | Reporter C | 2025-12-08 | Mac | Said it opens in another space and that is expected | An experiment for the Mac agent, does not hold up 0.8.0 |
 
-**On 3 December 2026:** 16 are done or fixed on `feat/tauri-v2` (1 to 15, and 17 as far as it can be tested without a Mac), 16 has a last test on Windows, and 18 is an experiment on a Mac. Nothing is released yet. All new features are settings that are off by default. The issue numbers are filled in when the owner has approved the texts.
+**On 3 December 2026:** 17 are done or fixed on `feat/tauri-v2` (1 to 17, where 17 still has to be tested on a Mac), and 18 is an experiment on a Mac. Nothing is released yet. All new features are settings that are off by default. The issue numbers are filled in when the owner has approved the texts.
 
 ---
 
@@ -396,7 +396,7 @@ Priority while you work: **open bugs first, then the agreed features, then optio
 - **Category:** Bug
 - **Reporter / date:** Reporter A, 8 December 2025
 - **Platform:** Windows 10, **portable** build
-- **Status:** **Partly addressed**
+- **Status:** **Fixed** on `feat/tauri-v2`. Not released yet. Ask Reporter A to test it.
 
 **What the user asked:** In the portable Win10 build, hotkeys for the main window and Quick Paste do not work. He tried Ctrl+~ (the installer showed it as **“CTRL + Undefined”**) and Ctrl+|. No other clipboard manager was running. Triple combos (Ctrl+Alt+P, Ctrl+Alt+V) also did not invoke the window, even though they appeared to be set.
 
@@ -412,6 +412,8 @@ Priority while you work: **open bugs first, then the agreed features, then optio
 - Ctrl+~ / Ctrl+` (and similar OEM keys) are shown with a real key name, never “Undefined.”
 - If another app already owns the combination, the settings UI says so (as the new editor already aims to do).
 - The installed (non-portable) build keeps working. Test `Ctrl+ù` as noted in the backlog if a French/Belgian layout is available.
+
+**Done in 0.8.0:** The hotkeys were rewritten in Rust. Tested on Windows 10 with real key presses in a copy of the program in a folder with a space and Cyrillic letters, like the portable version: 30 uses each for the main window and Quick Paste, 10 each after a restart, a changed hotkey, and 15 quick presses. Every press worked. Another program on the test computer already had Ctrl+`, and PasteBar refused it, as it should, so that key was tested as Ctrl+Alt+`. The settings show its name. The check is `tests/e2e/press-hotkeys.js`.
 
 ---
 

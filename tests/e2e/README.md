@@ -27,6 +27,9 @@ node compare.js results-v1.json results-v2.json
 Expected differences are in `accepted.json`: a pattern for the place, optionally one for the new value (`to`), and the
 reason.
 
+Where the mouse is can change two things: the side on which the tray menu opens (`tray/popup/position`), and a button more
+on `/menu` when the mouse is on an item. Put it at the same place for both runs, next to the window.
+
 ## What it does not do
 
 - It never copies, pastes or sends keys, except for `press-hotkeys.js`, which presses hotkeys. `lib/app.js` refuses the commands that would. The history capture is off.
