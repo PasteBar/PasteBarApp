@@ -724,7 +724,9 @@ export default function BackupRestoreSettings() {
                     </CardContent>
                   </Card>
 
-                  <SettingsFileCard />
+                  <SettingsFileCard
+                    isDisabled={isCreatingBackup || isRestoring || restoringFromFile}
+                  />
 
                   <Spacer h={6} />
                   <Link to={returnRoute} replace>

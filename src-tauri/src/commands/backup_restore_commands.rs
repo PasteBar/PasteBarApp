@@ -385,8 +385,8 @@ pub fn export_settings(
 }
 
 fn read_settings_file(path: &str, app_settings: &AppSettings) -> Result<ReadSettings, String> {
-  // Much more than it can have
-  if fs::metadata(path).map_err(|e| e.to_string())?.len() > 20_000_000 {
+  let size = fs::metadata(path).map_err(|e| e.to_string())?.len();
+  if size > settings_file_service::MAX_SIZE as u64 {
     return Err("Not a settings file".to_string());
   }
   let text = fs::read(path).map_err(|e| e.to_string())?;

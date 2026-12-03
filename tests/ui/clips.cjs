@@ -2,7 +2,7 @@
 const { chromium, fakeTauri } = require('./harness.cjs')
 const tauri2 = require('./tauri2.cjs')
 const URL = process.env.QP_URL
-function extra({ multiple, settings, items }) {
+function extra({ multiple, settings = {}, items = [] }) {
   const now = Date.now() - 1e9
   const item = (id, o) => ({ itemId: id, name: id, value: null, color: 'slate', isActive: true, isMenu: false, isBoard: false, isClip: false, isFolder: false, isSeparator: false, isDisabled: false, isPinned: false, isFavorite: false, isLink: false, isImage: false, isCode: false, isText: true, isDeleted: false, layout: 'auto', layoutSplit: 1, layoutItemsMaxWidth: 'auto', showDescription: false, tabId: 't1', parentId: null, orderNumber: 1, pinnedOrderNumber: 0, links: null, createdAt: now, updatedAt: now, ...o })
   const clips = []

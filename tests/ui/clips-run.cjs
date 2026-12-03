@@ -69,5 +69,5 @@ const menu = async (page, name, action) => { const p = await at(page, name); awa
   await page.mouse.move(700, 880); await page.waitForTimeout(100); await page.keyboard.press('Control+f'); await page.waitForTimeout(400)
   check('clip without text opened last: Ctrl+F searches in the text clip', String(await page.evaluate(() => [...document.querySelectorAll('input')].filter(i => /find in clip/i.test(i.placeholder)).length)), '1')
   await browser.close()
-  console.log(`${pass} of ${all} passed`); process.exit(0)
+  console.log(`${pass} of ${all} passed`); process.exit(pass === all ? 0 : 1)
 })().catch(e => { console.log('ERROR', String(e).slice(0, 700)); process.exit(1) })

@@ -32,7 +32,7 @@ type PageSettings = {
   isShowHistoryPinned?: unknown
 }
 
-export function SettingsFileCard() {
+export function SettingsFileCard({ isDisabled }: { isDisabled: boolean }) {
   const { t } = useTranslation()
   const { toast } = useToast()
   const { theme, setTheme } = useTheme()
@@ -164,7 +164,7 @@ export function SettingsFileCard() {
             <Button
               variant="outline"
               className="flex-1"
-              disabled={isBusy}
+              disabled={isBusy || isDisabled}
               onClick={exportSettings}
             >
               <Upload className="w-4 h-4 mr-2" />
@@ -173,7 +173,7 @@ export function SettingsFileCard() {
             <Button
               variant="outline"
               className="flex-1"
-              disabled={isBusy}
+              disabled={isBusy || isDisabled}
               onClick={importSettings}
             >
               <Download className="w-4 h-4 mr-2" />

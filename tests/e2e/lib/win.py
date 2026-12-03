@@ -151,6 +151,14 @@ def set_bounds(hwnd, x=None, y=None, width=None, height=None):
     return bool(user32.SetWindowPos(hwnd, None, x or 0, y or 0, width or 0, height or 0, flags))
 
 
+def min_size(hwnd):
+    """The smallest size that the user can give a window"""
+    points = (ctypes.wintypes.POINT * 5)()
+    ctypes.windll.user32.SendMessageW.argtypes = [ctypes.c_void_p, ctypes.c_uint, ctypes.c_size_t, ctypes.c_void_p]
+    ctypes.windll.user32.SendMessageW(hwnd, 0x0024, 0, ctypes.addressof(points))  # WM_GETMINMAXINFO
+    return [points[3].x, points[3].y]
+
+
 def post_close(hwnd):
     """What Alt+F4 does"""
     return bool(user32.PostMessageW(w.HWND(hwnd), 0x10, 0, 0))
@@ -267,7 +275,7 @@ def hotkey_free(modifiers, key):
 
 
 COMMANDS = {f.__name__: f for f in
-            (windows, details, cursor, set_bounds, post_close, tray_rect, tray_click, hotkey_free)}
+            (windows, details, cursor, set_bounds, min_size, post_close, tray_rect, tray_click, hotkey_free)}
 
 if __name__ == "__main__":
     sys.stdin.reconfigure(encoding="utf-8")

@@ -279,6 +279,7 @@ is different.
 - [ ] R31. (9) "Hide the title bar": the bar is gone at once. Move the mouse to the top edge and wait a moment: it is there.
       Open View, and move down into the menu: both stay. Drag the window by the bar, minimize, maximize and close it. Resize
       the window at its top edge. The same in the separate history window, and with a maximized window.
+      In a narrow window, the place to drag it by is the PasteBar logo on the left, as before.
       *On a Mac, all of this is new code. Also check that the three window buttons do not appear.*
 - [ ] R32. (10) "Hide the window with Escape": Escape hides the window, and the hotkey or the tray icon opens it again. With a
       text in the search, an open menu, a large view or a clip that is being edited, Escape does not hide the window.

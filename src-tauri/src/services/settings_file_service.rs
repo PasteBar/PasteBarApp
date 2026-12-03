@@ -6,47 +6,63 @@
 use serde::{Deserialize, Serialize};
 use serde_json::{Map, Value};
 
+use crate::app_windows::{ONE_PANEL, SPLIT_SETTING};
 use crate::models::Setting;
 use crate::services::settings_service::SettingsMap;
 
 const FORMAT: &str = "pastebar-settings";
 const FORMAT_VERSION: u32 = 1;
+pub const MAX_SIZE: usize = 20_000_000;
 
 enum Kind {
   Bool,
   Text,
+  OneOf(&'static [&'static str]),
   /// A JSON list, saved as text
-  List,
-  /// The smallest and the largest number
-  Int(i32, i32),
+  Templates,
+  Int,
+  /// With a smaller number, history would be deleted at once
+  IntFrom(i32),
 }
 use Kind::*;
 
+/// The settings page cannot show a list with anything else
+#[derive(Deserialize)]
+#[allow(dead_code)]
+struct Template {
+  id: String,
+  name: String,
+  value: String,
+}
+
 const SETTINGS: &[(&str, Kind)] = &[
-  ("autoClearSettingsDuration", Int(1, 10_000)),
-  ("autoClearSettingsDurationType", Text),
+  ("autoClearSettingsDuration", IntFrom(1)),
+  (
+    "autoClearSettingsDurationType",
+    OneOf(&["days", "weeks", "months", "year"]),
+  ),
   ("autoMaskWordsList", Text),
-  ("clipNotesHoverCardsDelayMS", Int(0, 60_000)),
-  ("clipNotesMaxHeight", Int(0, 10_000)),
-  ("clipNotesMaxWidth", Int(0, 10_000)),
-  ("clipTextMaxLength", Int(0, i32::MAX)),
-  ("clipTextMinLength", Int(0, i32::MAX)),
-  ("copyPasteDelay", Int(0, 60)),
+  ("clipNotesHoverCardsDelayMS", Int),
+  ("clipNotesMaxHeight", Int),
+  ("clipNotesMaxWidth", Int),
+  ("clipTextMaxLength", Int),
+  ("clipTextMinLength", Int),
+  ("copyPasteDelay", Int),
   ("copyPasteSequenceIsReversOrder", Bool),
-  ("copyPasteSequencePinnedDelay", Int(0, 60)),
+  ("copyPasteSequencePinnedDelay", Int),
   ("datePlaceholderFormat", Text),
   ("defaultNoteIconType", Text),
-  ("deleteConfirmation", Text),
+  ("deleteConfirmation", OneOf(&["ask", "askSafely", "doNotAsk"])),
   ("enabledSpecialPasteOperations", Text),
-  ("globalTemplates", List),
+  ("globalTemplates", Templates),
   ("globalTemplatesEnabled", Bool),
-  ("historyDetectLanguageMinLines", Int(0, 10_000)),
+  ("historyDetectLanguageMinLines", Int),
   ("historyDetectLanguagesEnabledList", Text),
   ("historyDetectLanguagesPrioritizedList", Text),
   ("historyExclusionAppList", Text),
   ("historyExclusionList", Text),
-  ("historyLimit", Int(100, 1_000_000)),
-  ("historyPreviewLineLimit", Int(0, 10_000)),
+  ("historyLimit", IntFrom(100)),
+  ("historyPreviewLineLimit", Int),
   ("hotKeysShowHideMainAppWindow", Text),
   ("hotKeysShowHideQuickPasteWindow", Text),
   ("isAutoClearSettingsEnabled", Bool),
@@ -125,28 +141,30 @@ pub struct ReadSettings {
 
 /// The text of the file
 pub fn write(current: &SettingsMap, page: Value, app_version: String) -> Result<String, String> {
-  let settings = SETTINGS
-    .iter()
-    .map(|(name, kind)| {
-      let value = current.get(*name).map_or(Value::Null, |setting| match kind {
-        Bool => setting.value_bool.into(),
-        Text | List => setting.value_text.clone().into(),
-        Int(..) => setting.value_int.into(),
-      });
-      // So that the file can always be read again
-      let is_good = to_setting(name, kind, &value).is_some();
-      (name.to_string(), if is_good { value } else { Value::Null })
-    })
-    .collect();
+  let mut settings = Map::new();
+  for (name, kind) in SETTINGS {
+    let value = current.get(*name).map_or(Value::Null, |setting| match kind {
+      Bool => setting.value_bool.into(),
+      Text | OneOf(_) | Templates => setting.value_text.clone().into(),
+      Int | IntFrom(_) => setting.value_int.into(),
+    });
+    // A file that cannot be read again is of no use
+    to_setting(name, kind, &value).ok_or_else(|| format!("{}: {}", name, value))?;
+    settings.insert(name.to_string(), value);
+  }
 
-  serde_json::to_string_pretty(&SettingsFile {
+  let text = serde_json::to_string_pretty(&SettingsFile {
     format: FORMAT.to_string(),
     version: FORMAT_VERSION,
     app_version,
     settings,
     page,
   })
-  .map_err(|e| e.to_string())
+  .map_err(|e| e.to_string())?;
+  if text.len() > MAX_SIZE {
+    return Err("The settings are too large".to_string());
+  }
+  Ok(text)
 }
 
 /// What has to be saved. Settings that are not known are left out, and one wrong value is an
@@ -173,6 +191,19 @@ pub fn read(text: &str, current: &SettingsMap) -> Result<ReadSettings, String> {
     }
     settings.push(to_setting(name, kind, value).ok_or_else(|| format!("{}: {}", name, value))?);
   }
+
+  // With only one panel there is nothing to split
+  let is_one_panel = settings.iter().any(|setting| {
+    ONE_PANEL.contains(&setting.name.as_str()) && setting.value_bool == Some(true)
+  });
+  if is_one_panel {
+    settings.push(Setting {
+      name: SPLIT_SETTING.to_string(),
+      value_text: None,
+      value_bool: Some(false),
+      value_int: None,
+    });
+  }
   Ok(ReadSettings {
     settings,
     page: file.page,
@@ -190,17 +221,24 @@ fn to_setting(name: &str, kind: &Kind, value: &Value) -> Option<Setting> {
     _ if value.is_null() => {}
     Bool => setting.value_bool = Some(value.as_bool()?),
     Text => setting.value_text = Some(value.as_str()?.to_string()),
-    List => {
+    OneOf(texts) => {
+      let text = texts.iter().find(|text| value.as_str() == Some(**text))?;
+      setting.value_text = Some(text.to_string());
+    }
+    Templates => {
       let text = value.as_str()?;
       if !text.is_empty() {
-        serde_json::from_str::<Vec<Map<String, Value>>>(text).ok()?;
+        serde_json::from_str::<Vec<Template>>(text).ok()?;
       }
       setting.value_text = Some(text.to_string());
     }
-    Int(min, max) => {
+    Int => setting.value_int = Some(i32::try_from(value.as_i64()?).ok()?),
+    IntFrom(min) => {
       let number = i32::try_from(value.as_i64()?).ok()?;
-      setting.value_int = Some(number).filter(|n| (*min..=*max).contains(n));
-      setting.value_int?;
+      if number < *min {
+        return None;
+      }
+      setting.value_int = Some(number);
     }
   }
   Some(setting)
@@ -351,7 +389,7 @@ mod tests {
       ("isHistoryEnabled", false.into()),
       ("autoMaskWordsList", "one\ntwo".into()),
       ("copyPasteDelay", 3.into()),
-      ("globalTemplates", r#"[{"name":"a","value":"b"}]"#.into()),
+      ("globalTemplates", r#"[{"id":"1","name":"a","value":"b","isEnabled":true}]"#.into()),
       ("screenLockPassCode", "secret".into()),
       ("protectedCollections", "secret".into()),
     ]);
@@ -396,10 +434,16 @@ mod tests {
       serde_json::json!({ "copyPasteDelay": 99_999_999_999_i64 }),
       serde_json::json!({ "isHistoryEnabled": "yes" }),
       serde_json::json!({ "globalTemplates": "[1]" }),
+      serde_json::json!({ "globalTemplates": r#"[{"id":"1","name":{},"value":"b"}]"# }),
+      serde_json::json!({ "autoClearSettingsDurationType": "years" }),
       serde_json::json!({ "isHistoryEnabled": true, "userSelectedLanguage": 5 }),
     ] {
       assert!(read_settings(wrong.clone()).is_err(), "{}", wrong);
     }
+
+    let one_panel = read_settings(serde_json::json!({ "isHistoryPanelVisibleOnly": true }));
+    let names: Vec<_> = one_panel.unwrap().settings.into_iter().map(|s| s.name).collect();
+    assert_eq!(names, ["isHistoryPanelVisibleOnly", "isSplitView"]);
 
     for text in ["", "{}", "[]", "text", r#"{"format":"other"}"#] {
       assert!(read(text, &SettingsMap::new()).is_err(), "{}", text);

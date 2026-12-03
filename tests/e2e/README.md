@@ -29,7 +29,7 @@ reason.
 
 ## What it does not do
 
-- It never copies, pastes or sends keys. `lib/app.js` refuses the commands that would. The history capture is off.
+- It never copies, pastes or sends keys, except for `press-hotkeys.js`, which presses hotkeys. `lib/app.js` refuses the commands that would. The history capture is off.
 - It sets no passcode, because that is saved for all builds together. Locking is tested without one.
 - It uses no network. The program cannot reach any other computer.
 - It does not open file dialogs, and drops no files.
@@ -49,4 +49,22 @@ reason.
 
 ```bash
 node prepared.js <debug program> <its identifier>
+```
+
+## The options of 0.8.0
+
+`options.js` checks the small window, the hidden title bar, Escape, the maximum number of history items and the settings
+file in the real program. It takes about a minute:
+
+```bash
+node options.js <debug program> <its identifier>
+```
+
+## Real hotkeys
+
+`press-hotkeys.js` presses `` Ctrl+` `` and Ctrl+Alt+F10 many times, also after a restart, in a folder with a space and
+Cyrillic letters. **It sends keys to Windows, so do not use the computer while it runs.** It takes about two minutes:
+
+```bash
+node press-hotkeys.js <debug program> <its identifier>
 ```
