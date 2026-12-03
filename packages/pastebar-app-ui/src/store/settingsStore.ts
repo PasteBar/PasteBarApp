@@ -897,11 +897,14 @@ export const settingsStore = createStore<SettingsStoreState & Settings>()((set, 
     return get().updateSetting('isSingleClickToCopyPaste', isEnabled)
   },
   setIsMultipleClipsOpenEnabled: async (isEnabled: boolean) => {
+    await get().updateSetting('isMultipleClipsOpenEnabled', isEnabled)
+    // It could not be saved
+    if (get().isMultipleClipsOpenEnabled !== isEnabled) return
+
     if (!isEnabled) {
       closeAllButLastClip()
     }
     get().syncStateUpdate('isMultipleClipsOpenEnabled', isEnabled)
-    return get().updateSetting('isMultipleClipsOpenEnabled', isEnabled)
   },
   setIsSingleClickKeyboardFocus: async (isEnabled: boolean) => {
     // New setter implementation
