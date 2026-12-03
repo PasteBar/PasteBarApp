@@ -23,7 +23,11 @@ changes are merged to `main` through their own pull requests.
 | 14 | History loads older items when auto-update on capture is off | Only the first 50 were shown | | #346 |
 | 15 | Traditional Chinese is complete | The tray menu was English, times were in Simplified Chinese, and 77 texts were missing | | #344 (merged) |
 | 16 | Simplified Chinese comes before Russian in the language lists | It came after Ukrainian | | #344 (merged) |
-| 17 | Pull requests are built on Windows and macOS | No automatic build | | #340 (merged) |
+| 17 | The main window opens with its last size and position | After it was minimized, it could open very small and in another place | | #347 |
+| 18 | The main window opens maximized if it was | Only if PasteBar was quit from its menu, not after a Windows restart | | #347 |
+| 19 | Quick Paste remembers its size however it is closed | Only when closed with its close button | | #347 |
+| 20 | New option: keep multiple clips open | Opening a clip always closed the other one | | #348 |
+| 21 | Pull requests are built on Windows and macOS | No automatic build | | #340 (merged) |
 
 Already on `main` since 0.7.0: the first version of Traditional Chinese and a global
 hotkey fix (#333), and missing list keys in Quick Paste (#339).
@@ -124,6 +128,17 @@ Mark each step `[x]` if it works. If not, write down what happened.
       `5 分鐘前`, not `5分钟前`.
 - [ ] A28. Switch back to your language. The tray menu follows.
 
+**Several open clips (20)**
+- [ ] A35. Open a clip with Shift+click, then another one. The first one closes, as before.
+- [ ] A36. Turn on "Keep multiple clips open" in User Preferences. Open clips on two boards and
+      on another tab. All stay open, and Shift+click closes only the one you click.
+- [ ] A37. Do the same with Open and Close in the clip menu, with the arrow keys, and with
+      pinned clips.
+- [ ] A38. With two clips open, put the mouse on one of them and press Ctrl+F, or Cmd+F on a
+      Mac. The search field opens in that clip only.
+- [ ] A39. Quit and start again. The option is still on. Turn it off: only the clip you opened
+      last stays open.
+
 **Everything else still works (2)**
 - [ ] A29. Show and hide the main window and Quick Paste with global hotkeys.
 - [ ] A30. Copy and paste from the tray menu.
@@ -132,7 +147,7 @@ Mark each step `[x]` if it works. If not, write down what happened.
 - [ ] A33. Add an image to a clip with the file picker, and with the drop window.
 - [ ] A34. Open a link from a clip in the browser.
 
-## Part Q: Quick Paste, Windows and Mac
+## Part Q: Quick Paste (12, 13, 19), Windows and Mac
 
 **Keyboard (12)**. Have at least 100 items in history.
 - [ ] Q1. Hold Down until you are far down the list, then press Up a few times. The
@@ -164,11 +179,31 @@ With two or more monitors:
       the normal size on both.
 - [ ] Q14. Place one monitor to the left of the main one, or above it, in the display
       settings, and repeat Q10.
-- [ ] Q15. Make the window larger, close it with its close button and open it again. It has
-      the same size. With Escape or the hotkey the size is not saved, as before.
-- [ ] Q16. Make it as high as possible on a large monitor, close it with its close button, and
-      open it on a smaller one. It fits on the screen.
+- [ ] Q15. Make the window larger, close it with Escape and open it again. It has the same
+      size. Repeat with the hotkey and with the close button.
+- [ ] Q16. Make it as high as possible on a large monitor, close it, and open it on a smaller
+      one. It fits on the screen. Back on the large one, it is high again.
 - [ ] Q17. On a Mac, open it with the cursor near the Dock. It does not go behind the Dock.
+
+## Part S: size and position of the main window (17, 18), Windows and Mac
+
+After each step, wait two seconds before you quit. Then quit from the tray menu and run
+`npm start` again.
+
+- [ ] S1. Resize and move the main window, then restart. It has the same size and position.
+- [ ] S2. Minimize it, then restart. It opens with the size and position from before.
+- [ ] S3. Minimize it, then end PasteBar in Task Manager (Mac: Force Quit) and start it again.
+      The result is the same as in S2.
+- [ ] S4. Maximize it, then end PasteBar as in S3. It opens maximized. Unmaximize it: it has
+      the size from before.
+- [ ] S5. Show only the history panel (Panel Visibility in User Preferences), restart, make the
+      window narrow, and restart again. It is still narrow. Show both panels and restart: the
+      window is wide enough.
+- [ ] S6. With two monitors: move the window to the second one, maximize it there and restart.
+      It opens maximized on the second one.
+- [ ] S7. With two monitors: leave the window on the second one, quit, disconnect that monitor
+      and start. The window is in the center of the other one.
+- [ ] S8. Close the main window to the tray, wait, and open it again. Nothing has moved.
 
 ## Part W: Windows only (11)
 
