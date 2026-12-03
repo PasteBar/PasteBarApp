@@ -147,12 +147,18 @@ export const clipboardHistoryStore = createStore<ClipboardHistoryStoreState>()(
 
       // While paused, new captures are held back, but older items are still added when
       // the user scrolls down to them
-      const lastShownId = shownHistory[shownHistory.length - 1]?.historyId
-      const lastShownIndex = isPaused
-        ? clipboardHistory.findIndex(({ historyId }) => historyId === lastShownId)
-        : -1
-      const olderHistory =
-        lastShownIndex >= 0 ? clipboardHistory.slice(lastShownIndex + 1) : []
+      const lastShown = shownHistory[shownHistory.length - 1]
+      const shownIds = isPaused
+        ? new Set(shownHistory.map(({ historyId }) => historyId))
+        : null
+      // By time and not by position, because the last shown item can be copied again, which
+      // moves it to the top, or deleted
+      const olderHistory = shownIds
+        ? clipboardHistory.filter(
+            ({ historyId, updatedAt }) =>
+              !shownIds.has(historyId) && updatedAt <= lastShown.updatedAt
+          )
+        : []
 
       const _clipboardHistory = !isPaused
         ? clipboardHistory

@@ -184,6 +184,8 @@ function QuickPasteApp() {
           // already moving through the list
           if (!isQuickPasteSelectionMoved.value) {
             setTimeout(() => {
+              if (isQuickPasteSelectionMoved.value) return
+
               clipboardHistoryStore.scrollToTopHistoryList()
             }, 100)
 
