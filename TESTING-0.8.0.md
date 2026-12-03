@@ -58,6 +58,7 @@ These are on purpose:
 | 8 | If copying failed, the old clipboard was pasted | Nothing is pasted |
 | 9 | The main window became 20 points higher each time its size was restored (Windows) | It keeps its size |
 | 10 | If PasteBar could not start, nothing was shown | A message, and a log |
+| 11 | Moving the data to another folder failed when there were images, and could leave the history behind | It works, and nothing is lost if it fails |
 
 The log is `%LOCALAPPDATA%\app.anothervision.pasteBar\logs\pastebar.log` on Windows and
 `~/Library/Logs/app.anothervision.pasteBar/pastebar.log` on a Mac. The test installer uses
@@ -126,7 +127,8 @@ The log is `%LOCALAPPDATA%\app.anothervision.pasteBar\logs\pastebar.log` on Wind
 - [ ] E2. Dialogs: add an image and a file to a clip, save a clip to a file, choose a folder.
 - [ ] E3. Drop an image and a file into a clip (the drop window).
 - [ ] E4. Links in a clip and in the help open in the browser.
-- [ ] E5. Backup and restore with real data, then look at some images.
+- [ ] E5. Backup and restore with real data, then look at some images. Then move the data to another folder,
+      with images in it. Make a backup first.
 - [ ] E6. Lock with your passcode, if you have one. Open Quick Paste by hotkey: the lock screen opens.
       Lock while the tray menu is open: it closes.
 - [ ] E7. Split view and tray menu: V1 to V17.

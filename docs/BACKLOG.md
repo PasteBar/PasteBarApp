@@ -1,6 +1,7 @@
 # Backlog: after 0.8.0
 
-Written on 2026-12-03, from the code of 0.7.x, so that the research does not have to be repeated. File names are from before the move to Tauri 2. Check them first.
+Written on 2026-12-03, so that the research does not have to be repeated. The structure of the code is in
+[plans/2026-12-03-tauri-2-migration.md](plans/2026-12-03-tauri-2-migration.md).
 
 | | Topic | Size | Why not in 0.8.0 |
 |---|---|---|---|
@@ -19,8 +20,8 @@ Written on 2026-12-03, from the code of 0.7.x, so that the research does not hav
   - **Windows** (`src/windows/mod.rs`, `send_paste_input`): four separate `SendInput` calls: Ctrl down, V down, V up, Ctrl up, with the key codes `0xA2` and `0x56`.
   - **macOS** (`src/mac/mod.rs`): key code of V with the Command flag, 50 ms, release, 100 ms.
 - `paste_clipboard`, `copy_paste*`, `run_form_fill` and `simulate_key_press` in `src/commands/clipboard_commands.rs` call it. All of them answer "ok", also when nothing was pasted.
-- **Quick Paste** (`quickpaste_hide_paste_close` in `main.rs`): hide the window, give the focus back (macOS hides the whole app), wait a fixed 200 ms, copy, paste, close.
-- **Tray menu:** for a history item, a fixed wait of **3 seconds on Windows**, inside the event handler, so the windows of PasteBar do not react during that time. Saved clips wait in their own thread.
+- **Quick Paste** (`quickpaste_hide_paste_close` in `quick_paste.rs`): hide the window, give the focus back (macOS hides the whole app), wait a fixed 200 ms, copy, paste, close.
+- **Tray menu** (`paste` in `tray.rs`): a fixed wait of **3 seconds on Windows**, so that the user can click into the target. Since 0.8.0 on its own thread, so the windows keep working. If something else is copied in these 3 seconds, that is pasted.
 - **Main window:** the interface counts down `copyPasteDelay` seconds (2 by default on Windows), and the user clicks into the target in the meantime.
 
 ### Problems
@@ -107,8 +108,8 @@ Branch `v2/sync-client-data-db-level-encryption` (also the tag `archive/*`), las
 | #308, #305 | Bar or overlay for Quick Paste | See topic 2 |
 | #327 | Newest history item at the bottom | Open question of how it should scroll |
 | #215 | ArcGIS cannot paste while PasteBar runs | Probably the same cause as #323, which is fixed in 0.8.0. Ask for a new test first |
-| #307 | Tray menu sometimes does not open (Windows 10) | 0.8.0 has a new tray library and does not rebuild an open menu. Ask for a new test |
-| #301 | PasteBar does not start, without a message | 0.8.0 has a start log and an error message. Ask for the log |
+| #307 | Tray menu sometimes does not open (Windows 10) | In an automatic test, the menu of the old version opened only 5 of 9 times on repeated clicks, and the one of 0.8.0 every time. Ask for a new test |
+| #301 | PasteBar does not start, without a message | Possibly it was running, and starting it again did nothing. In 0.8.0 that opens the window. If it really cannot start, there is a message and a log. Ask for a new test |
 | #317, #295 | Hotkeys | Fixed with the new hotkeys in 0.8.0. Ask for a test with `Ctrl+ù` |
 | #319 | "System" theme is always dark on Windows 11 | Worked in all four combinations on Windows 11 26H1 ARM64. Tauri 2 reads the setting in another way. Ask the reporter (IoT Enterprise LTSC 24H2, build 26100) |
 | #300 | Update winget | With every release |
@@ -147,6 +148,27 @@ Branch `v2/sync-client-data-db-level-encryption` (also the tag `archive/*`), las
 - To ask a native speaker: Traditional Chinese for New (新建立 or 新), Found (已找到 or 結果) and Usage statistics (使用統計資料 or 使用狀況統計). Turkish "Pano Penceresi" for the boards window, because "pano" also means clipboard.
 - `ClipEditWebScraping.tsx` has an untranslated `placeholder="Replace Value"`.
 
+**Hotkeys**
+- Windows: if another app already has a combination, it gets the keys, and the recording sees nothing. A message "Nothing arrived, another app may use these keys" after a few seconds would help.
+- macOS: two apps can have the same hotkey, and the system does not say so.
+- An input method that hides the key, together with a keyboard that is not QWERTY, can register the wrong key.
+
+**Tray menu**
+- `&` in a name is shown as an underlined letter (Windows) or not at all (macOS): "Tom & Jerry". Write `&&` in `build_items` of `tray.rs`. The old version had the same problem.
+
+**macOS**
+- The app menu has no Cut, so Cmd+X may not work in text fields. Add `.cut()` in `main_window.rs`.
+- A click on the Dock icon while all windows are closed does nothing. Tauri 2 has `RunEvent::Reopen` for it.
+
+**Backup**
+- `create_backup` copies the database file while it is in use. A copy during a write could be damaged. Use `VACUUM INTO` or the backup function of SQLite.
+- Clearing the history deletes all its image files first, and then the items. An image copied in that moment can lose its file.
+
+**Update from 0.7.0**
+- 0.7.0 starts one installation for each time it looked for updates. Normally the first one ends PasteBar, and the others with it. On a very fast connection, a second installer can show "Error opening file for writing". Abort is right, because the first one worked.
+
 **Code**
+- Commands return errors as text, and some return "ok" or an error in the same text. One error type would be cleaner, but the pages compare these texts.
 - 408 TypeScript errors are known and hidden, because `npx tsc --noEmit` stops earlier with TS6305. Fix the project references, then lower the number step by step, and check it in pull requests.
-- The local copies `inputbot`, `auto-launch` and `mid-hardware-id` could be replaced. `inputbot` goes away with topic 1.
+- The local copies `inputbot`, `auto-launch` and `mid-hardware-id` could be replaced. `inputbot` goes away with topic 1. `tray-icon` has one changed line (see `get_tray_rect`). It could be offered to its project.
+- Tauri 2.13 needs Rust 1.94.

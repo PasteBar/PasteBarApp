@@ -21,9 +21,10 @@ plugin must have the same minor version.
 
 | Copy in `src-tauri/libs` | Now |
 |---|---|
-| `tao` 0.16.7, changed for tray clicks and macOS crashes | Not needed. The tray is the crate `tray-icon`, and left-click menus can be switched off with `set_show_menu_on_left_click`. The crash fixes are in the new `tao` |
+| `tao` 0.16.7, changed for tray clicks and macOS crashes | Not needed. The crash fixes are in the new `tao`, and left-click menus can be switched off with `set_show_menu_on_left_click` |
+| (new) `tray-icon` 0.25.1 | **One changed line**, in `get_tray_rect`. Without it, all clicks are ignored while the icon is behind the arrow of the taskbar. When Tauri needs a newer version, copy that one and change the line again, or the patch silently has no effect. Check with `cargo tree -i tray-icon` |
 | `deep-link`, `single-instance` | The official plugins |
-| `window-state` | Still our own. It has two layouts for the main window, centers a window whose monitor is gone, and never asks a window for anything while its list is locked. The official plugin does none of that. The file `.windows-state` has the same format |
+| `window-state` | Still our own. It has two layouts for the main window, centers a window whose monitor is gone, and never asks a window for anything while its list is locked. It also makes Windows remember where a maximized window was. The official plugin does none of that. The file `.windows-state` has the same format |
 
 ## What is easy to break
 
