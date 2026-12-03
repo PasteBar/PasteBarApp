@@ -4,7 +4,7 @@ import { listen } from '@tauri-apps/api/event'
 import { register, unregisterAll } from '@tauri-apps/api/globalShortcut'
 import { type } from '@tauri-apps/api/os'
 import { invoke } from '@tauri-apps/api/tauri'
-import { appWindow, LogicalSize, WebviewWindow } from '@tauri-apps/api/window'
+import { appWindow, LogicalSize } from '@tauri-apps/api/window'
 import { NavBar } from '~/layout/NavBar'
 import { useAtomValue } from 'jotai'
 import { useTranslation } from 'react-i18next'
@@ -28,7 +28,7 @@ import { useToast } from './components/ui/use-toast'
 import { keepFirstClipboardHistoryPage } from './hooks/queries/use-history-items'
 import { copiedItem, pastedItem } from './hooks/use-copypaste-history-item'
 import { NavBarHistoryWindow } from './layout/NavBarHistoryWindow'
-import { appReady, showWindow } from './lib/commands'
+import { appReady, splitWindows, toggleWindows } from './lib/commands'
 import {
   APP_TOURS,
   clipboardHistoryStoreAtom,
@@ -62,7 +62,6 @@ function App() {
   const idleTimerRef = useRef<ReturnType<typeof setTimeout>>()
   const { i18n, t } = useTranslation()
   const { toast } = useToast()
-  const historyWindowOpening = useSignal(false)
   const showLanguageSelectionModal = useSignal(false)
   const permissionsTrustedSignal = useSignal<boolean | null>(null)
 
@@ -266,6 +265,20 @@ function App() {
             : [...DEFAULT_SPECIAL_PASTE_CATEGORIES],
           isAppReady: true,
         })
+        const isSplitView = settings.isSplitView?.valueBool
+        if (typeof isSplitView === 'boolean') {
+          uiStore.setIsSplitPanelView(isSplitView)
+        } else if (window.isMainWindow && uiStore.isSplitPanelView) {
+          // Versions before 0.7.1 only saved it in this window
+          if (
+            settings.isHistoryPanelVisibleOnly?.valueBool ||
+            settings.isSavedClipsPanelVisibleOnly?.valueBool
+          ) {
+            uiStore.setIsSplitPanelView(false)
+          } else {
+            splitWindows()
+          }
+        }
         settingsStore.initConstants({
           APP_DETECT_LANGUAGES_SUPPORTED: appDetectLanguageSupport,
         })
@@ -307,11 +320,7 @@ function App() {
         if (settings.hotKeysShowHideMainAppWindow?.valueText) {
           try {
             register(settings.hotKeysShowHideMainAppWindow?.valueText, async () => {
-              if (document.hasFocus()) {
-                await appWindow.hide()
-              } else {
-                await showWindow()
-              }
+              await toggleWindows()
             }).catch(e => {
               console.error(e)
             })
@@ -422,13 +431,15 @@ function App() {
     })
 
     const listenToWindowCloseUnlisten = listen('window-events', e => {
-      if (e.payload === 'history-window-closed') {
-        uiStore.setIsSplitPanelView(false)
-      } else if (e.payload === 'main-window-hide') {
+      if (e.payload === 'main-window-hide') {
         uiStore.setIsHideMainWindow(true)
       } else if (e.payload === 'main-window-show') {
         uiStore.setIsHideMainWindow(false)
       }
+    })
+
+    const listenToSplitViewUnlisten = listen('split-view-changed', e => {
+      uiStore.setIsSplitPanelView(Boolean(e.payload))
     })
 
     const listenToOSXPermissionUnlisten = listen('macosx-permissions-modal', e => {
@@ -536,6 +547,10 @@ function App() {
       })
 
       listenToSettingUnlisten.then(unlisten => {
+        unlisten()
+      })
+
+      listenToSplitViewUnlisten.then(unlisten => {
         unlisten()
       })
 
@@ -691,34 +706,6 @@ function App() {
   useEffect(() => {
     document.documentElement.style.fontSize = uiState.fontSize
   }, [uiState.fontSize])
-
-  useEffect(() => {
-    if (uiState.isSplitPanelView && window.isMainWindow && settingsStore.isAppReady) {
-      const openHistoryWindow = async () => {
-        invoke('open_history_window').then(() => {
-          historyWindowOpening.value = false
-          setTimeout(() => {
-            if (settingsStore.isKeepMainWindowClosedOnRestartEnabled) {
-              appWindow.hide()
-            }
-            historyWindow?.setFocus()
-          }, 300)
-        })
-      }
-      const historyWindow = WebviewWindow.getByLabel('history')
-      if (!historyWindow && !historyWindowOpening.value) {
-        historyWindowOpening.value = true
-        openHistoryWindow()
-      }
-      setTimeout(() => {
-        historyWindow?.setFocus()
-      }, 300)
-    }
-  }, [
-    uiState.isSplitPanelView,
-    settingsStore.isAppReady,
-    settingsStore.isKeepMainWindowClosedOnRestartEnabled,
-  ])
 
   return (
     <>

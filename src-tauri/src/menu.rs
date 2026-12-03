@@ -2,6 +2,7 @@ use regex::Regex;
 use serde::{Deserialize, Serialize};
 use tauri::{CustomMenuItem, SystemTrayMenu, SystemTrayMenuItem, SystemTraySubmenu};
 
+use crate::app_windows;
 use crate::models::{ClipboardHistory, Setting};
 use crate::services::utils::{debug_output, mask_value};
 use crate::services::{collections_service, history_service};
@@ -140,6 +141,7 @@ pub fn build_tray_menu(
 
   let mut is_history_enabled = true;
   let mut is_app_locked = false;
+  let is_split = app_windows::is_split_in(&settings_map);
 
   if let Some(setting) = settings_map.get("isAppLocked") {
     if let Some(value_bool) = setting.value_bool {
@@ -176,6 +178,7 @@ pub fn build_tray_menu(
         &db_recent_history_items_result,
         is_history_enabled,
         is_app_locked,
+        is_split,
         auto_mask_words_list,
       );
       let mut locked_state = db_items_state.0.lock().unwrap();
@@ -197,27 +200,21 @@ fn build_system_tray_menu(
   recent_history: &Vec<ClipboardHistory>,
   is_history_enabled: bool,
   is_app_locked: bool,
+  is_split: bool,
   auto_mask_words_list: Vec<String>,
 ) -> SystemTrayMenu {
   let mut menuitem_quit = CustomMenuItem::new("quit".to_string(), Translations::get("quit"));
-  let mut menuitem_show =
-    CustomMenuItem::new("open".to_string(), Translations::get("open_pastebar"));
-
-  if is_app_locked {
-    menuitem_show = CustomMenuItem::new("open".to_string(), Translations::get("unlock_pastebar"));
-  }
 
   #[cfg(target_os = "macos")]
   {
     menuitem_quit = menuitem_quit.accelerator("CmdOrCtrl+Q");
-    menuitem_show = menuitem_show.accelerator("CmdOrCtrl+O");
   }
 
   let mut menu = SystemTrayMenu::new();
 
   #[cfg(target_os = "macos")]
   {
-    menu = menu.add_item(menuitem_show);
+    menu = add_open_items(menu, is_app_locked, is_split);
     if !recent_history.is_empty() {
       if let Some(history_menu) =
         add_recent_history_items_to_menu(recent_history, auto_mask_words_list, is_history_enabled)
@@ -276,12 +273,42 @@ fn build_system_tray_menu(
         }
       }
     }
-    menu = menu.add_item(menuitem_show);
+    menu = add_open_items(menu, is_app_locked, is_split);
   }
 
   menu = menu.add_item(menuitem_quit);
 
   menu
+}
+
+/// Open PasteBar, which is a group with both windows while the view is split, and Quick Paste
+fn add_open_items(menu: SystemTrayMenu, is_app_locked: bool, is_split: bool) -> SystemTrayMenu {
+  let item = |id: &str, text: &str| CustomMenuItem::new(id.to_string(), Translations::get(text));
+
+  #[cfg(target_os = "macos")]
+  let with_shortcut = |item: CustomMenuItem| item.accelerator("CmdOrCtrl+O");
+  #[cfg(not(target_os = "macos"))]
+  let with_shortcut = |item: CustomMenuItem| item;
+
+  if is_app_locked {
+    return menu.add_item(with_shortcut(item("open", "unlock_pastebar")));
+  }
+
+  let menu = if is_split {
+    menu.add_submenu(SystemTraySubmenu::new(
+      Translations::get("open_pastebar"),
+      SystemTrayMenu::new()
+        .add_item(item("open_history", "history_window"))
+        .add_item(item("open", "boards_window"))
+        .add_item(with_shortcut(item("open_both", "both_windows")))
+        .add_native_item(SystemTrayMenuItem::Separator)
+        .add_item(item("join_windows", "join_windows")),
+    ))
+  } else {
+    menu.add_item(with_shortcut(item("open", "open_pastebar")))
+  };
+
+  menu.add_item(item("open_quick_paste", "open_quick_paste"))
 }
 
 fn add_recent_history_items_to_menu(

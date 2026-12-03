@@ -1,0 +1,531 @@
+//! The main window and the separate history window.
+//!
+//! While the view is split, the main window shows the boards and the history window shows the
+//! history. Closing one of them only hides it. The view stays split, also after a restart,
+//! until the user joins it.
+//!
+//! Nothing here depends on the tray, the menu or the hotkeys. They only call these functions.
+
+use std::collections::HashMap;
+use std::sync::Mutex;
+use std::time::Duration;
+
+use fns::debounce;
+use tauri::{AppHandle, Manager, Menu, MenuItem, Submenu, Window};
+use window_state::{AppHandleExt, StateFlags, WindowExt};
+
+use crate::menu::{self, DbItems, DbRecentHistoryItems};
+use crate::models::Setting;
+use crate::services::settings_service::insert_or_update_setting_by_name;
+
+const MAIN: &str = "main";
+const HISTORY: &str = "history";
+
+const SPLIT_SETTING: &str = "isSplitView";
+const LAST_OPEN_SETTING: &str = "lastOpenWindows";
+
+/// The main window has a size and position for each view
+const JOINED_STATE: &str = "main:joined";
+const SPLIT_STATE: &str = "main:split";
+
+/// One change at a time. Two at once could both create the history window.
+static CHANGE: tokio::sync::Mutex<()> = tokio::sync::Mutex::const_new(());
+
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub struct OpenWindows {
+  pub main: bool,
+  pub history: bool,
+}
+
+impl OpenWindows {
+  pub const NONE: Self = Self {
+    main: false,
+    history: false,
+  };
+  pub const MAIN: Self = Self {
+    main: true,
+    history: false,
+  };
+  pub const HISTORY: Self = Self {
+    main: false,
+    history: true,
+  };
+  pub const BOTH: Self = Self {
+    main: true,
+    history: true,
+  };
+
+  fn any(self) -> bool {
+    self.main || self.history
+  }
+
+  fn to_text(self) -> String {
+    [(self.main, MAIN), (self.history, HISTORY)]
+      .iter()
+      .filter(|(is_open, _)| *is_open)
+      .map(|(_, label)| *label)
+      .collect::<Vec<_>>()
+      .join(",")
+  }
+
+  fn from_text(text: &str) -> Self {
+    Self {
+      main: text.split(',').any(|label| label == MAIN),
+      history: text.split(',').any(|label| label == HISTORY),
+    }
+  }
+}
+
+/// The windows that the tray icon and the hotkey open. None means that all are hidden.
+fn windows_after_toggle(
+  is_split: bool,
+  open: OpenWindows,
+  last_open: OpenWindows,
+  is_hiding: bool,
+) -> OpenWindows {
+  if is_hiding {
+    OpenWindows::NONE
+  } else if !is_split {
+    OpenWindows::MAIN
+  } else if open.any() {
+    // They are behind other windows
+    open
+  } else if last_open.any() {
+    last_open
+  } else {
+    OpenWindows::BOTH
+  }
+}
+
+fn get_setting(app: &AppHandle, name: &str) -> Option<Setting> {
+  let settings = app.state::<Mutex<HashMap<String, Setting>>>();
+  let settings = settings.lock().unwrap();
+  settings.get(name).cloned()
+}
+
+fn save_setting(app: &AppHandle, name: &str, value_bool: Option<bool>, value_text: Option<String>) {
+  let setting = Setting {
+    name: name.to_string(),
+    value_text,
+    value_bool,
+    value_int: None,
+  };
+  if let Err(e) = insert_or_update_setting_by_name(&setting, app.clone()) {
+    eprintln!("Failed to save {}: {}", name, e);
+  }
+}
+
+/// Also used for the tray menu, which already has the settings.
+pub fn is_split_in(settings: &HashMap<String, Setting>) -> bool {
+  settings
+    .get(SPLIT_SETTING)
+    .and_then(|setting| setting.value_bool)
+    .unwrap_or(false)
+}
+
+fn is_split(app: &AppHandle) -> bool {
+  let settings = app.state::<Mutex<HashMap<String, Setting>>>();
+  let settings = settings.lock().unwrap();
+  is_split_in(&settings)
+}
+
+fn last_open_windows(app: &AppHandle) -> OpenWindows {
+  get_setting(app, LAST_OPEN_SETTING)
+    .and_then(|setting| setting.value_text)
+    .map_or(OpenWindows::BOTH, |text| OpenWindows::from_text(&text))
+}
+
+/// A minimized window counts as closed, although it is visible for Windows.
+fn is_open(app: &AppHandle, label: &str) -> bool {
+  app.get_window(label).map_or(false, |window| {
+    window.is_visible().unwrap_or(false) && !window.is_minimized().unwrap_or(false)
+  })
+}
+
+fn open_windows(app: &AppHandle) -> OpenWindows {
+  OpenWindows {
+    main: is_open(app, MAIN),
+    history: is_open(app, HISTORY),
+  }
+}
+
+/// When the last one is closed, the one before stays remembered, so that it opens again.
+fn remember_open_windows(app: &AppHandle) {
+  let open = open_windows(app);
+  if is_split(app) && open.any() && open != last_open_windows(app) {
+    save_setting(app, LAST_OPEN_SETTING, None, Some(open.to_text()));
+  }
+}
+
+/// Opens a window also when it is minimized, which show() does not do.
+pub fn open_window(window: &Window) -> tauri::Result<()> {
+  window.show()?;
+  window.unminimize()?;
+  window.set_focus()
+}
+
+fn emit_window_event(app: &AppHandle, event: &str) {
+  if let Err(e) = app.emit_all("window-events", event) {
+    eprintln!("Failed to emit {}: {}", event, e);
+  }
+}
+
+fn show_main(app: &AppHandle) -> Result<(), String> {
+  let window = app.get_window(MAIN).ok_or("Main window not found")?;
+  open_window(&window).map_err(|e| e.to_string())?;
+  emit_window_event(app, "main-window-show");
+  Ok(())
+}
+
+fn hide_label(app: &AppHandle, label: &str) -> Result<(), String> {
+  if let Some(window) = app.get_window(label) {
+    window.hide().map_err(|e| e.to_string())?;
+    if label == MAIN {
+      emit_window_event(app, "main-window-hide");
+    }
+  }
+  Ok(())
+}
+
+/// Must not run on the main thread. On Windows, creating a window there can freeze the app.
+fn show_history(app: &AppHandle) -> Result<(), String> {
+  let window = match app.get_window(HISTORY) {
+    Some(window) => window,
+    None => create_history_window(app)?,
+  };
+  open_window(&window).map_err(|e| e.to_string())
+}
+
+fn create_history_window(app: &AppHandle) -> Result<Window, String> {
+  let menu = Menu::new().add_submenu(Submenu::new(
+    "PasteBar",
+    Menu::new()
+      .add_native_item(MenuItem::CloseWindow)
+      .add_native_item(MenuItem::Copy)
+      .add_native_item(MenuItem::SelectAll)
+      .add_native_item(MenuItem::Undo)
+      .add_native_item(MenuItem::Redo)
+      .add_native_item(MenuItem::Paste),
+  ));
+
+  let window_builder = tauri::WindowBuilder::new(
+    app,
+    HISTORY,
+    tauri::WindowUrl::App("history-index".into()),
+  )
+  .title("PasteBar History")
+  .max_inner_size(700.0, 2200.0)
+  .min_inner_size(300.0, 400.0)
+  .menu(menu)
+  .visible(false);
+
+  #[cfg(target_os = "macos")]
+  let window_builder = window_builder
+    .title_bar_style(tauri::TitleBarStyle::Overlay)
+    .hidden_title(true);
+
+  #[cfg(target_os = "windows")]
+  let window_builder = window_builder.decorations(false).transparent(true);
+
+  let window = window_builder.build().map_err(|e| e.to_string())?;
+
+  #[cfg(target_os = "macos")]
+  {
+    use crate::window_ext::WindowToolBar;
+
+    // AppKit can only be used on the main thread
+    let window_clone = window.clone();
+    window
+      .run_on_main_thread(move || {
+        window_clone.set_transparent_titlebar(true);
+        window_clone.position_traffic_lights(-10., -10.);
+      })
+      .map_err(|e| e.to_string())?;
+  }
+
+  #[cfg(target_os = "windows")]
+  let _ = window.set_decorations(false);
+
+  let app_handle = app.clone();
+  let debounced_save = debounce(
+    move |_: ()| {
+      app_handle
+        .save_window_state(StateFlags::POSITION | StateFlags::SIZE)
+        .unwrap_or_else(|e| eprintln!("Failed to save window state: {}", e));
+    },
+    Duration::from_secs(1),
+  );
+  window.on_window_event(move |e| {
+    if let tauri::WindowEvent::Moved(_) | tauri::WindowEvent::Resized(_) = e {
+      debounced_save.call(());
+    }
+  });
+
+  Ok(window)
+}
+
+fn show(app: &AppHandle, windows: OpenWindows) -> Result<(), String> {
+  if windows.history {
+    show_history(app)?;
+  }
+  // Last, so that it has the focus
+  if windows.main {
+    show_main(app)?;
+  }
+  remember_open_windows(app);
+  Ok(())
+}
+
+pub async fn open(app: AppHandle, windows: OpenWindows) -> Result<(), String> {
+  let _change = CHANGE.lock().await;
+
+  let windows = if is_split(&app) {
+    windows
+  } else {
+    OpenWindows::MAIN
+  };
+  show(&app, windows)
+}
+
+/// For menus and events, which cannot wait.
+pub fn spawn_open(app: &AppHandle, windows: OpenWindows) {
+  let app = app.clone();
+  tauri::async_runtime::spawn(async move {
+    if let Err(e) = open(app, windows).await {
+      eprintln!("Failed to open the windows: {}", e);
+    }
+  });
+}
+
+/// Hides all windows, or opens those that were open last. The tray icon takes the focus, so
+/// it hides every open window. The hotkey only hides them when one has the focus.
+async fn toggle(app: AppHandle, is_focus_needed: bool) -> Result<(), String> {
+  let _change = CHANGE.lock().await;
+
+  let open = open_windows(&app);
+  let has_focus = || {
+    [MAIN, HISTORY].iter().any(|label| {
+      app
+        .get_window(label)
+        .map_or(false, |window| window.is_focused().unwrap_or(false))
+    })
+  };
+  let is_hiding = open.any() && (!is_focus_needed || has_focus());
+
+  match windows_after_toggle(is_split(&app), open, last_open_windows(&app), is_hiding) {
+    OpenWindows::NONE => {
+      hide_label(&app, HISTORY)?;
+      hide_label(&app, MAIN)
+    }
+    windows => show(&app, windows),
+  }
+}
+
+#[cfg(target_os = "windows")]
+pub fn spawn_toggle_from_tray(app: &AppHandle) {
+  let app = app.clone();
+  tauri::async_runtime::spawn(async move {
+    if let Err(e) = toggle(app, false).await {
+      eprintln!("Failed to toggle the windows: {}", e);
+    }
+  });
+}
+
+/// Hides a window that the user closed. The view stays split.
+pub fn hide(window: &Window) -> Result<(), String> {
+  let app = window.app_handle();
+  hide_label(&app, window.label())?;
+  remember_open_windows(&app);
+  Ok(())
+}
+
+fn set_split(app: &AppHandle, is_split: bool) {
+  save_setting(app, SPLIT_SETTING, Some(is_split), None);
+  if let Err(e) = app.emit_all("split-view-changed", is_split) {
+    eprintln!("Failed to emit the split view: {}", e);
+  }
+  if let Err(e) = menu::update_system_menu(
+    app,
+    app.state::<DbItems>(),
+    app.state::<DbRecentHistoryItems>(),
+    app.state::<Mutex<HashMap<String, Setting>>>(),
+  ) {
+    eprintln!("{}", e);
+  }
+}
+
+fn switch_main_state(app: &AppHandle, from: &str, to: &str) {
+  if let Some(window) = app.get_window(MAIN) {
+    if let Err(e) = window.switch_state(from, to) {
+      eprintln!("Failed to change the size of the main window: {}", e);
+    }
+  }
+}
+
+pub async fn join(app: AppHandle) -> Result<(), String> {
+  let _change = CHANGE.lock().await;
+  if !is_split(&app) {
+    return Ok(());
+  }
+
+  set_split(&app, false);
+
+  if let Some(window) = app.get_window(HISTORY) {
+    window.remember_state(StateFlags::all());
+    // Unlike a click on the close button, this really closes it
+    window.close().map_err(|e| e.to_string())?;
+  }
+
+  // A minimized window has no size that can be changed
+  show_main(&app)?;
+  switch_main_state(&app, SPLIT_STATE, JOINED_STATE);
+  Ok(())
+}
+
+pub fn spawn_join(app: &AppHandle) {
+  let app = app.clone();
+  tauri::async_runtime::spawn(async move {
+    if let Err(e) = join(app).await {
+      eprintln!("Failed to join the windows: {}", e);
+    }
+  });
+}
+
+#[tauri::command]
+pub async fn split_windows(app_handle: AppHandle) -> Result<(), String> {
+  let _change = CHANGE.lock().await;
+  if is_split(&app_handle) {
+    return Ok(());
+  }
+
+  set_split(&app_handle, true);
+  switch_main_state(&app_handle, JOINED_STATE, SPLIT_STATE);
+
+  show_history(&app_handle)?;
+  remember_open_windows(&app_handle);
+  Ok(())
+}
+
+#[tauri::command]
+pub async fn join_windows(app_handle: AppHandle) -> Result<(), String> {
+  join(app_handle).await
+}
+
+/// For the hotkey
+#[tauri::command]
+pub async fn toggle_windows(app_handle: AppHandle) -> Result<(), String> {
+  toggle(app_handle, true).await
+}
+
+/// Opens the window that calls this, or the one with the label.
+#[tauri::command]
+pub async fn show_window(window: Window, label: Option<String>) -> Result<(), String> {
+  let windows = match label.as_deref().unwrap_or(window.label()) {
+    HISTORY => OpenWindows::HISTORY,
+    _ => OpenWindows::MAIN,
+  };
+  open(window.app_handle(), windows).await
+}
+
+/// Hides the window that calls this.
+#[tauri::command]
+pub async fn hide_window(window: Window) -> Result<(), String> {
+  let _change = CHANGE.lock().await;
+  hide(&window)
+}
+
+fn windows_at_start(is_split: bool, last_open: OpenWindows, is_main_hidden: bool) -> OpenWindows {
+  let windows = if is_split {
+    last_open
+  } else {
+    OpenWindows::MAIN
+  };
+  OpenWindows {
+    main: windows.main && !is_main_hidden,
+    ..windows
+  }
+}
+
+/// Opens the windows that were open when PasteBar was closed.
+pub fn spawn_open_at_start(app: &AppHandle, is_main_hidden: bool) {
+  let app = app.clone();
+  tauri::async_runtime::spawn(async move {
+    let _change = CHANGE.lock().await;
+    let windows = windows_at_start(is_split(&app), last_open_windows(&app), is_main_hidden);
+    if let Err(e) = show(&app, windows) {
+      eprintln!("Failed to open the windows: {}", e);
+    }
+  });
+}
+
+#[cfg(test)]
+mod tests {
+  use super::*;
+
+  #[test]
+  fn hides_everything() {
+    for is_split in [false, true] {
+      assert_eq!(
+        windows_after_toggle(is_split, OpenWindows::BOTH, OpenWindows::BOTH, true),
+        OpenWindows::NONE
+      );
+    }
+  }
+
+  #[test]
+  fn opens_only_the_main_window_when_joined() {
+    for last_open in [OpenWindows::NONE, OpenWindows::HISTORY, OpenWindows::BOTH] {
+      assert_eq!(
+        windows_after_toggle(false, OpenWindows::NONE, last_open, false),
+        OpenWindows::MAIN
+      );
+    }
+  }
+
+  #[test]
+  fn opens_the_windows_that_were_open_last() {
+    for last_open in [OpenWindows::MAIN, OpenWindows::HISTORY, OpenWindows::BOTH] {
+      assert_eq!(
+        windows_after_toggle(true, OpenWindows::NONE, last_open, false),
+        last_open
+      );
+    }
+    assert_eq!(
+      windows_after_toggle(true, OpenWindows::NONE, OpenWindows::NONE, false),
+      OpenWindows::BOTH
+    );
+  }
+
+  #[test]
+  fn brings_open_windows_to_the_front() {
+    // The hotkey, while another app has the focus
+    assert_eq!(
+      windows_after_toggle(true, OpenWindows::HISTORY, OpenWindows::BOTH, false),
+      OpenWindows::HISTORY
+    );
+  }
+
+  #[test]
+  fn opens_the_same_windows_at_the_next_start() {
+    use OpenWindows as W;
+    assert_eq!(windows_at_start(false, W::HISTORY, false), W::MAIN);
+    assert_eq!(windows_at_start(false, W::BOTH, true), W::NONE);
+    assert_eq!(windows_at_start(true, W::HISTORY, false), W::HISTORY);
+    assert_eq!(windows_at_start(true, W::BOTH, false), W::BOTH);
+    assert_eq!(windows_at_start(true, W::BOTH, true), W::HISTORY);
+    assert_eq!(windows_at_start(true, W::MAIN, true), W::NONE);
+  }
+
+  #[test]
+  fn saves_open_windows_as_text() {
+    for windows in [
+      OpenWindows::NONE,
+      OpenWindows::MAIN,
+      OpenWindows::HISTORY,
+      OpenWindows::BOTH,
+    ] {
+      assert_eq!(OpenWindows::from_text(&windows.to_text()), windows);
+    }
+    assert_eq!(OpenWindows::BOTH.to_text(), "main,history");
+  }
+}
