@@ -297,6 +297,13 @@ fn add_open_items(menu: SystemTrayMenu, is_app_locked: bool, is_split: bool) -> 
     return menu.add_item(with_shortcut(item("open", "unlock_pastebar")));
   }
 
+  let quick_paste = item("open_quick_paste", "open_quick_paste");
+
+  // Open PasteBar is nearest to the tray icon, which is below the menu on Windows and above it
+  // on macOS
+  #[cfg(target_os = "windows")]
+  let menu = menu.add_item(quick_paste);
+
   let menu = if is_split {
     menu.add_submenu(SystemTraySubmenu::new(
       Translations::get("open_pastebar"),
@@ -311,7 +318,10 @@ fn add_open_items(menu: SystemTrayMenu, is_app_locked: bool, is_split: bool) -> 
     menu.add_item(with_shortcut(item("open", "open_pastebar")))
   };
 
-  menu.add_item(item("open_quick_paste", "open_quick_paste"))
+  #[cfg(not(target_os = "windows"))]
+  let menu = menu.add_item(quick_paste);
+
+  menu
 }
 
 fn add_recent_history_items_to_menu(
