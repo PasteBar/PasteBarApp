@@ -285,7 +285,7 @@ function App() {
         if (typeof isSplitView === 'boolean') {
           uiStore.setIsSplitPanelView(isSplitView)
         } else if (window.isMainWindow && uiStore.isSplitPanelView) {
-          // Versions before 0.7.1 only saved it in this window
+          // Versions before 0.8.0 only saved it in this window
           if (
             settings.isHistoryPanelVisibleOnly?.valueBool ||
             settings.isSavedClipsPanelVisibleOnly?.valueBool
