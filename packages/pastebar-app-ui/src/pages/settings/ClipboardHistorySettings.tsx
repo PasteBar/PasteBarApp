@@ -58,6 +58,7 @@ import {
 import { useDebounce } from '~/hooks/use-debounce'
 
 import TextArea from '../../components/molecules/textarea'
+import { OptionSwitchCard } from './OptionSwitchCard'
 
 interface SortableItemProps {
   id: string
@@ -852,6 +853,17 @@ export default function ClipboardHistorySettings() {
                         </CardContent>
                       </Card>
                     </Box>
+
+                    <OptionSwitchCard
+                      name="isSkipSameTextCopyEnabled"
+                      title={t('Skip a Second Copy of the Same Text', {
+                        ns: 'settings2',
+                      })}
+                      description={t(
+                        'Some apps, such as Joplin, copy a text twice: as plain text, and right after that with Markdown signs. When this is on, the second one is not added to the history.',
+                        { ns: 'settings2' }
+                      )}
+                    />
 
                     <Box className="mt-4 max-w-xl animate-in fade-in">
                       <Card

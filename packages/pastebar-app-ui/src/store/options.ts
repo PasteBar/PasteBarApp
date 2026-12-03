@@ -8,6 +8,8 @@
 export const defaultOptions = {
   /** Only history items are deleted without a question */
   deleteConfirmation: 'ask' as 'ask' | 'askSafely' | 'doNotAsk',
+  /** Read in Rust, when something is copied */
+  isSkipSameTextCopyEnabled: false,
 }
 
 export type Options = typeof defaultOptions

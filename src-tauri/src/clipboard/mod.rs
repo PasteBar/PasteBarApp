@@ -636,6 +636,10 @@ where
             text,
             detect_options,
             should_auto_star_on_double_copy,
+            settings_map
+              .get("isSkipSameTextCopyEnabled")
+              .and_then(|s| s.value_bool)
+              .unwrap_or(false),
             source.app_name,
           ));
         }

@@ -39,7 +39,7 @@ Priority while you work: **open bugs first, then the agreed features, then optio
 
 | # | Issue # | Title | Category | Reporter | Date | Platform | Sergey in chat | Status |
 |---|---------|-------|----------|----------|------|----------|----------------|--------|
-| 1 | #336 (existing) | Ignore near-simultaneous duplicate clipboard copies (Joplin) | Feature | Reporter B | 2026-09-18 | Windows (Joplin WYSIWYG) | Agreed to add it | Open |
+| 1 | #336 (existing) | Ignore near-simultaneous duplicate clipboard copies (Joplin) | Feature | Reporter B | 2026-09-18 | Windows (Joplin WYSIWYG) | Agreed to add it | **Done** in 0.8.0 as a setting (off), not released yet. Needs a test with the real Joplin |
 | 2 | | `${date}` variable / template in clips | Feature | Reporter B | 2026-09-24 | Windows | Agreed, worth adding | Open |
 | 3 | | Export only app settings | Feature | Reporter A | 2025-12-08 | Windows | — | Open |
 | 4 | | Limit on number of clipboard history items | Feature | Reporter A | 2025-12-08 | Windows | — | Open |
@@ -75,7 +75,7 @@ Priority while you work: **open bugs first, then the agreed features, then optio
 - **Reporter / date:** Reporter B, 18 September 2026
 - **Platform:** Windows, Joplin WYSIWYG editor
 - **Existing issue:** [#336](https://github.com/PasteBar/PasteBarApp/issues/336) — use this issue; do not open a new one
-- **Status:** Open
+- **Status:** **Done** on `feat/tauri-v2` as a setting that is off by default. Not released yet, and not tested with the real Joplin.
 
 **What the user asked:** When copying formatted text from Joplin's WYSIWYG editor, PasteBar saves **two clips at once** — Rich Text and Markdown. That clutters the Quick Paste panel and gets in the way of fast Ctrl+C. CopyQ keeps only one clip. Reporter B asked for a setting to ignore copies that arrive within a few milliseconds of each other.
 
@@ -90,6 +90,8 @@ Priority while you work: **open bugs first, then the agreed features, then optio
 - A user-facing setting is ideal (ignore copies that arrive within N ms), with a sensible default that fixes Joplin without dropping real rapid copies from other apps.
 - Copying twice on purpose, a few seconds apart, still creates two items.
 - Rapid copies from two different apps are not merged.
+
+**Done in 0.8.0:** Settings > Clipboard History > "Skip a Second Copy of the Same Text". The second copy is not added if it comes from the same app within one second, and is the same text with Markdown signs. The plain text stays, as #336 asks. Copies with a different text, from another app or later are always kept, and starring by copying twice works as before. Rust tests: `history_service::tests`.
 
 ---
 

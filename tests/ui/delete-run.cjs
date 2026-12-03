@@ -82,18 +82,28 @@ async function run(choice) {
   await page.keyboard.press('Delete')
   await page.waitForTimeout(500)
   const twice = await deleted(page)
-  check(is('Delete key, and again later'), twice.length, direct ? 2 : 1)
+  check(is('Delete key, and again later'), [twice.length, new Set(twice).size], direct ? [2, 2] : [1, 1])
+
+  if (direct) {
+    for (const n of [6, 7]) await page.getByText(`item ${n} text`, { exact: true }).first().click({ modifiers: ['Control'] })
+    await page.evaluate(() => { const d = document.createElement('div'); d.setAttribute('role', 'dialog'); d.id = 'made-up'; document.body.append(d) })
+    await page.keyboard.press('Delete')
+    await page.waitForTimeout(400)
+    check(is('Delete key behind a dialog'), await deleted(page), [])
+    await page.evaluate(() => document.getElementById('made-up').remove())
+    await page.keyboard.press('Delete')
+    await page.waitForTimeout(400)
+    check(is('Delete key with two selected items'), await deleted(page), ['h6+h7'])
+  }
 
   if (choice === 'askSafely') {
     await page.waitForTimeout(3200)
-    await page.keyboard.press('Alt+s')
-    await page.waitForTimeout(400)
-    for (const n of [4, 5]) await page.getByText(`item ${n} text`, { exact: true }).first().click()
+    for (const n of [4, 5]) await page.getByText(`item ${n} text`, { exact: true }).first().click({ modifiers: ['Control'] })
     await page.waitForTimeout(300)
     await page.keyboard.press('Delete'); await page.waitForTimeout(100); await page.keyboard.press('Delete'); await page.waitForTimeout(400)
     check(is('two selected items, Delete twice quickly'), await deleted(page), [])
     await page.waitForTimeout(700); await page.keyboard.press('Delete'); await page.waitForTimeout(500)
-    check(is('and once more later'), (await deleted(page)).length, 1)
+    check(is('and once more later'), await deleted(page), ['h4+h5'])
   }
   await t.browser.close()
 }

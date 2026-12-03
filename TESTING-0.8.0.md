@@ -235,6 +235,15 @@ as before, and with it on, it does what is described. *Text like this says what 
       only one. A clip still asks.
 - [ ] R13. With the history in its own window: change the setting in the main window. It works in both at once.
 
+**Second copy of the same text (1, #336).** Settings > Clipboard History > "Skip a Second Copy of the Same Text".
+Needs Joplin with the rich text editor. The rule needs the name of the app, which is found in another way on a Mac,
+so please test it there too.
+- [ ] R14. Switch off (default): copy a text with bold words and a list in Joplin. Note how many history items appear.
+- [ ] R15. Switch on: the same copy gives one item, the plain text. Also with a heading, a link, a table and a code block.
+      If two appear, write down both texts exactly, and the app name shown in the menu of the items.
+- [ ] R16. Switch on: copy the same text twice within a second in another app. It gets a star, as before. Copy two
+      different texts quickly one after the other: both are there.
+
 ## Before the release
 
 These need the real keys, so only the owner can do them:

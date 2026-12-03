@@ -60,7 +60,11 @@ const useDeleteConfirmationTimer = ({
     async e => {
       e.preventDefault()
 
-      const step = nextDeleteStep({ isAsked: showConfirmation, isHistory: true })
+      const step = nextDeleteStep({
+        isAsked: showConfirmation,
+        isHistory: true,
+        isKeyInList: true,
+      })
       if (step === 'delete') {
         await onConfirmedDelete()
         resetTimer()
