@@ -331,7 +331,7 @@ export interface ClipDragData {
 }
 
 // eslint-disable-next-line sonarjs/cognitive-complexity
-/** The open clips that are on the page now. Others can be open on another tab. */
+/** The open clips with text that are on the page now. Others can be open on another tab. */
 const shownOpenClips = new Set<string>()
 
 export function ClipCard({
@@ -549,15 +549,18 @@ export function ClipCard({
     }
   }, [isSearch.value])
 
+  // Images and empty clips have no text to search in
+  const canSearch = Boolean(clip.value?.trim()) && !isClipEdit
+
   useEffect(() => {
-    if (!isShowDetails || isLargeView || isDragPreview) {
+    if (!isShowDetails || !canSearch || isLargeView || isDragPreview) {
       return
     }
     shownOpenClips.add(hoverId)
     return () => {
       shownOpenClips.delete(hoverId)
     }
-  }, [isShowDetails, isLargeView, isDragPreview, hoverId])
+  }, [isShowDetails, canSearch, isLargeView, isDragPreview, hoverId])
 
   useEffect(() => {
     if (!isShowDetails || !showClipFindKeyPressed.value) {
