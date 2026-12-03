@@ -1,4 +1,4 @@
-import { useEffect } from 'react'
+import { useEffect, useRef } from 'react'
 import { useQueryClient } from '@tanstack/react-query'
 import { listen } from '@tauri-apps/api/event'
 import { type } from '@tauri-apps/api/os'
@@ -23,11 +23,16 @@ function QuickPasteApp() {
   const clipboardHistoryStore = useAtomValue(clipboardHistoryStoreAtom)
 
   const queryClient = useQueryClient()
+  const isOpenTrackedRef = useRef(false)
   const uiState = useAtomValue(uiStoreAtom)
 
   useEffect(() => {
-    trackWindowOpened('quickpaste')
-    trackPageview('/quickpaste')
+    // StrictMode runs effects twice in development
+    if (!isOpenTrackedRef.current) {
+      isOpenTrackedRef.current = true
+      trackWindowOpened('quickpaste')
+      trackPageview('/quickpaste')
+    }
     return watchActivity()
   }, [])
 

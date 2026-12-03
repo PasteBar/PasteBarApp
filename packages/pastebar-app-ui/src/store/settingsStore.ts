@@ -664,7 +664,11 @@ export const settingsStore = createStore<SettingsStoreState & Settings>()((set, 
   },
   setIsAnonymousAnalyticsEnabled: async (isEnabled: boolean) => {
     const applyToAllWindows = (value: boolean) => {
-      set(() => ({ isAnonymousAnalyticsEnabled: value }))
+      // Ready: settings that are still loading must not replace this choice
+      set(() => ({
+        isAnonymousAnalyticsEnabled: value,
+        isAnalyticsPreferenceReady: true,
+      }))
       get().syncStateUpdate('isAnonymousAnalyticsEnabled', value)
     }
 

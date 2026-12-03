@@ -5,6 +5,7 @@ import { invoke } from '@tauri-apps/api/tauri'
 import { settingsStoreAtom } from '~/store'
 import { useAtomValue } from 'jotai'
 
+import { trackHistoryCopy } from '~/lib/analytics'
 import { applyTransform, TEXT_TRANSFORMS } from '~/lib/text-transforms'
 
 // Signals for tracking special copy/paste operations
@@ -45,6 +46,7 @@ export const useSpecialCopyPasteHistoryItem = ({
         invoke('copy_text', { text: transformedText })
           .then(res => {
             if (res === 'ok') {
+              trackHistoryCopy()
               requestAnimationFrame(() => {
                 specialCopiedItem.value = ''
               })
