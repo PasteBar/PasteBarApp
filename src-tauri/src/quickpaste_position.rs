@@ -136,29 +136,48 @@ impl Target {
     })
   }
 
+  #[cfg(target_os = "windows")]
   pub fn move_window<R: Runtime>(&self, window: &Window<R>) -> Result<(), String> {
-    // The window still has the scale factor of the monitor it was created on
+    let get_size = || {
+      window
+        .outer_size()
+        .map(|size| (size.width as f64, size.height as f64))
+        .map_err(|e| e.to_string())
+    };
+    let move_to = |(x, y): (f64, f64)| {
+      window
+        .set_position(tauri::PhysicalPosition::new(x.round() as i32, y.round() as i32))
+        .map_err(|e| e.to_string())
+    };
+
+    // First to the center of the monitor. The window is still hidden and can have the size
+    // for another scale factor. There it is mostly on this monitor, so Windows resizes it.
+    let (width, height) = get_size()?;
+    move_to((
+      self.area.x + (self.area.width - width) / 2.0,
+      self.area.y + (self.area.height - height) / 2.0,
+    ))?;
+
+    move_to(position_near_cursor(
+      self.cursor,
+      self.area,
+      get_size()?,
+      self.scale_factor,
+    ))
+  }
+
+  #[cfg(target_os = "macos")]
+  pub fn move_window<R: Runtime>(&self, window: &Window<R>) -> Result<(), String> {
     let size = window
       .outer_size()
       .map_err(|e| e.to_string())?
       .to_logical::<f64>(window.scale_factor().map_err(|e| e.to_string())?);
-    let size = (
-      size.width * self.scale_factor,
-      size.height * self.scale_factor,
+    let (x, y) = position_near_cursor(
+      self.cursor,
+      self.area,
+      (size.width, size.height),
+      self.scale_factor,
     );
-    let (x, y) = position_near_cursor(self.cursor, self.area, size, self.scale_factor);
-
-    #[cfg(target_os = "windows")]
-    {
-      let position = tauri::PhysicalPosition::new(x.round() as i32, y.round() as i32);
-
-      // Moving to a monitor with another scale factor resizes the window, which can move it
-      // again. The second time it already has the right size.
-      window.set_position(position).map_err(|e| e.to_string())?;
-      window.set_position(position).map_err(|e| e.to_string())
-    }
-
-    #[cfg(target_os = "macos")]
     window
       .set_position(tauri::LogicalPosition::new(x, y))
       .map_err(|e| e.to_string())
