@@ -1,4 +1,11 @@
-import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react'
+import React, {
+  useCallback,
+  useEffect,
+  useLayoutEffect,
+  useMemo,
+  useRef,
+  useState,
+} from 'react'
 import { UniqueIdentifier } from '@dnd-kit/core'
 import { listen } from '@tauri-apps/api/event'
 import { invoke } from '@tauri-apps/api/tauri'
@@ -20,6 +27,7 @@ import ToolTip from '~/components/atoms/tooltip'
 import { Box, ButtonGhost, Flex, Input, Text } from '~/components/ui'
 
 import { clipboardHistoryStoreAtom } from '~/store/clipboardHistoryStore'
+import { isQuickPasteSelectionMoved } from '~/store/signalStore'
 import { themeStoreAtom } from '~/store/themeStore'
 import { uiStoreAtom } from '~/store/uiStore'
 
@@ -47,6 +55,7 @@ const keyDown = ['ArrowDown', 'Down']
 const keyEnter = ['Enter']
 const keyEscape = ['Escape']
 const keyHome = ['Home']
+const navigationKeys = [...keyUp, ...keyDown, ...keyPageUp, ...keyPageDown, ...keyHome]
 
 const loadPrismComponents = async () => {
   // @ts-expect-error - global Prism
@@ -213,6 +222,8 @@ export default function ClipboardHistoryQuickPastePage() {
 
   const keyboardIndexSelectedItem = useSignal<number>(0)
   const keyboardIndexSelectedPinnedItem = useSignal<number>(-1)
+  // Scrolling that follows the keyboard selection is not scrolling by the user
+  const lastKeyboardMoveRef = useRef(0)
 
   const [isPrismLoaded, setPrismLoaded] = useState(false)
 
@@ -241,7 +252,7 @@ export default function ClipboardHistoryQuickPastePage() {
 
   const onScrollCallback = throttle(
     () => {
-      if (!isScrolling) {
+      if (Date.now() - lastKeyboardMoveRef.current > 500) {
         setIsScrolling(true)
       }
     },
@@ -249,13 +260,21 @@ export default function ClipboardHistoryQuickPastePage() {
     { leading: true }
   )
 
+  // The next scroll event is from the user, also right after a key press
+  const onUserScroll = () => {
+    lastKeyboardMoveRef.current = 0
+  }
+
   const hasSearchOrFilter = useMemo(() => {
     return debouncedSearchTerm.length > 1 || historyFilters.length > 0
   }, [debouncedSearchTerm, historyFilters])
 
   const clipboardHistory = hasSearchOrFilter ? foundClipboardHistory : allClipboardHistory
 
-  const { refetchFindClipboardHistory } = useFindClipboardHistory({
+  const {
+    refetchFindClipboardHistory,
+    foundClipboardHistory: currentSearchResults,
+  } = useFindClipboardHistory({
     query: debouncedSearchTerm,
     filters: historyFilters,
     codeFilters,
@@ -292,17 +311,96 @@ export default function ClipboardHistoryQuickPastePage() {
     keyboardIndexSelectedItem.value,
   ])
 
-  const doRefetchFindClipboardHistory = useCallback(() => {
-    if (hasSearchOrFilter) {
-      refetchFindClipboardHistory()
+  // The row has to exist before it can scroll itself to the exact position
+  const scrollToSelectedItem = () => {
+    lastKeyboardMoveRef.current = Date.now()
+    setIsScrolling(false)
+    if (keyboardIndexSelectedItem.value >= 0) {
+      // @ts-expect-error - scrollToItem is not in the types
+      listRef.current?.scrollToItem?.(keyboardIndexSelectedItem.value, 'smart')
+    }
+  }
+
+  // The selection is an index. When the list changes, because something was copied or
+  // deleted, find the selected item again.
+  const searchKey = hasSearchOrFilter
+    ? JSON.stringify([debouncedSearchTerm, historyFilters, codeFilters, appFilters])
+    : ''
+  // Until the results of a new search arrive, the list still has the previous ones
+  const isListCurrent = !hasSearchOrFilter || clipboardHistory === currentSearchResults
+  const previousListRef = useRef({ searchKey, history: clipboardHistory })
+
+  useEffect(() => {
+    if (!isListCurrent) return
+
+    const previous = previousListRef.current
+    previousListRef.current = { searchKey, history: clipboardHistory }
+
+    const selectedIndex = keyboardIndexSelectedItem.value
+    if (
+      selectedIndex < 0 ||
+      clipboardHistory.length === 0 ||
+      previous.history === clipboardHistory
+    ) {
+      return
+    }
+
+    const lastIndex = clipboardHistory.length - 1
+
+    // Another list: keep the position, which the user may have moved while typing
+    if (previous.searchKey !== searchKey) {
+      keyboardIndexSelectedItem.value = Math.min(selectedIndex, lastIndex)
+      return
+    }
+
+    // Before the user moves, the first item stays selected, also when it is a new one
+    const selected = previous.history[selectedIndex]
+    if (!isQuickPasteSelectionMoved.value || !selected) {
+      keyboardIndexSelectedItem.value = Math.min(selectedIndex, lastIndex)
+      return
+    }
+
+    const newIndexById = new Map(
+      clipboardHistory.map(({ historyId }, index) => [historyId, index])
+    )
+    // If the selected item is gone, select the one that took its place
+    const nearest =
+      previous.history.slice(selectedIndex).find(item => newIndexById.has(item.historyId)) ??
+      previous.history
+        .slice(0, selectedIndex)
+        .reverse()
+        .find(item => newIndexById.has(item.historyId))
+
+    keyboardIndexSelectedItem.value = nearest
+      ? newIndexById.get(nearest.historyId) ?? 0
+      : Math.min(selectedIndex, lastIndex)
+
+    if (!isScrolling) {
+      requestAnimationFrame(scrollToSelectedItem)
+    }
+  }, [clipboardHistory, isListCurrent, searchKey])
+
+  // A new search starts at the first result. This is done while typing, not when the
+  // results arrive, so that moving down right after typing works.
+  useEffect(() => {
+    // One letter does not search yet, so the list stays as it is
+    if (
+      searchTerm.length > 1 ||
+      historyFilters.length ||
+      codeFilters.length ||
+      appFilters.length
+    ) {
+      isQuickPasteSelectionMoved.value = false
       keyboardIndexSelectedPinnedItem.value = -1
       keyboardIndexSelectedItem.value = 0
     }
-  }, [
-    hasSearchOrFilter,
-    keyboardIndexSelectedPinnedItem.value,
-    keyboardIndexSelectedItem.value,
-  ])
+  }, [searchTerm, historyFilters, codeFilters, appFilters])
+
+  const doRefetchFindClipboardHistory = useCallback(() => {
+    if (hasSearchOrFilter) {
+      refetchFindClipboardHistory()
+    }
+  }, [hasSearchOrFilter, refetchFindClipboardHistory])
 
   useHotkeys(
     [...Array(10).keys()].map(i => `ctrl+${i.toString()}`),
@@ -421,15 +519,16 @@ export default function ClipboardHistoryQuickPastePage() {
       codeFilters.length > 0
     ) {
       refetchFindClipboardHistory()
-      scrollToTopHistoryList()
-      keyboardIndexSelectedPinnedItem.value = -1
-      keyboardIndexSelectedItem.value = 0
+      if (!isQuickPasteSelectionMoved.value) {
+        // Also with auto-update off, because the first result is selected
+        scrollToTopHistoryList(true)
+      }
     }
   }, [debouncedSearchTerm, historyFilters, codeFilters, appFilters])
 
   const loadMoreClipBoardHistory = async () => {
     if (!isClipboardHistoryFetchingNextPage) {
-      await fetchNextClipboardHistoryPage({ cancelRefetch: false })
+      await fetchNextClipboardHistoryPage()
     }
   }
 
@@ -488,10 +587,15 @@ export default function ClipboardHistoryQuickPastePage() {
   }
 
   async function downHandler(event: KeyboardEvent) {
-    if (isScrolling) {
-      setIsScrolling(false)
-    }
+    handleKeyDown(event)
 
+    if (navigationKeys.includes(event.key) && event.defaultPrevented) {
+      isQuickPasteSelectionMoved.value = true
+      scrollToSelectedItem()
+    }
+  }
+
+  function handleKeyDown(event: KeyboardEvent) {
     if (hasAltKey(event)) {
       isKeyAltPressed.value = true
     }
@@ -642,7 +746,8 @@ export default function ClipboardHistoryQuickPastePage() {
       if (nextSelectedItem) {
         keyboardIndexSelectedItem.value += 5
       } else {
-        keyboardIndexSelectedItem.value = clipboardHistory.length - 1
+        // Not -1 while a search has no results yet
+        keyboardIndexSelectedItem.value = Math.max(clipboardHistory.length - 1, 0)
       }
       return
     }
@@ -681,24 +786,26 @@ export default function ClipboardHistoryQuickPastePage() {
     isKeyCtrlPressed.value = false
   }
 
+  // Registered once, and always calls the functions of the last render
+  const keyHandlersRef = useRef({ downHandler, upHandler })
+  useLayoutEffect(() => {
+    keyHandlersRef.current = { downHandler, upHandler }
+  })
+
   useEffect(() => {
-    window.addEventListener('keydown', downHandler)
-    window.addEventListener('keyup', upHandler)
+    const onKeyDown = (event: KeyboardEvent) => keyHandlersRef.current.downHandler(event)
+    const onKeyUp = (event: KeyboardEvent) => keyHandlersRef.current.upHandler(event)
+
+    window.addEventListener('keydown', onKeyDown)
+    window.addEventListener('keyup', onKeyUp)
     window.addEventListener('focus', focusHandler)
 
     return () => {
-      window.removeEventListener('keydown', downHandler)
-      window.removeEventListener('keyup', upHandler)
+      window.removeEventListener('keydown', onKeyDown)
+      window.removeEventListener('keyup', onKeyUp)
       window.removeEventListener('focus', focusHandler)
     }
-  }, [
-    clipboardHistory,
-    pinnedClipboardHistory,
-    isShowSearch.value,
-    searchTerm,
-    keyboardIndexSelectedItem.value,
-    keyboardIndexSelectedPinnedItem.value,
-  ])
+  }, [])
 
   return (
     isPrismLoaded && (
@@ -908,7 +1015,12 @@ export default function ClipboardHistoryQuickPastePage() {
 
           <Box>
             {clipboardHistory.length > 0 || hasSearchOrFilter ? (
-              <div className="relative" id="quick-paste-history-list">
+              <div
+                className="relative"
+                id="quick-paste-history-list"
+                onWheel={onUserScroll}
+                onPointerDownCapture={onUserScroll}
+              >
                 {currentTopItemTimeAgo && (
                   <Box
                     className={`${
@@ -1025,6 +1137,7 @@ export default function ClipboardHistoryQuickPastePage() {
                                   item => item.historyId === id
                                 )
                                 if (index > -1) {
+                                  isQuickPasteSelectionMoved.value = true
                                   keyboardIndexSelectedItem.value = index
                                   keyboardIndexSelectedPinnedItem.value = -1
                                 }

@@ -39,6 +39,7 @@ mod helpers;
 mod menu;
 mod metadata;
 mod models;
+mod quickpaste_position;
 mod schema;
 mod services;
 mod simple_cache;
@@ -68,7 +69,6 @@ use commands::translations_commands;
 use commands::user_settings_command;
 
 use db::AppConstants;
-use mouse_position::mouse_position::Mouse;
 use std::collections::HashMap;
 
 use serde::Serialize;
@@ -83,12 +83,14 @@ use inputbot::KeybdKey::*;
 use once_cell::sync::Lazy;
 use std::ptr;
 use std::sync::Arc;
+use std::sync::atomic::{AtomicBool, Ordering};
 use std::sync::Mutex;
 use std::time::Duration as StdDuration;
 use std::time::Instant;
 use tokio::sync::Mutex as TokioMutex;
 use window_state::AppHandleExt;
 use window_state::StateFlags;
+use window_state::WindowExt;
 
 #[cfg(target_os = "macos")]
 use objc::{msg_send, sel, sel_impl};
@@ -229,23 +231,59 @@ fn autostart(enabled: bool) -> Result<bool, bool> {
   Ok(auto_start.is_enabled().unwrap())
 }
 
+const MAIN_WINDOW_DEFAULT_SIZE: (f64, f64) = (1100., 730.);
+const MAIN_WINDOW_MIN_HEIGHT: f64 = 620.;
+
+fn get_main_window_min_width(settings: &HashMap<String, Setting>) -> f64 {
+  let is_history_only = settings
+    .get("isHistoryPanelVisibleOnly")
+    .and_then(|setting| setting.value_bool)
+    .unwrap_or(false);
+
+  if is_history_only {
+    310.
+  } else {
+    720.
+  }
+}
+
+/// Opens a window also when it is minimized, which show() does not do.
+fn open_window<R: tauri::Runtime>(window: &tauri::Window<R>) -> tauri::Result<()> {
+  window.show()?;
+  window.unminimize()?;
+  window.set_focus()
+}
+
+/// Opens the window that calls this, or the one with the label.
+#[tauri::command]
+async fn show_window(window: tauri::Window, label: Option<String>) -> Result<(), String> {
+  let window = match label {
+    Some(label) => window.get_window(&label).ok_or("Window not found")?,
+    None => window,
+  };
+  open_window(&window).map_err(|e| e.to_string())
+}
+
+#[cfg(target_os = "windows")]
+fn toggle_main_window(app: &tauri::AppHandle) {
+  let window = app.get_window("main").unwrap();
+  // A minimized window also counts as visible
+  if window.is_visible().unwrap() && !window.is_minimized().unwrap() {
+    window.hide().unwrap();
+    window
+      .emit_all("window-events", "main-window-hide")
+      .unwrap();
+  } else {
+    open_window(&window).unwrap();
+    window
+      .emit_all("window-events", "main-window-show")
+      .unwrap();
+  }
+}
+
 #[tauri::command]
 fn app_ready(app_handle: tauri::AppHandle) -> Result<String, String> {
   let window = app_handle.get_window("main").unwrap();
-
-  let current_size = window.inner_size().unwrap();
-  let mut new_size = current_size;
-
-  if current_size.width < 600 {
-    new_size.width = 600;
-  }
-  if current_size.height < 550 {
-    new_size.height = 550;
-  }
-
-  if new_size != current_size {
-    window.set_size(new_size).unwrap();
-  }
 
   let app_settings = app_handle.state::<Mutex<HashMap<String, Setting>>>();
 
@@ -255,6 +293,31 @@ fn app_ready(app_handle: tauri::AppHandle) -> Result<String, String> {
     .get("isKeepMainWindowClosedOnRestartEnabled")
     .map(|setting| setting.value_bool.unwrap_or(false))
     .unwrap_or(false);
+
+  // A window that was saved in the narrow history layout is too small for the full one
+  let is_normal = !window.is_minimized().unwrap_or(false)
+    && !window.is_maximized().unwrap_or(false)
+    && !window.is_fullscreen().unwrap_or(false);
+  if is_normal {
+    let min_width = {
+      let settings_map = app_settings.lock().unwrap();
+      get_main_window_min_width(&settings_map)
+    };
+    let size = window
+      .inner_size()
+      .unwrap()
+      .to_logical::<f64>(window.scale_factor().unwrap());
+
+    // Less than a pixel can be lost in the conversion
+    if size.width < min_width - 1. || size.height < MAIN_WINDOW_MIN_HEIGHT - 1. {
+      window
+        .set_size(tauri::LogicalSize::new(
+          MAIN_WINDOW_DEFAULT_SIZE.0,
+          MAIN_WINDOW_DEFAULT_SIZE.1,
+        ))
+        .unwrap();
+    }
+  }
 
   if !hide_main_window_on_startup {
     window.show().unwrap();
@@ -381,6 +444,7 @@ fn open_history_window(app_handle: tauri::AppHandle) -> Result<(), String> {
       .ok_or_else(|| "Failed to get history window".to_string())?;
     // bring to front
     window.show().map_err(|e| e.to_string())?;
+    window.unminimize().map_err(|e| e.to_string())?;
     // window.set_focus().map_err(|e| e.to_string())?;
 
     return Ok(());
@@ -461,6 +525,7 @@ async fn open_history_window(app_handle: tauri::AppHandle) -> Result<(), String>
       .ok_or_else(|| "Failed to get history window".to_string())?;
     // bring to front
     window.show().map_err(|e| e.to_string())?;
+    window.unminimize().map_err(|e| e.to_string())?;
     // window.set_focus().map_err(|e| e.to_string())?;
 
     return Ok(());
@@ -533,10 +598,27 @@ async fn open_quickpaste_window(app_handle: tauri::AppHandle, title: String) -> 
     return Ok(());
   }
 
-  let window_width = 310.0;
-  let window_height = 420.0;
+  let (min_width, min_height) = (310.0, 420.0);
+  let (max_width, max_height) = (500.0, 800.0);
 
   let main_window = app_handle.get_window("main").unwrap();
+
+  let target = quickpaste_position::Target::find(&main_window)
+    .map_err(|e| eprintln!("Failed to find the Quick Paste position: {}", e))
+    .ok();
+
+  // The size from the last time, but not the position: that could be on another monitor.
+  // Set before the window exists, because resizing it later does not happen at once.
+  let preferred_size = app_handle
+    .saved_window_size("quickpaste")
+    .unwrap_or(tauri::LogicalSize::new(min_width, min_height));
+  let (mut window_width, mut window_height) = (preferred_size.width, preferred_size.height);
+  if let Some(target) = &target {
+    (window_width, window_height) = target.limit_size((window_width, window_height));
+  }
+  window_width = window_width.clamp(min_width, max_width);
+  window_height = window_height.clamp(min_height, max_height);
+
   let is_main_window_visible = main_window.is_visible().unwrap();
 
   if is_main_window_visible {
@@ -553,86 +635,55 @@ async fn open_quickpaste_window(app_handle: tauri::AppHandle, title: String) -> 
   .always_on_top(true)
   .maximizable(false)
   .resizable(true)
-  .max_inner_size(500.0, 800.0)
-  .min_inner_size(window_width, window_height)
+  .max_inner_size(max_width, max_height)
+  .min_inner_size(min_width, min_height)
   .minimizable(false)
   .inner_size(window_width, window_height)
   .visible(false);
 
   let quickpaste_window = window_builder.build().map_err(|e| e.to_string())?;
 
-  let position = Mouse::get_mouse_position();
-
-  let (cursor_x, cursor_y) = match position {
-    Mouse::Position { x, y } => (x, y),
-    Mouse::Error => {
-      println!("Failed to get mouse position, using default (100, 100)");
-      (100, 100)
+  if let Some(target) = target {
+    if let Err(e) = target.move_window(&quickpaste_window) {
+      eprintln!("Failed to move the Quick Paste window: {}", e);
     }
-  };
-
-  // Get all monitors
-  let monitors = quickpaste_window
-    .available_monitors()
-    .map_err(|e| e.to_string())?;
-
-  // Calculate global screen size
-  let mut global_width = 0;
-  let mut global_height = 0;
-  let mut scale_factor = 1.0;
-
-  for monitor in &monitors {
-    scale_factor = monitor.scale_factor(); // Use the scale factor of the primary monitor
-    println!("Monitor scale factor: {}", scale_factor);
-    let monitor_size = monitor.size();
-
-    println!(
-      "Monitor size: {}x{}",
-      monitor_size.width, monitor_size.height
-    );
-
-    let actual_width = (monitor_size.width as f64 / scale_factor).round() as i32;
-    let actual_height = (monitor_size.height as f64 / scale_factor).round() as i32;
-
-    global_width += actual_width;
-    global_height = global_height.max(actual_height);
   }
-
-  #[cfg(target_os = "macos")]
-  let cursor_x_scale = (cursor_x as f64).round() as i32;
-  #[cfg(target_os = "macos")]
-  let cursor_y_scale = (cursor_y as f64).round() as i32;
-
-  #[cfg(target_os = "windows")]
-  let cursor_x_scale = (cursor_x as f64 / scale_factor).round() as i32;
-  #[cfg(target_os = "windows")]
-  let cursor_y_scale = (cursor_y as f64 / scale_factor).round() as i32;
-
-  // Calculate the window position in logical coordinates
-  let window_x = if cursor_x_scale + window_width as i32 + 50 > global_width {
-    cursor_x_scale - window_width as i32 - 50 // Place to the left if not enough space on the right
-  } else {
-    cursor_x_scale + 50
-  };
-
-  let window_y = if cursor_y_scale + window_height as i32 > global_height {
-    cursor_y_scale - window_height as i32 - 50
-  } else {
-    cursor_y_scale - 50
-  };
-
-  quickpaste_window
-    .set_position(tauri::LogicalPosition {
-      x: window_x,
-      y: window_y,
-    })
-    .map_err(|e| e.to_string())?;
 
   {
     let app_handle_clone = app_handle.clone();
+    let window_clone = quickpaste_window.clone();
+    let opened_size = tauri::LogicalSize::new(window_width, window_height);
+    let is_resized = AtomicBool::new(false);
 
     quickpaste_window.on_window_event(move |e| match e {
+      tauri::WindowEvent::Resized(size) => {
+        if let Ok(scale_factor) = window_clone.scale_factor() {
+          let size = size.to_logical::<f64>(scale_factor);
+          // It can have opened smaller to fit the monitor. Save only what the user changed.
+          let choose = |size: f64, opened: f64, preferred: f64| {
+            if (size - opened).abs() > 1. {
+              size
+            } else {
+              preferred
+            }
+          };
+          let new_size = tauri::LogicalSize::new(
+            choose(size.width, opened_size.width, preferred_size.width),
+            choose(size.height, opened_size.height, preferred_size.height),
+          );
+          if new_size != preferred_size {
+            is_resized.store(true, Ordering::Relaxed);
+          }
+          app_handle_clone.set_saved_window_size("quickpaste", new_size);
+        }
+      }
       tauri::WindowEvent::Destroyed => {
+        if is_resized.load(Ordering::Relaxed) {
+          if let Err(e) = app_handle_clone.save_window_state(StateFlags::empty()) {
+            eprintln!("Failed to save the Quick Paste window size: {}", e);
+          }
+        }
+
         #[cfg(target_os = "macos")]
         {
           return_focus_to_previous_window();
@@ -666,13 +717,6 @@ async fn open_quickpaste_window(app_handle: tauri::AppHandle, title: String) -> 
   quickpaste_window.show().map_err(|e| e.to_string())?;
   quickpaste_window.set_focus().map_err(|e| e.to_string())?;
 
-  // println!(
-  //   "User cursor position: {}x{}",
-  //   cursor_x_scale, cursor_y_scale
-  // );
-  // println!("Global window size: {}x{}", global_width, global_height);
-  // println!("Window position: {}x{}", window_x, window_y);
-
   Ok(())
 }
 
@@ -697,13 +741,11 @@ async fn main() {
         "open" => {
           let w = app.get_window("main").unwrap();
           w.emit_all("window-events", "main-window-show").unwrap();
-          w.show().unwrap();
-          w.set_focus().unwrap();
+          open_window(&w).unwrap();
         }
         "add_first_menu_item" => {
           let w = app.get_window("main").unwrap();
-          w.show().unwrap();
-          w.set_focus().unwrap();
+          open_window(&w).unwrap();
           w.emit("menu:add_first_menu_item", {}).unwrap();
         }
         "disable_history_capture" => {
@@ -857,7 +899,7 @@ async fn main() {
                 if query_accessibility_permissions() {
                   VKey.press_paste();
                 } else {
-                  w.show().unwrap();
+                  open_window(&w).unwrap();
                   w.emit("macosx-permissions-modal", "show").unwrap();
                 }
               }
@@ -960,7 +1002,7 @@ async fn main() {
                 if query_accessibility_permissions() {
                   VKey.press_paste();
                 } else {
-                  w.show().unwrap();
+                  open_window(&w).unwrap();
                   w.emit("macosx-permissions-modal", "show").unwrap();
                 }
               }
@@ -984,20 +1026,7 @@ async fn main() {
           .unwrap_or(false);
 
         if enable_left_click {
-          let window = app.get_window("main").unwrap();
-          if window.is_visible().unwrap() {
-            window.hide().unwrap();
-            window
-              .emit_all("window-events", "main-window-hide")
-              .unwrap();
-          } else {
-            window.show().unwrap();
-            window.unminimize().unwrap();
-            window.set_focus().unwrap();
-            window
-              .emit_all("window-events", "main-window-show")
-              .unwrap();
-          }
+          toggle_main_window(app);
         }
       }
       #[cfg(target_os = "windows")]
@@ -1010,20 +1039,7 @@ async fn main() {
           .unwrap_or(true);
 
         if is_enabled {
-          let window = app.get_window("main").unwrap();
-          if window.is_visible().unwrap() {
-            window.hide().unwrap();
-            window
-              .emit_all("window-events", "main-window-hide")
-              .unwrap();
-          } else {
-            window.show().unwrap();
-            window.unminimize().unwrap();
-            window.set_focus().unwrap();
-            window
-              .emit_all("window-events", "main-window-show")
-              .unwrap();
-          }
+          toggle_main_window(app);
         }
       }
       _ => {}
@@ -1074,19 +1090,7 @@ async fn main() {
         }
       }
 
-      let mut window_min_inner_width = 720.;
-
-      // if settings isHistoryPanelVisibleOnly is true set min inner size to 310 width
-      {
-        let settings_map = app_settings.lock().unwrap();
-        if let Some(setting) = settings_map.get("isHistoryPanelVisibleOnly") {
-          if let Some(value_bool) = &setting.value_bool {
-            if *value_bool {
-              window_min_inner_width = 310.;
-            }
-          }
-        }
-      }
+      let window_min_inner_width = get_main_window_min_width(&app_settings.lock().unwrap());
 
       app.manage(app_settings);
 
@@ -1103,8 +1107,8 @@ async fn main() {
 
       let mut window_builder =
         tauri::WindowBuilder::new(app, "main", tauri::WindowUrl::App("index.html".into()))
-          .inner_size(1100., 730.)
-          .min_inner_size(window_min_inner_width, 620.)
+          .inner_size(MAIN_WINDOW_DEFAULT_SIZE.0, MAIN_WINDOW_DEFAULT_SIZE.1)
+          .min_inner_size(window_min_inner_width, MAIN_WINDOW_MIN_HEIGHT)
           // .decorations(false)
           // .title_bar_style(tauri::TitleBarStyle::Overlay)
           // .hidden_title(true)
@@ -1201,33 +1205,25 @@ async fn main() {
         }
 
         {
-          let app_handle_clone = app_handle.clone();
-
-          let debounced_save_position = debounce(
-            move |_: ()| {
-              println!("Saving window state main window");
-              app_handle_clone
-                .save_window_state(StateFlags::POSITION)
-                .unwrap_or_else(|e| eprintln!("Failed to save window position: {}", e));
-            },
-            StdDuration::from_secs(1),
-          );
-
-          let debounced_save_size = debounce(
+          // Also whether it is maximized: PasteBar does not get to save when Windows shuts down
+          let debounced_save = debounce(
             move |_: ()| {
               app_handle
-                .save_window_state(StateFlags::SIZE)
-                .unwrap_or_else(|e| eprintln!("Failed to save window size: {}", e));
+                .save_window_state(StateFlags::POSITION | StateFlags::SIZE | StateFlags::MAXIMIZED)
+                .unwrap_or_else(|e| eprintln!("Failed to save window state: {}", e));
             },
             StdDuration::from_secs(1),
           );
 
+          let window_clone = window.clone();
           window.on_window_event(move |e| match e {
             tauri::WindowEvent::Moved(_) => {
-              debounced_save_position.call(());
+              debounced_save.call(());
             }
             tauri::WindowEvent::Resized(_) => {
-              debounced_save_size.call(());
+              // At once, because it can be minimized before the save
+              window_clone.remember_state(StateFlags::MAXIMIZED);
+              debounced_save.call(());
             }
             _ => {}
           });
@@ -1251,8 +1247,7 @@ async fn main() {
           println!("scheme request received: {:?}", &request);
         });
         if request.starts_with("pastebar://") {
-          w.show().unwrap();
-          w.set_focus().unwrap();
+          open_window(&w).unwrap();
           handle.emit_all("scheme-request-received", request).unwrap();
         }
       })
@@ -1266,8 +1261,7 @@ async fn main() {
         });
         if url.starts_with("pastebar://") {
           let w = app.get_window("main").unwrap();
-          w.show().unwrap();
-          w.set_focus().unwrap();
+          open_window(&w).unwrap();
           app
             .handle()
             .emit_all("scheme-request-received", url)
@@ -1281,6 +1275,7 @@ async fn main() {
     })
     .invoke_handler(tauri::generate_handler![
       app_ready,
+      show_window,
       get_app_settings,
       update_setting,
       update_left_click_tray_env,
@@ -1399,7 +1394,12 @@ async fn main() {
       set_icon
     ])
     .plugin(clipboard::init())
-    .plugin(window_state::Builder::default().build())
+    .plugin(
+      window_state::Builder::default()
+        // Opens next to the cursor, and saves its size itself
+        .with_denylist(&["quickpaste"])
+        .build(),
+    )
     .plugin(tauri_plugin_single_instance::init(|app, argv, cwd| {
       debug_output(|| {
         println!("{}, {argv:?}, {cwd}", app.package_info().name);

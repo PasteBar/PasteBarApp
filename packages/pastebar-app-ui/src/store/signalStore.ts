@@ -3,6 +3,7 @@ import { computed, effect, signal, Signal } from '@preact/signals-react'
 import { emit, listen } from '@tauri-apps/api/event'
 import { appWindow } from '@tauri-apps/api/window'
 
+import { showWindow } from '~/lib/commands'
 import { compareIdArrays } from '~/lib/utils'
 
 import { CreateDashboardItemType, CreateMenuItem } from '~/types/menu'
@@ -153,6 +154,9 @@ export function resetMenuCreateOrEdit() {
     isCreatingMenuItem.value = false
   }
 }
+
+/** The user moved the selection in Quick Paste, so the list has to stay where it is. */
+export const isQuickPasteSelectionMoved = signal<boolean>(false)
 
 export function resetKeyboardNavigation() {
   currentNavigationContext.value = null
@@ -358,11 +362,10 @@ export const listenToSignalStoreEvents = listen('signal-store-sync', async event
       !compareIdArrays(createClipHistoryItemIds.value, value as UniqueIdentifier[] | null)
     ) {
       console.log('createClipHistoryItemIds.value', createClipHistoryItemIds.value)
-      if (window.isMainWindow) {
-        const isVisible = await appWindow.isVisible()
-        if (!isVisible) {
-          appWindow.show()
-          appWindow.setFocus()
+      // Not when it is cleared, which the history window also does when it loads
+      if (window.isMainWindow && Array.isArray(value) && value.length > 0) {
+        if (!(await appWindow.isVisible()) || (await appWindow.isMinimized())) {
+          showWindow()
         }
       }
       createClipHistoryItemIds.value = value as UniqueIdentifier[] | null
@@ -379,10 +382,11 @@ export const listenToSignalStoreEvents = listen('signal-store-sync', async event
       createMenuItemFromHistoryId.value !== value
     ) {
       if (window.isMainWindow) {
-        const isVisible = await appWindow.isVisible()
-        if (!isVisible) {
-          appWindow.show()
-          appWindow.setFocus()
+        if (
+          value &&
+          (!(await appWindow.isVisible()) || (await appWindow.isMinimized()))
+        ) {
+          showWindow()
         }
         createMenuItemFromHistoryId.value = value as string | null
       }
