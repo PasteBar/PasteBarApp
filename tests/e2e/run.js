@@ -30,7 +30,8 @@ if (!exe || !identifier || !['v1', 'v2'].includes(version)) {
   process.exit(2)
 }
 const name = values.name || version
-const work = path.resolve(values.work || path.join(os.tmpdir(), `pastebar-e2e-${name}`))
+// Always a folder of its own, because it is deleted
+const work = path.resolve(values.work || os.tmpdir(), `pastebar-e2e-${name}`)
 const seed = `${work}-seed`
 const output = path.resolve(`results-${name}.json`)
 

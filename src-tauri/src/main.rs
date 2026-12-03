@@ -279,6 +279,17 @@ fn main() {
         .with_denylist(&[quick_paste::LABEL])
         .build(),
     )
-    .run(context)
-    .expect("Error While Running PasteBar App");
+    .build(context)
+    .expect("Error While Running PasteBar App")
+    .run(|_app, _event| {
+      // macOS starts a second PasteBar this way, and also after a click on the Dock icon
+      #[cfg(target_os = "macos")]
+      if let tauri::RunEvent::Reopen {
+        has_visible_windows: false,
+        ..
+      } = _event
+      {
+        app_windows::spawn_open(_app, OpenWindows::MAIN);
+      }
+    });
 }

@@ -158,7 +158,6 @@ Branch `v2/sync-client-data-db-level-encryption` (also the tag `archive/*`), las
 
 **macOS**
 - The app menu has no Cut, so Cmd+X may not work in text fields. Add `.cut()` in `main_window.rs`.
-- A click on the Dock icon while all windows are closed does nothing. Tauri 2 has `RunEvent::Reopen` for it.
 
 **Backup**
 - `create_backup` copies the database file while it is in use. A copy during a write could be damaged. Use `VACUUM INTO` or the backup function of SQLite.

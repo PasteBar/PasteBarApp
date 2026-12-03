@@ -20,8 +20,8 @@ node run.js --exe <new program> --version v2 --identifier app.example.compare2 -
 node compare.js results-v1.json results-v2.json
 ```
 
-`--only tray,windows` runs some of the scenarios again and keeps the other results. `--work` is the folder for the
-data, which is emptied. `--port` is for the DevTools protocol, so two builds can be tested at the same time, except for
+`--only tray,windows` runs some of the scenarios again and keeps the other results. A folder
+`pastebar-e2e-<name>` for the data is made in the temporary folder, or in the one given with `--work`. `--port` is for the DevTools protocol, so two builds can be tested at the same time, except for
 `hotkeys`. The mouse should not be moved during `quickpaste` and `tray`. A run takes about six minutes.
 
 Expected differences are in `accepted.json`: a pattern for the place, optionally one for the new value (`to`), and the

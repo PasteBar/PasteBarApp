@@ -1,7 +1,7 @@
 //! The tray icon, its menu and what its clicks do.
 
 use std::sync::atomic::{AtomicBool, Ordering};
-use std::sync::Mutex;
+use std::sync::{Mutex, PoisonError};
 use std::thread;
 use std::time::Duration;
 
@@ -371,6 +371,10 @@ fn on_menu_click(app: &AppHandle, id: &str) {
 
 /// Copies, pastes or opens a menu item, clip or history item.
 fn use_item(app: &AppHandle, item_id: &str) -> Result<(), String> {
+  // One after the other, because each is copied some time before it is pasted
+  static USING: Mutex<()> = Mutex::new(());
+  let _using = USING.lock().unwrap_or_else(PoisonError::into_inner);
+
   // The menu can have been open when PasteBar was locked
   if app_lock::is_locked(app) {
     return Ok(());

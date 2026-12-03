@@ -50,7 +50,7 @@ These are on purpose:
 |---|---|---|
 | 1 | A hotkey was typed into a field and worked after Enter | Click, press the keys, done. It can be cleared |
 | 2 | A hotkey that did not work said nothing | A message says which one and why |
-| 3 | Starting PasteBar a second time did nothing | It opens the window |
+| 3 | Starting PasteBar a second time did nothing. Neither did a click on the Dock icon while all windows were closed (Mac) | It opens the window |
 | 4 | A menu that was open in the tray could show old items | It is updated when it closes, and closes when PasteBar locks |
 | 5 | After choosing a menu item in the tray, the windows stood still for 3 seconds (Windows) | They keep working |
 | 6 | A link or file in the tray menu was opened, and then Ctrl+V was sent | It is only opened |
@@ -84,6 +84,9 @@ The log is `%LOCALAPPDATA%\app.anothervision.pasteBar\logs\pastebar.log` on Wind
 - [ ] **N8. Hotkeys** with Option (Option+V), on a German or French keyboard, and with a letter that is
       somewhere else on that keyboard. The settings show the right names (H1 to H8).
 - [ ] **N9. Position of Quick Paste:** Q9 to Q17.
+- [ ] **N11.** Close all windows and click the Dock icon. The main window opens. Use Quick Paste afterwards:
+      PasteBar does not come to the front by itself.
+- [ ] **N12.** Lock while the menu bar menu is open, with the history submenu open too. It closes.
 - [ ] **N10. `pastebar://` links:** run `open pastebar://test` (`open pastebar-test://test` does nothing,
       which is right). Only for a build from the code.
 

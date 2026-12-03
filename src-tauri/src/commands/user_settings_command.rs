@@ -153,7 +153,15 @@ pub fn cmd_set_and_relocate_data(
 
   // Last, because Windows does not delete a database that is open
   if operation == "move" {
-    data_folder_service::remove_data(&current_data_dir, db_name);
+    let left = data_folder_service::remove_data(&current_data_dir, db_name);
+    if !left.is_empty() {
+      let left: Vec<String> = left.iter().map(|path| path.display().to_string()).collect();
+      return Ok(format!(
+        "Data successfully moved to {}. Please restart the application, and delete these old files: {}",
+        new_data_dir.display(),
+        left.join(", ")
+      ));
+    }
   }
 
   Ok(format!(
