@@ -252,15 +252,12 @@ fn create_history_window(app: &AppHandle) -> Result<Window, String> {
 
   #[cfg(target_os = "macos")]
   {
-    use crate::window_ext::WindowToolBar;
+    use crate::window_ext::WindowButtons;
 
     // AppKit can only be used on the main thread
     let window_clone = window.clone();
     window
-      .run_on_main_thread(move || {
-        window_clone.set_transparent_titlebar(true);
-        window_clone.position_traffic_lights(-10., -10.);
-      })
+      .run_on_main_thread(move || window_clone.hide_window_buttons())
       .map_err(|e| e.to_string())?;
   }
 

@@ -4111,6 +4111,7 @@ dependencies = [
  "diesel",
  "diesel_migrations",
  "dirs 5.0.1",
+ "dispatch",
  "dotenv",
  "fns",
  "fs_extra",

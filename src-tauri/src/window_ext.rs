@@ -1,89 +1,94 @@
-#[cfg(target_os = "macos")]
-use cocoa::appkit::NSWindow;
-use cocoa::appkit::NSWindowTitleVisibility;
+//! PasteBar draws its own window buttons, so the red, yellow and green ones of macOS are hidden.
+//!
+//! The title bar container that holds them is hidden, not each button: AppKit makes new buttons
+//! when the style mask changes, for example when a window leaves full screen. The container
+//! stays. In full screen it is shown, because the buttons are the way out there.
+
+use cocoa::appkit::{NSWindow, NSWindowButton, NSWindowStyleMask};
+use cocoa::base::{id, nil, BOOL, NO, YES};
+use objc::runtime::Class;
 use tauri::{Runtime, Window};
 
-#[cfg(target_os = "macos")]
-pub trait WindowToolBar {
-  #[cfg(target_os = "macos")]
-  fn set_transparent_titlebar(&self, transparent: bool);
-  fn position_traffic_lights(&self, x: f64, y: f64);
+pub trait WindowButtons {
+  /// Must be called on the main thread, and again when AppKit can have reset the title bar.
+  fn hide_window_buttons(&self);
 }
 
-#[cfg(target_os = "macos")]
-impl<R: Runtime> WindowToolBar for Window<R> {
-  #[cfg(target_os = "macos")]
-  fn set_transparent_titlebar(&self, transparent: bool) {
-    let window = self.ns_window().unwrap() as cocoa::base::id;
+impl<R: Runtime> WindowButtons for Window<R> {
+  fn hide_window_buttons(&self) {
+    let ns_window = match self.ns_window() {
+      Ok(ns_window) => ns_window as id,
+      Err(_) => return,
+    };
 
     unsafe {
-      window.setTitleVisibility_(NSWindowTitleVisibility::NSWindowTitleHidden);
+      update_title_bar(ns_window);
 
-      if transparent {
-        window.setTitlebarAppearsTransparent_(cocoa::base::YES);
-      } else {
-        window.setTitlebarAppearsTransparent_(cocoa::base::NO);
+      // tao changes the style mask later, on the main queue, for example after full screen.
+      // This runs after it. The window is retained, because it can be closed in between.
+      let _: id = msg_send![ns_window, retain];
+      let ns_window = MainThreadWindow(ns_window);
+      dispatch::Queue::main().exec_async(move || {
+        let ns_window = ns_window;
+        update_title_bar(ns_window.0);
+        let _: () = msg_send![ns_window.0, release];
+      });
+    }
+  }
+}
+
+/// Only used on the main queue
+struct MainThreadWindow(id);
+unsafe impl Send for MainThreadWindow {}
+
+const BUTTONS: [NSWindowButton; 3] = [
+  NSWindowButton::NSWindowCloseButton,
+  NSWindowButton::NSWindowMiniaturizeButton,
+  NSWindowButton::NSWindowZoomButton,
+];
+
+unsafe fn update_title_bar(ns_window: id) {
+  let is_fullscreen = ns_window
+    .styleMask()
+    .contains(NSWindowStyleMask::NSFullScreenWindowMask);
+  let hidden: BOOL = if is_fullscreen { NO } else { YES };
+
+  match title_bar_container(ns_window) {
+    Some(container) => set_hidden(container, hidden),
+    // Another version of macOS can arrange the title bar differently
+    None => {
+      for button in BUTTONS {
+        let button = ns_window.standardWindowButton_(button);
+        if button != nil {
+          set_hidden(button, hidden);
+        }
       }
     }
   }
+}
 
-  #[cfg(target_os = "macos")]
-  fn position_traffic_lights(&self, x: f64, y: f64) {
-    use cocoa::appkit::{NSView, NSWindowButton};
-    use cocoa::foundation::NSRect;
+/// The view that holds the buttons, two levels above them
+unsafe fn title_bar_container(ns_window: id) -> Option<id> {
+  let close = ns_window.standardWindowButton_(NSWindowButton::NSWindowCloseButton);
+  if close == nil {
+    return None;
+  }
+  let title_bar: id = msg_send![close, superview];
+  if title_bar == nil {
+    return None;
+  }
+  let container: id = msg_send![title_bar, superview];
+  let class = Class::get("NSTitlebarContainerView")?;
+  if container == nil {
+    return None;
+  }
+  let is_container: BOOL = msg_send![container, isKindOfClass: class];
+  (is_container != NO).then_some(container)
+}
 
-    let window = self.ns_window().unwrap() as cocoa::base::id;
-
-    unsafe {
-      let close = window.standardWindowButton_(NSWindowButton::NSWindowCloseButton);
-      let miniaturize = window.standardWindowButton_(NSWindowButton::NSWindowMiniaturizeButton);
-      let zoom = window.standardWindowButton_(NSWindowButton::NSWindowZoomButton);
-
-      // Check if standard buttons exist
-      if close.is_null() || miniaturize.is_null() || zoom.is_null() {
-        eprintln!("Warning: Window buttons are null, skipping traffic light positioning");
-        return;
-      }
-
-      let document_icon = window.standardWindowButton_(NSWindowButton::NSWindowDocumentIconButton);
-      if !document_icon.is_null() {
-        let mut doc_rect: NSRect = NSView::frame(document_icon);
-        doc_rect.origin.x = -200.0; // Move it off-screen
-                                    // document_icon.setFrameOrigin(doc_rect.origin);
-                                    // document_icon.setCanHide_(cocoa::base::YES);
-      }
-
-      // Check superviews exist
-      let superview = close.superview();
-      if superview.is_null() {
-        eprintln!("Warning: Close button superview is null");
-        return;
-      }
-
-      let title_bar_container_view = superview.superview();
-      if title_bar_container_view.is_null() {
-        eprintln!("Warning: Title bar container view is null");
-        return;
-      }
-
-      let close_rect: NSRect = msg_send![close, frame];
-      let button_height = close_rect.size.height;
-
-      let title_bar_frame_height = button_height + y;
-      let mut title_bar_rect = NSView::frame(title_bar_container_view);
-      title_bar_rect.size.height = title_bar_frame_height;
-      title_bar_rect.origin.y = NSView::frame(window).size.height - title_bar_frame_height;
-      let _: () = msg_send![title_bar_container_view, setFrame: title_bar_rect];
-
-      let window_buttons = vec![close, miniaturize, zoom];
-      let space_between =
-        NSView::frame(miniaturize).origin.x - NSView::frame(close).origin.x + 20 as f64;
-
-      for (i, button) in window_buttons.into_iter().enumerate() {
-        let mut rect: NSRect = NSView::frame(button);
-        rect.origin.x = x + (i as f64 * space_between);
-        button.setFrameOrigin(rect.origin);
-      }
-    }
+unsafe fn set_hidden(view: id, hidden: BOOL) {
+  let is_hidden: BOOL = msg_send![view, isHidden];
+  if is_hidden != hidden {
+    let _: () = msg_send![view, setHidden: hidden];
   }
 }

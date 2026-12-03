@@ -129,6 +129,7 @@ zip = "0.6"
 macos-accessibility-client = { path = "libs/macos-accessibility-client" } 
 objc = "0.2.7"
 cocoa = "0.26.1"
+dispatch = "0.2"
 
 [target.'cfg(target_os = "linux")'.dependencies]
 inputbotlinux = { path = "libs/inputbotlinux" }
