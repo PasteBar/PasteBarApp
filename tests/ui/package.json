@@ -1,0 +1,11 @@
+{
+  "name": "pastebar-ui-checks",
+  "private": true,
+  "description": "Runs the pages of PasteBar in Chrome with a fake backend",
+  "scripts": {
+    "check": "node run.js"
+  },
+  "dependencies": {
+    "playwright-core": "1.56.1"
+  }
+}

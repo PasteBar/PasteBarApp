@@ -1,0 +1,12 @@
+{
+  "name": "pastebar-e2e",
+  "private": true,
+  "description": "Runs the same checks against two builds of PasteBar and compares the results",
+  "scripts": {
+    "check": "node run.js",
+    "compare": "node compare.js"
+  },
+  "dependencies": {
+    "playwright-core": "1.56.1"
+  }
+}

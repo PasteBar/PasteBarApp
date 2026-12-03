@@ -1,0 +1,44 @@
+# Comparing two builds of PasteBar
+
+Runs the real program on Windows with made-up data, and writes down what it does: its windows, tray menu and clicks,
+pages, commands, settings, backups and hotkeys. The same checks run against two builds, and `compare.js` shows what is
+different. It was made for the move from Tauri 1 to Tauri 2.
+
+## How to run it
+
+It needs Windows, Node 22.13 or newer, and Python 3 for the window checks.
+
+The program has to be a **debug build that contains the interface** (feature `custom-protocol`), because only a debug
+build keeps its data next to itself. It needs **its own identifier with `compare` in it**, so that it does not use the
+data of an installed PasteBar. Such a build must not register
+`pastebar://`, and must use its own name to start with Windows. That entry is removed after the test.
+
+```bash
+npm install
+node run.js --exe <old program> --version v1 --identifier app.example.compare1 --name v1
+node run.js --exe <new program> --version v2 --identifier app.example.compare2 --name v2
+node compare.js results-v1.json results-v2.json
+```
+
+`--only tray,windows` runs some of the scenarios again and keeps the other results. `--work` is the folder for the
+data, which is emptied. `--port` is for the DevTools protocol, so two builds can be tested at the same time, except for
+`hotkeys`. The mouse should not be moved during `quickpaste` and `tray`. A run takes about six minutes.
+
+Expected differences are in `accepted.json`: a pattern for the place, optionally one for the new value (`to`), and the
+reason.
+
+## What it does not do
+
+- It never copies, pastes or sends keys. `lib/app.js` refuses the commands that would. The history capture is off.
+- It sets no passcode, because that is saved for all builds together. Locking is tested without one.
+- It uses no network. The program cannot reach any other computer.
+- It does not open file dialogs, and drops no files.
+
+## Files
+
+- `run.js`, `compare.js`: the two programs
+- `scenarios/`: what is checked
+- `lib/versions.js`: everything that depends on the version of Tauri
+- `lib/app.js`: starts, controls and ends the program
+- `lib/win.py`: windows, menus and tray clicks, as Windows sees them
+- `lib/data.js`: the made-up data

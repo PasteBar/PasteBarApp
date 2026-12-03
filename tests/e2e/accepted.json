@@ -1,0 +1,57 @@
+[
+  {
+    "path": "^start/(first|second)/size/(inner|outer)/1$",
+    "to": "^710$",
+    "reason": "Tauri 1 gave the main and the history window an invisible menu bar on Windows, 20 points high. Tauri 2 does not"
+  },
+  {
+    "path": "^windows/historySize/(inner|outer)/1$",
+    "to": "^400$",
+    "reason": "Tauri 1 gave the main and the history window an invisible menu bar on Windows, 20 points high. Tauri 2 does not"
+  },
+  {
+    "path": "^windows/limitsWithHistoryOnly/1$",
+    "to": "^620$",
+    "reason": "Tauri 1 gave the main and the history window an invisible menu bar on Windows, 20 points high. Tauri 2 does not"
+  },
+  {
+    "path": "^style/main/minTrack/1$",
+    "to": "^620$",
+    "reason": "Tauri 1 gave the main and the history window an invisible menu bar on Windows, 20 points high. Tauri 2 does not"
+  },
+  {
+    "path": "^style/history/(minTrack/1|maxTrack/1)$",
+    "to": "^(400|2200)$",
+    "reason": "Tauri 1 gave the main and the history window an invisible menu bar on Windows, 20 points high. Tauri 2 does not"
+  },
+  {
+    "path": "^windows/sizeOfReturnedWindow/(inner|outer)/1$",
+    "to": "^640$",
+    "reason": "Tauri 1 made these windows 20 points higher each time their size was restored. Now they keep it"
+  },
+  {
+    "path": "^windows/(kept\\w+|steps/\\d+/moves)(/\\w+)*$",
+    "to": "^(\"same\"|missing)$",
+    "reason": "Tauri 1 made these windows 20 points higher each time their size was restored. Now they keep it"
+  },
+  {
+    "path": "^windows/steps/\\d+/moves/main/height$",
+    "to": "^-10$",
+    "reason": "Tauri 1 made these windows 20 points higher each time their size was restored. Now they keep it"
+  },
+  {
+    "path": "^windows/secondStartWhileClosed/open/main$",
+    "to": "open",
+    "reason": "Starting PasteBar again opens its window. Before, nothing happened when it was closed"
+  },
+  {
+    "path": "^data/read/unknown command/rejected$",
+    "to": "^\"Command ",
+    "reason": "Other text of Tauri 2"
+  },
+  {
+    "path": "^hotkeys/errors/\\d+$",
+    "to": "Not a key",
+    "reason": "Other text for a hotkey that cannot be read"
+  }
+]
