@@ -30,7 +30,7 @@ use crate::db::establish_pool_db_connection;
 use diesel::prelude::*;
 use diesel::result::Error;
 
-use super::utils::delete_file_and_maybe_parent;
+use super::utils::delete_stored_image_files;
 
 #[derive(Queryable, Serialize, Deserialize, Debug, Clone)]
 #[serde(rename_all = "camelCase")]
@@ -247,23 +247,8 @@ pub fn delete_image_by_item_by_id(item_id: String) -> String {
     }
   };
 
-  if let Some(ref path) = item_with_images_to_delete.image_path_full_res {
-    match delete_file_and_maybe_parent(&Path::new(path)) {
-      Ok(_) => {
-        debug_output(|| {
-          println!("Successfully deleted image file: {}", path);
-        });
-      }
-      Err(e) => {
-        debug_output(|| {
-          eprintln!("Error deleting image file {}: {}", path, e);
-        });
-      }
-    }
-  }
-
   // Update the item record in the database.
-  let _ = diesel::update(items.find(&item_id))
+  let updated = diesel::update(items.find(&item_id))
     .set((
       image_path_full_res.eq::<Option<String>>(None),
       image_data_url.eq::<Option<String>>(None),
@@ -275,6 +260,10 @@ pub fn delete_image_by_item_by_id(item_id: String) -> String {
       image_preview_height.eq::<Option<i32>>(None),
     ))
     .execute(connection);
+
+  if updated.is_ok() {
+    delete_stored_image_files(item_with_images_to_delete.image_path_full_res.as_ref());
+  }
 
   "ok".to_string()
 }
@@ -296,22 +285,12 @@ pub fn delete_item_by_id(item_id: String, collection_id: String) -> String {
     }
   };
 
-  if let Some(ref path) = item_with_images_to_delete.image_path_full_res {
-    match delete_file_and_maybe_parent(&Path::new(path)) {
-      Ok(_) => {
-        debug_output(|| {
-          println!("Successfully deleted image file: {}", path);
-        });
-      }
-      Err(e) => {
-        debug_output(|| {
-          eprintln!("Error deleting image file {}: {}", path, e);
-        });
-      }
-    }
+  if diesel::delete(items.find(&item_id))
+    .execute(connection)
+    .is_ok()
+  {
+    delete_stored_image_files(item_with_images_to_delete.image_path_full_res.as_ref());
   }
-
-  let _ = diesel::delete(items.find(&item_id)).execute(connection);
 
   let _ = diesel::delete(
     collection_clips
@@ -347,22 +326,16 @@ pub fn delete_items_by_ids(item_ids: &[String], collection_id: String) -> String
     }
   };
 
-  for item in items_with_images.iter() {
-    if let Some(ref path) = item.image_path_full_res {
-      if let Err(e) = delete_file_and_maybe_parent(Path::new(path)) {
-        eprintln!("Error deleting image file {}: {}", path, e);
-      }
-    }
+  match diesel::delete(items.filter(item_id_field.eq_any(item_ids))).execute(connection) {
+    Ok(_) => delete_stored_image_files(
+      items_with_images
+        .iter()
+        .filter_map(|item| item.image_path_full_res.as_ref()),
+    ),
+    Err(e) => debug_output(|| {
+      eprintln!("Error deleting items: {}", e);
+    }),
   }
-
-  let _ = diesel::delete(items.filter(item_id_field.eq_any(item_ids)))
-    .execute(connection)
-    .map_err(|e| {
-      debug_output(|| {
-        eprintln!("Error deleting items: {}", e);
-      });
-      e.to_string()
-    });
 
   let _ = diesel::delete(
     collection_clips

@@ -341,6 +341,11 @@ export function useGetClipboardHistoryById() {
   }
 }
 
+export type DeletedHistoryPayload = {
+  historyIds: UniqueIdentifier[]
+  isAutoUpdateEnabled: boolean
+}
+
 /**
  * Remove deleted items from the search/filter results that are on screen. That
  * query is disabled and only runs on demand, so invalidateQueries and
@@ -348,33 +353,34 @@ export function useGetClipboardHistoryById() {
  */
 export function removeFromFoundClipboardHistory(
   queryClient: QueryClient,
-  historyIds: UniqueIdentifier[]
+  { historyIds, isAutoUpdateEnabled }: DeletedHistoryPayload
 ) {
-  const { isHistoryAutoUpdateOnCaputureEnabled } = settingsStore.getState()
-
   queryClient
     .getQueryCache()
     .findAll({ queryKey: ['find_clipboard_histories_by_value_or_filters'] })
     .filter(query => query.getObserversCount() > 0)
     .forEach(async query => {
       const isSearching = query.state.fetchStatus !== 'idle'
-      if (!isSearching && query.state.data === undefined) return
 
-      // With auto-update off the user decides when new captures show up, so only
-      // take the deleted items out of the list.
-      if (!isSearching && !isHistoryAutoUpdateOnCaputureEnabled) {
-        queryClient.setQueryData<ClipboardHistoryItem[]>(
-          query.queryKey,
-          found => found?.filter(({ historyId }) => !historyIds.includes(historyId))
-        )
-        return
-      }
-
-      // Search again, which also refills results that were cut off at 100. A search
-      // already running may have read the items before they were deleted.
       try {
-        await query.cancel({ revert: true })
-        await query.fetch()
+        // A search already running may have read the items before they were deleted
+        if (isSearching) {
+          await query.cancel({ revert: true })
+        }
+
+        const hasResults = query.state.data !== undefined
+        if (hasResults) {
+          queryClient.setQueryData<ClipboardHistoryItem[]>(
+            query.queryKey,
+            found => found?.filter(({ historyId }) => !historyIds.includes(historyId))
+          )
+        }
+
+        // Search again to refill results that were cut off at 100. With auto-update
+        // off the user decides when new captures show up, so leave the list as it is.
+        if (isSearching || (hasResults && isAutoUpdateEnabled)) {
+          await query.fetch()
+        }
       } catch (e) {
         console.error('refresh found history error', e)
       }
@@ -397,11 +403,15 @@ export function useDeleteClipboardHistoryByIds() {
           queryKey: ['get_clipboard_history_pinned'],
         })
 
-        const deletedIds = historyIds as UniqueIdentifier[]
-        removeFromFoundClipboardHistory(queryClient, deletedIds)
+        const deleted: DeletedHistoryPayload = {
+          historyIds: historyIds as UniqueIdentifier[],
+          isAutoUpdateEnabled:
+            settingsStore.getState().isHistoryAutoUpdateOnCaputureEnabled,
+        }
+        removeFromFoundClipboardHistory(queryClient, deleted)
 
         if (!window.isQuickPasteWindow) {
-          emit('update-history-items-quickpaste', deletedIds)
+          emit('update-history-items-quickpaste', deleted)
         }
 
         invoke('build_system_menu')

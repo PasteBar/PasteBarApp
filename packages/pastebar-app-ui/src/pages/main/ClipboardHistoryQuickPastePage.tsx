@@ -24,6 +24,7 @@ import { themeStoreAtom } from '~/store/themeStore'
 import { uiStoreAtom } from '~/store/uiStore'
 
 import {
+  DeletedHistoryPayload,
   useFindClipboardHistory,
   useGetPinnedClipboardHistories,
   useInfiniteClipboardHistory,
@@ -291,6 +292,53 @@ export default function ClipboardHistoryQuickPastePage() {
     pinnedClipboardHistory,
     keyboardIndexSelectedItem.value,
   ])
+
+  // The selection is an index, so a delete in another window would move it to a
+  // different item. Remember the selected item and find it again in the new list.
+  const clipboardHistoryRef = useRef(clipboardHistory)
+  const selectionBeforeDeleteRef = useRef<{
+    historyId: UniqueIdentifier
+    indexAfterDelete: number
+  } | null>(null)
+
+  useEffect(() => {
+    clipboardHistoryRef.current = clipboardHistory
+
+    const selection = selectionBeforeDeleteRef.current
+    if (!selection) return
+    selectionBeforeDeleteRef.current = null
+
+    const index = clipboardHistory.findIndex(
+      ({ historyId }) => historyId === selection.historyId
+    )
+    keyboardIndexSelectedItem.value =
+      index >= 0
+        ? index
+        : Math.max(0, Math.min(selection.indexAfterDelete, clipboardHistory.length - 1))
+  }, [clipboardHistory])
+
+  useEffect(() => {
+    const unlistenDeleted = listen<DeletedHistoryPayload>(
+      'update-history-items-quickpaste',
+      ({ payload: { historyIds } }) => {
+        const index = keyboardIndexSelectedItem.value
+        const history = clipboardHistoryRef.current
+        const selected = history[index]
+        if (!selected || !history.some(item => historyIds.includes(item.historyId))) return
+
+        selectionBeforeDeleteRef.current = {
+          historyId: selected.historyId,
+          indexAfterDelete: history
+            .slice(0, index)
+            .filter(item => !historyIds.includes(item.historyId)).length,
+        }
+      }
+    )
+
+    return () => {
+      unlistenDeleted.then(unlisten => unlisten())
+    }
+  }, [])
 
   const doRefetchFindClipboardHistory = useCallback(() => {
     if (hasSearchOrFilter) {
