@@ -346,6 +346,23 @@ export type DeletedHistoryPayload = {
   isAutoUpdateEnabled: boolean
 }
 
+/** After something was copied, start again with the first page. */
+export function keepFirstClipboardHistoryPage(queryClient: QueryClient) {
+  // With auto-update off the list keeps showing all its items, and the next page has to
+  // follow the last of them
+  if (!settingsStore.getState().isHistoryAutoUpdateOnCaputureEnabled) return
+
+  queryClient.setQueryData(
+    ['get_clipboard_history'],
+    (oldData: { pages: unknown[]; pageParams: unknown[] } | undefined) =>
+      oldData && {
+        ...oldData,
+        pages: oldData.pages.slice(0, 1),
+        pageParams: oldData.pageParams.slice(0, 1),
+      }
+  )
+}
+
 /**
  * Remove deleted items from the search/filter results that are on screen. That
  * query is disabled and only runs on demand, so invalidateQueries and

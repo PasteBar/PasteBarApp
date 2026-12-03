@@ -19,6 +19,7 @@ import { useSignal } from '~/hooks/use-signal'
 import debounce from './components/libs/react-resizable-panels/src/utils/debounce'
 import { Button, Flex } from './components/ui'
 import { useToast } from './components/ui/use-toast'
+import { keepFirstClipboardHistoryPage } from './hooks/queries/use-history-items'
 import { copiedItem, pastedItem } from './hooks/use-copypaste-history-item'
 import { NavBarHistoryWindow } from './layout/NavBarHistoryWindow'
 import { appReady } from './lib/commands'
@@ -391,17 +392,7 @@ function App() {
           }, 100)
 
           setTimeout(() => {
-            queryClient.setQueryData(
-              ['get_clipboard_history'],
-              (oldData: { pages: unknown[]; pageParams: unknown[] }) => {
-                if (!oldData) return undefined
-                return {
-                  ...oldData,
-                  pages: oldData.pages.slice(0, 1),
-                  pageParams: oldData.pageParams.slice(0, 1),
-                }
-              }
-            )
+            keepFirstClipboardHistoryPage(queryClient)
           }, 1000)
 
           invoke('build_system_menu')

@@ -260,6 +260,11 @@ export default function ClipboardHistoryQuickPastePage() {
     { leading: true }
   )
 
+  // The next scroll event is from the user, also right after a key press
+  const onUserScroll = () => {
+    lastKeyboardMoveRef.current = 0
+  }
+
   const hasSearchOrFilter = useMemo(() => {
     return debouncedSearchTerm.length > 1 || historyFilters.length > 0
   }, [debouncedSearchTerm, historyFilters])
@@ -734,7 +739,8 @@ export default function ClipboardHistoryQuickPastePage() {
       if (nextSelectedItem) {
         keyboardIndexSelectedItem.value += 5
       } else {
-        keyboardIndexSelectedItem.value = clipboardHistory.length - 1
+        // Not -1 while a search has no results yet
+        keyboardIndexSelectedItem.value = Math.max(clipboardHistory.length - 1, 0)
       }
       return
     }
@@ -1002,7 +1008,12 @@ export default function ClipboardHistoryQuickPastePage() {
 
           <Box>
             {clipboardHistory.length > 0 || hasSearchOrFilter ? (
-              <div className="relative" id="quick-paste-history-list">
+              <div
+                className="relative"
+                id="quick-paste-history-list"
+                onWheel={onUserScroll}
+                onPointerDownCapture={onUserScroll}
+              >
                 {currentTopItemTimeAgo && (
                   <Box
                     className={`${
