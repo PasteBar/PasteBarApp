@@ -30,6 +30,7 @@ if (!exe || !identifier || !['v1', 'v2'].includes(version)) {
   process.exit(2)
 }
 const name = values.name || version
+if (!/^[\w-]+$/.test(name)) throw new Error('--name is part of a folder name: use letters, numbers, - and _')
 // Always a folder of its own, because it is deleted
 const work = path.resolve(values.work || os.tmpdir(), `pastebar-e2e-${name}`)
 const seed = `${work}-seed`

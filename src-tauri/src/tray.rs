@@ -1,7 +1,8 @@
 //! The tray icon, its menu and what its clicks do.
 
 use std::sync::atomic::{AtomicBool, Ordering};
-use std::sync::{Mutex, PoisonError};
+use std::sync::mpsc::{channel, Sender};
+use std::sync::{Mutex, OnceLock};
 use std::thread;
 use std::time::Duration;
 
@@ -356,51 +357,91 @@ fn on_menu_click(app: &AppHandle, id: &str) {
     }
     "disable_history_capture" => emit_history_enabled(app, false),
     "enable_history_capture" => emit_history_enabled(app, true),
-    item_id => {
-      // Not here, because on Windows it waits before it pastes
-      let app = app.clone();
-      let item_id = item_id.to_string();
-      thread::spawn(move || {
-        if let Err(e) = use_item(&app, &item_id) {
-          eprintln!("Failed to use the item of the tray menu: {}", e);
-        }
-      });
-    }
+    item_id => use_item(app, item_id),
   }
 }
 
-/// Copies, pastes or opens a menu item, clip or history item.
-fn use_item(app: &AppHandle, item_id: &str) -> Result<(), String> {
-  // One after the other, because each is copied some time before it is pasted
-  static USING: Mutex<()> = Mutex::new(());
-  let _using = USING.lock().unwrap_or_else(PoisonError::into_inner);
+/// What was chosen in the menu
+enum Choice {
+  MenuItem(AssociatedMenu),
+  Clip(String),
+  HistoryItem(String),
+}
 
+/// Copies, pastes or opens a menu item, clip or history item. Not at once, because on Windows it
+/// waits before it pastes.
+fn use_item(app: &AppHandle, item_id: &str) {
   // The menu can have been open when PasteBar was locked
   if app_lock::is_locked(app) {
-    return Ok(());
+    return;
   }
 
-  let (item, is_history) = {
-    let state = MENU_STATE.lock().unwrap();
-    let Some(menu) = &state.current else {
-      return Ok(());
-    };
-    (
-      menu.items.iter().find(|item| item.item_id == item_id).cloned(),
-      menu.recent_history.iter().any(|item| item.history_id == item_id),
-    )
+  // Now, because the menu can change while others are waiting
+  let Some(choice) = find_choice(item_id) else {
+    eprintln!("No item found with id: {}", item_id);
+    return;
   };
 
+  let app = app.clone();
+  if let Choice::Clip(_) = choice {
+    // It can run a command that takes long
+    thread::spawn(move || log_error(use_choice(&app, choice)));
+    return;
+  }
+
+  // The others one after the other, because each is copied some time before it is pasted
+  static QUEUE: OnceLock<Sender<(AppHandle, Choice)>> = OnceLock::new();
+  let queue = QUEUE.get_or_init(|| {
+    let (sender, receiver) = channel::<(AppHandle, Choice)>();
+    thread::spawn(move || {
+      for (app, choice) in receiver {
+        log_error(use_choice(&app, choice));
+      }
+    });
+    sender
+  });
+  if queue.send((app, choice)).is_err() {
+    eprintln!("Failed to use the item of the tray menu");
+  }
+}
+
+fn log_error(result: Result<(), String>) {
+  if let Err(e) = result {
+    eprintln!("Failed to use the item of the tray menu: {}", e);
+  }
+}
+
+fn find_choice(item_id: &str) -> Option<Choice> {
+  let state = MENU_STATE.lock().unwrap();
+  let menu = state.current.as_ref()?;
+
+  match menu.items.iter().find(|item| item.item_id == item_id) {
+    Some(item) if item.is_clip => Some(Choice::Clip(item_id.to_string())),
+    Some(item) => Some(Choice::MenuItem(item.clone())),
+    None => menu
+      .recent_history
+      .iter()
+      .any(|item| item.history_id == item_id)
+      .then(|| Choice::HistoryItem(item_id.to_string())),
+  }
+}
+
+fn use_choice(app: &AppHandle, choice: Choice) -> Result<(), String> {
   let is_copy_only = get_bool_setting(app, "isMenuItemCopyOnlyEnabled", false);
 
-  let is_copied = match item {
-    Some(item) if item.is_clip => {
-      use_clip(app, item_id, is_copy_only)?;
-      false
+  let (item_id, is_copied) = match choice {
+    Choice::Clip(id) => {
+      use_clip(app, &id, is_copy_only);
+      (id, false)
     }
-    Some(item) => copy_or_open_menu_item(app, &item, is_copy_only)?,
-    None if is_history => copy_history_item(app, item_id)?,
-    None => return Err(format!("No item found with id: {}", item_id)),
+    Choice::MenuItem(item) => {
+      let is_copied = copy_or_open_menu_item(app, &item, is_copy_only)?;
+      (item.item_id, is_copied)
+    }
+    Choice::HistoryItem(id) => {
+      copy_history_item(app, &id)?;
+      (id, true)
+    }
   };
 
   if is_copied && !is_copy_only {
@@ -410,7 +451,7 @@ fn use_item(app: &AppHandle, item_id: &str) -> Result<(), String> {
   Ok(())
 }
 
-fn use_clip(app: &AppHandle, item_id: &str, is_copy_only: bool) -> Result<(), String> {
+fn use_clip(app: &AppHandle, item_id: &str, is_copy_only: bool) {
   let delay = if cfg!(target_os = "windows") { 3 } else { 0 };
 
   tauri::async_runtime::block_on(async {
@@ -420,7 +461,6 @@ fn use_clip(app: &AppHandle, item_id: &str, is_copy_only: bool) -> Result<(), St
       copy_paste_clip_item_from_menu(app.clone(), item_id.to_string(), delay).await;
     }
   });
-  Ok(())
 }
 
 /// Whether it was copied. Links and paths are opened instead, unless the menu only copies.
@@ -454,16 +494,15 @@ fn copy_or_open_menu_item(
   Ok(true)
 }
 
-fn copy_history_item(app: &AppHandle, history_id: &str) -> Result<bool, String> {
+fn copy_history_item(app: &AppHandle, history_id: &str) -> Result<(), String> {
   let item = history_service::get_clipboard_history_by_id(&history_id.to_string())
     .ok_or("History item not found")?;
 
   if let (Some(true), Some(false)) = (item.is_image, item.is_link) {
-    copy_image(&item.image_path_full_res.ok_or("The image has no file")?)?;
+    copy_image(&item.image_path_full_res.ok_or("The image has no file")?)
   } else {
-    copy_text(app, &item.value.ok_or("The history item is empty")?)?;
+    copy_text(app, &item.value.ok_or("The history item is empty")?)
   }
-  Ok(true)
 }
 
 fn copy_image(path: &str) -> Result<(), String> {

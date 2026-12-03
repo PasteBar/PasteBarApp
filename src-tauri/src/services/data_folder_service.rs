@@ -5,6 +5,7 @@ use std::path::{Path, PathBuf};
 use std::time::Duration;
 
 use fs_extra::dir::{copy, CopyOptions};
+use tempfile::NamedTempFile;
 
 const IMAGE_FOLDERS: [&str; 2] = ["clip-images", "clipboard-images"];
 
@@ -19,8 +20,17 @@ pub fn copy_data(from: &Path, to: &Path, db_name: &str) -> Result<(), String> {
     return Err("The data is already in this folder".to_string());
   }
 
+  // The database first, because an image is saved before its history item: then all images of
+  // this copy exist. It gets its name last, when everything else worked.
+  let new_db = copy_db(from, to, db_name)?;
   let mut new_folders: Vec<PathBuf> = Vec::new();
-  let result = copy_images(from, to, &mut new_folders).and_then(|_| copy_db(from, to, db_name));
+  let result = copy_images(from, to, &mut new_folders).and_then(|_| match new_db {
+    Some(new_db) => new_db
+      .persist(to.join(db_name))
+      .map(|_| ())
+      .map_err(|e| format!("Failed to copy the database: {}", e)),
+    None => Ok(()),
+  });
   if result.is_err() {
     for folder in new_folders {
       let _ = remove(&folder);
@@ -65,33 +75,34 @@ fn is_inside_data(from: &Path, to: &Path) -> bool {
 fn copy_images(from: &Path, to: &Path, new_folders: &mut Vec<PathBuf>) -> Result<(), String> {
   for name in IMAGE_FOLDERS {
     let (source, copy_path) = (from.join(name), to.join(name));
-    if !source.is_dir() {
+    if !source.exists() {
       continue;
     }
     if !copy_path.exists() {
       new_folders.push(copy_path);
     }
     let mut options = CopyOptions::new();
-    options.overwrite = true;
+    // Each image has its own name, so one that is there is the same
+    options.skip_exist = true;
     // Into the folder, because the folder of the same name does not exist there yet
     copy(&source, to, &options).map_err(|e| format!("Failed to copy {}: {}", name, e))?;
   }
   Ok(())
 }
 
-/// Last, and under another name first, so that a database that is there is replaced only when
-/// everything else worked.
-fn copy_db(from: &Path, to: &Path, db_name: &str) -> Result<(), String> {
+/// Removed again if it does not get its name.
+fn copy_db(from: &Path, to: &Path, db_name: &str) -> Result<Option<NamedTempFile>, String> {
   let source = from.join(db_name);
   if !source.exists() {
-    return Ok(());
+    return Ok(None);
   }
-  let new_path = to.join(format!("{}.new", db_name));
-  let result = fs::copy(&source, &new_path).and_then(|_| fs::rename(&new_path, to.join(db_name)));
-  result.map_err(|e| {
-    let _ = remove(&new_path);
-    format!("Failed to copy the database: {}", e)
-  })
+  let copy = || {
+    let mut new_db = NamedTempFile::new_in(to)?;
+    std::io::copy(&mut fs::File::open(&source)?, &mut new_db)?;
+    new_db.as_file().sync_all()?;
+    Ok(Some(new_db))
+  };
+  copy().map_err(|e: std::io::Error| format!("Failed to copy the database: {}", e))
 }
 
 fn remove(path: &Path) -> std::io::Result<()> {
@@ -157,6 +168,7 @@ mod tests {
     assert!(copy_data(&from, &to, DB).is_err());
     assert_eq!(fs::read_to_string(to.join(DB)).unwrap(), "other database");
     assert!(!to.join("clip-images").exists());
+    assert_eq!(fs::read_dir(&to).unwrap().count(), 2);
     assert!(from.join(DB).exists() && image(&from).exists());
   }
 
