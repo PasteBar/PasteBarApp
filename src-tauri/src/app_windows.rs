@@ -14,7 +14,7 @@ use fns::debounce;
 use tauri::{AppHandle, Emitter, Manager, WebviewUrl, WebviewWindow, WebviewWindowBuilder};
 use window_state::{AppHandleExt, StateFlags, WindowExt};
 
-use crate::menu::{self, DbItems, DbRecentHistoryItems};
+use crate::menu;
 use crate::models::Setting;
 use crate::services::settings_service::insert_or_update_setting_by_name;
 use crate::services::utils::debug_output;
@@ -367,12 +367,7 @@ fn set_split(app: &AppHandle, is_split: bool) -> Result<(), String> {
   if let Err(e) = app.emit("split-view-changed", is_split) {
     eprintln!("Failed to emit the split view: {}", e);
   }
-  if let Err(e) = menu::update_system_menu(
-    app,
-    app.state::<DbItems>(),
-    app.state::<DbRecentHistoryItems>(),
-    app.state::<Mutex<HashMap<String, Setting>>>(),
-  ) {
+  if let Err(e) = menu::update_system_menu(app) {
     eprintln!("{}", e);
   }
   Ok(())

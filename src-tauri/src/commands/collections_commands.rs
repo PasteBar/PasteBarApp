@@ -1,10 +1,8 @@
-use std::collections::HashMap;
-use std::sync::Mutex;
 
-use crate::menu::{self, update_system_menu};
+use crate::menu::update_system_menu;
 use crate::models::models::UpdatedCollectionData;
 
-use crate::models::{Collection, Setting};
+use crate::models::Collection;
 use crate::services::collections_service::{self, CollectionWithClips};
 use crate::services::collections_service::{
   CollectionWithItems, CreateCollection, DeleteByCollectionId, SelectByCollectionId,
@@ -27,19 +25,11 @@ pub fn get_collection(id: String) -> Option<Collection> {
 #[tauri::command]
 pub fn update_moved_menu_items_in_collection(
   app_handle: tauri::AppHandle,
-  db_items_state: tauri::State<menu::DbItems>,
-  db_recent_history_items_state: tauri::State<menu::DbRecentHistoryItems>,
-  app_settings: tauri::State<Mutex<HashMap<String, Setting>>>,
   updated_move_menu_items: Vec<UpdatedOnMoveMenuData>,
 ) -> String {
   match collections_service::update_moved_menu_items_in_collection(updated_move_menu_items) {
     Ok(_) => {
-      let _ = update_system_menu(
-        &app_handle,
-        db_items_state,
-        db_recent_history_items_state,
-        app_settings,
-      );
+      let _ = update_system_menu(&app_handle);
       "ok".to_string()
     }
     Err(e) => {

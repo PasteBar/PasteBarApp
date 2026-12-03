@@ -6,6 +6,7 @@ use std::sync::Mutex;
 use std::thread;
 use std::time::Duration;
 
+use base64::{engine::general_purpose, Engine as _};
 use inputbot::KeybdKey::VKey;
 use serde::Serialize;
 use tauri::image::Image;
@@ -14,18 +15,18 @@ use tauri::menu::{IsMenuItem, Menu, MenuBuilder, MenuItem, PredefinedMenuItem, S
 use tauri::tray::{MouseButton, MouseButtonState};
 use tauri::tray::{TrayIcon, TrayIconBuilder, TrayIconEvent};
 use tauri::{AppHandle, Emitter, Manager, Wry};
-use tauri_plugin_clipboard_manager::{Clipboard, ClipboardExt};
+use tauri_plugin_clipboard_manager::ClipboardExt;
 
 use crate::app_windows::{self, OpenWindows};
 use crate::commands::clipboard_commands::{
   self, copy_paste_clip_item_from_menu, write_image_to_clipboard,
 };
-use crate::menu::{DbItems, DbRecentHistoryItems, MenuEntry};
+use crate::menu::{MenuEntry, TrayMenu};
 use crate::models::Setting;
+use crate::services::collections_service::AssociatedMenu;
 use crate::services::history_service;
 use crate::services::utils::{
-  self, apply_global_templates, debug_output, ensure_url_or_email_prefix,
-  remove_special_bbcode_tags,
+  self, apply_global_templates, ensure_url_or_email_prefix, remove_special_bbcode_tags,
 };
 
 const TRAY_ID: &str = "app-tray";
@@ -43,21 +44,21 @@ struct SettingUpdatePayload {
 
 struct MenuState {
   /// What the tray shows
-  current: Vec<MenuEntry>,
+  current: Option<TrayMenu>,
   /// What it will show when the open menu is closed
-  next: Option<Vec<MenuEntry>>,
+  next: Option<TrayMenu>,
 }
 
 static MENU_STATE: Mutex<MenuState> = Mutex::new(MenuState {
-  current: Vec::new(),
+  current: None,
   next: None,
 });
 
 static IS_WAITING_FOR_CLOSE: AtomicBool = AtomicBool::new(false);
 
-pub fn create(app: &AppHandle, entries: Vec<MenuEntry>) -> tauri::Result<()> {
-  let menu = build_menu(app, &entries)?;
-  MENU_STATE.lock().unwrap().current = entries;
+pub fn create(app: &AppHandle, tray_menu: TrayMenu) -> tauri::Result<()> {
+  let menu = build_menu(app, &tray_menu.entries)?;
+  MENU_STATE.lock().unwrap().current = Some(tray_menu);
 
   TrayIconBuilder::with_id(TRAY_ID)
     .icon(default_icon()?)
@@ -72,8 +73,8 @@ pub fn create(app: &AppHandle, entries: Vec<MenuEntry>) -> tauri::Result<()> {
 
 /// Replaces the menu if it changed. While it is open, this waits until it is closed: replacing it
 /// would close it under the mouse, and the click would be lost.
-pub fn set_menu(app: &AppHandle, entries: Vec<MenuEntry>) {
-  MENU_STATE.lock().unwrap().next = Some(entries);
+pub fn set_menu(app: &AppHandle, tray_menu: TrayMenu) {
+  MENU_STATE.lock().unwrap().next = Some(tray_menu);
   apply_next_menu(app);
 }
 
@@ -81,6 +82,16 @@ fn apply_next_menu(app: &AppHandle) {
   let app_handle = app.clone();
   let result = app.run_on_main_thread(move || {
     if is_menu_open() {
+      let is_locked = MENU_STATE
+        .lock()
+        .unwrap()
+        .next
+        .as_ref()
+        .map_or(false, |next| next.is_locked);
+      if is_locked {
+        // It shows what was copied
+        close_menu(&app_handle);
+      }
       wait_for_close(&app_handle);
       return;
     }
@@ -89,16 +100,23 @@ fn apply_next_menu(app: &AppHandle) {
     let Some(next) = state.next.take() else {
       return;
     };
-    if next == state.current {
-      return;
+    let is_changed = state
+      .current
+      .as_ref()
+      .map_or(true, |current| current.entries != next.entries);
+    if is_changed {
+      let Some(tray) = app_handle.tray_by_id(TRAY_ID) else {
+        return;
+      };
+      let result =
+        build_menu(&app_handle, &next.entries).and_then(|menu| tray.set_menu(Some(menu)));
+      if let Err(e) = result {
+        eprintln!("Failed to update the tray menu: {}", e);
+        return;
+      }
     }
-    let Some(tray) = app_handle.tray_by_id(TRAY_ID) else {
-      return;
-    };
-    match build_menu(&app_handle, &next).and_then(|menu| tray.set_menu(Some(menu))) {
-      Ok(()) => state.current = next,
-      Err(e) => eprintln!("Failed to update the tray menu: {}", e),
-    }
+    // Also when it looks the same, because the items behind it can have changed
+    state.current = Some(next);
   });
   if let Err(e) = result {
     eprintln!("Failed to update the tray menu: {}", e);
@@ -131,10 +149,25 @@ fn is_menu_open() -> bool {
   }
 }
 
+#[cfg(target_os = "windows")]
+fn close_menu(_app: &AppHandle) {
+  // winapi declares this one with parameters that it does not have
+  #[link(name = "user32")]
+  extern "system" {
+    fn EndMenu() -> i32;
+  }
+  unsafe { EndMenu() };
+}
+
+#[cfg(target_os = "macos")]
+#[link(name = "AppKit", kind = "framework")]
+extern "C" {
+  static NSEventTrackingRunLoopMode: cocoa::base::id;
+}
+
 /// Must be called on the main thread, which the open menu keeps busy with its own events.
 #[cfg(target_os = "macos")]
 fn is_menu_open() -> bool {
-  use cocoa::appkit::NSEventTrackingRunLoopMode;
   use cocoa::base::{id, nil, BOOL, NO};
 
   unsafe {
@@ -146,6 +179,16 @@ fn is_menu_open() -> bool {
     let is_tracking: BOOL = msg_send![mode, isEqualToString: NSEventTrackingRunLoopMode];
     is_tracking != NO
   }
+}
+
+/// Removing the menu from the tray closes it.
+#[cfg(target_os = "macos")]
+fn close_menu(app: &AppHandle) {
+  if let Some(tray) = app.tray_by_id(TRAY_ID) {
+    let _ = tray.set_menu(None::<Menu<Wry>>);
+  }
+  // So that the next one is not taken for the same
+  MENU_STATE.lock().unwrap().current = None;
 }
 
 fn build_menu(app: &AppHandle, entries: &[MenuEntry]) -> tauri::Result<Menu<Wry>> {
@@ -304,12 +347,6 @@ fn emit_history_enabled(app: &AppHandle, is_enabled: bool) {
   );
 }
 
-fn write_text(clipboard: &Clipboard<Wry>, text: String) {
-  if let Err(e) = clipboard.write_text(text) {
-    eprintln!("Failed to write to clipboard: {}", e);
-  }
-}
-
 fn on_menu_click(app: &AppHandle, id: &str) {
   match id {
     "quit" => crate::quit(app),
@@ -324,240 +361,145 @@ fn on_menu_click(app: &AppHandle, id: &str) {
     }
     "disable_history_capture" => emit_history_enabled(app, false),
     "enable_history_capture" => emit_history_enabled(app, true),
-    item_id => use_item(app, item_id),
+    item_id => {
+      // Not here, because on Windows it waits before it pastes
+      let app = app.clone();
+      let item_id = item_id.to_string();
+      thread::spawn(move || {
+        if let Err(e) = use_item(&app, &item_id) {
+          eprintln!("Failed to use the item of the tray menu: {}", e);
+        }
+      });
+    }
   }
 }
 
-/// Copies, pastes or opens a clip or history item.
-fn use_item(app: &AppHandle, item_id: &str) {
-  debug_output(|| {
-    println!("system tray received a click on item id{:?} ", item_id);
-  });
-
-  let state: tauri::State<DbItems> = app.state::<DbItems>();
-  let db_items_state = state.0.lock().unwrap();
-
-  // Get the copy-only setting
-  let app_settings = app.state::<Mutex<HashMap<String, Setting>>>();
-  let settings_map = app_settings.lock().unwrap();
-  let is_copy_only = settings_map
-    .get("isMenuItemCopyOnlyEnabled")
-    .and_then(|setting| setting.value_bool)
-    .unwrap_or(false);
-
-  debug_output(|| {
-    println!("Looking for item with item_id: {:?}", item_id);
-    println!("is_copy_only: {:?}", is_copy_only);
-  });
-
-  let item_opt = db_items_state.iter().find(|&item| item.item_id == item_id);
-
-  if let Some(item) = item_opt {
-    debug_output(|| {
-      println!(
-        "Found item in db_items_state with value: {:?} ",
-        &item.value
-      );
-    });
-
-    let manager = app.clipboard();
-
-    if !item.is_clip {
-      if let (Some(true), Some(false)) = (item.is_image, item.is_link) {
-        let image_path = match &item.image_path_full_res {
-          Some(path) => path,
-          None => return (),
-        };
-
-        // Convert relative path to absolute path
-        let absolute_path = crate::db::to_absolute_image_path(&image_path);
-        let img_data = std::fs::read(&absolute_path).expect("Failed to read image from path");
-        let base64_image = base64::encode(&img_data);
-
-        write_image_to_clipboard(base64_image).expect("Failed to write image to clipboard");
-      }
-      if item.is_link.unwrap_or(false) {
-        let url = item.value.as_deref().unwrap_or("");
-        if is_copy_only {
-          // Copy URL to clipboard instead of opening it
-          // Apply global templates
-          let final_text = apply_global_templates(url, &settings_map);
-          debug_output(|| {
-            println!("Copying URL to clipboard: {}", final_text);
-          });
-          write_text(manager, final_text);
-        } else {
-          let _ = opener::open(ensure_url_or_email_prefix(url))
-            .map_err(|e| format!("Failed to open url: {}", e));
-        }
-      } else if item.is_path.unwrap_or(false) {
-        let path = item.value.as_deref().unwrap_or("");
-        if is_copy_only {
-          // Copy path to clipboard instead of opening it
-          // Apply global templates
-          let final_text = apply_global_templates(path, &settings_map);
-          debug_output(|| {
-            println!("Copying path to clipboard: {}", final_text);
-          });
-          write_text(manager, final_text);
-        } else {
-          let _ = opener::open(path).map_err(|e| format!("Failed to open path: {}", e));
-        }
-      } else {
-        if item.value.as_deref().unwrap_or("").is_empty() {
-          // Apply global templates to item name
-          let final_text = apply_global_templates(&item.name, &settings_map);
-          debug_output(|| {
-            println!("Copying item name to clipboard: {}", final_text);
-          });
-          write_text(manager, final_text);
-        } else if let Some(ref item_value) = item.value {
-          let text_to_copy = remove_special_bbcode_tags(item_value);
-          // Apply global templates
-          let final_text = apply_global_templates(&text_to_copy, &settings_map);
-          debug_output(|| {
-            println!("Copying item value to clipboard: {}", final_text);
-          });
-          write_text(manager, final_text);
-        }
-      }
-
-      #[cfg(target_os = "windows")]
-      {
-        thread::sleep(Duration::from_secs(3));
-      }
-
-      #[cfg(target_os = "macos")]
-      fn query_accessibility_permissions() -> bool {
-        macos_accessibility_client::accessibility::application_is_trusted_with_prompt()
-      }
-
-      #[cfg(target_os = "windows")]
-      fn query_accessibility_permissions() -> bool {
-        return true;
-      }
-
-      // Only auto-paste if not in copy-only mode
-      if !is_copy_only {
-        #[cfg(any(target_os = "windows", target_os = "macos"))]
-        if query_accessibility_permissions() {
-          VKey.press_paste();
-        } else {
-          app_windows::spawn_open(app, OpenWindows::MAIN);
-          emit_to_main(app, "macosx-permissions-modal", "show");
-        }
-      }
-
-      emit_to_main(app, "execMenuItemById", item_id);
-    } else {
-      let app_clone = app.clone();
-      let item_id_string = item_id.to_string();
-
-      thread::spawn(move || {
-        let rt = tokio::runtime::Runtime::new().unwrap();
-
-        let delay = if cfg!(target_os = "windows") { 3 } else { 0 };
-
-        rt.block_on(async {
-          let app_handle = app_clone.clone();
-          let menu_item_id = item_id_string.clone();
-
-          if is_copy_only {
-            // For copy-only mode, use copy function instead of copy-paste
-            clipboard_commands::copy_clip_item(app_clone, item_id_string, true).await;
-          } else {
-            copy_paste_clip_item_from_menu(app_clone, item_id_string, delay).await;
-          }
-
-          emit_to_main(&app_handle, "execMenuItemById", &menu_item_id);
-        });
-      });
-    }
-  } else {
-    debug_output(|| {
-      println!(
-        "Item not found in db_items_state, checking recent history for: {:?}",
-        item_id
-      );
-    });
-
-    let recent_history_state: tauri::State<DbRecentHistoryItems> =
-      app.state::<DbRecentHistoryItems>();
-    let db_recent_history_items_state = recent_history_state.0.lock().unwrap();
-
-    if let Some(history_item) = db_recent_history_items_state
-      .iter()
-      .find(|&item| item.history_id == item_id)
-    {
-      let detailed_history_item =
-        history_service::get_clipboard_history_by_id(&history_item.history_id);
-
-      if detailed_history_item.is_none() {
-        debug_output(|| {
-          println!("History item not found");
-        });
-      }
-
-      let detailed_history_item = detailed_history_item.unwrap();
-
-      let manager = app.clipboard();
-
-      if let (Some(true), Some(false)) = (
-        detailed_history_item.is_image,
-        detailed_history_item.is_link,
-      ) {
-        let image_path = match detailed_history_item.image_path_full_res {
-          Some(path) => path,
-          None => return (),
-        };
-
-        // Convert relative path to absolute path
-        let absolute_path = crate::db::to_absolute_image_path(&image_path);
-        let img_data = std::fs::read(&absolute_path).expect("Failed to read image from path");
-        let base64_image = base64::encode(&img_data);
-
-        write_image_to_clipboard(base64_image).expect("Failed to write image to clipboard");
-      } else {
-        let value = match detailed_history_item.value {
-          Some(val) => val,
-          None => return (),
-        };
-        // Apply global templates
-        let final_text = apply_global_templates(&value, &settings_map);
-        write_text(manager, final_text);
-      }
-
-      #[cfg(target_os = "windows")]
-      {
-        thread::sleep(Duration::from_secs(3));
-      }
-
-      #[cfg(target_os = "macos")]
-      fn query_accessibility_permissions() -> bool {
-        macos_accessibility_client::accessibility::application_is_trusted_with_prompt()
-      }
-
-      #[cfg(target_os = "windows")]
-      fn query_accessibility_permissions() -> bool {
-        return true;
-      }
-
-      // Only auto-paste if not in copy-only mode
-      if !is_copy_only {
-        #[cfg(any(target_os = "windows", target_os = "macos"))]
-        if query_accessibility_permissions() {
-          VKey.press_paste();
-        } else {
-          app_windows::spawn_open(app, OpenWindows::MAIN);
-          emit_to_main(app, "macosx-permissions-modal", "show");
-        }
-      }
-
-      emit_to_main(app, "execMenuItemById", item_id);
-    } else {
-      debug_output(|| {
-        println!("No item found with id: {:?}", item_id);
-      });
-    }
+/// Copies, pastes or opens a menu item, clip or history item.
+fn use_item(app: &AppHandle, item_id: &str) -> Result<(), String> {
+  // The menu can have been open when PasteBar was locked
+  if crate::is_app_locked(app) {
+    return Ok(());
   }
+
+  let (item, is_history) = {
+    let state = MENU_STATE.lock().unwrap();
+    let Some(menu) = &state.current else {
+      return Ok(());
+    };
+    (
+      menu.items.iter().find(|item| item.item_id == item_id).cloned(),
+      menu.recent_history.iter().any(|item| item.history_id == item_id),
+    )
+  };
+
+  let is_copy_only = get_bool_setting(app, "isMenuItemCopyOnlyEnabled", false);
+
+  let is_copied = match item {
+    Some(item) if item.is_clip => {
+      use_clip(app, item_id, is_copy_only)?;
+      false
+    }
+    Some(item) => copy_or_open_menu_item(app, &item, is_copy_only)?,
+    None if is_history => copy_history_item(app, item_id)?,
+    None => return Err(format!("No item found with id: {}", item_id)),
+  };
+
+  if is_copied && !is_copy_only {
+    paste(app);
+  }
+  emit_to_main(app, "execMenuItemById", item_id);
+  Ok(())
+}
+
+fn use_clip(app: &AppHandle, item_id: &str, is_copy_only: bool) -> Result<(), String> {
+  let delay = if cfg!(target_os = "windows") { 3 } else { 0 };
+
+  tauri::async_runtime::block_on(async {
+    if is_copy_only {
+      clipboard_commands::copy_clip_item(app.clone(), item_id.to_string(), true).await;
+    } else {
+      copy_paste_clip_item_from_menu(app.clone(), item_id.to_string(), delay).await;
+    }
+  });
+  Ok(())
+}
+
+/// Whether it was copied. Links and paths are opened instead, unless the menu only copies.
+fn copy_or_open_menu_item(
+  app: &AppHandle,
+  item: &AssociatedMenu,
+  is_copy_only: bool,
+) -> Result<bool, String> {
+  let value = item.value.as_deref().unwrap_or("");
+
+  if item.is_link.unwrap_or(false) {
+    if !is_copy_only {
+      opener::open(ensure_url_or_email_prefix(value))
+        .map_err(|e| format!("Failed to open url: {}", e))?;
+      return Ok(false);
+    }
+    copy_text(app, value)?;
+  } else if item.is_path.unwrap_or(false) {
+    if !is_copy_only {
+      opener::open(value).map_err(|e| format!("Failed to open path: {}", e))?;
+      return Ok(false);
+    }
+    copy_text(app, value)?;
+  } else if let (Some(true), Some(path)) = (item.is_image, &item.image_path_full_res) {
+    copy_image(path)?;
+  } else if value.is_empty() {
+    copy_text(app, &item.name)?;
+  } else {
+    copy_text(app, &remove_special_bbcode_tags(value))?;
+  }
+  Ok(true)
+}
+
+fn copy_history_item(app: &AppHandle, history_id: &str) -> Result<bool, String> {
+  let item = history_service::get_clipboard_history_by_id(&history_id.to_string())
+    .ok_or("History item not found")?;
+
+  if let (Some(true), Some(false)) = (item.is_image, item.is_link) {
+    copy_image(&item.image_path_full_res.ok_or("The image has no file")?)?;
+  } else {
+    copy_text(app, &item.value.ok_or("The history item is empty")?)?;
+  }
+  Ok(true)
+}
+
+fn copy_image(path: &str) -> Result<(), String> {
+  let path = crate::db::to_absolute_image_path(path);
+  let image = std::fs::read(&path).map_err(|e| format!("Failed to read the image: {}", e))?;
+  write_image_to_clipboard(general_purpose::STANDARD.encode(image))
+    .map_err(|e| format!("Failed to copy the image: {}", e))
+}
+
+fn copy_text(app: &AppHandle, text: &str) -> Result<(), String> {
+  let text = {
+    let settings = app.state::<Mutex<HashMap<String, Setting>>>();
+    let settings = settings.lock().unwrap();
+    apply_global_templates(text, &settings)
+  };
+  app
+    .clipboard()
+    .write_text(text)
+    .map_err(|e| format!("Failed to write to clipboard: {}", e))
+}
+
+fn paste(app: &AppHandle) {
+  // Time to click into the app that gets it
+  #[cfg(target_os = "windows")]
+  thread::sleep(Duration::from_secs(3));
+
+  #[cfg(target_os = "macos")]
+  if !macos_accessibility_client::accessibility::application_is_trusted_with_prompt() {
+    app_windows::spawn_open(app, OpenWindows::MAIN);
+    emit_to_main(app, "macosx-permissions-modal", "show");
+    return;
+  }
+
+  #[cfg(not(target_os = "macos"))]
+  let _ = app;
+
+  VKey.press_paste();
 }

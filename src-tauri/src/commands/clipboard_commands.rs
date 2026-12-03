@@ -177,7 +177,11 @@ pub fn copy_history_item(app_handle: AppHandle, history_id: String) -> String {
 
 #[tauri::command]
 pub fn copy_paste_history_item(app_handle: AppHandle, history_id: String, delay: i32) -> String {
-  copy_history_item(app_handle, history_id);
+  // Otherwise the content from before would be pasted
+  let result = copy_history_item(app_handle, history_id);
+  if result != "ok" {
+    return result;
+  }
   paste_clipboard(delay)
 }
 
@@ -527,7 +531,11 @@ pub async fn copy_paste_clip_item(
   delay: i32,
   is_copy_only: bool,
 ) -> String {
-  copy_clip_item(app_handle, item_id.clone(), false).await;
+  // Otherwise the content from before would be pasted
+  let result = copy_clip_item(app_handle, item_id.clone(), false).await;
+  if result != "ok" {
+    return result;
+  }
   if is_copy_only {
     return "ok".to_string();
   }

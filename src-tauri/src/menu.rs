@@ -11,9 +11,15 @@ use crate::services::translations::translations::Translations;
 
 use std::collections::HashMap;
 use std::sync::Mutex;
-use tauri::State;
-pub struct DbItems(pub Mutex<Vec<collections_service::AssociatedMenu>>);
-pub struct DbRecentHistoryItems(pub Mutex<Vec<ClipboardHistory>>);
+use tauri::Manager;
+
+/// What the tray menu shows, and the items behind it
+pub struct TrayMenu {
+  pub entries: Vec<MenuEntry>,
+  pub items: Vec<collections_service::AssociatedMenu>,
+  pub recent_history: Vec<ClipboardHistory>,
+  pub is_locked: bool,
+}
 
 /// One line of the tray menu. The menu is plain data until the tray needs it, so that it can be
 /// compared with the one that is already there.
@@ -79,36 +85,13 @@ pub struct AssociatedItemTree {
 }
 
 #[tauri::command]
-pub fn build_system_menu(
-  app_handle: tauri::AppHandle,
-  db_items_state: tauri::State<DbItems>,
-  db_recent_history_items_state: tauri::State<DbRecentHistoryItems>,
-  app_settings: tauri::State<Mutex<HashMap<String, Setting>>>,
-) {
-  update_system_menu(
-    &app_handle,
-    db_items_state,
-    db_recent_history_items_state,
-    app_settings,
-  )
-  .unwrap()
+pub fn build_system_menu(app_handle: tauri::AppHandle) -> Result<(), String> {
+  update_system_menu(&app_handle)
 }
 
-pub fn update_system_menu(
-  app_handle: &tauri::AppHandle,
-  db_items_state: State<DbItems>,
-  db_recent_history_items_state: State<DbRecentHistoryItems>,
-  app_settings: State<Mutex<HashMap<String, Setting>>>,
-) -> Result<(), String> {
-  match build_tray_menu(db_items_state, db_recent_history_items_state, app_settings) {
-    Ok(entries) => {
-      tray::set_menu(app_handle, entries);
-      Ok(())
-    }
-    Err(error_msg) => {
-      Err(format!("Failed to build tray menu: {}", error_msg))
-    }
-  }
+pub fn update_system_menu(app_handle: &tauri::AppHandle) -> Result<(), String> {
+  tray::set_menu(app_handle, build_tray_menu(app_handle)?);
+  Ok(())
 }
 
 fn get_active_collection_with_menu_items(
@@ -165,11 +148,8 @@ fn add_items_to_menu(
   }
 }
 
-pub fn build_tray_menu(
-  db_items_state: State<DbItems>,
-  db_recent_history_items_state: State<DbRecentHistoryItems>,
-  app_settings: State<Mutex<HashMap<String, Setting>>>,
-) -> Result<Vec<MenuEntry>, String> {
+pub fn build_tray_menu(app_handle: &tauri::AppHandle) -> Result<TrayMenu, String> {
+  let app_settings = app_handle.state::<Mutex<HashMap<String, Setting>>>();
   let db_items_result = get_active_collection_with_menu_items();
   let db_recent_history_items_result = match history_service::get_recent_clipboard_histories(10) {
     Ok(items) => items,
@@ -209,13 +189,12 @@ pub fn build_tray_menu(
     }
   }
 
-  // A click on a menu item locks the items first and then the settings
   drop(settings_map);
 
   match db_items_result {
     Ok(db_items) => {
       let tree = build_tree(&db_items, &None);
-      let menu = build_system_tray_menu(
+      let entries = build_system_tray_menu(
         &tree,
         &db_recent_history_items_result,
         is_history_enabled,
@@ -223,12 +202,13 @@ pub fn build_tray_menu(
         is_split,
         auto_mask_words_list,
       );
-      let mut locked_state = db_items_state.0.lock().unwrap();
-      *locked_state = db_items;
-      let mut locked_recent_history_state = db_recent_history_items_state.0.lock().unwrap();
-      *locked_recent_history_state = db_recent_history_items_result;
 
-      Ok(menu)
+      Ok(TrayMenu {
+        entries,
+        items: db_items,
+        recent_history: db_recent_history_items_result,
+        is_locked: is_app_locked,
+      })
     }
     Err(e) => {
       println!("Error retrieving items from the database: {:?}", e);

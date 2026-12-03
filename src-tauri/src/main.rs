@@ -9,7 +9,6 @@ extern crate objc;
 
 use auto_launch::{AutoLaunch, AutoLaunchBuilder};
 use dotenv::dotenv;
-use menu::DbRecentHistoryItems;
 use opener;
 // use schema::clipboard_history::history_id;
 use services::settings_service::insert_or_update_setting_by_name;
@@ -42,7 +41,6 @@ mod simple_cache;
 mod tray;
 
 use crate::app_windows::OpenWindows;
-use crate::menu::DbItems;
 use crate::models::Setting;
 use crate::services::settings_service::get_all_settings;
 use crate::services::translations::translations::Translations;
@@ -634,8 +632,6 @@ async fn create_quickpaste_window(
 
 fn main() {
   dotenv().ok();
-  let db_items_state = DbItems(Mutex::new(Vec::new()));
-  let db_recent_history_items_state = DbRecentHistoryItems(Mutex::new(Vec::new()));
 
   tauri::Builder::default()
     // Must be the first plugin
@@ -653,8 +649,6 @@ fn main() {
     .plugin(tauri_plugin_os::init())
     .plugin(tauri_plugin_process::init())
     .plugin(tauri_plugin_updater::Builder::new().build())
-    .manage(db_items_state)
-    .manage(db_recent_history_items_state)
     .on_window_event(|window, event| {
       // AppKit can show the window buttons again after these
       let hide_window_buttons = || {
@@ -768,8 +762,8 @@ fn main() {
           }
         }
 
-        match menu::build_tray_menu(app.state(), app.state(), app.state()) {
-          Ok(entries) => tray::create(&app_handle, entries)?,
+        match menu::build_tray_menu(&app_handle) {
+          Ok(menu) => tray::create(&app_handle, menu)?,
           Err(error_msg) => {
             debug_output(|| {
               println!("Failed to build tray menu: {}", error_msg);
