@@ -7,9 +7,7 @@ use crate::db::establish_pool_db_connection;
 use crate::models::models::{LinkMetadata, UpdatedHistoryData};
 use crate::models::ClipboardHistory;
 use crate::services::settings_service::{auto_mask_words, SettingsMap};
-use crate::services::image_files_service::{
-  delete_old_history_images, delete_unused_image_files,
-};
+use crate::services::image_files_service::delete_unused_image_files;
 use crate::services::link_metadata_service::{
   delete_all_link_metadata_with_history_ids, delete_link_metadata_by_history_ids,
 };
@@ -22,7 +20,6 @@ use serde_json::to_string;
 use base64::{engine::general_purpose, Engine as _};
 use chrono::{Duration, NaiveDateTime, Utc};
 use std::sync::Mutex;
-use std::time::SystemTime;
 
 use diesel::prelude::*;
 use diesel::result::Error;
@@ -47,7 +44,7 @@ use img_hash::{HasherConfig, ImageHash};
 
 use crate::services::utils::{
   debug_output, has_emoji, has_valid_tld, is_base64_image,
-  is_image_url, is_youtube_url, mask_value,
+  is_image_url, is_youtube_url, mask_value, remove_dir_if_exists,
 };
 
 use super::utils::is_valid_json;
@@ -743,22 +740,11 @@ pub fn delete_all_clipboard_histories(keep_pinned: bool, keep_starred: bool) -> 
 
   if !keep_pinned && !keep_starred {
     // Delete everything - original behavior
-    // New items can be captured at the same time. Their images stay.
-    let started_at = SystemTime::now();
-    let result = connection.immediate_transaction(|connection| {
-      let image_paths = clipboard_history
-        .filter(image_path_full_res.is_not_null())
-        .select(image_path_full_res)
-        .load::<Option<String>>(connection)?;
-      diesel::delete(clipboard_history).execute(connection)?;
-      Ok::<_, Error>(image_paths)
-    });
-    let image_paths: Vec<String> = match result {
-      Ok(image_paths) => image_paths.into_iter().flatten().collect(),
-      Err(e) => return format!("Error deleting all clipboard histories: {}", e),
-    };
-    delete_unused_image_files(connection, &image_paths);
-    delete_old_history_images(connection, started_at - std::time::Duration::from_secs(60));
+    let folder_path = db::get_clipboard_images_dir();
+    let _ = remove_dir_if_exists(&folder_path);
+    if let Err(e) = diesel::delete(clipboard_history).execute(connection) {
+      return format!("Error deleting all clipboard histories: {}", e);
+    }
     delete_all_link_metadata_with_history_ids();
   } else {
     // Selective deletion - preserve pinned and/or starred items

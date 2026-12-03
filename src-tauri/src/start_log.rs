@@ -23,7 +23,7 @@ static STATE: AtomicU8 = AtomicU8::new(LOADING);
 
 /// The first thing that PasteBar does.
 pub fn init() {
-  set_path(IDENTIFIER);
+  set_path(log_path(IDENTIFIER));
 
   let previous_hook = std::panic::take_hook();
   std::panic::set_hook(Box::new(move |info| {
@@ -41,10 +41,12 @@ pub fn init() {
       Backtrace::force_capture()
     ));
 
-    // Other threads can fail while PasteBar works. Only the configuration is read on one.
+    // Other threads can fail while PasteBar works. Only the configuration is read on one, and
+    // macOS shows messages only from the main one.
     let state = STATE.load(Ordering::SeqCst);
     let is_main_thread = std::thread::current().name() == Some("main");
-    if state == LOADING || (state == STARTING && is_main_thread) {
+    let can_show = is_main_thread || (state == LOADING && cfg!(target_os = "windows"));
+    if state != DONE && can_show {
       STATE.store(DONE, Ordering::SeqCst);
       show(&message);
     }
@@ -52,7 +54,13 @@ pub fn init() {
 }
 
 pub fn set_starting(identifier: &str, version: &str) {
-  set_path(identifier);
+  let path = log_path(identifier);
+  if let Some(path) = &path {
+    if std::fs::metadata(path).map_or(false, |file| file.len() > MAX_SIZE) {
+      let _ = std::fs::remove_file(path);
+    }
+  }
+  set_path(path);
   STATE.store(STARTING, Ordering::SeqCst);
   write_line(&format!(
     "PasteBar {} starts on {} {}",
@@ -67,13 +75,7 @@ pub fn set_started() {
   STATE.store(DONE, Ordering::SeqCst);
 }
 
-fn set_path(identifier: &str) {
-  let path = log_path(identifier);
-  if let Some(path) = &path {
-    if std::fs::metadata(path).map_or(false, |file| file.len() > MAX_SIZE) {
-      let _ = std::fs::remove_file(path);
-    }
-  }
+fn set_path(path: Option<PathBuf>) {
   *PATH.lock().unwrap_or_else(PoisonError::into_inner) = path;
 }
 
