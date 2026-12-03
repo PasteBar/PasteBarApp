@@ -1328,6 +1328,8 @@ export const listenToSettingsStoreEvents = listen('settings-store-sync', async e
       setting === 'isAnonymousAnalyticsEnabled' &&
       typeof value === 'boolean'
     ) {
+      // Replaces a choice of this window that is still being saved
+      lastAnalyticsChange++
       settingsStore.setState({
         isAnonymousAnalyticsEnabled: value,
         isAnalyticsPreferenceReady: true,

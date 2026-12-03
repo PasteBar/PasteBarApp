@@ -169,7 +169,8 @@ fn get_device_id() -> Result<String, String> {
   }
 }
 
-#[tauri::command]
+// Not on the main thread: the settings are locked while a copied image is being saved
+#[tauri::command(async)]
 fn get_bool_setting(
   name: String,
   app_settings: tauri::State<Mutex<HashMap<String, Setting>>>,
