@@ -478,6 +478,9 @@ const initialState: SettingsStoreState & Settings = {
   toggleGlobalTemplateEnabledState: () => {},
 }
 
+/** Saves the choices in the order they were made. */
+let analyticsPreferenceSave: Promise<unknown> = Promise.resolve()
+
 export const settingsStore = createStore<SettingsStoreState & Settings>()((set, get) => ({
   ...initialState,
   syncStateUpdate: (setting: string, value: string | boolean | number | null) => {
@@ -672,24 +675,28 @@ export const settingsStore = createStore<SettingsStoreState & Settings>()((set, 
       get().syncStateUpdate('isAnonymousAnalyticsEnabled', value)
     }
 
-    // Turning it off takes effect at once, even if saving the choice then fails
-    if (!isEnabled) {
-      applyToAllWindows(false)
-    }
+    // The last choice takes effect at once, also while an earlier one is being saved
+    applyToAllWindows(isEnabled)
 
     // Not updateSetting(): it hides save errors
-    try {
-      await invoke('update_setting', {
+    const save = analyticsPreferenceSave.then(() =>
+      invoke('update_setting', {
         setting: { name: 'isAnonymousAnalyticsEnabled', valueBool: isEnabled },
       })
+    )
+    analyticsPreferenceSave = save.catch(() => {})
+
+    try {
+      await save
+      return true
     } catch (e) {
       console.error('save analytics preference error', e)
+      // Never stay on without a saved choice
+      if (isEnabled) {
+        applyToAllWindows(false)
+      }
       return false
     }
-
-    // Also after turning it off: a window opened during the save has the old value
-    applyToAllWindows(isEnabled)
-    return true
   },
   setIsShowDisabledCollectionsOnNavBarMenu: async (isEnabled: boolean) => {
     return get().updateSetting('isShowDisabledCollectionsOnNavBarMenu', isEnabled)
