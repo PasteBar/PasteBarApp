@@ -104,6 +104,10 @@ Enter Recovery Password: 輸入復原密碼
 Enter passcode or password to unlock: 輸入密碼以解鎖
 Error: 錯誤
 Errors:
+  "Failed to save file": "儲存檔案失敗"
+  "Cant save file": "無法儲存檔案"
+  "Failed to save image file": "儲存圖片檔案失敗"
+  "Cant save image file": "無法儲存圖片檔案"
   Error loading link: 載入連結錯誤
   Cant save to file: 無法儲存至檔案
   Something went wrong! {{err}} Please try again.: 發生錯誤！{{err}} 請重試。
@@ -165,7 +169,7 @@ Options: 選項
 Password: 密碼
 Paste Delay: 貼上延遲
 Paste Menu: 貼上選單
-Paste in {{pastingCountDown}}...: 將在 {{pastingCountDown}} 後貼上...
+Paste in {{pastingCountDown}}...: '{{pastingCountDown}} 秒後貼上...'
 PasteBar: PasteBar
 PasteBar Application Error: PasteBar 應用程式錯誤
 PasteBar History: PasteBar 歷史
@@ -266,6 +270,8 @@ Toolbar:
   Remove Text Formatting: 移除文字格式
 Trust and Play: 信任並播放
 Type:
+  "Separator": "分隔線"
+  "Image Base64": "Base64 圖片"
   App: 應用程式
   Auto Fill: 自動填入
   AutoFill: 自動填入
@@ -357,3 +363,16 @@ second: 秒
 seconds: 秒
 show less: 顯示較少
 www.site: www.pastebar.app
+"Clear found results": "清除搜尋結果"
+"System Preferences -> Security & Privacy -> Accessibility": "系統偏好設定 -> 安全性與隱私權 -> 輔助使用"
+"Something goes wrong! Please try again.": "發生錯誤！請再試一次。"
+"Found Masked Words": "找到遮蔽詞"
+"New": "新建立"
+"Starred": "已加星號"
+"Run in {{pastingCountDown}}...": "{{pastingCountDown}} 秒後執行..."
+"Provided link {{clipValue}} might be invalid!": "提供的連結 {{clipValue}} 可能無效！"
+"Provided path {{clipValue}} might be invalid!": "提供的路徑 {{clipValue}} 可能無效！"
+"Rule Type": "規則類型"
+"Found": "已找到"
+"Delay": "延遲"
+"None": "無"

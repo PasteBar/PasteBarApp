@@ -119,6 +119,8 @@ Enter template value: 輸入範本值
 Enter value or drag from history: 輸入值或從歷史拖入
 Enter web link or email: 輸入網頁連結或電子郵件
 Errors:
+  "Your template has errors, confirm you want to save as is.": "您的範本有錯誤，請確認是否仍要儲存。"
+  "Your request has filters error, confirm you want to save as is.": "您的請求有篩選器錯誤，請確認是否仍要儲存。"
   No fields found in the template.: 範本中未找到任何欄位。
   Please fix output template or confirm to save as is.: 請修正輸出範本，或確認以現狀儲存。
   Please fix template fields or confirm to save as is.: 請修正範本欄位，或確認以現狀儲存。
@@ -182,6 +184,7 @@ Panel for moved or copied items from other tabs: 來自其他分頁已移動或�
 Please confirm to save as is.: 請確認以現狀儲存。
 Press: 按下
 RETURN_POSITION_TYPES:
+  "All": "全部"
   First Only: 僅第一個
   Last Only: 僅最後一個
 RULES_TYPES:
@@ -267,3 +270,40 @@ template: 範本
 '{{count}} fields not found in the template._other': '在範本中未找到 {{count}} 個欄位。'
 '{{type}} Field': '{{type}} 欄位'
 '{{type}} field': '{{type}} 欄位'
+"Request error": "請求錯誤"
+"Error": "錯誤"
+"Filters": "篩選器"
+"{{count}} fields found in template but missing from fields definition.": "範本中有 {{count}} 個欄位尚未定義。"
+"Label Offset": "標籤位移"
+"Request url might not be valid": "請求 URL 可能無效"
+"Request url is valid": "請求 URL 有效"
+"API Key's Value": "API 金鑰值"
+"Remove all double quotes": "移除所有雙引號"
+"Replace Value": "取代值"
+"Full Body Response": "完整回應內容"
+"Full": "完整"
+"Filtered Response": "篩選後的回應"
+"Filtered": "已篩選"
+"No body returned for response": "回應沒有內容"
+"Scrapping Rules": "擷取規則"
+"Confirm to remove rules": "確認移除規則"
+"Remove": "移除"
+"Return Result As": "結果傳回格式"
+"Return Type": "傳回類型"
+ReturnType:
+  "Array": "陣列"
+  "Text": "文字"
+"Return Count Limit": "傳回數量上限"
+"Limit": "上限"
+"All (No Limit)": "全部（無上限）"
+"First Only": "僅第一個"
+"Last Only": "僅最後一個"
+"Text Separator": "文字分隔符號"
+ReturnSeparator:
+  "Space": "空格"
+  "Pipe": "垂直線"
+  "Semicolon": "分號"
+  "Comma": "逗號"
+  "Tab": "定位字元"
+  "New Line": "換行"
+"Found {{foundCount}} results": "找到 {{foundCount}} 個結果"

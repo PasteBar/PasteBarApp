@@ -11,6 +11,7 @@ import itTimeAgo from 'javascript-time-ago/locale/it'
 import ruTimeAgo from 'javascript-time-ago/locale/ru'
 import ukTimeAgo from 'javascript-time-ago/locale/uk'
 import zhTimeAgo from 'javascript-time-ago/locale/zh'
+import zhHantTimeAgo from 'javascript-time-ago/locale/zh-Hant'
 import { initReactI18next } from 'react-i18next'
 // @ts-expect-error - Vite plugin
 // eslint-disable-next-line import/no-unresolved
@@ -26,6 +27,7 @@ TimeAgo.addLocale(frTimeAgo)
 TimeAgo.addLocale(ruTimeAgo)
 TimeAgo.addLocale(ukTimeAgo)
 TimeAgo.addLocale(zhTimeAgo)
+TimeAgo.addLocale(zhHantTimeAgo)
 TimeAgo.addLocale(itTimeAgo)
 
 export const timeAgoCache = new Map()
@@ -33,7 +35,7 @@ export const timeAgoCache = new Map()
 // Define a mapping for non-dash language codes to the correct dash format
 const langCodeMapping: { [key: string]: string } = {
   zhCN: 'zh-CN',
-  zhTW: 'zh-TW',
+  zhTW: 'zh-Hant',
   esES: 'es-ES',
 }
 

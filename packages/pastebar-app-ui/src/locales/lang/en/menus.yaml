@@ -28,3 +28,8 @@ Submenu: Submenu
 Toggle inactive menu items: Toggle inactive menu items
 active: active
 menu items in: menu items in
+"Are you sure you want to remove image from the menu?": "Are you sure you want to remove image from the menu?"
+"Clip value can't edit": "Clip value can't edit"
+"Menu is a link to Clip. You can't edit the label directly": "Menu is a link to Clip. You can't edit the label directly"
+"Menu label cannot be empty.": "Menu label cannot be empty."
+"Menu label is too long. Max length is": "Menu label is too long. Max length is"

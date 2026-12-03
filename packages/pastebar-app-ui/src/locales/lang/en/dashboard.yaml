@@ -119,6 +119,8 @@ Enter template value: Enter template value
 Enter value or drag from history: Enter value or drag from history
 Enter web link or email: Enter web link or email
 Errors:
+  "Your template has errors, confirm you want to save as is.": "Your template has errors, confirm you want to save as is."
+  "Your request has filters error, confirm you want to save as is.": "Your request has filters error, confirm you want to save as is."
   No fields found in the template.: No fields found in the template.
   Please fix output template or confirm to save as is.: Please fix output template or confirm to save as is.
   Please fix template fields or confirm to save as is.: Please fix template fields or confirm to save as is.
@@ -182,6 +184,7 @@ Panel for moved or copied items from other tabs: Panel for moved or copied items
 Please confirm to save as is.: Please confirm to save as is.
 Press: Press
 RETURN_POSITION_TYPES:
+  "All": "All"
   First Only: First Only
   Last Only: Last Only
 RULES_TYPES:
@@ -267,3 +270,40 @@ template: template
 '{{count}} fields not found in the template._other': '{{count}} fields not found in the template.'
 '{{type}} Field': '{{type}} Field'
 '{{type}} field': '{{type}} field'
+"Request error": "Request error"
+"Error": "Error"
+"Filters": "Filters"
+"{{count}} fields found in template but missing from fields definition.": "{{count}} fields found in template but missing from fields definition."
+"Label Offset": "Label Offset"
+"Request url might not be valid": "Request url might not be valid"
+"Request url is valid": "Request url is valid"
+"API Key's Value": "API Key's Value"
+"Remove all double quotes": "Remove all double quotes"
+"Replace Value": "Replace Value"
+"Full Body Response": "Full Body Response"
+"Full": "Full"
+"Filtered Response": "Filtered Response"
+"Filtered": "Filtered"
+"No body returned for response": "No body returned for response"
+"Scrapping Rules": "Scrapping Rules"
+"Confirm to remove rules": "Confirm to remove rules"
+"Remove": "Remove"
+"Return Result As": "Return Result As"
+"Return Type": "Return Type"
+ReturnType:
+  "Array": "Array"
+  "Text": "Text"
+"Return Count Limit": "Return Count Limit"
+"Limit": "Limit"
+"All (No Limit)": "All (No Limit)"
+"First Only": "First Only"
+"Last Only": "Last Only"
+"Text Separator": "Text Separator"
+ReturnSeparator:
+  "Space": "Space"
+  "Pipe": "Pipe"
+  "Semicolon": "Semicolon"
+  "Comma": "Comma"
+  "Tab": "Tab"
+  "New Line": "New Line"
+"Found {{foundCount}} results": "Found {{foundCount}} results"
