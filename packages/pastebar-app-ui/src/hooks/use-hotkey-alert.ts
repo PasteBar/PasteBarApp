@@ -20,6 +20,8 @@ export function useHotkeyAlert(isReady: boolean) {
     if (!isReady || !window.isMainWindow) return
 
     const showAlert = async () => {
+      if (sessionStorage.getItem(SHOWN_KEY)) return
+
       const broken = (await getHotkeys()).filter(hotkey => hotkey.problem)
       if (!broken.length || !(await appWindow.isVisible())) return
       if (isAppLocked.value || sessionStorage.getItem(SHOWN_KEY)) return
