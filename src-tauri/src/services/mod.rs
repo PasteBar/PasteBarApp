@@ -1,5 +1,6 @@
 pub mod collections_service;
 pub mod history_service;
+pub mod image_files_service;
 pub mod items_service;
 pub mod link_metadata_service;
 pub mod request_service;

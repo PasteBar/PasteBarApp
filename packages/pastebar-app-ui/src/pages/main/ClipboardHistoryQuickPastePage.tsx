@@ -294,44 +294,43 @@ export default function ClipboardHistoryQuickPastePage() {
   ])
 
   // The selection is an index, so a delete in another window would move it to a
-  // different item. Remember the selected item and find it again in the new list.
-  const clipboardHistoryRef = useRef(clipboardHistory)
-  const selectionBeforeDeleteRef = useRef<{
-    historyId: UniqueIdentifier
-    indexAfterDelete: number
-  } | null>(null)
+  // different item. Find the selected item again when the list changes.
+  const previousHistoryRef = useRef(clipboardHistory)
+  const deletedIdsRef = useRef<UniqueIdentifier[] | null>(null)
 
   useEffect(() => {
-    clipboardHistoryRef.current = clipboardHistory
+    const previousHistory = previousHistoryRef.current
+    const deletedIds = deletedIdsRef.current
+    previousHistoryRef.current = clipboardHistory
+    deletedIdsRef.current = null
 
-    const selection = selectionBeforeDeleteRef.current
-    if (!selection) return
-    selectionBeforeDeleteRef.current = null
+    const selectedIndex = keyboardIndexSelectedItem.value
+    const selected = previousHistory[selectedIndex]
+    if (!deletedIds || !selected) return
 
-    const index = clipboardHistory.findIndex(
-      ({ historyId }) => historyId === selection.historyId
+    const newIndex = clipboardHistory.findIndex(
+      ({ historyId }) => historyId === selected.historyId
     )
-    keyboardIndexSelectedItem.value =
-      index >= 0
-        ? index
-        : Math.max(0, Math.min(selection.indexAfterDelete, clipboardHistory.length - 1))
+    if (newIndex >= 0) {
+      keyboardIndexSelectedItem.value = newIndex
+      return
+    }
+
+    // The selected item was deleted: select the one that took its place
+    const keptBefore = previousHistory
+      .slice(0, selectedIndex)
+      .filter(({ historyId }) => !deletedIds.includes(historyId)).length
+    keyboardIndexSelectedItem.value = Math.max(
+      0,
+      Math.min(keptBefore, clipboardHistory.length - 1)
+    )
   }, [clipboardHistory])
 
   useEffect(() => {
     const unlistenDeleted = listen<DeletedHistoryPayload>(
       'update-history-items-quickpaste',
-      ({ payload: { historyIds } }) => {
-        const index = keyboardIndexSelectedItem.value
-        const history = clipboardHistoryRef.current
-        const selected = history[index]
-        if (!selected || !history.some(item => historyIds.includes(item.historyId))) return
-
-        selectionBeforeDeleteRef.current = {
-          historyId: selected.historyId,
-          indexAfterDelete: history
-            .slice(0, index)
-            .filter(item => !historyIds.includes(item.historyId)).length,
-        }
+      ({ payload }) => {
+        deletedIdsRef.current = payload.historyIds
       }
     )
 
@@ -339,6 +338,11 @@ export default function ClipboardHistoryQuickPastePage() {
       unlistenDeleted.then(unlisten => unlisten())
     }
   }, [])
+
+  // A new search starts at the first result
+  useEffect(() => {
+    deletedIdsRef.current = null
+  }, [debouncedSearchTerm, historyFilters, codeFilters, appFilters])
 
   const doRefetchFindClipboardHistory = useCallback(() => {
     if (hasSearchOrFilter) {
