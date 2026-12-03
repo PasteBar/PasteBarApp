@@ -44,3 +44,5 @@ Total backup space {{size}}: 'Total backup space: {{size}}'
 and images: and images
 selected file: selected file
 will be permanently deleted.: will be permanently deleted.
+"Could not determine backup folder location from path {{path}}": "Could not determine backup folder location from path {{path}}"
+"Failed to derive a valid backup folder location.": "Failed to derive a valid backup folder location."

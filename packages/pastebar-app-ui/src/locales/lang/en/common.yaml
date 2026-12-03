@@ -104,6 +104,10 @@ Enter Recovery Password: Enter Recovery Password
 Enter passcode or password to unlock: Enter passcode or password to unlock
 Error: Error
 Errors:
+  "Failed to save file": "Failed to save file"
+  "Cant save file": "Cant save file"
+  "Failed to save image file": "Failed to save image file"
+  "Cant save image file": "Cant save image file"
   Error loading link: Error loading link
   Cant save to file: Cant save to file
   Something went wrong! {{err}} Please try again.: Something went wrong! {{err}} Please try again.
@@ -266,6 +270,8 @@ Toolbar:
   Remove Text Formatting: Remove Text Formatting
 Trust and Play: Trust and Play
 Type:
+  "Separator": "Separator"
+  "Image Base64": "Image Base64"
   App: App
   Auto Fill: Auto Fill
   AutoFill: AutoFill
@@ -357,3 +363,16 @@ second: second
 seconds: seconds
 show less: show less
 www.site: www.pastebar.app
+"Clear found results": "Clear found results"
+"System Preferences -> Security & Privacy -> Accessibility": "System Preferences -> Security & Privacy -> Accessibility"
+"Something goes wrong! Please try again.": "Something goes wrong! Please try again."
+"Found Masked Words": "Found Masked Words"
+"New": "New"
+"Starred": "Starred"
+"Run in {{pastingCountDown}}...": "Run in {{pastingCountDown}}..."
+"Provided link {{clipValue}} might be invalid!": "Provided link {{clipValue}} might be invalid!"
+"Provided path {{clipValue}} might be invalid!": "Provided path {{clipValue}} might be invalid!"
+"Rule Type": "Rule Type"
+"Found": "Found"
+"Delay": "Delay"
+"None": "None"

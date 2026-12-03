@@ -84,6 +84,7 @@ import {
   MenubarTrigger,
 } from '~/components/ui/menubar'
 import { useToast } from '~/components/ui/use-toast'
+import { LanguageFlag } from '~/components/atoms/language-flag'
 import ToolTip from '~/components/atoms/tooltip'
 import { Icons } from '~/components/icons'
 import SimpleBar from '~/components/libs/simplebar-react'
@@ -1209,10 +1210,12 @@ export function NavBar() {
                     code,
                     name,
                     flag,
+                    flagSrc,
                   }: {
                     code: string
                     name: string
                     flag: string
+                    flagSrc?: string
                   }) => (
                     <MenubarCheckboxItem
                       key={code}
@@ -1222,7 +1225,7 @@ export function NavBar() {
                         i18n.changeLanguage(code)
                       }}
                     >
-                      <span className="flags mr-3">{flag}</span> {name}
+                      <LanguageFlag flag={flag} flagSrc={flagSrc} className="mr-3" /> {name}
                     </MenubarCheckboxItem>
                   )
                 )}

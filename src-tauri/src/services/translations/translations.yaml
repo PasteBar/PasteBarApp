@@ -114,3 +114,16 @@ tr:
   open_pastebar: PasteBar'ı Aç
   unlock_pastebar: PasteBar'ı Kilit Aç
   quit: Çıkış
+
+zhTW:
+  add_first_item_here: 在此新增第一個項目
+  disable_history_capture: 停用歷史記錄擷取
+  enable_history_capture: 啟用歷史記錄擷取
+  clipboard_image_size: 剪貼簿圖片大小
+  history_capture_is_disabled: 剪貼簿歷史記錄擷取已停用
+  recent_history: 最近的歷史記錄
+  open_pastebar: 開啟 PasteBar
+  unlock_pastebar: 解鎖 PasteBar
+  quit: 結束
+  quick_paste_copied_only: "PasteBar 無法切換回先前的應用程式。該項目已複製，您可以按 ⌘V 貼上。"
+  quick_paste_failed: "PasteBar 無法貼上或複製該項目，請再試一次。"

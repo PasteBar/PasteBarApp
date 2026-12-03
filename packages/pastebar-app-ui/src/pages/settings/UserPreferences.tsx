@@ -29,6 +29,7 @@ import { useTranslation } from 'react-i18next'
 import { Link } from 'react-router-dom'
 import AutoSize from 'react-virtualized-auto-sizer'
 
+import { LanguageFlag } from '~/components/atoms/language-flag'
 import Spacer from '~/components/atoms/spacer'
 import ToolTipNotes from '~/components/atoms/tooltip-notes'
 import { Icons } from '~/components/icons'
@@ -668,10 +669,12 @@ export default function UserPreferences() {
                             code,
                             name,
                             flag,
+                            flagSrc,
                           }: {
                             code: string
                             name: string
                             flag: string
+                            flagSrc?: string
                           }) => (
                             <Button
                               key={code}
@@ -685,7 +688,7 @@ export default function UserPreferences() {
                                   : ''
                               } dark:text-slate-200 px-3 !py-0.5`}
                             >
-                              <span className="flags mr-3">{flag}</span> {name}
+                              <LanguageFlag flag={flag} flagSrc={flagSrc} className="mr-3" /> {name}
                             </Button>
                           )
                         )}
