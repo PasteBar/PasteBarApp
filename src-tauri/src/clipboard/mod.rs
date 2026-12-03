@@ -263,7 +263,7 @@ where
         return CallbackResult::Next;
       }
 
-      let (new_sequence_number, mut source, content) = capture_quiet_clipboard(
+      let (mut new_sequence_number, mut source, content) = capture_quiet_clipboard(
         clipboard_win::seq_num,
         cached_active_app_name(),
         || std::thread::sleep(CLIPBOARD_CHECK_INTERVAL),
@@ -279,10 +279,16 @@ where
 
       let content = decode_image(
         content.unwrap_or(ClipboardContent::Unsupported),
-        // Only while the clipboard still has the same content
+        // Only if the clipboard still has the same content. Nothing can replace it while it
+        // is open, but the number changes when the app provides the bitmap on request.
         || {
-          let bitmap = get_clipboard(formats::Bitmap).ok()?;
-          (clipboard_win::seq_num() == new_sequence_number).then_some(bitmap)
+          let _clipboard = clipboard_win::Clipboard::new_attempts(10).ok()?;
+          if clipboard_win::seq_num() != new_sequence_number {
+            return None;
+          }
+          let bitmap = clipboard_win::get(formats::Bitmap).ok();
+          new_sequence_number = clipboard_win::seq_num();
+          bitmap
         },
       );
 
