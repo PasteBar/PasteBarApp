@@ -1,73 +1,42 @@
 import { useEffect, useRef } from 'react'
-import { listen } from '@tauri-apps/api/event'
 import { useAtomValue } from 'jotai'
 import { useLocation } from 'react-router-dom'
 
 import {
-  ANALYTICS_ACTIVITY_EVENT,
-  trackActivity,
+  listenToOtherWindows,
   trackPageview,
-  trackSessionAndRetention,
+  trackWindowOpened,
   watchActivity,
-  type AnalyticsWindowType,
 } from '~/lib/analytics'
 import { settingsStoreAtom, themeStoreAtom } from '~/store'
 
-function resolveWindowType(): AnalyticsWindowType {
-  if (typeof window === 'undefined') return 'main'
-  if (window.isHistoryWindow) return 'history'
-  if (window.isQuickPasteWindow) return 'quickpaste'
-  return 'main'
-}
-
-/**
- * Tracks session/retention once deviceId + analytics preference are ready,
- * and pageviews on route changes. Mount once near the app root (inside the router).
- *
- * Does not fire until:
- * - hardware/persisted deviceId exists
- * - settings have hydrated (so a saved opt-out cannot be overridden by default-on)
- * - anonymous analytics is enabled
- */
+/** Mount once near the root of the main and history windows, inside the router. */
 export function useAnalyticsTracking() {
   const { deviceId } = useAtomValue(themeStoreAtom)
-  const { isAnalyticsPreferenceReady, isAnonymousAnalyticsEnabled } =
-    useAtomValue(settingsStoreAtom)
+  const { isAnalyticsPreferenceReady } = useAtomValue(settingsStoreAtom)
   const { pathname } = useLocation()
-  const sessionTrackedRef = useRef(false)
-  const lastPathRef = useRef<string | null>(null)
+  const isOpenTrackedRef = useRef(false)
+
+  // Nothing can be sent before these are known
+  const isReady = Boolean(deviceId) && isAnalyticsPreferenceReady
 
   useEffect(() => {
-    if (!deviceId) return
-    if (!isAnalyticsPreferenceReady) return
-    if (!isAnonymousAnalyticsEnabled) return
+    if (!isReady || isOpenTrackedRef.current) return
+    isOpenTrackedRef.current = true
+    trackWindowOpened(window.isMainWindow ? 'main' : 'history')
+  }, [isReady])
 
-    if (!sessionTrackedRef.current) {
-      sessionTrackedRef.current = true
-      trackSessionAndRetention(resolveWindowType())
+  useEffect(() => {
+    if (isReady) {
+      trackPageview(pathname)
     }
+  }, [isReady, pathname])
 
-    if (lastPathRef.current === pathname) return
-    lastPathRef.current = pathname
-    // Path only: query values could contain user data
-    trackPageview(pathname)
-  }, [
-    deviceId,
-    isAnalyticsPreferenceReady,
-    isAnonymousAnalyticsEnabled,
-    pathname,
-  ])
+  useEffect(() => watchActivity(), [])
 
   useEffect(() => {
-    const stopWatching = watchActivity(resolveWindowType())
-
-    const unlistenActivity = window.isMainWindow
-      ? listen(ANALYTICS_ACTIVITY_EVENT, trackActivity)
-      : undefined
-
-    return () => {
-      stopWatching()
-      unlistenActivity?.then(unlisten => unlisten())
+    if (window.isMainWindow) {
+      return listenToOtherWindows()
     }
   }, [])
 }

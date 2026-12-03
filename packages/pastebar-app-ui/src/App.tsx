@@ -16,7 +16,11 @@ import { ThemeProvider } from '~/components/theme-provider'
 import { useAnalyticsTracking } from '~/hooks/use-analytics'
 import useKeyPressAlt from '~/hooks/use-keypress-alt'
 import { useSignal } from '~/hooks/use-signal'
-import { trackMenuPasteUsed, trackOnboardingCompleted } from '~/lib/analytics'
+import {
+  getDefaultAnalyticsPreference,
+  trackMenuPasteUsed,
+  trackOnboardingCompleted,
+} from '~/lib/analytics'
 
 import debounce from './components/libs/react-resizable-panels/src/utils/debounce'
 import { Button, Flex } from './components/ui'
@@ -208,7 +212,8 @@ function App() {
           isSearchNameOrLabelOnly: settings.isSearchNameOrLabelOnly?.valueBool,
           isSkipAutoStartPrompt: settings.isSkipAutoStartPrompt?.valueBool,
           isAnonymousAnalyticsEnabled:
-            settings.isAnonymousAnalyticsEnabled?.valueBool ?? true,
+            settings.isAnonymousAnalyticsEnabled?.valueBool ??
+            getDefaultAnalyticsPreference(),
           isShowCollectionNameOnNavBar: settings.isShowCollectionNameOnNavBar?.valueBool,
           isHideCollectionsOnNavBar: settings.isHideCollectionsOnNavBar?.valueBool,
           isShowNavBarItemsOnHoverOnly: settings.isShowNavBarItemsOnHoverOnly?.valueBool,
