@@ -48,6 +48,9 @@ const CLIPBOARD_CAPTURE_ATTEMPTS: usize = 3;
 enum ClipboardContent {
   Text(String),
   Image(ImageData<'static>),
+  /// An image file that still has to be decoded, which can take a while
+  #[cfg(target_os = "windows")]
+  EncodedImage(Vec<u8>),
   Unsupported,
 }
 
@@ -175,6 +178,9 @@ where
   clipboard_manager: Arc<Mutex<ClipboardManager>>,
   #[cfg(target_os = "windows")]
   last_sequence_number: Option<std::num::NonZeroU32>,
+  /// The sequence number of content that could not be read, and the apps seen with it
+  #[cfg(target_os = "windows")]
+  unread_content: Option<(Option<std::num::NonZeroU32>, Vec<String>)>,
 }
 
 impl<R> ClipboardMonitor<R>
@@ -192,6 +198,8 @@ where
       clipboard_manager,
       #[cfg(target_os = "windows")]
       last_sequence_number: None,
+      #[cfg(target_os = "windows")]
+      unread_content: None,
     }
   }
 
@@ -218,11 +226,19 @@ where
       return ClipboardContent::Unsupported;
     }
 
-    let clipboard_manager = self.clipboard_manager.lock().unwrap();
-    match clipboard_manager.get_image_binary() {
-      Ok(image) => ClipboardContent::Image(image),
-      Err(_) => ClipboardContent::Unsupported,
-    }
+    #[cfg(target_os = "windows")]
+    let image = read_encoded_image().map(ClipboardContent::EncodedImage);
+
+    #[cfg(not(target_os = "windows"))]
+    let image = {
+      let clipboard_manager = self.clipboard_manager.lock().unwrap();
+      clipboard_manager
+        .get_image_binary()
+        .ok()
+        .map(ClipboardContent::Image)
+    };
+
+    image.unwrap_or(ClipboardContent::Unsupported)
   }
 }
 
@@ -254,12 +270,21 @@ where
       );
 
       match captured {
-        Some((sequence_number, source, content)) => {
-          // Otherwise the next event for this content tries again
-          if !matches!(content, ClipboardContent::Unsupported) {
+        Some((sequence_number, mut source, content)) => {
+          if let Some((unread_sequence_number, app_names)) = self.unread_content.take() {
+            if unread_sequence_number == sequence_number {
+              source.possible_app_names.extend(app_names);
+            }
+          }
+
+          // The next event for content that could not be read tries again
+          if matches!(content, ClipboardContent::Unsupported) {
+            self.unread_content = Some((sequence_number, source.possible_app_names.clone()));
+          } else {
             self.last_sequence_number = sequence_number;
           }
-          (source, content)
+
+          (source, decode_image(content))
         }
         None => (ClipboardSource::new(None), ClipboardContent::Unsupported),
       }
@@ -573,6 +598,7 @@ impl ClipboardManager {
     Ok(base64_str)
   }
 
+  #[cfg(not(target_os = "windows"))]
   pub fn get_image_binary(&self) -> Result<ImageData<'static>, String> {
     // Use our safe image retrieval function instead of clipboard_rs
     get_image_safe()
@@ -629,54 +655,62 @@ impl ClipboardManager {
   }
 }
 
-// Safe image retrieval function to avoid clipboard corruption
+/// The image on the clipboard as a PNG or BMP file. PNG is the safest format, and DIB is
+/// safer than DIBV5.
 #[cfg(target_os = "windows")]
-fn get_image_safe() -> Result<ImageData<'static>, String> {
-  // Try PNG format first (safest) - using the correct format ID
-  let png_format = clipboard_win::register_format("PNG")
-    .map(|f| f.into())
-    .unwrap_or(0);
-  if png_format != 0 && clipboard_win::is_format_avail(png_format) {
-    match get_clipboard(formats::RawData(png_format)) {
-      Ok(png_data) => {
-        // Load PNG data directly using image crate
-        match image::load_from_memory(&png_data) {
-          Ok(img) => {
-            let rgba_img = img.to_rgba8();
-            let (width, height) = img.dimensions();
-            return Ok(ImageData {
-              width: width as usize,
-              height: height as usize,
-              bytes: Cow::Owned(rgba_img.into_raw()),
-            });
-          }
-          Err(e) => println!("PNG decode error: {}", e),
-        }
+fn read_encoded_image() -> Option<Vec<u8>> {
+  if let Some(png_format) = clipboard_win::register_format("PNG") {
+    let png_format = png_format.into();
+    if clipboard_win::is_format_avail(png_format) {
+      match get_clipboard(formats::RawData(png_format)) {
+        Ok(png) if is_image_file(&png) => return Some(png),
+        Ok(_) => println!("PNG clipboard error: not a valid image"),
+        Err(e) => println!("PNG clipboard error: {}", e),
       }
-      Err(e) => println!("PNG clipboard error: {}", e),
     }
   }
 
-  // Fallback to DIB format (safer than DIBV5)
   if clipboard_win::is_format_avail(formats::CF_DIB) {
     match get_clipboard(formats::Bitmap) {
-      Ok(bmp_data) => match image::load_from_memory(&bmp_data) {
-        Ok(img) => {
-          let rgba_img = img.to_rgba8();
-          let (width, height) = img.dimensions();
-          return Ok(ImageData {
-            width: width as usize,
-            height: height as usize,
-            bytes: Cow::Owned(rgba_img.into_raw()),
-          });
-        }
-        Err(e) => println!("BMP decode error: {}", e),
-      },
+      Ok(bmp) => return Some(bmp),
       Err(e) => println!("BMP clipboard error: {}", e),
     }
   }
 
-  Err("No supported image format found in clipboard".to_string())
+  None
+}
+
+/// Reads only the header, which is quick also for large images.
+#[cfg(target_os = "windows")]
+fn is_image_file(bytes: &[u8]) -> bool {
+  image::io::Reader::new(std::io::Cursor::new(bytes))
+    .with_guessed_format()
+    .map_or(false, |reader| reader.into_dimensions().is_ok())
+}
+
+/// Done after the clipboard was read and checked, so that a copy made while a large image
+/// is being decoded does not replace it.
+#[cfg(target_os = "windows")]
+fn decode_image(content: ClipboardContent) -> ClipboardContent {
+  let encoded_image = match content {
+    ClipboardContent::EncodedImage(encoded_image) => encoded_image,
+    content => return content,
+  };
+
+  match image::load_from_memory(&encoded_image) {
+    Ok(image) => {
+      let (width, height) = image.dimensions();
+      ClipboardContent::Image(ImageData {
+        width: width as usize,
+        height: height as usize,
+        bytes: Cow::Owned(image.to_rgba8().into_raw()),
+      })
+    }
+    Err(e) => {
+      println!("Image decode error: {}", e);
+      ClipboardContent::Unsupported
+    }
+  }
 }
 
 #[cfg(target_os = "macos")]
@@ -734,6 +768,27 @@ mod tests {
 
   fn is_excluded(source: &ClipboardSource) -> bool {
     source.may_be_one_of(&["keepass".to_string()])
+  }
+
+  #[test]
+  fn decodes_captured_images() {
+    for format in [image::ImageOutputFormat::Png, image::ImageOutputFormat::Bmp] {
+      let mut file = std::io::Cursor::new(Vec::new());
+      RgbaImage::from_pixel(3, 2, image::Rgba([1, 2, 3, 255]))
+        .write_to(&mut file, format)
+        .unwrap();
+      let file = file.into_inner();
+      assert!(is_image_file(&file));
+
+      match decode_image(ClipboardContent::EncodedImage(file)) {
+        ClipboardContent::Image(image) => {
+          assert_eq!((image.width, image.height), (3, 2));
+          assert_eq!(image.bytes[..4], [1, 2, 3, 255]);
+        }
+        _ => panic!("not an image"),
+      }
+    }
+    assert!(!is_image_file(b"not an image"));
   }
 
   #[test]
