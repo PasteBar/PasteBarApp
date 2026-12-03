@@ -54,8 +54,7 @@
         }
       },
       "clipboard": {
-        "readText": true,
-        "writeText": true
+        "readText": true
       },
       "globalShortcut": {
         "all": true
