@@ -12,7 +12,7 @@ use crate::db::{self, AppConstants};
 use crate::models::Setting;
 use crate::services::settings_service::{AppSettings, SettingsMap};
 use crate::services::utils::debug_output;
-use crate::{app_lock, app_windows, hotkeys, main_window, quick_paste};
+use crate::{app_lock, app_windows, hotkeys, main_window, quick_paste, start_log};
 
 #[derive(Serialize)]
 struct AppReadyResponse<'a> {
@@ -104,6 +104,7 @@ pub fn app_ready(
   // The history window and a reload of the page call this too. Then a window that the user
   // closed must stay closed.
   static IS_STARTED: AtomicBool = AtomicBool::new(false);
+  start_log::set_started();
   if calling_window.label() == "main" && !IS_STARTED.swap(true, Ordering::Relaxed) {
     app_windows::spawn_open_at_start(&app_handle);
   }

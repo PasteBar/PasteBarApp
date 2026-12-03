@@ -1,6 +1,6 @@
 use crate::services::shell_service::{self, ExecHomeDir, OutputRegexFilter, OutputTemplate};
 
-#[tauri::command]
+#[tauri::command(async)]
 pub fn run_shell_command(
   exec_cmd: &str,
   exec_home_dir: Option<ExecHomeDir>,
@@ -15,12 +15,12 @@ pub fn run_shell_command(
   )
 }
 
-#[tauri::command]
+#[tauri::command(async)]
 pub fn check_path(path: &str) -> Result<String, String> {
   shell_service::check_path(path)
 }
 
-#[tauri::command]
+#[tauri::command(async)]
 pub fn path_type_check(path: &str) -> Result<String, String> {
   shell_service::path_type_check(path)
 }

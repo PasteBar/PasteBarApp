@@ -197,7 +197,10 @@ pub fn duplicate_item(
       new_item.created_date = chrono::Utc::now().naive_utc();
       new_item.updated_date = chrono::Utc::now().naive_utc();
 
-      let new_item_id = items_service::create_item(&new_item);
+      let new_item_id = match items_service::create_item(&new_item) {
+        Ok(id) => id,
+        Err(e) => return format!("Failed to create the item: {}", e),
+      };
 
       let _ = add_item_to_collection(
         collection_id,
@@ -232,7 +235,10 @@ pub fn duplicate_menu_item(
       new_item.created_date = chrono::Utc::now().naive_utc();
       new_item.updated_date = chrono::Utc::now().naive_utc();
 
-      let new_item_id = items_service::create_item(&new_item);
+      let new_item_id = match items_service::create_item(&new_item) {
+        Ok(id) => id,
+        Err(e) => return format!("Failed to create the item: {}", e),
+      };
 
       let _ = add_menu_to_collection(collection_id, new_item_id.clone(), parent_id, order_number);
 
@@ -265,7 +271,7 @@ pub fn link_clip_to_menu_item(
 }
 
 #[tauri::command]
-pub fn create_item(item: CreateItem) -> String {
+pub fn create_item(item: CreateItem) -> Result<String, String> {
   let value = match &item.history_id {
     Some(history_id) => {
       if let Some(h_item) = history_service::get_clipboard_history_by_id(history_id) {
@@ -363,7 +369,10 @@ pub fn create_item(item: CreateItem) -> String {
     item_options: None,
   };
 
-  let new_item_id = items_service::create_item(&new_item);
+  let new_item_id = items_service::create_item(&new_item).map_err(|e| {
+    eprintln!("Failed to create the item: {}", e);
+    format!("Failed to create the item: {}", e)
+  })?;
 
   if item.is_menu.unwrap_or(false) {
     let _ = add_menu_to_collection(
@@ -382,7 +391,7 @@ pub fn create_item(item: CreateItem) -> String {
     );
   }
 
-  new_item_id
+  Ok(new_item_id)
 }
 
 #[tauri::command]

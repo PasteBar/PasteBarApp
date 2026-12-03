@@ -99,7 +99,7 @@ pub fn copy_text(app_handle: AppHandle, text: String) -> String {
   "ok".to_string()
 }
 
-#[tauri::command]
+#[tauri::command(async)]
 pub fn copy_paste(app_handle: AppHandle, text: String, delay: i32) -> String {
   let manager = app_handle.clipboard();
 
@@ -174,7 +174,7 @@ pub fn copy_history_item(app_handle: AppHandle, history_id: String) -> String {
   }
 }
 
-#[tauri::command]
+#[tauri::command(async)]
 pub fn copy_paste_history_item(app_handle: AppHandle, history_id: String, delay: i32) -> String {
   // Otherwise the content from before would be pasted
   let result = copy_history_item(app_handle, history_id);

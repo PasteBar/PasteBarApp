@@ -57,6 +57,8 @@ tauri-plugin-clipboard-manager = "2.5"
 tauri-plugin-deep-link = "2.6"
 
 tauri-plugin-dialog = "~2.8.4"
+# The one that the dialog plugin uses, for an error before Tauri runs
+rfd = { version = "0.17", default-features = false }
 tauri-plugin-global-shortcut = "2.4"
 tauri-plugin-opener = "2.7"
 tauri-plugin-os = "2.4"

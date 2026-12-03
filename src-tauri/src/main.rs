@@ -26,6 +26,7 @@ mod quickpaste_position;
 mod schema;
 mod services;
 mod simple_cache;
+mod start_log;
 mod tray;
 #[cfg(target_os = "macos")]
 mod window_ext;
@@ -40,6 +41,10 @@ use services::translations::translations::Translations;
 
 fn main() {
   dotenv().ok();
+
+  let context = tauri::generate_context!();
+  let version = context.config().version.clone().unwrap_or_default();
+  start_log::init(&context.config().identifier, &version);
 
   tauri::Builder::default()
     // Must be the first plugin
@@ -273,6 +278,6 @@ fn main() {
         .with_denylist(&[quick_paste::LABEL])
         .build(),
     )
-    .run(tauri::generate_context!())
+    .run(context)
     .expect("Error While Running PasteBar App");
 }

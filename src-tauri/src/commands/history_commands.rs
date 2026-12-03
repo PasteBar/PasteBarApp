@@ -10,7 +10,7 @@ use std::io::Write;
 use crate::services::settings_service::{auto_mask_words, AppSettings};
 use crate::services::utils::ask_save_path;
 
-#[tauri::command]
+#[tauri::command(async)]
 pub fn get_clipboard_history(
   app_settings: tauri::State<AppSettings>,
   limit: Option<i64>,
@@ -32,7 +32,7 @@ pub fn delete_clipboard_history_by_ids(history_ids: Vec<String>) -> String {
   history_service::delete_clipboard_history_by_ids(&history_ids)
 }
 
-#[tauri::command]
+#[tauri::command(async)]
 pub fn find_clipboard_histories_by_value_or_filters(
   query: String,
   filters: Vec<String>,
@@ -59,7 +59,7 @@ pub async fn get_history_items_source_apps() -> Result<Vec<Option<String>>, Stri
   }
 }
 
-#[tauri::command]
+#[tauri::command(async)]
 pub fn search_clipboard_histories_by_value_or_filters(
   query: String,
   filters: Vec<String>,
@@ -84,7 +84,7 @@ pub fn get_recent_clipboard_histories(limit: i64) -> Vec<ClipboardHistory> {
   history_service::get_recent_clipboard_histories(limit).unwrap_or_else(|_| Vec::new())
 }
 
-#[tauri::command]
+#[tauri::command(async)]
 pub fn get_clipboard_history_pinned(
   app_settings: tauri::State<AppSettings>,
 ) -> Vec<ClipboardHistoryWithMetaData> {
@@ -94,7 +94,7 @@ pub fn get_clipboard_history_pinned(
     .unwrap_or_else(|_| Vec::new())
 }
 
-#[tauri::command]
+#[tauri::command(async)]
 pub fn get_clipboard_histories_within_date_range(
   start_date: chrono::NaiveDateTime,
   end_date: chrono::NaiveDateTime,

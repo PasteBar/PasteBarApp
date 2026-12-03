@@ -740,11 +740,12 @@ pub fn delete_all_clipboard_histories(keep_pinned: bool, keep_starred: bool) -> 
 
   if !keep_pinned && !keep_starred {
     // Delete everything - original behavior
+    if let Err(e) = diesel::delete(clipboard_history).execute(connection) {
+      return format!("Error deleting all clipboard histories: {}", e);
+    }
+    // Only now, because otherwise items without an image could stay
     let folder_path = db::get_clipboard_images_dir();
     let _ = remove_dir_if_exists(&folder_path);
-    let _ = diesel::delete(clipboard_history)
-      .execute(connection)
-      .expect("Error deleting all clipboard histories");
     delete_all_link_metadata_with_history_ids();
   } else {
     // Selective deletion - preserve pinned and/or starred items
@@ -760,9 +761,10 @@ pub fn delete_all_clipboard_histories(keep_pinned: bool, keep_starred: bool) -> 
     }
 
     // Get items to delete for image and link cleanup
-    let items_to_delete = items_query
-      .load::<ClipboardHistory>(connection)
-      .expect("Error loading items to delete");
+    let items_to_delete = match items_query.load::<ClipboardHistory>(connection) {
+      Ok(list) => list,
+      Err(e) => return format!("Error loading items to delete: {}", e),
+    };
 
     // Get history IDs for link metadata cleanup
     let history_ids_to_delete: Vec<String> = items_to_delete
@@ -778,9 +780,12 @@ pub fn delete_all_clipboard_histories(keep_pinned: bool, keep_starred: bool) -> 
       .collect();
 
     if !item_ids_to_delete.is_empty() {
-      let _ = diesel::delete(clipboard_history.filter(history_id.eq_any(&item_ids_to_delete)))
-        .execute(connection)
-        .expect("Error deleting filtered clipboard histories");
+      let result =
+        diesel::delete(clipboard_history.filter(history_id.eq_any(&item_ids_to_delete)))
+          .execute(connection);
+      if let Err(e) = result {
+        return format!("Error deleting filtered clipboard histories: {}", e);
+      }
     }
 
     let image_paths: Vec<String> = items_to_delete
@@ -799,10 +804,13 @@ pub fn delete_all_clipboard_histories(keep_pinned: bool, keep_starred: bool) -> 
 pub fn delete_clipboard_history_by_ids(history_ids_value: &[String]) -> String {
   let connection = &mut establish_pool_db_connection();
 
-  let image_items_to_delete = clipboard_history
+  let image_items_to_delete = match clipboard_history
     .filter(history_id.eq_any(history_ids_value).and(is_image.eq(true)))
     .load::<ClipboardHistory>(connection)
-    .expect("Error loading clipboard history items");
+  {
+    Ok(list) => list,
+    Err(e) => return format!("Error loading clipboard history items: {}", e),
+  };
 
   match diesel::delete(clipboard_history.filter(history_id.eq_any(history_ids_value)))
     .execute(connection)
@@ -1013,15 +1021,17 @@ pub fn update_clipboard_history_by_id(
   let connection = &mut establish_pool_db_connection();
 
   if updated_data.is_code == Some(false) {
-    diesel::update(clipboard_history::table.filter(history_id.eq(history_id_value)))
+    let result = diesel::update(clipboard_history::table.filter(history_id.eq(history_id_value)))
       .set((
         detected_language.eq::<Option<String>>(None),
         is_code.eq::<Option<bool>>(None),
       ))
-      .execute(connection)
-      .expect("Error setting detected_language to NULL");
+      .execute(connection);
 
-    return "ok".to_string();
+    return match result {
+      Ok(_) => "ok".to_string(),
+      Err(e) => format!("Error setting detected_language to NULL: {}", e),
+    };
   }
 
   let _ = diesel::update(clipboard_history::table.filter(history_id.eq(history_id_value)))
@@ -1038,15 +1048,17 @@ pub fn update_clipboard_history_by_ids(
   let connection = &mut establish_pool_db_connection();
 
   if updated_data.is_code == Some(false) {
-    diesel::update(clipboard_history::table.filter(history_id.eq_any(history_ids_value)))
+    let result = diesel::update(clipboard_history::table.filter(history_id.eq_any(history_ids_value)))
       .set((
         detected_language.eq::<Option<String>>(None),
         is_code.eq::<Option<bool>>(None),
       ))
-      .execute(connection)
-      .expect("Error setting detected_language to NULL");
+      .execute(connection);
 
-    return "ok".to_string();
+    return match result {
+      Ok(_) => "ok".to_string(),
+      Err(e) => format!("Error setting detected_language to NULL: {}", e),
+    };
   }
 
   let _ = diesel::update(clipboard_history::table.filter(history_id.eq_any(history_ids_value)))
@@ -1069,7 +1081,7 @@ pub fn update_pinned_clipboard_history_by_ids(
     clipboard_history
       .select(diesel::dsl::max(pinned_order_number))
       .first::<Option<i32>>(connection)
-      .expect("Error retrieving max pinned_order_number")
+      .unwrap_or_default()
       .unwrap_or(0)
   } else {
     0
@@ -1083,13 +1095,15 @@ pub fn update_pinned_clipboard_history_by_ids(
     };
 
     // Update the pinned status and pinned_order_number
-    diesel::update(clipboard_history.filter(history_id.eq(_history_id)))
+    let result = diesel::update(clipboard_history.filter(history_id.eq(_history_id)))
       .set((
         is_pinned.eq(pinned),
         pinned_order_number.eq(new_pinned_order_number),
       ))
-      .execute(connection)
-      .expect("Error updating clipboard history pin status");
+      .execute(connection);
+    if let Err(e) = result {
+      return format!("Error updating clipboard history pin status: {}", e);
+    }
   }
 
   "ok".to_string()
