@@ -778,6 +778,112 @@ pub fn delete_recent_clipboard_history(
   ))
 }
 
+/// Id, whether it is a link, and the image file of a history item
+type FoundItem = (String, Option<bool>, Option<String>);
+
+/// The items after the newest ones, in the order of the list. Items that are kept do not count.
+fn find_items_over_limit(
+  connection: &mut SqliteConnection,
+  limit: i64,
+  keep_pinned: bool,
+  keep_starred: bool,
+) -> QueryResult<Vec<FoundItem>> {
+  let mut query = clipboard_history::table
+    .select((history_id, is_link, image_path_full_res))
+    .order((updated_date.desc(), updated_at.desc()))
+    // SQLite needs a limit for an offset. This one means all.
+    .limit(-1)
+    .offset(limit)
+    .into_boxed();
+
+  if keep_pinned {
+    query = query.filter(is_pinned.ne(true).or(is_pinned.is_null()));
+  }
+  if keep_starred {
+    query = query.filter(is_favorite.ne(true).or(is_favorite.is_null()));
+  }
+
+  query.load(connection)
+}
+
+fn delete_items_over_limit(
+  connection: &mut SqliteConnection,
+  limit: i64,
+  keep_pinned: bool,
+  keep_starred: bool,
+) -> QueryResult<Vec<FoundItem>> {
+  connection.immediate_transaction(|connection| {
+    let items = find_items_over_limit(connection, limit, keep_pinned, keep_starred)?;
+    for part in items.chunks(500) {
+      let ids = part.iter().map(|(id, _, _)| id);
+      diesel::delete(clipboard_history.filter(history_id.eq_any(ids))).execute(connection)?;
+    }
+    Ok(items)
+  })
+}
+
+/// The saved limit, or nothing when there is none
+fn history_limit(settings: &SettingsMap) -> Option<i64> {
+  settings
+    .get("isHistoryLimitEnabled")
+    .and_then(|s| s.value_bool)
+    .filter(|is_enabled| *is_enabled)?;
+  settings
+    .get("historyLimit")
+    .map_or(Some(1000), |s| s.value_int)
+    .map(i64::from)
+    .filter(|limit| *limit >= 100)
+}
+
+fn kept_items(settings: &SettingsMap) -> (bool, bool) {
+  let is_on = |name: &str| {
+    settings
+      .get(name)
+      .and_then(|s| s.value_bool)
+      .unwrap_or(false)
+  };
+  (
+    is_on("isKeepPinnedOnClearEnabled"),
+    is_on("isKeepStarredOnClearEnabled"),
+  )
+}
+
+pub fn count_items_over_limit(limit: i64, settings: &SettingsMap) -> QueryResult<usize> {
+  let (keep_pinned, keep_starred) = kept_items(settings);
+  let connection = &mut establish_pool_db_connection();
+  find_items_over_limit(connection, limit, keep_pinned, keep_starred).map(|items| items.len())
+}
+
+/// Deletes the oldest items when there are more than the limit in the settings
+pub fn apply_history_limit(settings: &SettingsMap) -> QueryResult<usize> {
+  let Some(limit) = history_limit(settings) else {
+    return Ok(0);
+  };
+  let (keep_pinned, keep_starred) = kept_items(settings);
+  let connection = &mut establish_pool_db_connection();
+
+  let items = delete_items_over_limit(connection, limit, keep_pinned, keep_starred)?;
+  if !items.is_empty() {
+    delete_files_and_links_of(connection, &items);
+  }
+  Ok(items.len())
+}
+
+fn delete_files_and_links_of(connection: &mut SqliteConnection, deleted_items: &[FoundItem]) {
+  let image_paths: Vec<String> = deleted_items
+    .iter()
+    .filter_map(|(_, _, image_path)| image_path.clone())
+    .collect();
+  delete_unused_image_files(connection, &image_paths);
+
+  let link_history_ids: Vec<String> = deleted_items
+    .iter()
+    .filter(|(_, is_link_item, _)| *is_link_item == Some(true))
+    .map(|(id, _, _)| id.clone())
+    .collect();
+  delete_link_metadata_by_history_ids(&link_history_ids);
+}
+
 /// Deletes the matching history items with their image files and link metadata.
 fn delete_clipboard_histories_where(
   condition: Box<
@@ -804,7 +910,7 @@ fn delete_clipboard_histories_where(
       query = query.filter(is_favorite.ne(true).or(is_favorite.is_null()));
     }
 
-    let found_items = query.load::<(String, Option<bool>, Option<String>)>(connection)?;
+    let found_items = query.load::<FoundItem>(connection)?;
     let ids_to_delete: Vec<&String> = found_items.iter().map(|(id, _, _)| id).collect();
 
     if !ids_to_delete.is_empty() {
@@ -815,18 +921,7 @@ fn delete_clipboard_histories_where(
     Ok::<_, Error>(found_items)
   })?;
 
-  let image_paths: Vec<String> = deleted_items
-    .iter()
-    .filter_map(|(_, _, image_path)| image_path.clone())
-    .collect();
-  delete_unused_image_files(connection, &image_paths);
-
-  let link_history_ids: Vec<String> = deleted_items
-    .iter()
-    .filter(|(_, is_link_item, _)| *is_link_item == Some(true))
-    .map(|(id, _, _)| id.clone())
-    .collect();
-  delete_link_metadata_by_history_ids(&link_history_ids);
+  delete_files_and_links_of(connection, &deleted_items);
 
   Ok(deleted_items.len())
 }
@@ -1366,6 +1461,84 @@ fn process_history_item(
 #[cfg(test)]
 mod tests {
   use super::*;
+  use crate::models::Setting;
+
+  /// Items 1 (oldest) to `count`. Every fourth one is pinned, every fifth one has a star.
+  fn history_with(count: i64) -> db::DbConnection {
+    let mut connection = db::memory_connection();
+    diesel::delete(clipboard_history).execute(&mut connection).unwrap();
+    let start = Utc::now().naive_utc();
+    let items: Vec<ClipboardHistory> = (1..=count)
+      .map(|n| {
+        let mut item = create_new_history(
+          n.to_string(), vec![], PathBuf::new(), String::new(), 0, 0, 0, None,
+        );
+        item.is_pinned = (n % 4 == 0).then_some(true);
+        item.is_favorite = Some(n % 5 == 0);
+        item.updated_at += n * 1000;
+        item.updated_date = start + Duration::seconds(n);
+        item
+      })
+      .collect();
+    for item in &items {
+      diesel::insert_into(clipboard_history).values(item).execute(&mut connection).unwrap();
+    }
+    connection
+  }
+
+  fn ids_left(connection: &mut SqliteConnection) -> Vec<i64> {
+    let ids: Vec<String> = clipboard_history.select(history_id).load(connection).unwrap();
+    let mut ids: Vec<i64> = ids.iter().map(|id| id.parse().unwrap()).collect();
+    ids.sort();
+    ids
+  }
+
+  #[test]
+  fn the_oldest_items_over_the_limit_are_deleted() {
+    let mut connection = history_with(12);
+    let deleted = delete_items_over_limit(&mut connection, 5, false, false).unwrap();
+    assert_eq!(deleted.len(), 7);
+    assert_eq!(ids_left(&mut connection), [8, 9, 10, 11, 12]);
+    assert!(delete_items_over_limit(&mut connection, 5, false, false).unwrap().is_empty());
+  }
+
+  #[test]
+  fn kept_items_stay_and_do_not_count() {
+    let mut connection = history_with(12);
+    delete_items_over_limit(&mut connection, 2, true, true).unwrap();
+    // 4, 8, 12 are pinned, and 5, 10 have a star
+    assert_eq!(ids_left(&mut connection), [4, 5, 8, 9, 10, 11, 12]);
+    delete_items_over_limit(&mut connection, 2, true, false).unwrap();
+    assert_eq!(ids_left(&mut connection), [4, 8, 10, 11, 12]);
+  }
+
+  #[test]
+  fn many_items_can_be_deleted_at_once() {
+    let mut connection = history_with(1300);
+    assert_eq!(delete_items_over_limit(&mut connection, 100, false, false).unwrap().len(), 1200);
+    assert_eq!(ids_left(&mut connection).len(), 100);
+  }
+
+  #[test]
+  fn there_is_a_limit_only_when_it_is_turned_on() {
+    let settings = |is_enabled: Option<bool>, limit: Option<i32>| -> SettingsMap {
+      let setting = |name: &str, value_bool, value_int| {
+        (name.to_string(), Setting { name: name.to_string(), value_text: None, value_bool, value_int })
+      };
+      is_enabled
+        .map(|on| setting("isHistoryLimitEnabled", Some(on), None))
+        .into_iter()
+        .chain(limit.map(|max| setting("historyLimit", None, Some(max))))
+        .collect()
+    };
+    assert_eq!(history_limit(&settings(None, None)), None);
+    assert_eq!(history_limit(&settings(None, Some(100))), None);
+    assert_eq!(history_limit(&settings(Some(false), Some(100))), None);
+    assert_eq!(history_limit(&settings(Some(true), None)), Some(1000));
+    assert_eq!(history_limit(&settings(Some(true), Some(250))), Some(250));
+    // Not a value that can be chosen, so nothing is deleted
+    assert_eq!(history_limit(&settings(Some(true), Some(0))), None);
+  }
 
   fn is_skipped(first: &str, second: &str, app_names: (Option<&str>, Option<&str>), ms: i64) -> bool {
     let copy = |text: &str, app_name: Option<&str>, time| TextCopy {

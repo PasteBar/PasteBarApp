@@ -680,6 +680,9 @@ where
 
     if let Some(refresh_value) = &do_refresh_clipboard {
       if refresh_value == "ok" {
+        if let Err(e) = history_service::apply_history_limit(&settings_map) {
+          eprintln!("Failed to apply the history limit: {}", e);
+        }
         let _ = self.app_handle.emit(
           "clipboard://clipboard-monitor/update",
           format!("clipboard update"),

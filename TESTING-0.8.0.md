@@ -258,6 +258,15 @@ so please test it there too.
       selects them, a double click pastes them. With "Single Click Copy/Paste action", one click pastes and nothing opens.
 - [ ] R23. Switch on: Ctrl+click opens the link. On a Mac it is Cmd+click, and that is new code there.
 
+**Maximum number of history items (4).** Settings > Clipboard History > "Maximum Number of History Items".
+Use a test profile, because this deletes history items.
+- [ ] R24. Switch off (default): nothing is deleted, however many items there are.
+- [ ] R25. With more than 100 items, choose 100 and turn it on. The question shows the right number. Cancel: it stays off,
+      and nothing is deleted. Confirm: 100 items are left, and the oldest ones are gone.
+- [ ] R26. Copy something new. It is at the top, and the oldest item is gone. Copy an image too, and look at
+      `clipboard-images` in the data folder: the files of deleted images are gone.
+- [ ] R27. Pin an old item, with "Keep Pinned Items" on. It stays after many new copies.
+
 ## Before the release
 
 These need the real keys, so only the owner can do them:

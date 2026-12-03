@@ -482,7 +482,11 @@ export function ClipboardHistoryQuickPasteRowComponent({
               hoveringHistoryRowId.value = null
             }}
             onDoubleClickCapture={e => {
-              if (isPlainLinks && (e.ctrlKey || e.metaKey)) {
+              if (
+                isPlainLinks &&
+                (e.ctrlKey || e.metaKey) &&
+                (e.target as Element).closest('[data-opens-link]')
+              ) {
                 return
               }
               if (!isSingleClickToCopyPaste) {

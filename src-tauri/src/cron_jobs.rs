@@ -1,4 +1,5 @@
 use crate::commands::history_commands;
+use crate::services::history_service;
 use crate::services::settings_service::load_all_settings;
 use crate::services::utils::debug_output;
 use clokwerk::Scheduler;
@@ -23,6 +24,10 @@ fn run_history_cleanup_job() {
       return;
     }
   };
+
+  if let Err(e) = history_service::apply_history_limit(&settings) {
+    eprintln!("Failed to apply the history limit: {}", e);
+  }
 
   let auto_clear_enabled = settings
     .get("isAutoClearSettingsEnabled")

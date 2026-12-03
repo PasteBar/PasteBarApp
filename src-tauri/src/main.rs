@@ -220,6 +220,8 @@ fn main() {
       history_commands::get_recent_clipboard_histories,
       history_commands::get_clipboard_histories_within_date_range,
       history_commands::clear_clipboard_history_older_than,
+      history_commands::count_history_items_over_limit,
+      history_commands::apply_history_limit,
       history_commands::clear_recent_clipboard_history,
       history_commands::count_clipboard_histories,
       history_commands::insert_clipboard_history,

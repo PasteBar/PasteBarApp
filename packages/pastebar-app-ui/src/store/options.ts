@@ -10,6 +10,9 @@ export const defaultOptions = {
   deleteConfirmation: 'ask' as 'ask' | 'askSafely' | 'doNotAsk',
   /** Read in Rust, when something is copied */
   isSkipSameTextCopyEnabled: false,
+  /** These two are read in Rust, after each copy and at the start */
+  isHistoryLimitEnabled: false,
+  historyLimit: 1000,
   /** Only in the Quick Paste window */
   isQuickPastePlainLinks: false,
   /** These three are read in Rust, when a clip is copied */

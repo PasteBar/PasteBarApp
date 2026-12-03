@@ -23,11 +23,14 @@ export function OptionSwitchCard({
   name,
   title,
   description,
+  onChange,
   children,
 }: {
   name: SwitchName
   title: string
   description: string
+  /** Instead of saving it at once */
+  onChange?: (isChecked: boolean) => void
   children?: ReactNode
 }) {
   const { setOption, [name]: isOn } = useAtomValue(settingsStoreAtom)
@@ -44,7 +47,7 @@ export function OptionSwitchCard({
             aria-label={title}
             className="ml-auto"
             onCheckedChange={isChecked => {
-              setOption(name, isChecked)
+              onChange ? onChange(isChecked) : setOption(name, isChecked)
             }}
           />
         </CardHeader>

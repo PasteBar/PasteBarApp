@@ -3,6 +3,7 @@ use crate::models::ClipboardHistory;
 use crate::services::history_service::{self, ClipboardHistoryWithMetaData};
 use crate::services::utils::{ensure_url_prefix, is_base64_image, pretty_print_struct};
 use chrono::{Duration, Local};
+use tauri::{Emitter, Manager};
 use url::Url;
 
 use std::fs::File;
@@ -163,6 +164,27 @@ pub fn clear_clipboard_history_older_than(
   }
 
   "ok".to_string()
+}
+
+/// How many items would be deleted with this limit
+#[tauri::command(async)]
+pub fn count_history_items_over_limit(
+  limit: i64,
+  app_settings: tauri::State<'_, AppSettings>,
+) -> Result<usize, String> {
+  history_service::count_items_over_limit(limit, &app_settings.all()).map_err(|e| e.to_string())
+}
+
+/// After the limit was turned on or changed
+#[tauri::command(async)]
+pub fn apply_history_limit(app_handle: tauri::AppHandle) -> Result<usize, String> {
+  let settings = app_handle.state::<AppSettings>().all();
+  let deleted = history_service::apply_history_limit(&settings).map_err(|e| e.to_string())?;
+  if deleted > 0 {
+    // The windows and the tray menu load the history again
+    let _ = app_handle.emit("clipboard://clipboard-monitor/update", "clipboard update");
+  }
+  Ok(deleted)
 }
 
 #[tauri::command]

@@ -58,6 +58,7 @@ import {
 import { useDebounce } from '~/hooks/use-debounce'
 
 import TextArea from '../../components/molecules/textarea'
+import HistoryLimitSettings from './HistoryLimitSettings'
 import { OptionSwitchCard } from './OptionSwitchCard'
 
 interface SortableItemProps {
@@ -1374,6 +1375,8 @@ export default function ClipboardHistorySettings() {
                     </CardContent>
                   </Card>
                 </Box>
+
+                <HistoryLimitSettings />
 
                 <Box className="mt-4 max-w-xl animate-in fade-in">
                   <Card>

@@ -42,7 +42,7 @@ Priority while you work: **open bugs first, then the agreed features, then optio
 | 1 | #336 (existing) | Ignore near-simultaneous duplicate clipboard copies (Joplin) | Feature | Reporter B | 2026-09-18 | Windows (Joplin WYSIWYG) | Agreed to add it | **Done** in 0.8.0 as a setting (off), not released yet. Needs a test with the real Joplin |
 | 2 | | `${date}` variable / template in clips | Feature | Reporter B | 2026-09-24 | Windows | Agreed, worth adding | **Done** in 0.8.0 as a setting (off), not released yet. With `{{date}}` instead of `${date}` |
 | 3 | | Export only app settings | Feature | Reporter A | 2025-12-08 | Windows | — | Open |
-| 4 | | Limit on number of clipboard history items | Feature | Reporter A | 2025-12-08 | Windows | — | Open |
+| 4 | | Limit on number of clipboard history items | Feature | Reporter A | 2025-12-08 | Windows | — | **Done** in 0.8.0 as a setting (off), not released yet |
 | 5 | | Show emails/links in Quick Paste as plain text | Feature | Reporter C | 2025-12-08 | Mac | Suggested not clicking the link; use keys or the copy icon | **Done** in 0.8.0 as a setting (off), not released yet |
 | 6 | | Hide relative timestamps ("11 minutes ago") | Compact UI | Reporter A | 2025-12-08 | Windows 10 | Declined compact UI for now (use the current layout) | Open (low priority / optional) |
 | 7 | | Move "+ N lines" label to bottom-right | Compact UI | Reporter A | 2025-12-08 | Windows 10 | Declined compact UI for now | Open (low priority / optional) |
@@ -145,7 +145,7 @@ Priority while you work: **open bugs first, then the agreed features, then optio
 - **Category:** Feature
 - **Reporter / date:** Reporter A, 8 December 2025
 - **Platform:** Windows
-- **Status:** Open
+- **Status:** **Done** on `feat/tauri-v2` as a setting that is off by default. Not released yet.
 
 **What the user asked:** He could not find a setting for a **maximum number of history items**. He only found a setting for how long items stay in history. (“Не нашёл настройки ограничения количества элементов в буфере… Увидел только настройку длительности нахождения элемента в буфере. Можно попросить добавить настройки?”)
 
@@ -159,6 +159,8 @@ Priority while you work: **open bugs first, then the agreed features, then optio
 - When the cap is exceeded, oldest items are removed (respect existing “keep pinned / starred on clear” options if those are on).
 - The duration-based auto-clear setting still works and can be used together with or instead of the count cap.
 - The setting is easy to find next to the existing duration control.
+
+**Done in 0.8.0:** Settings > Clipboard History > "Maximum Number of History Items", from 100 to 10,000. The oldest items are deleted after each copy and at the start, with their images and link cards. It works with and without Auto-Clear. Pinned and starred items stay if "Keep Items on Clear" says so, and then they do not count. Turning it on, or choosing a smaller number, shows how many items will be deleted, and asks. Checks: `tests/ui/limit-run.cjs`, Rust tests in `history_service.rs`.
 
 ---
 

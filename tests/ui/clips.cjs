@@ -25,6 +25,7 @@ function extra({ multiple, settings, items }) {
     update_setting: ({ setting }) => { saved[setting.name] = setting.valueBool ?? setting.valueText ?? setting.valueInt; return 'ok' },
     app_ready: () => null,
   }
+  window.__commands = commands
   const base = window.__TAURI_IPC__
   const answer = cmd => cmd === 'app_ready' ? () => JSON.parse(JSON.stringify({ settings: null })) : commands[cmd]
   window.__TAURI_IPC__ = async m => {
