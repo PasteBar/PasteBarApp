@@ -458,6 +458,13 @@ async fn show(app_handle: &AppHandle, title: &str) -> Result<(), String> {
 
   // It can have been locked in the meantime
   if app_lock::is_locked(app_handle) {
+    // Closing it would hide the main window again
+    #[cfg(target_os = "macos")]
+    if let Ok(skip_hide) = QUICKPASTE_SKIP_HIDE.lock() {
+      if let Some(skip_hide) = skip_hide.as_ref() {
+        skip_hide.store(true, Ordering::SeqCst);
+      }
+    }
     quickpaste_window.destroy().map_err(|e| e.to_string())?;
     return app_windows::open(app_handle.clone(), OpenWindows::MAIN).await;
   }

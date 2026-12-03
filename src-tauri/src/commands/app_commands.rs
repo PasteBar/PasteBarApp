@@ -48,18 +48,19 @@ pub fn get_bool_setting(app_settings: State<AppSettings>, name: String) -> Optio
 
 #[tauri::command]
 pub fn update_setting(app_handle: AppHandle, setting: Setting) -> Result<String, String> {
-  // Quick Paste has no lock screen
+  let app_settings = app_handle.state::<AppSettings>();
+
   if app_lock::is_locking(&setting) {
+    // At once, and also when it cannot be saved
+    app_settings.set_in_memory(setting.clone());
+    // Quick Paste has no lock screen
     quick_paste::close(&app_handle);
   }
 
-  let result = app_handle.state::<AppSettings>().save(&setting);
-
-  // Also one that was opening before the lock was saved
-  if app_lock::is_locking(&setting) {
-    quick_paste::close(&app_handle);
-  }
-  result.map(|_| "ok".to_string()).map_err(|e| e.to_string())
+  app_settings
+    .save(&setting)
+    .map(|_| "ok".to_string())
+    .map_err(|e| e.to_string())
 }
 
 /// A test build with another name has an entry of its own.
