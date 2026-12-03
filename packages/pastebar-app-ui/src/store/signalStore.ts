@@ -362,7 +362,8 @@ export const listenToSignalStoreEvents = listen('signal-store-sync', async event
       !compareIdArrays(createClipHistoryItemIds.value, value as UniqueIdentifier[] | null)
     ) {
       console.log('createClipHistoryItemIds.value', createClipHistoryItemIds.value)
-      if (window.isMainWindow) {
+      // Not when it is cleared, which the history window also does when it loads
+      if (window.isMainWindow && Array.isArray(value) && value.length > 0) {
         if (!(await appWindow.isVisible()) || (await appWindow.isMinimized())) {
           showWindow()
         }
@@ -381,7 +382,10 @@ export const listenToSignalStoreEvents = listen('signal-store-sync', async event
       createMenuItemFromHistoryId.value !== value
     ) {
       if (window.isMainWindow) {
-        if (!(await appWindow.isVisible()) || (await appWindow.isMinimized())) {
+        if (
+          value &&
+          (!(await appWindow.isVisible()) || (await appWindow.isMinimized()))
+        ) {
           showWindow()
         }
         createMenuItemFromHistoryId.value = value as string | null
