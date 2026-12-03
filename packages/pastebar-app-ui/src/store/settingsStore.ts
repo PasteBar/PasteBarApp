@@ -480,6 +480,9 @@ const initialState: SettingsStoreState & Settings = {
 
 let lastAnalyticsChange = 0
 
+/** Changes with every choice about usage statistics, in any window */
+export const getLastAnalyticsChange = () => lastAnalyticsChange
+
 export const settingsStore = createStore<SettingsStoreState & Settings>()((set, get) => ({
   ...initialState,
   syncStateUpdate: (setting: string, value: string | boolean | number | null) => {

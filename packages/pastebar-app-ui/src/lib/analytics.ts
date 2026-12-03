@@ -108,6 +108,10 @@ const pendingKeys = new Set<string>()
 /** What was delivered, in case it cannot be written to storage. */
 const deliveredValues = new Map<string, string>()
 
+function getDeliveredValue(key: string): string | null {
+  return deliveredValues.get(key) ?? readStorage(key)
+}
+
 /** To be sent again when PasteBar is used, for example after starting offline. */
 const undeliveredEvents: AnalyticsEvent[] = []
 
@@ -162,22 +166,28 @@ async function send(event: AnalyticsEvent): Promise<void> {
   if (!deviceId || !isEnabledInThisWindow()) return
 
   const { once } = event
+  // With the value, so that the first use after midnight does not wait for the day before
+  const pendingKey = once ? `${once.key}=${once.value}` : ''
+  const previousValue = once ? getDeliveredValue(once.key) : null
   if (once) {
-    const lastValue = deliveredValues.get(once.key) ?? readStorage(once.key)
-    if (pendingKeys.has(once.key) || lastValue === once.value) return
-    pendingKeys.add(once.key)
+    if (pendingKeys.has(pendingKey) || previousValue === once.value) return
+    pendingKeys.add(pendingKey)
   }
 
   const isAllowed = (await isEnabledInSavedSettings()) && isEnabledInThisWindow()
   const isDelivered = isAllowed && (await post(event, deviceId))
 
   if (once) {
-    // Remembered only after delivery, so a failed send is retried the next time
-    if (isDelivered) {
+    // Remembered only after delivery, so a failed send is retried the next time. A newer
+    // day, week or month that was delivered in the meantime stays.
+    const currentValue = getDeliveredValue(once.key)
+    const isReplacedByNewer =
+      currentValue !== previousValue && (currentValue ?? '') > once.value
+    if (isDelivered && !isReplacedByNewer) {
       deliveredValues.set(once.key, once.value)
       writeStorage(once.key, once.value)
     }
-    pendingKeys.delete(once.key)
+    pendingKeys.delete(pendingKey)
   } else if (isAllowed && !isDelivered && event.isRetried) {
     undeliveredEvents.push(event)
   }
