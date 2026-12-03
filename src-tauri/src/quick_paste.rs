@@ -307,7 +307,6 @@ fn build_window(
 }
 
 /// Makes the next window, so that it opens faster.
-#[cfg(target_os = "windows")]
 pub fn spawn_prepare(app: &AppHandle, delay: Duration) {
   let app = app.clone();
   tauri::async_runtime::spawn(async move {
@@ -449,7 +448,6 @@ async fn show(app_handle: &AppHandle, title: &str) -> Result<(), String> {
           .unwrap_or_else(|e| eprintln!("Failed to emit window closed event: {}", e));
 
         // Not at once, because the user is pasting now
-        #[cfg(target_os = "windows")]
         spawn_prepare(&app_handle_clone, Duration::from_secs(1));
       }
       _ => {}
