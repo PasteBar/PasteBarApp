@@ -1,7 +1,5 @@
 import { useEffect, useState } from 'react'
-import { invoke } from '@tauri-apps/api'
-import { onUpdaterEvent } from '@tauri-apps/api/updater'
-import { appWindow } from '@tauri-apps/api/window'
+import { invoke } from '@tauri-apps/api/core'
 import { LANGUAGES } from '~/locales/languges'
 import { GlobalSearch } from '~/pages/components/Dashboard/components/GlobalSearch'
 import {
@@ -84,6 +82,7 @@ import {
   MenubarTrigger,
 } from '~/components/ui/menubar'
 import { hideWindow, quitApp } from '~/lib/commands'
+import { appWindow } from '~/lib/window'
 import { useToast } from '~/components/ui/use-toast'
 import { LanguageFlag } from '~/components/atoms/language-flag'
 import ToolTip from '~/components/atoms/tooltip'
@@ -146,18 +145,6 @@ export function NavBar() {
     invoke('is_autostart_enabled').then(isEnabled => {
       setIsAutoStartEnabled(Boolean(isEnabled))
     })
-    const listenToOnUpdaterEventUnlisten = onUpdaterEvent(({ error, status }) => {
-      if (import.meta.env.TAURI_DEBUG) {
-        console.log('Updater status', status)
-        console.log('Updater error', error)
-      }
-    })
-
-    return () => {
-      listenToOnUpdaterEventUnlisten.then(unlisten => {
-        unlisten()
-      })
-    }
   }, [])
 
   useEffect(() => {

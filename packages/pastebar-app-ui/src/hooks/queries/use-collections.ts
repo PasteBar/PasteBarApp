@@ -1,6 +1,6 @@
 import { useEffect } from 'react'
 import { useQueryClient } from '@tanstack/react-query'
-import { invoke } from '@tauri-apps/api'
+import { invoke } from '@tauri-apps/api/core'
 import { trackCollectionCreated } from '~/lib/analytics'
 import { collectionsStoreAtom } from '~/store'
 import { useAtomValue } from 'jotai'

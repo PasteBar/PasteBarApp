@@ -2,7 +2,7 @@ import { useEffect, useMemo, useRef } from 'react'
 import { UniqueIdentifier } from '@dnd-kit/core'
 import { useSortable } from '@dnd-kit/sortable'
 import { CSS } from '@dnd-kit/utilities'
-import { invoke } from '@tauri-apps/api/tauri'
+import { invoke } from '@tauri-apps/api/core'
 import createBoardTree from '~/libs/create-board-tree'
 import {
   activeOverTabId,

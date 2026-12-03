@@ -1,9 +1,9 @@
 import { memo, useEffect, useMemo, useRef } from 'react'
 import type { UniqueIdentifier } from '@dnd-kit/core'
 import { useSortable } from '@dnd-kit/sortable'
-import { message } from '@tauri-apps/api/dialog'
-import { open } from '@tauri-apps/api/shell'
-import { invoke } from '@tauri-apps/api/tauri'
+import { invoke } from '@tauri-apps/api/core'
+import { message } from '@tauri-apps/plugin-dialog'
+import { openUrl } from '@tauri-apps/plugin-opener'
 import ClipboardRun from '~/assets/icons/clipboard-run'
 import ExternalOpenIcon from '~/assets/icons/external-open'
 import FindIcon from '~/assets/icons/find'
@@ -912,7 +912,7 @@ export function ClipCard({
                                   e.preventDefault()
                                   return
                                 }
-                                open(ensureUrlPrefix(arrLinks[0]))
+                                openUrl(ensureUrlPrefix(arrLinks[0]))
                               }}
                               title={arrLinks[0]}
                               className="underline decoration-slate-400 hover:decoration-blue-700 hover:text-blue-700 dark:hover:decoration-blue-400 dark:hover:text-blue-400 cursor-pointer"
@@ -929,7 +929,7 @@ export function ClipCard({
                                 const linkify = linkifyIt()
                                 const matches = linkify.match(clip.value ?? '')
                                 if (matches && matches.length === 1) {
-                                  open(ensureUrlPrefix(matches[0].raw))
+                                  openUrl(ensureUrlPrefix(matches[0].raw))
                                 } else {
                                   message(
                                     t('Provided link {{clipValue}} might be invalid!', {

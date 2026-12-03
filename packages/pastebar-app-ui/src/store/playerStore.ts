@@ -1,10 +1,11 @@
 import { UniqueIdentifier } from '@dnd-kit/core'
-import { emit, listen } from '@tauri-apps/api/event'
-import { convertFileSrc, invoke } from '@tauri-apps/api/tauri'
+import { convertFileSrc, invoke } from '@tauri-apps/api/core'
 import { atomWithStore } from 'jotai-zustand'
 import { debounce } from 'lodash-es'
 import { createJSONStorage, persist } from 'zustand/middleware'
 import { createStore } from 'zustand/vanilla'
+
+import { emitToWindows, listenToWindows } from '~/lib/window-events'
 
 import { showInvalidTrackWarningAddSong } from './signalStore'
 
@@ -242,11 +243,11 @@ export const playerStore = createStore<PlayerStoreState>()(
 
         if (isCurrentSong && !get().isPlaying) {
           get().setIsPlaying(true)
-          emit('audio-player', {
+          emitToWindows('audio-player', {
             command: 'Playing',
           })
           player.play()
-          emit('audio-player', {
+          emitToWindows('audio-player', {
             command: 'Playing',
           })
 
@@ -266,7 +267,7 @@ export const playerStore = createStore<PlayerStoreState>()(
             try {
               get().setIsPlaying(true)
               player.play()
-              emit('audio-player', {
+              emitToWindows('audio-player', {
                 command: 'Playing',
               })
             } catch (error) {
@@ -279,7 +280,7 @@ export const playerStore = createStore<PlayerStoreState>()(
           get().setBuffered(0)
           get().setIsPlaying(true)
           player.play()
-          emit('audio-player', {
+          emitToWindows('audio-player', {
             command: 'Playing',
           })
         }
@@ -535,7 +536,7 @@ export const playerStore = createStore<PlayerStoreState>()(
   )
 )
 
-export const listenToAudioPlayerEvents = listen('audio-player', async event => {
+export const listenToAudioPlayerEvents = listenToWindows('audio-player', async event => {
   if (window.isHistoryWindow && event.windowLabel !== 'history') {
     playerStore.getState().stopPlaying()
   }

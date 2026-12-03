@@ -49,7 +49,7 @@ import {
   useState,
 } from './vendor/react'
 
-const isDevelopment = import.meta.env.TAURI_DEBUG
+const isDevelopment = import.meta.env.TAURI_ENV_DEBUG
 const isBrowser = true
 
 const debounceMap: {

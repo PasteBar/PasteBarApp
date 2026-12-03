@@ -1,7 +1,7 @@
 import { useMemo } from 'react'
 import { UniqueIdentifier } from '@dnd-kit/core'
 import { Signal } from '@preact/signals-react'
-import { invoke } from '@tauri-apps/api'
+import { invoke } from '@tauri-apps/api/core'
 import { showDeleteMenuItemsConfirmation } from '~/store'
 import {
   CopyCheck,

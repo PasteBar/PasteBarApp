@@ -1,5 +1,5 @@
 import * as React from 'react'
-import { open } from '@tauri-apps/api/shell'
+import { openUrl } from '@tauri-apps/plugin-opener'
 import { isKeyAltPressed } from '~/store'
 import linkifyIt from 'linkify-it'
 import { Check, Clipboard, ClipboardPaste } from 'lucide-react'
@@ -111,7 +111,7 @@ export default class BBCodeParser {
           key={`link-${index}`}
           className="underline cursor-pointer text-blue-700 dark:text-blue-400"
           onClick={() => {
-            open(ensureUrlPrefix(match.url))
+            openUrl(ensureUrlPrefix(match.url))
           }}
         >
           {match.raw}

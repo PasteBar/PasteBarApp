@@ -1,5 +1,5 @@
 import React from 'react'
-import { open } from '@tauri-apps/api/shell'
+import { openUrl } from '@tauri-apps/plugin-opener'
 import classNames from 'classnames'
 import { DivProps } from 'react-html-props'
 

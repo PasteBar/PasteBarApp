@@ -1,6 +1,6 @@
 import { UniqueIdentifier } from '@dnd-kit/core'
 import { TooltipPortal } from '@radix-ui/react-tooltip'
-import { open } from '@tauri-apps/api/shell'
+import { openUrl } from '@tauri-apps/plugin-opener'
 import { Ban } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
 
@@ -108,7 +108,7 @@ export function hyperlinkText(value: string | null, links: string[] | string) {
         key={index}
         className="underline cursor-pointer text-blue-700 dark:text-blue-400"
         onClick={() => {
-          open(ensureUrlPrefix(part))
+          openUrl(ensureUrlPrefix(part))
         }}
       >
         {part}
@@ -162,7 +162,7 @@ export function hyperlinkTextWithPreview({
             <span
               className="underline cursor-pointer text-blue-700 dark:text-blue-400"
               onClick={() => {
-                open(ensureUrlPrefix(part))
+                openUrl(ensureUrlPrefix(part))
               }}
             >
               {part}
@@ -199,7 +199,7 @@ export function hyperlinkTextWithPreview({
           key={index}
           className="underline cursor-pointer text-blue-700 dark:text-blue-400"
           onClick={() => {
-            open(ensureUrlPrefix(part))
+            openUrl(ensureUrlPrefix(part))
           }}
         >
           {part}

@@ -2,7 +2,7 @@ import { useEffect } from 'react'
 import { UniqueIdentifier } from '@dnd-kit/core'
 import { QueryClient, useInfiniteQuery, useQueryClient } from '@tanstack/react-query'
 import { emit } from '@tauri-apps/api/event'
-import { invoke } from '@tauri-apps/api/tauri'
+import { invoke } from '@tauri-apps/api/core'
 import {
   CLIPBOARD_HISTORY_SCROLL_PAGE_SIZE,
   clipboardHistoryStore,

@@ -1,8 +1,8 @@
 import { useEffect, useRef } from 'react'
 import { useQueryClient } from '@tanstack/react-query'
+import { invoke } from '@tauri-apps/api/core'
 import { listen } from '@tauri-apps/api/event'
-import { type } from '@tauri-apps/api/os'
-import { invoke } from '@tauri-apps/api/tauri'
+import { type } from '@tauri-apps/plugin-os'
 import i18n from '~/locales'
 import { useAtomValue } from 'jotai'
 
@@ -156,11 +156,9 @@ function QuickPasteApp() {
           isAppReady: true,
         })
 
-        type().then(osType => {
-          if (osType === 'Windows_NT' && settings.copyPasteDelay?.valueInt === 0) {
-            settingsStore.updateSetting('copyPasteDelay', 2)
-          }
-        })
+        if (type() === 'windows' && settings.copyPasteDelay?.valueInt === 0) {
+          settingsStore.updateSetting('copyPasteDelay', 2)
+        }
 
         if (
           settings.isAppLocked?.valueBool ||
@@ -170,9 +168,7 @@ function QuickPasteApp() {
         }
 
         // Set OS type
-        type().then(osType => {
-          uiState.setOSType(osType)
-        })
+        uiState.setOSType(type())
       } catch (error) {
         console.error('Error parsing app settings', error)
       }
@@ -236,7 +232,7 @@ function QuickPasteApp() {
     })
 
     window.addEventListener('contextmenu', e => {
-      if (!import.meta.env.TAURI_DEBUG) {
+      if (!import.meta.env.TAURI_ENV_DEBUG) {
         e.preventDefault()
       }
     })

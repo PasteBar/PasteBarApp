@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
-import { dialog, invoke } from '@tauri-apps/api'
+import { invoke } from '@tauri-apps/api/core'
 import { join } from '@tauri-apps/api/path'
+import * as dialog from '@tauri-apps/plugin-dialog'
 import { settingsStore, settingsStoreAtom } from '~/store'
 import { useAtomValue } from 'jotai'
 import { useTranslation } from 'react-i18next'

@@ -1,10 +1,10 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { useQueryClient } from '@tanstack/react-query'
-import { emit, listen } from '@tauri-apps/api/event'
-import { register, unregisterAll } from '@tauri-apps/api/globalShortcut'
-import { type } from '@tauri-apps/api/os'
-import { invoke } from '@tauri-apps/api/tauri'
-import { appWindow, LogicalSize } from '@tauri-apps/api/window'
+import { invoke } from '@tauri-apps/api/core'
+import { LogicalSize } from '@tauri-apps/api/dpi'
+import { listen } from '@tauri-apps/api/event'
+import { register, unregisterAll } from '@tauri-apps/plugin-global-shortcut'
+import { type } from '@tauri-apps/plugin-os'
 import { NavBar } from '~/layout/NavBar'
 import { useAtomValue } from 'jotai'
 import { useTranslation } from 'react-i18next'
@@ -29,6 +29,8 @@ import { keepFirstClipboardHistoryPage } from './hooks/queries/use-history-items
 import { copiedItem, pastedItem } from './hooks/use-copypaste-history-item'
 import { NavBarHistoryWindow } from './layout/NavBarHistoryWindow'
 import { appReady, splitWindows, toggleWindows } from './lib/commands'
+import { appWindow } from './lib/window'
+import { emitToWindows, listenToWindows } from './lib/window-events'
 import {
   APP_TOURS,
   clipboardHistoryStoreAtom,
@@ -91,13 +93,13 @@ function App() {
     debounce(() => {
       restartIdleTimer()
       // Each window has its own timer, and one of them can be hidden
-      emit('user-activity')
+      emitToWindows('user-activity')
     }, 1000),
     [restartIdleTimer]
   )
 
   useEffect(() => {
-    const unlisten = listen('user-activity', event => {
+    const unlisten = listenToWindows('user-activity', event => {
       if (event.windowLabel !== appWindow.label) {
         restartIdleTimer()
       }
@@ -148,7 +150,7 @@ function App() {
         }
 
         settingsStore.initSettings({
-          appDataDir: import.meta.env.TAURI_DEBUG ? appDevDataDir : appDataDir,
+          appDataDir: import.meta.env.TAURI_ENV_DEBUG ? appDevDataDir : appDataDir,
           // Initialize new DB path settings for type conformity; actual value loaded by loadInitialCustomDbPath
           customDbPath: null,
           isCustomDbPathValid: null,
@@ -299,11 +301,9 @@ function App() {
         })
         // Load the actual custom DB path after basic settings are initialized
         settingsStore.loadInitialCustomDbPath()
-        type().then(osType => {
-          if (osType === 'Windows_NT' && settings.copyPasteDelay?.valueInt === 0) {
-            settingsStore.updateSetting('copyPasteDelay', 2)
-          }
-        })
+        if (type() === 'windows' && settings.copyPasteDelay?.valueInt === 0) {
+          settingsStore.updateSetting('copyPasteDelay', 2)
+        }
 
         if (settings.isFirstRun?.valueBool) {
           appWindow.setSize(new LogicalSize(1105, 710))
@@ -326,35 +326,32 @@ function App() {
           isAppLocked.value = true
         }
 
-        // Clear any previously-registered global shortcuts before (re)registering,
-        // so changing a hotkey does not leave the old one grabbed until app restart.
+        // Only here: the history window is gone after the windows are joined
         if (window.isMainWindow) {
+          // Clear any previously-registered global shortcuts before (re)registering,
+          // so changing a hotkey does not leave the old one grabbed until app restart.
           await unregisterAll().catch(() => {})
-        }
 
-        if (settings.hotKeysShowHideMainAppWindow?.valueText) {
-          try {
-            register(settings.hotKeysShowHideMainAppWindow?.valueText, async () => {
-              await toggleWindows()
-            }).catch(e => {
-              console.error(e)
-            })
-          } catch (e) {
-            console.error(e)
+          const registerHotKey = (hotKey: string, onPressed: () => Promise<unknown>) =>
+            register(hotKey, ({ state }) => {
+              // It is also called when the keys are released
+              if (state === 'Pressed') {
+                onPressed().catch(e => console.error(e))
+              }
+            }).catch(e => console.error(e))
+
+          if (settings.hotKeysShowHideMainAppWindow?.valueText) {
+            registerHotKey(settings.hotKeysShowHideMainAppWindow.valueText, toggleWindows)
           }
-        }
 
-        if (settings.hotKeysShowHideQuickPasteWindow?.valueText) {
-          try {
-            register(settings.hotKeysShowHideQuickPasteWindow?.valueText, async () => {
-              await uiStore.toggleHistoryQuickPasteWindow(
-                t('PasteBar Quick Paste', { ns: 'settings2' })
-              )
-            }).catch(e => {
-              console.error(e)
-            })
-          } catch (e) {
-            console.error(e)
+          if (settings.hotKeysShowHideQuickPasteWindow?.valueText) {
+            registerHotKey(
+              settings.hotKeysShowHideQuickPasteWindow.valueText,
+              async () =>
+                uiStore.toggleHistoryQuickPasteWindow(
+                  t('PasteBar Quick Paste', { ns: 'settings2' })
+                )
+            )
           }
         }
 
@@ -379,9 +376,7 @@ function App() {
     })
 
     // Set OS type
-    type().then(osType => {
-      uiStore.setOSType(osType)
-    })
+    uiStore.setOSType(type())
 
     // Set Hardware Id
     if (themeStore.deviceId === '') {
@@ -391,7 +386,7 @@ function App() {
       })
     }
 
-    if (!import.meta.env.TAURI_DEBUG || import.meta.env.VITE_ENABLE_DEV_AUTO_UPDATER) {
+    if (!import.meta.env.TAURI_ENV_DEBUG || import.meta.env.VITE_ENABLE_DEV_AUTO_UPDATER) {
       // check for app update on app start
       settingsStore.checkForUpdate()
     }
@@ -509,7 +504,7 @@ function App() {
     })
 
     window.addEventListener('contextmenu', e => {
-      if (!import.meta.env.TAURI_DEBUG) {
+      if (!import.meta.env.TAURI_ENV_DEBUG) {
         e.preventDefault()
       }
     })
@@ -524,19 +519,19 @@ function App() {
       })
 
       listenToSignalStoreEvents.then(unlisten => {
-        if (!import.meta.env.TAURI_DEBUG) {
+        if (!import.meta.env.TAURI_ENV_DEBUG) {
           unlisten()
         }
       })
 
       listenToSettingsStoreEvents.then(unlisten => {
-        if (!import.meta.env.TAURI_DEBUG) {
+        if (!import.meta.env.TAURI_ENV_DEBUG) {
           unlisten()
         }
       })
 
       listenToAudioPlayerEvents.then(unlisten => {
-        if (!import.meta.env.TAURI_DEBUG) {
+        if (!import.meta.env.TAURI_ENV_DEBUG) {
           unlisten()
         }
       })

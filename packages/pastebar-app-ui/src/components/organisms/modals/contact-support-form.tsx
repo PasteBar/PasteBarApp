@@ -1,4 +1,4 @@
-import { open as openUrl } from '@tauri-apps/api/shell'
+import { openUrl } from '@tauri-apps/plugin-opener'
 import i18n from '~/locales'
 import { themeStoreAtom } from '~/store'
 import { useAtomValue } from 'jotai/react'

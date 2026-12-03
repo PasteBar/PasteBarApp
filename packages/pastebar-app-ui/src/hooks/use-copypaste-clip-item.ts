@@ -1,7 +1,7 @@
 import { useCallback, useRef } from 'react'
 import { UniqueIdentifier } from '@dnd-kit/core/dist/types'
 import { signal } from '@preact/signals-react'
-import { invoke } from '@tauri-apps/api/tauri'
+import { invoke } from '@tauri-apps/api/core'
 import { trackClipCopy } from '~/lib/analytics'
 import { settingsStoreAtom } from '~/store'
 import { useAtomValue } from 'jotai'

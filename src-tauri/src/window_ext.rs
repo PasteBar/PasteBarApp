@@ -7,11 +7,17 @@
 use cocoa::appkit::{NSWindow, NSWindowButton, NSWindowStyleMask};
 use cocoa::base::{id, nil, BOOL, NO, YES};
 use objc::runtime::Class;
-use tauri::{Runtime, Window};
+use tauri::{Runtime, WebviewWindow, Window};
 
 pub trait WindowButtons {
   /// Must be called on the main thread, and again when AppKit can have reset the title bar.
   fn hide_window_buttons(&self);
+}
+
+impl<R: Runtime> WindowButtons for WebviewWindow<R> {
+  fn hide_window_buttons(&self) {
+    self.as_ref().window().hide_window_buttons()
+  }
 }
 
 impl<R: Runtime> WindowButtons for Window<R> {

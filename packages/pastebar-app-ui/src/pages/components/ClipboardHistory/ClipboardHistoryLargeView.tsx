@@ -1,6 +1,6 @@
 import { useRef, useState } from 'react'
 import { UniqueIdentifier } from '@dnd-kit/core'
-import { convertFileSrc } from '@tauri-apps/api/tauri'
+import { convertFileSrc } from '@tauri-apps/api/core'
 import { isKeyAltPressed, showLargeViewClipId } from '~/store'
 import {
   ArrowDownToLine,

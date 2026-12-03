@@ -1,9 +1,9 @@
 /* eslint-disable sonarjs/cognitive-complexity */
 import { ReactNode, useCallback, useEffect, useMemo } from 'react'
 import { UniqueIdentifier } from '@dnd-kit/core'
-import { invoke } from '@tauri-apps/api'
-import { readText } from '@tauri-apps/api/clipboard'
+import { invoke } from '@tauri-apps/api/core'
 import { listen } from '@tauri-apps/api/event'
+import { readText } from '@tauri-apps/plugin-clipboard-manager'
 import MaskIcon from '~/assets/icons/mask-square'
 import { isKeyAltPressed, settingsStoreAtom, showEditClipId } from '~/store'
 import DOMPurify from 'dompurify'

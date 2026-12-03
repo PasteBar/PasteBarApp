@@ -9,7 +9,7 @@ use std::collections::HashMap;
 use std::fs::File;
 use std::io::Write;
 use std::sync::Mutex;
-use tauri::api::dialog::blocking::FileDialogBuilder;
+use crate::services::utils::ask_save_path;
 
 #[tauri::command]
 pub fn get_clipboard_history(
@@ -263,6 +263,7 @@ pub fn clear_recent_clipboard_history(
 
 #[tauri::command(async)]
 pub async fn save_to_file_history_item(
+  app_handle: tauri::AppHandle,
   history_id: String,
   as_image: Option<bool>,
   as_mp3: Option<bool>,
@@ -290,9 +291,7 @@ pub async fn save_to_file_history_item(
         })
         .unwrap_or_else(|| format!("audio_{}.mp3", current_datetime));
 
-      let destination_path = FileDialogBuilder::new()
-        .set_file_name(&file_name)
-        .save_file();
+      let destination_path = ask_save_path(&app_handle, &file_name);
 
       if let Some(path) = destination_path {
         let response = reqwest::get(url).await.map_err(|e| e.to_string())?;
@@ -341,9 +340,7 @@ pub async fn save_to_file_history_item(
       }
     }
     if let Some(data) = img_data {
-      let destination_path = FileDialogBuilder::new()
-        .set_file_name(&file_name)
-        .save_file();
+      let destination_path = ask_save_path(&app_handle, &file_name);
 
       if let Some(path) = destination_path {
         std::fs::write(&path, data).map_err(|e| e.to_string())?;
@@ -361,9 +358,7 @@ pub async fn save_to_file_history_item(
     };
 
     let file_name = format!("saved_clipboard_{}.txt", current_datetime);
-    let destination_path = FileDialogBuilder::new()
-      .set_file_name(&file_name)
-      .save_file();
+    let destination_path = ask_save_path(&app_handle, &file_name);
 
     if let Some(path) = destination_path {
       let mut file = File::create(&path).map_err(|e| e.to_string())?;

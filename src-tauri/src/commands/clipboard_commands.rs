@@ -24,7 +24,8 @@ use std::collections::HashMap;
 use std::sync::Mutex;
 use std::{thread, time::Duration};
 use tauri::{self, AppHandle};
-use tauri::{ClipboardManager, Manager};
+use tauri::{Emitter, Manager};
+use tauri_plugin_clipboard_manager::ClipboardExt;
 
 #[derive(Debug, Serialize, Deserialize)]
 
@@ -82,24 +83,30 @@ pub struct TemplateOption {
   pub is_global: Option<bool>,
 }
 
+/// Another app can keep the clipboard open
+fn write_error(error: tauri_plugin_clipboard_manager::Error) -> String {
+  eprintln!("Failed to write to clipboard: {}", error);
+  "Failed to write to clipboard".to_string()
+}
+
 #[tauri::command]
 pub fn copy_text(app_handle: AppHandle, text: String) -> String {
-  let mut manager = app_handle.clipboard_manager();
+  let manager = app_handle.clipboard();
 
-  manager
-    .write_text(text)
-    .expect("failed to write to clipboard");
+  if let Err(e) = manager.write_text(text) {
+    return write_error(e);
+  }
 
   "ok".to_string()
 }
 
 #[tauri::command]
 pub fn copy_paste(app_handle: AppHandle, text: String, delay: i32) -> String {
-  let mut manager = app_handle.clipboard_manager();
+  let manager = app_handle.clipboard();
 
-  manager
-    .write_text(text)
-    .expect("failed to write to clipboard");
+  if let Err(e) = manager.write_text(text) {
+    return write_error(e);
+  }
 
   #[cfg(target_os = "macos")]
   fn query_accessibility_permissions() -> bool {
@@ -130,7 +137,7 @@ pub fn copy_history_item(app_handle: AppHandle, history_id: String) -> String {
     None => return "History item not found".to_string(),
   };
 
-  let mut manager = app_handle.clipboard_manager();
+  let manager = app_handle.clipboard();
 
   if let (Some(true), Some(false)) = (history_item.is_image, history_item.is_link) {
     let base64_image = match history_item.image_path_full_res {
@@ -163,10 +170,7 @@ pub fn copy_history_item(app_handle: AppHandle, history_id: String) -> String {
 
     match manager.write_text(value) {
       Ok(_) => "ok".to_string(),
-      Err(e) => {
-        eprintln!("Failed to write to clipboard: {}", e);
-        "Failed to write to clipboard".to_string()
-      }
+      Err(e) => write_error(e),
     }
   }
 }
@@ -213,7 +217,7 @@ pub async fn copy_clip_item(
     }
   };
 
-  let mut manager = app_handle.clipboard_manager();
+  let manager = app_handle.clipboard();
 
   if let (Some(true), true) = (item.is_link, copy_from_menu) {
     match &item.value {
@@ -249,9 +253,9 @@ pub async fn copy_clip_item(
               let settings_map = app_settings.lock().unwrap();
               let final_text = apply_global_templates(&filled_template, &settings_map);
 
-              manager
-                .write_text(&final_text)
-                .expect("Failed to write to clipboard");
+              if let Err(e) = manager.write_text(&final_text) {
+                return write_error(e);
+              }
 
               "ok".to_string()
             }
@@ -317,9 +321,9 @@ pub async fn copy_clip_item(
 
       match run_shell_command(command, exec_home_dir, output_template, output_regex_filter) {
         Ok(response) => {
-          manager
-            .write_text(&response)
-            .expect("Failed to write to clipboard");
+          if let Err(e) = manager.write_text(&response) {
+            return write_error(e);
+          }
           handle_response(&app_handle, item_id.clone(), response);
           "ok".to_string()
         }
@@ -357,9 +361,9 @@ pub async fn copy_clip_item(
       match run_web_scraping(request).await {
         Ok(response) => {
           let content = response.scrapped_body.unwrap_or(response.body);
-          manager
-            .write_text(&content)
-            .expect("Failed to write to clipboard");
+          if let Err(e) = manager.write_text(&content) {
+            return write_error(e);
+          }
           handle_response(&app_handle, item_id.clone(), content);
           "ok".to_string()
         }
@@ -404,9 +408,9 @@ pub async fn copy_clip_item(
             return "Web request failed".to_string();
           }
 
-          manager
-            .write_text(&content)
-            .expect("Failed to write to clipboard");
+          if let Err(e) = manager.write_text(&content) {
+            return write_error(e);
+          }
           handle_response(&app_handle, item_id.clone(), content);
           "ok".to_string()
         }
@@ -460,10 +464,7 @@ pub async fn copy_clip_item(
 
     match manager.write_text(final_text) {
       Ok(_) => "ok".to_string(),
-      Err(e) => {
-        eprintln!("Failed to write to clipboard: {}", e);
-        "Failed to write to clipboard".to_string()
-      }
+      Err(e) => write_error(e),
     }
   } else {
     "Item is not valid".to_string()
@@ -562,7 +563,7 @@ pub async fn run_form_fill(
   app_handle: AppHandle,
   form_options: FormOptions,
 ) -> Result<String, String> {
-  let mut manager = app_handle.clipboard_manager();
+  let manager = app_handle.clipboard();
 
   if let Some(open_url) = &form_options.open_url {
     if form_options.is_open_url_disabled != Some(true) {
@@ -627,7 +628,7 @@ pub fn run_template_fill(
   template_options: Vec<TemplateOption>,
   is_preview: Option<bool>,
 ) -> Result<String, String> {
-  let manager = app_handle.clipboard_manager();
+  let manager = app_handle.clipboard();
   let mut replaced_template = template_value.unwrap_or_default();
 
   if replaced_template.is_empty() || replaced_template == "null" {
@@ -691,7 +692,7 @@ pub fn run_template_fill(
           .unwrap_or_default()
           .eq_ignore_ascii_case("clipboard")
         {
-          let clipboard_text = manager.read_text().unwrap_or(None).unwrap_or_default();
+          let clipboard_text = manager.read_text().unwrap_or_default();
 
           if is_preview.unwrap_or(false) && field.is_value_masked.unwrap_or(false) {
             replaced_template = regex
@@ -761,7 +762,7 @@ fn handle_response(app_handle: &AppHandle, item_id: String, content: String) {
   };
 
   update_item_by_id(item_id, updated_data);
-  let _ = app_handle.emit_all("clips://clips-monitor/update", "update".to_string());
+  let _ = app_handle.emit("clips://clips-monitor/update", "update".to_string());
 }
 
 async fn simulate_key_press(key_press: &ClipFormKeyPress) {

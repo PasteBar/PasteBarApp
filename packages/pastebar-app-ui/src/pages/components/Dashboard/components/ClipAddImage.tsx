@@ -1,7 +1,8 @@
 import { useEffect, useRef } from 'react'
 import { type UniqueIdentifier } from '@dnd-kit/core'
-import { Event, listen, TauriEvent } from '@tauri-apps/api/event'
-import { LogicalSize, WebviewWindow } from '@tauri-apps/api/window'
+import { LogicalSize } from '@tauri-apps/api/dpi'
+import { listen, TauriEvent } from '@tauri-apps/api/event'
+import { WebviewWindow } from '@tauri-apps/api/webviewWindow'
 import i18n from '~/locales'
 import { PlusSquare } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
@@ -79,7 +80,7 @@ export function ClipAddImage({ id }: { id: UniqueIdentifier }) {
 
           uploadImageToItemReset()
           showAddConfirmation.value = false
-          webviewRef.current?.close()
+          webviewRef.current?.destroy()
         }
       }
     }
@@ -115,16 +116,17 @@ export function ClipAddImage({ id }: { id: UniqueIdentifier }) {
   }, [dropZoneRef.current])
 
   useEffect(() => {
-    const listenToFileDropUnlisten = listen(
-      'tauri://file-drop',
-      (event: Event<string[]>) => {
-        if (event.payload?.length > 0) {
+    const listenToFileDropUnlisten = listen<{ paths: string[] }>(
+      TauriEvent.DRAG_DROP,
+      event => {
+        const [path] = event.payload.paths
+        if (path) {
           addImageToItemById({
             itemId: id,
-            imagePath: event.payload[0],
+            imagePath: path,
           })
           showAddConfirmation.value = false
-          webviewRef.current?.close()
+          webviewRef.current?.destroy()
         }
       }
     )
@@ -138,7 +140,7 @@ export function ClipAddImage({ id }: { id: UniqueIdentifier }) {
   const cancelAdd = () => {
     showAddConfirmation.value = false
     uploadImageToItemReset()
-    webviewRef.current?.close()
+    webviewRef.current?.destroy()
   }
 
   return (
@@ -148,7 +150,7 @@ export function ClipAddImage({ id }: { id: UniqueIdentifier }) {
       modal
       onOpenChange={isOpen => {
         if (!isOpen) {
-          webviewRef.current?.close()
+          webviewRef.current?.destroy()
         }
       }}
     >
@@ -232,19 +234,20 @@ export function ClipAddImage({ id }: { id: UniqueIdentifier }) {
                     skipTaskbar: true,
                     title: t('Drop Zone', { ns: 'common' }),
                     alwaysOnTop: true,
-                    fileDropEnabled: true,
+                    dragDropEnabled: true,
                     decorations: true,
                     resizable: false,
                     minimizable: false,
                     visible: false,
                     center: true,
                     titleBarStyle: 'visible',
+                    useHttpsScheme: true,
                     url: 'drop-image.html?' + i18n.language,
                   })
 
                   webview.once(TauriEvent.WINDOW_CLOSE_REQUESTED, function () {
                     showAddConfirmation.value = false
-                    webviewRef?.current?.close()
+                    webviewRef?.current?.destroy()
                   })
 
                   webview.once('tauri://created', function () {
@@ -256,7 +259,7 @@ export function ClipAddImage({ id }: { id: UniqueIdentifier }) {
                     // }
                   })
                   webview.once('tauri://error', function () {
-                    webviewRef?.current?.close()
+                    webviewRef?.current?.destroy()
                   })
 
                   webviewRef.current = webview

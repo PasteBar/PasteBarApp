@@ -1,9 +1,9 @@
 import { Dispatch, SetStateAction, useEffect, useRef, useState } from 'react'
 import { UniqueIdentifier } from '@dnd-kit/core'
 import { useQueryClient } from '@tanstack/react-query'
-import { invoke } from '@tauri-apps/api'
-import { message } from '@tauri-apps/api/dialog'
+import { invoke } from '@tauri-apps/api/core'
 import { emit } from '@tauri-apps/api/event'
+import { message } from '@tauri-apps/plugin-dialog'
 import {
   createClipHistoryItemIds,
   createMenuItemFromHistoryId,

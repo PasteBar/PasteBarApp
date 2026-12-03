@@ -1,0 +1,14 @@
+{
+  "$schema": "../gen/schemas/desktop-schema.json",
+  "identifier": "quickpaste",
+  "description": "What the Quick Paste window uses.",
+  "windows": ["quickpaste"],
+  "permissions": [
+    "core:event:default",
+    "core:webview:allow-internal-toggle-devtools",
+    "core:window:allow-destroy",
+    "opener:allow-default-urls",
+    "opener:allow-open-url",
+    "process:allow-restart"
+  ]
+}

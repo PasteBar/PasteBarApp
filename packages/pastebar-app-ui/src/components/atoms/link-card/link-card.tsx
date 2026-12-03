@@ -1,7 +1,7 @@
 import { UniqueIdentifier } from '@dnd-kit/core'
 import { useQueryClient } from '@tanstack/react-query'
-import { open } from '@tauri-apps/api/shell'
-import { invoke } from '@tauri-apps/api/tauri'
+import { invoke } from '@tauri-apps/api/core'
+import { openUrl } from '@tauri-apps/plugin-opener'
 import { clipboardHistoryStoreAtom, playerStoreAtom } from '~/store'
 import { useAtomValue } from 'jotai/react'
 import { CreditCard, Music, Plus, X } from 'lucide-react'
@@ -109,7 +109,7 @@ function LinkCard({
         <div
           className="text-gray-900 dark:text-gray-300 font-semibold text-lg line-clamp-2 leading-tight hover:underline cursor-pointer"
           onClick={() => {
-            link && open(ensureUrlPrefix(link))
+            link && openUrl(ensureUrlPrefix(link))
           }}
           title={title ?? ''}
         >
@@ -129,7 +129,7 @@ function LinkCard({
             <p
               className="text-gray-400 dark:text-gray-500 text-sm font-semibold cursor-pointer hover:underline"
               onClick={() => {
-                open(ensureUrlPrefix(domain))
+                openUrl(ensureUrlPrefix(domain))
               }}
               title={`${t('Open', { ns: 'common' })} ${domain}`}
             >

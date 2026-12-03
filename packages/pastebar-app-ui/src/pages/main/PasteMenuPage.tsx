@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
-import { invoke } from '@tauri-apps/api'
-import { message } from '@tauri-apps/api/dialog'
+import { invoke } from '@tauri-apps/api/core'
+import { message } from '@tauri-apps/plugin-dialog'
 import { MainContainer } from '~/layout/Layout'
 import createMenuTree from '~/libs/create-menu-tree'
 import {

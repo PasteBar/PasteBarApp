@@ -13,7 +13,7 @@ use std::{
 use tauri::{self};
 use tauri::{
   plugin::{Builder, TauriPlugin},
-  Manager, Runtime,
+  Emitter, Manager, Runtime,
 };
 
 // Windows-specific clipboard handling
@@ -681,7 +681,7 @@ where
 
     if let Some(refresh_value) = &do_refresh_clipboard {
       if refresh_value == "ok" {
-        let _ = self.app_handle.emit_all(
+        let _ = self.app_handle.emit(
           "clipboard://clipboard-monitor/update",
           format!("clipboard update"),
         );
@@ -692,7 +692,7 @@ where
   }
 
   fn on_clipboard_error(&mut self, error: std::io::Error) -> CallbackResult {
-    let _ = self.app_handle.emit_all(
+    let _ = self.app_handle.emit(
       "clipboard://clipboard-monitor/update/error",
       error.to_string(),
     );
@@ -935,10 +935,10 @@ fn get_image_safe() -> Result<ImageData<'static>, String> {
 /// Initializes the plugin.
 pub fn init<R: Runtime>() -> TauriPlugin<R> {
   Builder::new("clipboard")
-    .setup(|app| {
+    .setup(|app, _api| {
       let clipboard_manager = Arc::new(Mutex::new(ClipboardManager::default()));
 
-      let app_handle = app.app_handle();
+      let app_handle = app.clone();
 
       let running = Arc::new(Mutex::new(false));
       tauri::async_runtime::spawn(async move {

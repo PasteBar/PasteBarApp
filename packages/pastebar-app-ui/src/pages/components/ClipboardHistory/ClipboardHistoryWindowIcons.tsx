@@ -1,5 +1,5 @@
 import { UniqueIdentifier } from '@dnd-kit/core'
-import { confirm, message } from '@tauri-apps/api/dialog'
+import { confirm, message } from '@tauri-apps/plugin-dialog'
 import {
   clipboardHistoryStore,
   createClipHistoryItemIds,

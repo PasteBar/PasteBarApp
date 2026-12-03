@@ -1,7 +1,7 @@
 'use client'
 
 import { useEffect } from 'react'
-import { invoke } from '@tauri-apps/api'
+import { invoke } from '@tauri-apps/api/core'
 import { themeStoreAtom } from '~/store'
 import { useAtomValue } from 'jotai'
 import { useTheme } from 'next-themes'

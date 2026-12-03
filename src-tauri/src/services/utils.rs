@@ -6,8 +6,9 @@ use serde::Serialize;
 use serde_json::Value;
 use std::collections::HashMap;
 use std::fs;
-use std::path::Path;
+use std::path::{Path, PathBuf};
 use std::sync::Mutex;
+use tauri_plugin_dialog::DialogExt;
 
 #[cfg(target_os = "windows")]
 use winreg::RegKey;
@@ -307,6 +308,16 @@ pub fn is_windows_system_uses_dark_theme() -> bool {
     }
   }
   false
+}
+
+/// Asks where to save a file. Waits for the answer, so it must not run on the main thread.
+pub fn ask_save_path(app_handle: &tauri::AppHandle, file_name: &str) -> Option<PathBuf> {
+  app_handle
+    .dialog()
+    .file()
+    .set_file_name(file_name)
+    .blocking_save_file()
+    .and_then(|path| path.into_path().ok())
 }
 
 #[cfg(test)]

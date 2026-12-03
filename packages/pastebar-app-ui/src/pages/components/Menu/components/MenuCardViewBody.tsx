@@ -1,7 +1,6 @@
 import { useEffect } from 'react'
 import { Signal, useSignal } from '@preact/signals-react'
-import { invoke } from '@tauri-apps/api'
-import { convertFileSrc } from '@tauri-apps/api/tauri'
+import { convertFileSrc, invoke } from '@tauri-apps/api/core'
 import NoWrapIcon from '~/assets/icons/nowrap'
 import WrapIcon from '~/assets/icons/wrap'
 import NotFoundImage from '~/assets/images/image-not-found.png'

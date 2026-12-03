@@ -196,7 +196,7 @@ export const collectionsStore = createStore<CollectionsStoreState>()((set, get) 
 
 export const collectionsStoreAtom = atomWithStore(collectionsStore)
 
-if (import.meta.env.TAURI_DEBUG) {
+if (import.meta.env.TAURI_ENV_DEBUG) {
   // @ts-expect-error
   window.collectionsStore = collectionsStore
 }

@@ -1,10 +1,11 @@
 import { UniqueIdentifier } from '@dnd-kit/core'
 import { computed, effect, signal, Signal } from '@preact/signals-react'
-import { emit, listen } from '@tauri-apps/api/event'
-import { appWindow } from '@tauri-apps/api/window'
+import { emit } from '@tauri-apps/api/event'
 
 import { showWindow } from '~/lib/commands'
 import { compareIdArrays } from '~/lib/utils'
+import { appWindow } from '~/lib/window'
+import { emitToWindows, listenToWindows } from '~/lib/window-events'
 
 import { CreateDashboardItemType, CreateMenuItem } from '~/types/menu'
 
@@ -285,35 +286,35 @@ effect(() => {
 
 if (!window.isQuickPasteWindow) {
   effect(() => {
-    emit('signal-store-sync', {
+    emitToWindows('signal-store-sync', {
       signal: 'showLargeViewHistoryId',
       value: showLargeViewHistoryId.value,
     })
   })
 
   effect(() => {
-    emit('signal-store-sync', {
+    emitToWindows('signal-store-sync', {
       signal: 'hasDashboardItemCreate',
       value: hasDashboardItemCreate.value,
     })
   })
 
   effect(() => {
-    emit('signal-store-sync', {
+    emitToWindows('signal-store-sync', {
       signal: 'createClipHistoryItemIds',
       value: createClipHistoryItemIds.value,
     })
   })
 
   effect(() => {
-    emit('signal-store-sync', {
+    emitToWindows('signal-store-sync', {
       signal: 'createMenuItemFromHistoryId',
       value: createMenuItemFromHistoryId.value,
     })
   })
 
   effect(() => {
-    emit('signal-store-sync', {
+    emitToWindows('signal-store-sync', {
       signal: 'isCreatingMenuItem',
       value: isCreatingMenuItem.value,
     })
@@ -324,13 +325,13 @@ if (!window.isQuickPasteWindow) {
   effect(() => {
     const value = isAppLocked.value
     if (isLockLoaded) {
-      emit('signal-store-sync', { signal: 'isAppLocked', value })
+      emitToWindows('signal-store-sync', { signal: 'isAppLocked', value })
     }
     isLockLoaded = true
   })
 }
 
-export const listenToSignalStoreEvents = listen('signal-store-sync', async event => {
+export const listenToSignalStoreEvents = listenToWindows('signal-store-sync', async event => {
   const { payload } = event
   const { signal, value } = payload as {
     signal: string

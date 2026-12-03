@@ -1,4 +1,4 @@
-import { invoke } from '@tauri-apps/api'
+import { invoke } from '@tauri-apps/api/core'
 import { settingsStore } from '~/store'
 import i18n from 'i18next'
 import LanguageDetector from 'i18next-browser-languagedetector'

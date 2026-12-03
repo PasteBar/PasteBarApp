@@ -1,5 +1,4 @@
 import { useEffect } from 'react'
-import { appWindow } from '@tauri-apps/api/window'
 import {
   clipboardHistoryStoreAtom,
   collectionsStoreAtom,
@@ -49,6 +48,7 @@ import { ThemeModeToggle } from '~/components/theme-mode-toggle'
 import { Badge, Box, Button, Flex, Shortcut, Text } from '~/components/ui'
 
 import { hideWindow, showWindow } from '~/lib/commands'
+import { appWindow } from '~/lib/window'
 
 import { useDeleteClipboardHistoryByIds } from '~/hooks/queries/use-history-items'
 import { useDeleteItemById } from '~/hooks/queries/use-items'

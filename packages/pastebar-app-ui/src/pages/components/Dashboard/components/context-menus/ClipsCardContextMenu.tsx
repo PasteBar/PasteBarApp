@@ -2,8 +2,8 @@ import { memo, useCallback, useEffect } from 'react'
 import { UniqueIdentifier } from '@dnd-kit/core'
 import { arrayMove } from '@dnd-kit/sortable'
 import { useSignals } from '@preact/signals-react/runtime'
-import { invoke } from '@tauri-apps/api'
-import { message } from '@tauri-apps/api/dialog'
+import { invoke } from '@tauri-apps/api/core'
+import { message } from '@tauri-apps/plugin-dialog'
 import createBoardTree from '~/libs/create-board-tree'
 import {
   collectionsStoreAtom,

@@ -1,5 +1,5 @@
 import { UniqueIdentifier } from '@dnd-kit/core/dist/types'
-import { invoke } from '@tauri-apps/api/tauri'
+import { invoke } from '@tauri-apps/api/core'
 import { timeAgoCache, timeAgoInstance } from '~/locales/locales'
 import { atomWithStore } from 'jotai-zustand'
 import { createStore } from 'zustand/vanilla'
@@ -299,7 +299,7 @@ export const clipboardHistoryStore = createStore<ClipboardHistoryStoreState>()(
 
 export const clipboardHistoryStoreAtom = atomWithStore(clipboardHistoryStore)
 
-if (import.meta.env.TAURI_DEBUG) {
+if (import.meta.env.TAURI_ENV_DEBUG) {
   // @ts-expect-error
   window.clipboardHistoryStore = clipboardHistoryStore
 }

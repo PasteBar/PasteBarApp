@@ -7,22 +7,16 @@
 #[macro_use]
 extern crate objc;
 
-use auto_launch::AutoLaunchBuilder;
+use auto_launch::{AutoLaunch, AutoLaunchBuilder};
 use dotenv::dotenv;
 use menu::DbRecentHistoryItems;
 use opener;
 // use schema::clipboard_history::history_id;
 use services::settings_service::insert_or_update_setting_by_name;
-use services::utils;
 use services::utils::debug_output;
 use tokio::time::sleep;
 // use simple_cache::SimpleCache;
 use std::env::current_exe;
-use std::fs;
-use std::thread;
-use tauri::Menu;
-use tauri::MenuItem;
-use tauri::Submenu;
 
 #[cfg(target_os = "macos")]
 use window_ext::WindowButtons;
@@ -36,6 +30,7 @@ mod commands;
 mod constants;
 mod cron_jobs;
 mod db;
+mod deep_links;
 mod helpers;
 mod menu;
 mod metadata;
@@ -44,17 +39,13 @@ mod quickpaste_position;
 mod schema;
 mod services;
 mod simple_cache;
+mod tray;
 
 use crate::app_windows::OpenWindows;
-use crate::commands::clipboard_commands::copy_paste_clip_item_from_menu;
-use crate::commands::clipboard_commands::write_image_to_clipboard;
 use crate::menu::DbItems;
 use crate::models::Setting;
-use crate::services::history_service;
 use crate::services::settings_service::get_all_settings;
 use crate::services::translations::translations::Translations;
-use crate::services::utils::remove_special_bbcode_tags;
-use crate::services::utils::{apply_global_templates, ensure_url_or_email_prefix};
 use commands::backup_restore_commands;
 use commands::clipboard_commands;
 use commands::collections_commands;
@@ -74,22 +65,16 @@ use db::AppConstants;
 use std::collections::HashMap;
 
 use serde::Serialize;
-use tauri::ClipboardManager;
-use tauri::Manager;
-use tauri::SystemTray;
-use tauri::SystemTrayEvent;
-// use tauri_plugin_positioner::{Position, WindowExt};
+use tauri::{Emitter, Manager, WebviewUrl, WebviewWindow, WebviewWindowBuilder};
+#[cfg(target_os = "macos")]
+use tauri_plugin_dialog::DialogExt;
 
 use fns::debounce;
-use inputbot::KeybdKey::*;
-use once_cell::sync::Lazy;
-use std::ptr;
-use std::sync::Arc;
 use std::sync::atomic::{AtomicBool, Ordering};
 use std::sync::Mutex;
 use std::time::Duration as StdDuration;
+#[cfg(target_os = "macos")]
 use std::time::Instant;
-use tokio::sync::Mutex as TokioMutex;
 use window_state::AppHandleExt;
 use window_state::StateFlags;
 use window_state::WindowExt;
@@ -152,14 +137,6 @@ struct AppReadyResponse<'a> {
   settings: &'a Mutex<HashMap<String, Setting>>,
 }
 
-#[derive(Clone, serde::Serialize)]
-struct SettingUpdatePayload {
-  name: String,
-  value_bool: Option<bool>,
-  value_string: Option<String>,
-  value_number: Option<i32>,
-}
-
 #[tauri::command]
 async fn quickpaste_hide_paste_close(
   app_handle: tauri::AppHandle,
@@ -167,7 +144,7 @@ async fn quickpaste_hide_paste_close(
 ) -> Result<(), String> {
   // Get the quickpaste window
   let window = app_handle
-    .get_window("quickpaste")
+    .get_webview_window("quickpaste")
     .ok_or_else(|| "Failed to get quickpaste window".to_string())?;
 
   #[cfg(target_os = "macos")]
@@ -201,17 +178,17 @@ async fn quickpaste_hide_paste_close(
     }
 
     // The window closes as it does after a paste, so say that nothing was pasted
-    tauri::api::dialog::message(
-      None::<&tauri::Window>,
-      "PasteBar",
-      Translations::get(if copy_result == "ok" {
+    app_handle
+      .dialog()
+      .message(Translations::get(if copy_result == "ok" {
         "quick_paste_copied_only"
       } else {
         "quick_paste_failed"
-      }),
-    );
+      }))
+      .title("PasteBar")
+      .show(|_| {});
 
-    if let Err(close_error) = window.close() {
+    if let Err(close_error) = window.destroy() {
       eprintln!(
         "Failed to close Quick Paste window after focus restoration error: {}",
         close_error
@@ -226,9 +203,8 @@ async fn quickpaste_hide_paste_close(
   // Copy and paste the history item
   clipboard_commands::copy_paste_history_item(app_handle.clone(), history_id, 0);
 
-  // Close the window
   window
-    .close()
+    .destroy()
     .map_err(|e| format!("Failed to close window: {}", e))?;
 
   Ok(())
@@ -274,8 +250,8 @@ async fn get_bool_setting(
 fn update_setting(setting: Setting, app_handle: tauri::AppHandle) -> Result<String, String> {
   // Quick Paste has no lock screen
   if setting.name == "isAppLocked" && setting.value_bool == Some(true) {
-    if let Some(window) = app_handle.get_window("quickpaste") {
-      let _ = window.close();
+    if let Some(window) = app_handle.get_webview_window("quickpaste") {
+      let _ = window.destroy();
     }
   }
 
@@ -285,48 +261,26 @@ fn update_setting(setting: Setting, app_handle: tauri::AppHandle) -> Result<Stri
   }
 }
 
-#[cfg(target_os = "windows")]
-#[tauri::command]
-fn update_left_click_tray_env(is_toggle_enabled: bool, is_disabled: bool) -> Result<(), String> {
-  let should_disable_context_menu = is_disabled || is_toggle_enabled;
-
-  std::env::set_var(
-    "PASTEBAR_ENABLE_LEFT_CLICK_MENU",
-    should_disable_context_menu.to_string(),
-  );
-  Ok(())
-}
-
-#[cfg(target_os = "macos")]
-#[tauri::command]
-fn update_left_click_tray_env(is_toggle_enabled: bool, is_disabled: bool) -> Result<(), String> {
-  Ok(())
-}
-
-#[tauri::command]
-fn is_autostart_enabled() -> Result<bool, bool> {
+/// A test build with another name has an entry of its own.
+fn auto_launch(app_handle: &tauri::AppHandle) -> AutoLaunch {
   let current_exe = current_exe().unwrap();
 
-  let auto_start = AutoLaunchBuilder::new()
-    .set_app_name("PasteBar")
-    .set_app_path(&current_exe.to_str().unwrap())
+  AutoLaunchBuilder::new()
+    .set_app_name(&app_handle.package_info().name)
+    .set_app_path(current_exe.to_str().unwrap())
     .set_use_launch_agent(true)
     .build()
-    .unwrap();
-
-  Ok(auto_start.is_enabled().unwrap())
+    .unwrap()
 }
 
 #[tauri::command]
-fn autostart(enabled: bool) -> Result<bool, bool> {
-  let current_exe = current_exe().unwrap();
+fn is_autostart_enabled(app_handle: tauri::AppHandle) -> Result<bool, bool> {
+  Ok(auto_launch(&app_handle).is_enabled().unwrap())
+}
 
-  let auto_start = AutoLaunchBuilder::new()
-    .set_app_name("PasteBar")
-    .set_app_path(&current_exe.to_str().unwrap())
-    .set_use_launch_agent(true)
-    .build()
-    .unwrap();
+#[tauri::command]
+fn autostart(app_handle: tauri::AppHandle, enabled: bool) -> Result<bool, bool> {
+  let auto_start = auto_launch(&app_handle);
 
   if enabled {
     auto_start.enable().unwrap();
@@ -356,9 +310,9 @@ fn get_main_window_min_width(settings: &HashMap<String, Setting>) -> f64 {
 #[tauri::command]
 fn app_ready(
   app_handle: tauri::AppHandle,
-  calling_window: tauri::Window,
+  calling_window: WebviewWindow,
 ) -> Result<String, String> {
-  let window = app_handle.get_window("main").unwrap();
+  let window = app_handle.get_webview_window("main").unwrap();
 
   let app_settings = app_handle.state::<Mutex<HashMap<String, Setting>>>();
 
@@ -469,41 +423,6 @@ fn check_osx_accessibility_preferences() -> bool {
   }
 }
 
-#[tauri::command]
-fn set_icon(app_handle: tauri::AppHandle, name: &str, is_dark: bool) {
-  let _ = app_handle.tray_handle().set_tooltip("PasteBar");
-  let is_windows_system_dark_mode = utils::is_windows_system_uses_dark_theme();
-
-  match name {
-    "notification" => {
-      app_handle
-        .tray_handle()
-        .set_icon(if cfg!(windows) {
-          if is_dark || is_windows_system_dark_mode {
-            tauri::Icon::Raw(include_bytes!("../icons/tray128x128-white-notification.png").to_vec())
-          } else {
-            tauri::Icon::Raw(include_bytes!("../icons/tray128x128-notification.png").to_vec())
-          }
-        } else {
-          tauri::Icon::Raw(include_bytes!("../icons/tray128x128-notification.png").to_vec())
-        })
-        .unwrap();
-    }
-    _ => app_handle
-      .tray_handle()
-      .set_icon(if cfg!(windows) {
-        if is_dark || is_windows_system_dark_mode {
-          tauri::Icon::Raw(include_bytes!("../icons/tray128x128-color.png").to_vec())
-        } else {
-          tauri::Icon::Raw(include_bytes!("../icons/tray128x128-color.png").to_vec())
-        }
-      } else {
-        tauri::Icon::Raw(include_bytes!("../icons/tray128x128.png").to_vec())
-      })
-      .unwrap(),
-  }
-}
-
 /// The tray menu exists before the page has loaded and shows the lock screen.
 fn lock_at_start(app: &tauri::AppHandle) {
   let locked = Setting {
@@ -557,8 +476,8 @@ fn quit_app(app_handle: tauri::AppHandle) {
 
 #[tauri::command]
 async fn open_quickpaste_window(app_handle: tauri::AppHandle, title: String) -> Result<(), String> {
-  if let Some(window) = app_handle.get_window("quickpaste") {
-    window.close().map_err(|e| e.to_string())?;
+  if let Some(window) = app_handle.get_webview_window("quickpaste") {
+    window.destroy().map_err(|e| e.to_string())?;
     return Ok(());
   }
   create_quickpaste_window(app_handle, title).await
@@ -568,7 +487,7 @@ async fn open_quickpaste_window(app_handle: tauri::AppHandle, title: String) -> 
 fn spawn_open_quickpaste(app: &tauri::AppHandle) {
   let app = app.clone();
   tauri::async_runtime::spawn(async move {
-    let result = match app.get_window("quickpaste") {
+    let result = match app.get_webview_window("quickpaste") {
       Some(window) if !is_app_locked(&app) => {
         app_windows::open_window(&window).map_err(|e| e.to_string())
       }
@@ -592,7 +511,7 @@ async fn create_quickpaste_window(
   let (min_width, min_height) = (310.0, 420.0);
   let (max_width, max_height) = (500.0, 800.0);
 
-  let main_window = app_handle.get_window("main").unwrap();
+  let main_window = app_handle.get_webview_window("main").unwrap();
 
   let target = quickpaste_position::Target::find(&main_window)
     .map_err(|e| eprintln!("Failed to find the Quick Paste position: {}", e))
@@ -617,11 +536,12 @@ async fn create_quickpaste_window(
     main_window.hide().map_err(|e| e.to_string())?;
   }
 
-  let window_builder = tauri::WindowBuilder::new(
+  let window_builder = WebviewWindowBuilder::new(
     &app_handle,
     "quickpaste",
-    tauri::WindowUrl::App("quickpaste-index".into()),
+    WebviewUrl::App("quickpaste-index".into()),
   )
+  .use_https_scheme(true)
   .title(title)
   .always_on_top(true)
   .maximizable(false)
@@ -691,7 +611,7 @@ async fn create_quickpaste_window(
           }
           if is_main_window_visible {
             let _ = app_handle_clone
-              .get_window("main")
+              .get_webview_window("main")
               .unwrap()
               .show()
               .map_err(|e| e.to_string());
@@ -699,22 +619,8 @@ async fn create_quickpaste_window(
         }
 
         app_handle_clone
-          .emit_all("window-events", "quickpaste-window-closed")
+          .emit("window-events", "quickpaste-window-closed")
           .unwrap_or_else(|e| eprintln!("Failed to emit window closed event: {}", e));
-      }
-      tauri::WindowEvent::CloseRequested { api, .. } => {
-        api.prevent_close();
-        if let Some(window) = app_handle_clone.get_window("quickpaste") {
-          let _ = window
-            .close()
-            .map_err(|e| eprintln!("Failed to close window: {}", e));
-        }
-        #[cfg(target_os = "macos")]
-        if !skip_hide_on_close.load(std::sync::atomic::Ordering::SeqCst) {
-          if let Err(e) = return_focus_to_previous_window(&app_handle_clone) {
-            eprintln!("Failed to return focus to previous window: {}", e);
-          }
-        }
       }
       _ => {}
     });
@@ -726,349 +632,47 @@ async fn create_quickpaste_window(
   Ok(())
 }
 
-#[tokio::main]
-async fn main() {
+fn main() {
   dotenv().ok();
   let db_items_state = DbItems(Mutex::new(Vec::new()));
   let db_recent_history_items_state = DbRecentHistoryItems(Mutex::new(Vec::new()));
-  tauri_plugin_deep_link::prepare("app.anothervision.pasteBar");
 
   tauri::Builder::default()
+    // Must be the first plugin
+    .plugin(tauri_plugin_single_instance::init(|app, args, _cwd| {
+      // The deep link plugin gets the links
+      if !args.iter().any(|arg| deep_links::is_link(arg)) {
+        app_windows::spawn_open(app, OpenWindows::MAIN);
+      }
+    }))
+    .plugin(tauri_plugin_deep_link::init())
+    .plugin(tauri_plugin_clipboard_manager::init())
+    .plugin(tauri_plugin_dialog::init())
+    .plugin(tauri_plugin_global_shortcut::Builder::new().build())
+    .plugin(tauri_plugin_opener::init())
+    .plugin(tauri_plugin_os::init())
+    .plugin(tauri_plugin_process::init())
+    .plugin(tauri_plugin_updater::Builder::new().build())
     .manage(db_items_state)
     .manage(db_recent_history_items_state)
-    .on_system_tray_event(move |app, event| match event {
-      SystemTrayEvent::MenuItemClick { id, .. } => match id.as_str() {
-        "quit" => quit(app),
-        "open" => {
-          app_windows::spawn_open(app, OpenWindows::MAIN);
-        }
-        "open_history" => app_windows::spawn_open(app, OpenWindows::HISTORY),
-        "open_both" => app_windows::spawn_open(app, OpenWindows::BOTH),
-        "join_windows" => app_windows::spawn_join(app),
-        "open_quick_paste" => spawn_open_quickpaste(app),
-        "add_first_menu_item" => {
-          let w = app.get_window("main").unwrap();
-          app_windows::spawn_open(app, OpenWindows::MAIN);
-          w.emit("menu:add_first_menu_item", {}).unwrap();
-        }
-        "disable_history_capture" => {
-          let w = app.get_window("main").unwrap();
-          w.emit(
-            "setting:update",
-            SettingUpdatePayload {
-              name: "isHistoryEnabled".to_string(),
-              value_number: None,
-              value_string: None,
-              value_bool: Some(false),
-            },
-          )
-          .unwrap();
-        }
-        "enable_history_capture" => {
-          let w = app.get_window("main").unwrap();
-          w.emit(
-            "setting:update",
-            SettingUpdatePayload {
-              name: "isHistoryEnabled".to_string(),
-              value_bool: Some(true),
-              value_number: None,
-              value_string: None,
-            },
-          )
-          .unwrap();
-        }
-
-        item_id => {
-          debug_output(|| {
-            println!("system tray received a click on item id{:?} ", item_id);
-          });
-
-          let w = app.get_window("main").unwrap();
-          let state: tauri::State<DbItems> = app.state::<DbItems>();
-          let db_items_state = state.0.lock().unwrap();
-
-          // Get the copy-only setting
-          let app_settings = app.state::<Mutex<HashMap<String, Setting>>>();
-          let settings_map = app_settings.lock().unwrap();
-          let is_copy_only = settings_map
-            .get("isMenuItemCopyOnlyEnabled")
-            .and_then(|setting| setting.value_bool)
-            .unwrap_or(false);
-
-          debug_output(|| {
-            println!("Looking for item with item_id: {:?}", item_id);
-            println!("is_copy_only: {:?}", is_copy_only);
-          });
-
-          let item_opt = db_items_state.iter().find(|&item| item.item_id == item_id);
-
-          if let Some(item) = item_opt {
-            debug_output(|| {
-              println!(
-                "Found item in db_items_state with value: {:?} ",
-                &item.value
-              );
-            });
-
-            let mut manager = app.clipboard_manager();
-
-            if !item.is_clip {
-              if let (Some(true), Some(false)) = (item.is_image, item.is_link) {
-                let image_path = match &item.image_path_full_res {
-                  Some(path) => path,
-                  None => return (),
-                };
-
-                // Convert relative path to absolute path
-                let absolute_path = db::to_absolute_image_path(&image_path);
-                let img_data =
-                  std::fs::read(&absolute_path).expect("Failed to read image from path");
-                let base64_image = base64::encode(&img_data);
-
-                write_image_to_clipboard(base64_image).expect("Failed to write image to clipboard");
-              }
-              if item.is_link.unwrap_or(false) {
-                let url = item.value.as_deref().unwrap_or("");
-                if is_copy_only {
-                  // Copy URL to clipboard instead of opening it
-                  // Apply global templates
-                  let final_text = apply_global_templates(url, &settings_map);
-                  debug_output(|| {
-                    println!("Copying URL to clipboard: {}", final_text);
-                  });
-                  manager
-                    .write_text(final_text)
-                    .expect("failed to write to clipboard");
-                } else {
-                  let _ = opener::open(ensure_url_or_email_prefix(url))
-                    .map_err(|e| format!("Failed to open url: {}", e));
-                }
-              } else if item.is_path.unwrap_or(false) {
-                let path = item.value.as_deref().unwrap_or("");
-                if is_copy_only {
-                  // Copy path to clipboard instead of opening it
-                  // Apply global templates
-                  let final_text = apply_global_templates(path, &settings_map);
-                  debug_output(|| {
-                    println!("Copying path to clipboard: {}", final_text);
-                  });
-                  manager
-                    .write_text(final_text)
-                    .expect("failed to write to clipboard");
-                } else {
-                  let _ = opener::open(path).map_err(|e| format!("Failed to open path: {}", e));
-                }
-              } else {
-                if item.value.as_deref().unwrap_or("").is_empty() {
-                  // Apply global templates to item name
-                  let final_text = apply_global_templates(&item.name, &settings_map);
-                  debug_output(|| {
-                    println!("Copying item name to clipboard: {}", final_text);
-                  });
-                  manager
-                    .write_text(final_text)
-                    .expect("failed to write to clipboard");
-                } else if let Some(ref item_value) = item.value {
-                  let text_to_copy = remove_special_bbcode_tags(item_value);
-                  // Apply global templates
-                  let final_text = apply_global_templates(&text_to_copy, &settings_map);
-                  debug_output(|| {
-                    println!("Copying item value to clipboard: {}", final_text);
-                  });
-                  manager
-                    .write_text(final_text)
-                    .expect("failed to write to clipboard");
-                }
-              }
-
-              #[cfg(target_os = "windows")]
-              {
-                thread::sleep(StdDuration::from_secs(3));
-              }
-
-              #[cfg(target_os = "macos")]
-              fn query_accessibility_permissions() -> bool {
-                macos_accessibility_client::accessibility::application_is_trusted_with_prompt()
-              }
-
-              #[cfg(target_os = "windows")]
-              fn query_accessibility_permissions() -> bool {
-                return true;
-              }
-
-              // Only auto-paste if not in copy-only mode
-              if !is_copy_only {
-                #[cfg(any(target_os = "windows", target_os = "macos"))]
-                if query_accessibility_permissions() {
-                  VKey.press_paste();
-                } else {
-                  app_windows::spawn_open(app, OpenWindows::MAIN);
-                  w.emit("macosx-permissions-modal", "show").unwrap();
-                }
-              }
-
-              w.emit("execMenuItemById", item_id).unwrap();
-            } else {
-              let app_clone = app.clone();
-              let item_id_string = item_id.to_string();
-
-              thread::spawn(move || {
-                let rt = tokio::runtime::Runtime::new().unwrap();
-
-                let delay = if cfg!(target_os = "windows") { 3 } else { 0 };
-
-                rt.block_on(async {
-                  let main_window = app_clone.get_window("main");
-                  let menu_item_id = item_id_string.clone();
-
-                  if is_copy_only {
-                    // For copy-only mode, use copy function instead of copy-paste
-                    clipboard_commands::copy_clip_item(app_clone, item_id_string, true).await;
-                  } else {
-                    copy_paste_clip_item_from_menu(app_clone, item_id_string, delay).await;
-                  }
-
-                  if let Some(w) = main_window {
-                    let _ = w.emit("execMenuItemById", menu_item_id);
-                  }
-                });
-              });
-            }
-          } else {
-            debug_output(|| {
-              println!(
-                "Item not found in db_items_state, checking recent history for: {:?}",
-                item_id
-              );
-            });
-
-            let recent_history_state: tauri::State<DbRecentHistoryItems> =
-              app.state::<DbRecentHistoryItems>();
-            let db_recent_history_items_state = recent_history_state.0.lock().unwrap();
-
-            if let Some(history_item) = db_recent_history_items_state
-              .iter()
-              .find(|&item| item.history_id == item_id)
-            {
-              let detailed_history_item =
-                history_service::get_clipboard_history_by_id(&history_item.history_id);
-
-              if detailed_history_item.is_none() {
-                debug_output(|| {
-                  println!("History item not found");
-                });
-              }
-
-              let detailed_history_item = detailed_history_item.unwrap();
-
-              let mut manager = app.clipboard_manager();
-
-              if let (Some(true), Some(false)) = (
-                detailed_history_item.is_image,
-                detailed_history_item.is_link,
-              ) {
-                let image_path = match detailed_history_item.image_path_full_res {
-                  Some(path) => path,
-                  None => return (),
-                };
-
-                // Convert relative path to absolute path
-                let absolute_path = db::to_absolute_image_path(&image_path);
-                let img_data =
-                  std::fs::read(&absolute_path).expect("Failed to read image from path");
-                let base64_image = base64::encode(&img_data);
-
-                write_image_to_clipboard(base64_image).expect("Failed to write image to clipboard");
-              } else {
-                let value = match detailed_history_item.value {
-                  Some(val) => val,
-                  None => return (),
-                };
-                // Apply global templates
-                let final_text = apply_global_templates(&value, &settings_map);
-                manager
-                  .write_text(final_text)
-                  .expect("failed to write to clipboard");
-              }
-
-              #[cfg(target_os = "windows")]
-              {
-                thread::sleep(StdDuration::from_secs(3));
-              }
-
-              #[cfg(target_os = "macos")]
-              fn query_accessibility_permissions() -> bool {
-                macos_accessibility_client::accessibility::application_is_trusted_with_prompt()
-              }
-
-              #[cfg(target_os = "windows")]
-              fn query_accessibility_permissions() -> bool {
-                return true;
-              }
-
-              // Only auto-paste if not in copy-only mode
-              if !is_copy_only {
-                #[cfg(any(target_os = "windows", target_os = "macos"))]
-                if query_accessibility_permissions() {
-                  VKey.press_paste();
-                } else {
-                  app_windows::spawn_open(app, OpenWindows::MAIN);
-                  w.emit("macosx-permissions-modal", "show").unwrap();
-                }
-              }
-
-              w.emit("execMenuItemById", item_id).unwrap();
-            } else {
-              debug_output(|| {
-                println!("No item found with id: {:?}", item_id);
-              });
-            }
-          }
-        }
-      },
-      #[cfg(target_os = "windows")]
-      SystemTrayEvent::LeftClick { .. } => {
-        let app_settings = app.state::<Mutex<HashMap<String, Setting>>>();
-        let settings_map = app_settings.lock().unwrap();
-        let enable_left_click = settings_map
-          .get("isLeftClickTrayToOpenEnabledOnWindows")
-          .and_then(|setting| setting.value_bool)
-          .unwrap_or(false);
-
-        if enable_left_click {
-          app_windows::spawn_toggle_from_tray(app);
-        }
-      }
-      #[cfg(target_os = "windows")]
-      SystemTrayEvent::DoubleClick { .. } => {
-        let app_settings = app.state::<Mutex<HashMap<String, Setting>>>();
-        let settings_map = app_settings.lock().unwrap();
-        let is_enabled = settings_map
-          .get("isDoubleClickTrayToOpenEnabledOnWindows")
-          .and_then(|setting| setting.value_bool)
-          .unwrap_or(true);
-
-        if is_enabled {
-          app_windows::spawn_toggle_from_tray(app);
-        }
-      }
-      _ => {}
-    })
-    .on_window_event(|event| {
+    .on_window_event(|window, event| {
       // AppKit can show the window buttons again after these
       let hide_window_buttons = || {
         #[cfg(target_os = "macos")]
-        if matches!(event.window().label(), "main" | "history") {
-          event.window().hide_window_buttons();
+        if matches!(window.label(), "main" | "history") {
+          window.hide_window_buttons();
         }
       };
 
-      match event.event() {
+      match event {
         tauri::WindowEvent::CloseRequested { api, .. } => {
-          if let Err(e) = app_windows::hide(event.window()) {
+          if let Err(e) = app_windows::hide(window.app_handle(), window.label()) {
             eprintln!("Failed to hide the window: {}", e);
           }
-          api.prevent_close();
+          // Quick Paste is made again each time
+          if window.label() != "quickpaste" {
+            api.prevent_close();
+          }
         }
         tauri::WindowEvent::Focused(false) => {}
         tauri::WindowEvent::ThemeChanged(..)
@@ -1098,43 +702,43 @@ async fn main() {
       let window_min_inner_width = get_main_window_min_width(&app_settings.lock().unwrap());
 
       app.manage(app_settings);
-      lock_at_start(&app.handle());
+      lock_at_start(app.handle());
 
-      let menu = Menu::new().add_submenu(Submenu::new(
-        "PasteBar",
-        Menu::new()
-          .add_native_item(MenuItem::CloseWindow)
-          .add_native_item(MenuItem::Copy)
-          .add_native_item(MenuItem::SelectAll)
-          .add_native_item(MenuItem::Undo)
-          .add_native_item(MenuItem::Redo)
-          .add_native_item(MenuItem::Paste),
-      ));
+      // PasteBar has no menu bar on Windows
+      #[cfg(target_os = "macos")]
+      {
+        use tauri::menu::{MenuBuilder, SubmenuBuilder};
 
-      let mut window_builder =
-        tauri::WindowBuilder::new(app, "main", tauri::WindowUrl::App("index.html".into()))
+        let submenu = SubmenuBuilder::new(app, "PasteBar")
+          .close_window()
+          .copy()
+          .select_all()
+          .undo()
+          .redo()
+          .paste()
+          .build()?;
+        app.set_menu(MenuBuilder::new(app).item(&submenu).build()?)?;
+      }
+
+      let window_builder =
+        WebviewWindowBuilder::new(app, "main", WebviewUrl::App("index.html".into()))
           .inner_size(MAIN_WINDOW_DEFAULT_SIZE.0, MAIN_WINDOW_DEFAULT_SIZE.1)
           .min_inner_size(window_min_inner_width, MAIN_WINDOW_MIN_HEIGHT)
-          // .decorations(false)
-          // .title_bar_style(tauri::TitleBarStyle::Overlay)
-          // .hidden_title(true)
-          // transparent does use private APIs on Mac OS and is not recommended
-          //.transparent(true)
-          .disable_file_drop_handler()
-          .menu(menu)
+          .disable_drag_drop_handler()
+          // As in Tauri 1, because the saved data of the page belongs to the address
+          .use_https_scheme(true)
           .visible(false);
 
       #[cfg(target_os = "macos")]
-      {
-        window_builder = window_builder
-          .title_bar_style(tauri::TitleBarStyle::Overlay)
-          .hidden_title(true);
-      }
+      let window_builder = window_builder
+        .title_bar_style(tauri::TitleBarStyle::Overlay)
+        .hidden_title(true);
 
       #[cfg(target_os = "windows")]
-      {
-        window_builder = window_builder.decorations(false).transparent(true);
-      }
+      let window_builder = window_builder
+        .decorations(false)
+        .shadow(false)
+        .transparent(true);
 
       let window = window_builder.build()?;
 
@@ -1152,11 +756,7 @@ async fn main() {
       }
 
       {
-        let app_handle = app.app_handle();
-        let db_items_state_local = app.state();
-        let db_recent_history_items_state = app.state();
-        let app_settings = app.state();
-        let tray_id = "app-tray";
+        let app_handle = app.handle().clone();
 
         {
           let app_settings_local = app_handle.state::<Mutex<HashMap<String, Setting>>>();
@@ -1168,39 +768,8 @@ async fn main() {
           }
         }
 
-        match menu::build_tray_menu(
-          db_items_state_local,
-          db_recent_history_items_state,
-          app_settings,
-        ) {
-          Ok(tray_menu) => {
-            #[cfg(target_os = "windows")]
-            {
-              let app_settings_for_tray = app_handle.state::<Mutex<HashMap<String, Setting>>>();
-              let settings_map = app_settings_for_tray.lock().unwrap();
-
-              // Check both settings to determine the environment variable value
-              let is_disabled = settings_map
-                .get("isLeftClickTrayDisabledOnWindows")
-                .and_then(|setting| setting.value_bool)
-                .unwrap_or(false);
-
-              let is_toggle_enabled = settings_map
-                .get("isLeftClickTrayToOpenEnabledOnWindows")
-                .and_then(|setting| setting.value_bool)
-                .unwrap_or(false);
-
-              let should_disable_context_menu = is_disabled || is_toggle_enabled;
-
-              std::env::set_var(
-                "PASTEBAR_ENABLE_LEFT_CLICK_MENU",
-                should_disable_context_menu.to_string(),
-              );
-            }
-
-            let menu = SystemTray::new().with_id(tray_id).with_menu(tray_menu);
-            menu.build(app)?;
-          }
+        match menu::build_tray_menu(app.state(), app.state(), app.state()) {
+          Ok(entries) => tray::create(&app_handle, entries)?,
           Err(error_msg) => {
             debug_output(|| {
               println!("Failed to build tray menu: {}", error_msg);
@@ -1238,38 +807,9 @@ async fn main() {
       window.hide().unwrap();
 
       #[cfg(debug_assertions)]
-      app_windows::open_devtools_at_start(&app.handle());
+      app_windows::open_devtools_at_start(app.handle());
 
-      let handle = app.handle().clone();
-      let w = app.get_window("main").unwrap();
-
-      let _ = tauri_plugin_deep_link::register("pastebar", move |request| {
-        debug_output(|| {
-          println!("scheme request received: {:?}", &request);
-        });
-        if request.starts_with("pastebar://") {
-          app_windows::spawn_open(&handle, OpenWindows::MAIN);
-          handle.emit_all("scheme-request-received", request).unwrap();
-        }
-      })
-      .unwrap();
-
-      #[cfg(not(target_os = "macos"))]
-      // on macos the plugin handles this (macos doesn't use cli args for the url)
-      if let Some(url) = std::env::args().nth(1) {
-        debug_output(|| {
-          println!("scheme request received on start url: {:?}", &url);
-        });
-        if url.starts_with("pastebar://") {
-          app_windows::spawn_open(&app.handle(), OpenWindows::MAIN);
-          app
-            .handle()
-            .emit_all("scheme-request-received", url)
-            .unwrap();
-        }
-      }
-
-      std::thread::spawn(move || {});
+      deep_links::init(app);
 
       Ok(())
     })
@@ -1284,7 +824,7 @@ async fn main() {
       get_app_settings,
       get_bool_setting,
       update_setting,
-      update_left_click_tray_env,
+      tray::update_left_click_tray_env,
       backup_restore_commands::create_backup,
       backup_restore_commands::list_backups,
       backup_restore_commands::restore_backup,
@@ -1368,6 +908,7 @@ async fn main() {
       shell_commands::run_shell_command,
       request_commands::run_web_request,
       request_commands::run_web_scraping,
+      request_commands::send_error_report,
       translations_commands::update_translation_keys,
       translations_commands::change_menu_language,
       security_commands::hash_password,
@@ -1396,7 +937,7 @@ async fn main() {
       is_autostart_enabled,
       open_quickpaste_window,
       quickpaste_hide_paste_close,
-      set_icon
+      tray::set_icon
     ])
     .plugin(clipboard::init())
     .plugin(
@@ -1405,11 +946,6 @@ async fn main() {
         .with_denylist(&["quickpaste"])
         .build(),
     )
-    .plugin(tauri_plugin_single_instance::init(|app, argv, cwd| {
-      debug_output(|| {
-        println!("{}, {argv:?}, {cwd}", app.package_info().name);
-      })
-    }))
     .run(tauri::generate_context!())
     .expect("Error While Running PasteBar App");
 }

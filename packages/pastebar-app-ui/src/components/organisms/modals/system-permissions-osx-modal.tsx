@@ -1,6 +1,6 @@
 import { useEffect } from 'react'
-import { invoke } from '@tauri-apps/api'
-import { platform, version } from '@tauri-apps/api/os'
+import { invoke } from '@tauri-apps/api/core'
+import { platform, version } from '@tauri-apps/plugin-os'
 import preferecesImageMonterey from '~/assets/gifs/pastebar-accessibility-settings-monterey.gif'
 import preferecesImageVentura from '~/assets/gifs/pastebar-accessibility-settings-ventura.gif'
 import { Check } from 'lucide-react'
@@ -24,21 +24,17 @@ export default function ModalOSXSystemPermissions({ open, onClose }: Props) {
   const osxVersion = useSignal<number>(14)
 
   useEffect(() => {
-    platform().then(os => {
-      if (os === 'darwin') {
-        version().then(ver => {
-          osxVersion.value = parseInt(ver)
-        })
+    if (platform() === 'macos') {
+      osxVersion.value = parseInt(version())
+    }
+    const interval = setInterval(async () => {
+      isTrusted.value = await invoke('check_osx_accessibility_preferences')
+      if (isTrusted.value) {
+        isSuccessfulyAdded.value = true
+        clearInterval(interval)
       }
-      const interval = setInterval(async () => {
-        isTrusted.value = await invoke('check_osx_accessibility_preferences')
-        if (isTrusted.value) {
-          isSuccessfulyAdded.value = true
-          clearInterval(interval)
-        }
-      }, 1000)
-      return () => clearInterval(interval)
-    })
+    }, 1000)
+    return () => clearInterval(interval)
   }, [])
 
   useEffect(() => {

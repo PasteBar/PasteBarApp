@@ -4,14 +4,14 @@ import './styles/globals.css'
 import './styles/overlayscrollbars.css'
 
 import { useState } from 'react'
-import { getClient } from '@tauri-apps/api/http'
-import { relaunch } from '@tauri-apps/api/process'
-import { open as openUrl } from '@tauri-apps/api/shell'
+import { openUrl } from '@tauri-apps/plugin-opener'
+import { relaunch } from '@tauri-apps/plugin-process'
 import { useAtomValue } from 'jotai/react'
 import { X } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
 
 import Logo from './layout/Logo'
+import { sendErrorReport } from './lib/commands'
 import { themeStoreAtom, uiStoreAtom } from './store'
 
 export function fallbackRender({
@@ -63,20 +63,8 @@ export const AppErrorPage = ({ reset, error }: { reset: () => void; error: Error
       appLanguage: i18n.language,
     }
 
-    const client = await getClient()
     try {
-      const resp = (await client.post(
-        `${import.meta.env.VITE_CONTACT_SERVER_URL}/api/error-report`,
-        { type: 'Json', payload: postBody }
-      )) as {
-        data: {
-          code: number
-        }
-      }
-
-      if (resp?.data?.code !== 200) {
-        console.error('error', resp.data)
-      }
+      await sendErrorReport(postBody)
     } catch (error) {
       console.error('error', error)
     }

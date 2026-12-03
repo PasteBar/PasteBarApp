@@ -15,7 +15,7 @@ use crate::services::utils::{
 use base64::{engine::general_purpose, Engine as _};
 use chrono::Local;
 use nanoid::nanoid;
-use tauri::api::dialog::blocking::FileDialogBuilder;
+use crate::services::utils::ask_save_path;
 use url::Url;
 
 use std::fs::File;
@@ -464,6 +464,7 @@ pub fn move_pinned_clip_item_up_down(
 
 #[tauri::command(async)]
 pub async fn save_to_file_clip_item(
+  app_handle: tauri::AppHandle,
   item_id: String,
   as_image: Option<bool>,
   as_mp3: Option<bool>,
@@ -510,9 +511,7 @@ pub async fn save_to_file_clip_item(
         mp3_data = response.bytes().await.map_err(|e| e.to_string())?.to_vec();
       }
 
-      let destination_path = FileDialogBuilder::new()
-        .set_file_name(&file_name)
-        .save_file();
+      let destination_path = ask_save_path(&app_handle, &file_name);
 
       if let Some(path) = destination_path {
         // Save the MP3 file
@@ -556,9 +555,7 @@ pub async fn save_to_file_clip_item(
       }
     }
     if let Some(data) = img_data {
-      let destination_path = FileDialogBuilder::new()
-        .set_file_name(&file_name)
-        .save_file();
+      let destination_path = ask_save_path(&app_handle, &file_name);
 
       if let Some(path) = destination_path {
         std::fs::write(&path, data).map_err(|e| e.to_string())?;
@@ -576,9 +573,7 @@ pub async fn save_to_file_clip_item(
     };
 
     let file_name = format!("saved_clip_{}.txt", current_datetime);
-    let destination_path = FileDialogBuilder::new()
-      .set_file_name(&file_name)
-      .save_file();
+    let destination_path = ask_save_path(&app_handle, &file_name);
 
     if let Some(path) = destination_path {
       let mut file = File::create(&path).map_err(|e| e.to_string())?;

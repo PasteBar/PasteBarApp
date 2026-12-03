@@ -1,3 +1,4 @@
+use tauri::Manager;
 use lazy_static::lazy_static;
 use once_cell::sync::OnceCell;
 use serde::Serialize;
@@ -100,9 +101,11 @@ pub fn reinitialize_connection_pool() {
 }
 
 pub fn init(app: &mut tauri::App) {
-  let config = app.config().clone();
-
-  let resource_path = app.path_resolver().resource_dir().unwrap();
+  let resource_path = app.path().resource_dir().unwrap();
+  let app_data_dir = app
+    .path()
+    .app_data_dir()
+    .expect("failed to retrieve app_data_dir");
 
   #[cfg(debug_assertions)]
   let local_dev_path = resource_path
@@ -114,26 +117,20 @@ pub fn init(app: &mut tauri::App) {
     .unwrap();
 
   if cfg!(debug_assertions) {
-    println!(
-      "Appdata path is {}",
-      tauri::api::path::app_data_dir(&config)
-        .expect("failed to retrieve app_data_dir")
-        .display()
-    );
+    println!("Appdata path is {}", app_data_dir.display());
 
     #[cfg(debug_assertions)]
     println!("Local App dev path is {}", &local_dev_path.display());
   }
 
-  ensure_dir_exists(&tauri::api::path::app_data_dir(&config).unwrap()); // canonicalize will work only if path exists
+  ensure_dir_exists(&app_data_dir); // canonicalize will work only if path exists
 
   let _ = APP_CONSTANTS.set(AppConstants {
     #[cfg(not(debug_assertions))]
     app_dev_data_dir: std::path::PathBuf::from(resource_path),
     #[cfg(debug_assertions)]
     app_dev_data_dir: std::path::PathBuf::from(local_dev_path),
-    app_data_dir: tauri::api::path::app_data_dir(&config)
-      .expect("failed to retrieve app_data_dir")
+    app_data_dir: app_data_dir
       .canonicalize()
       .expect("Failed to canonicalize app_data_dir"),
     app_detect_languages_supported: [

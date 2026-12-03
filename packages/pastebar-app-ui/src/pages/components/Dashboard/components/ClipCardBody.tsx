@@ -1,7 +1,7 @@
 import { memo, useEffect, useRef } from 'react'
 import { UniqueIdentifier } from '@dnd-kit/core'
 import { Signal, useSignal } from '@preact/signals-react'
-import { convertFileSrc, invoke } from '@tauri-apps/api/tauri'
+import { convertFileSrc, invoke } from '@tauri-apps/api/core'
 import NoWrapIcon from '~/assets/icons/nowrap'
 import WrapIcon from '~/assets/icons/wrap'
 import NotFoundImage from '~/assets/images/image-not-found.png'

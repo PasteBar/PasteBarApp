@@ -1,5 +1,5 @@
 import { ReactNode, useEffect, useState } from 'react'
-import { invoke } from '@tauri-apps/api/tauri'
+import { invoke } from '@tauri-apps/api/core'
 import { uiStoreAtom } from '~/store'
 import { useAtomValue } from 'jotai'
 import { AppWindow, FunctionSquare, X } from 'lucide-react'

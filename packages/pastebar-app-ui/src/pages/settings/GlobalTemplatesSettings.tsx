@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { confirm } from '@tauri-apps/api/dialog'
+import { confirm } from '@tauri-apps/plugin-dialog'
 import { CopyComponent } from '~/libs/bbcode'
 import { settingsStoreAtom } from '~/store'
 import { useAtomValue } from 'jotai'
@@ -186,7 +186,7 @@ export default function GlobalTemplatesSettings() {
                                   title: t('confirmDeleteTemplateTitle', {
                                     ns: 'templates',
                                   }),
-                                  type: 'warning',
+                                  kind: 'warning',
                                 }
                               )
                               if (confirmed) {

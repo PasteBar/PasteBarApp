@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react'
-import { invoke } from '@tauri-apps/api'
-import { open } from '@tauri-apps/api/dialog'
-import { type as getOsType } from '@tauri-apps/api/os'
+import { invoke } from '@tauri-apps/api/core'
+import { open } from '@tauri-apps/plugin-dialog'
+import { type as getOsType } from '@tauri-apps/plugin-os'
 import { settingsStoreAtom, uiStoreAtom } from '~/store'
 import { useAtomValue } from 'jotai'
 import {
@@ -150,8 +150,7 @@ export default function BackupRestoreSettings() {
       })
 
       // Normalize path for Windows display
-      const osType = await getOsType()
-      if (osType === 'Windows_NT' && backupPath.startsWith('\\\\?\\')) {
+      if (getOsType() === 'windows' && backupPath.startsWith('\\\\?\\')) {
         backupPath = backupPath.substring(4)
       }
 
@@ -345,8 +344,7 @@ export default function BackupRestoreSettings() {
         return
       }
 
-      const osType = await getOsType()
-      if (osType === 'Windows_NT' && dirPath.startsWith('\\\\?\\')) {
+      if (getOsType() === 'windows' && dirPath.startsWith('\\\\?\\')) {
         dirPath = dirPath.substring(4)
       }
 

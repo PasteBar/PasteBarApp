@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { open as openUrl } from '@tauri-apps/api/shell'
+import { openUrl } from '@tauri-apps/plugin-opener'
 import { isKeyAltPressed } from '~/store'
 
 import LiteYouTubeEmbed from './LiteYouTubeEmbed'

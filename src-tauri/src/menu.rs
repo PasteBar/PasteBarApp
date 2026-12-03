@@ -1,8 +1,8 @@
 use regex::Regex;
 use serde::{Deserialize, Serialize};
-use tauri::{CustomMenuItem, SystemTrayMenu, SystemTrayMenuItem, SystemTraySubmenu};
 
 use crate::app_windows;
+use crate::tray;
 use crate::models::{ClipboardHistory, Setting};
 use crate::services::utils::{debug_output, mask_value};
 use crate::services::{collections_service, history_service};
@@ -14,6 +14,56 @@ use std::sync::Mutex;
 use tauri::State;
 pub struct DbItems(pub Mutex<Vec<collections_service::AssociatedMenu>>);
 pub struct DbRecentHistoryItems(pub Mutex<Vec<ClipboardHistory>>);
+
+/// One line of the tray menu. The menu is plain data until the tray needs it, so that it can be
+/// compared with the one that is already there.
+#[derive(Clone, Debug, PartialEq)]
+pub enum MenuEntry {
+  Item {
+    id: String,
+    text: String,
+    is_enabled: bool,
+    accelerator: Option<String>,
+  },
+  Submenu {
+    text: String,
+    entries: Vec<MenuEntry>,
+  },
+  Separator,
+}
+
+impl MenuEntry {
+  fn item(id: impl Into<String>, text: impl Into<String>) -> Self {
+    Self::Item {
+      id: id.into(),
+      text: text.into(),
+      is_enabled: true,
+      accelerator: None,
+    }
+  }
+
+  fn submenu(text: impl Into<String>, entries: Vec<MenuEntry>) -> Self {
+    Self::Submenu {
+      text: text.into(),
+      entries,
+    }
+  }
+
+  fn disabled(mut self) -> Self {
+    if let Self::Item { is_enabled, .. } = &mut self {
+      *is_enabled = false;
+    }
+    self
+  }
+
+  #[cfg(target_os = "macos")]
+  fn accelerator(mut self, keys: &str) -> Self {
+    if let Self::Item { accelerator, .. } = &mut self {
+      *accelerator = Some(keys.to_string());
+    }
+    self
+  }
+}
 
 #[derive(Serialize, Deserialize, Debug)]
 pub struct MenuStructure {
@@ -51,13 +101,11 @@ pub fn update_system_menu(
   app_settings: State<Mutex<HashMap<String, Setting>>>,
 ) -> Result<(), String> {
   match build_tray_menu(db_items_state, db_recent_history_items_state, app_settings) {
-    Ok(tray_menu) => {
-      // 2. If the result is Ok, use the SystemTrayMenu to set the menu for the tray
-      let _ = app_handle.tray_handle().set_menu(tray_menu);
+    Ok(entries) => {
+      tray::set_menu(app_handle, entries);
       Ok(())
     }
     Err(error_msg) => {
-      // 3. If the result is Err, handle the error
       Err(format!("Failed to build tray menu: {}", error_msg))
     }
   }
@@ -93,44 +141,35 @@ fn build_tree(
 }
 
 fn add_items_to_menu(
-  menu: SystemTrayMenu,
+  menu: &mut Vec<MenuEntry>,
   items: &[AssociatedItemTree],
   is_app_locked: bool,
-) -> SystemTrayMenu {
-  let mut current_menu = menu;
-
+) {
   for item_tree in items {
     let item = &item_tree.item;
 
     if item.is_separator {
-      current_menu = current_menu.add_native_item(SystemTrayMenuItem::Separator);
-    } else if item.is_folder {
-      if is_app_locked {
-        let submenu_item = CustomMenuItem::new(&item.item_id, &item.name);
-        current_menu = current_menu.add_item(submenu_item.disabled());
-      } else {
-        let submenu = add_items_to_menu(SystemTrayMenu::new(), &item_tree.children, is_app_locked);
-        let submenu_item = SystemTraySubmenu::new(&item.name, submenu);
-        current_menu = current_menu.add_submenu(submenu_item);
-      }
+      menu.push(MenuEntry::Separator);
+    } else if item.is_folder && !is_app_locked {
+      let mut entries = Vec::new();
+      add_items_to_menu(&mut entries, &item_tree.children, is_app_locked);
+      menu.push(MenuEntry::submenu(&item.name, entries));
     } else {
-      let custom_item = CustomMenuItem::new(&item.item_id, &item.name);
-      if item.is_disabled || is_app_locked {
-        current_menu = current_menu.add_item(custom_item.disabled());
+      let entry = MenuEntry::item(&item.item_id, &item.name);
+      if is_app_locked || (item.is_disabled && !item.is_folder) {
+        menu.push(entry.disabled());
       } else {
-        current_menu = current_menu.add_item(custom_item);
+        menu.push(entry);
       }
     }
   }
-
-  current_menu
 }
 
 pub fn build_tray_menu(
   db_items_state: State<DbItems>,
   db_recent_history_items_state: State<DbRecentHistoryItems>,
   app_settings: State<Mutex<HashMap<String, Setting>>>,
-) -> Result<SystemTrayMenu, String> {
+) -> Result<Vec<MenuEntry>, String> {
   let db_items_result = get_active_collection_with_menu_items();
   let db_recent_history_items_result = match history_service::get_recent_clipboard_histories(10) {
     Ok(items) => items,
@@ -205,179 +244,144 @@ fn build_system_tray_menu(
   is_app_locked: bool,
   is_split: bool,
   auto_mask_words_list: Vec<String>,
-) -> SystemTrayMenu {
-  let mut menuitem_quit = CustomMenuItem::new("quit".to_string(), Translations::get("quit"));
+) -> Vec<MenuEntry> {
+  let mut menu = Vec::new();
+  let history_entry =
+    recent_history_entry(recent_history, auto_mask_words_list, is_history_enabled, is_app_locked);
 
   #[cfg(target_os = "macos")]
   {
-    menuitem_quit = menuitem_quit.accelerator("CmdOrCtrl+Q");
-  }
-
-  let mut menu = SystemTrayMenu::new();
-
-  #[cfg(target_os = "macos")]
-  {
-    menu = add_open_items(menu, is_app_locked, is_split);
-    if !recent_history.is_empty() {
-      if let Some(history_menu) =
-        add_recent_history_items_to_menu(recent_history, auto_mask_words_list, is_history_enabled)
-      {
-        if is_app_locked {
-          menu = menu.add_item(
-            CustomMenuItem::new(
-              "history_is_disabled".to_string(),
-              Translations::get("recent_history"),
-            )
-            .disabled(),
-          );
-        } else {
-          menu = menu.add_submenu(SystemTraySubmenu::new(
-            Translations::get("recent_history"),
-            history_menu,
-          ));
-        }
-        menu = menu.add_native_item(SystemTrayMenuItem::Separator);
-      }
+    add_open_items(&mut menu, is_app_locked, is_split);
+    if let Some(history_entry) = &history_entry {
+      menu.push(history_entry.clone());
+      menu.push(MenuEntry::Separator);
     }
   }
 
   if tree.is_empty() {
-    let add_first_menu = CustomMenuItem::new(
-      "add_first_menu_item".to_string(),
+    menu.push(MenuEntry::item(
+      "add_first_menu_item",
       Translations::get("add_first_item_here"),
-    );
-
-    menu = menu.add_item(add_first_menu);
+    ));
   } else {
-    menu = add_items_to_menu(menu, tree, is_app_locked);
+    add_items_to_menu(&mut menu, tree, is_app_locked);
   }
 
-  menu = menu.add_native_item(SystemTrayMenuItem::Separator);
+  menu.push(MenuEntry::Separator);
 
   #[cfg(target_os = "windows")]
   {
-    if !recent_history.is_empty() {
-      if let Some(history_menu) =
-        add_recent_history_items_to_menu(recent_history, auto_mask_words_list, is_history_enabled)
-      {
-        if is_app_locked {
-          menu = menu.add_item(
-            CustomMenuItem::new(
-              "history_is_disabled".to_string(),
-              Translations::get("recent_history"),
-            )
-            .disabled(),
-          );
-        } else {
-          menu = menu.add_submenu(SystemTraySubmenu::new(
-            Translations::get("recent_history"),
-            history_menu,
-          ));
-        }
-      }
-    }
-    menu = add_open_items(menu, is_app_locked, is_split);
+    menu.extend(history_entry);
+    add_open_items(&mut menu, is_app_locked, is_split);
   }
 
-  menu = menu.add_item(menuitem_quit);
-
-  menu
-}
-
-/// Open PasteBar, which is a group with both windows while the view is split, and Quick Paste
-fn add_open_items(menu: SystemTrayMenu, is_app_locked: bool, is_split: bool) -> SystemTrayMenu {
-  let item = |id: &str, text: &str| CustomMenuItem::new(id.to_string(), Translations::get(text));
-
+  let quit = MenuEntry::item("quit", Translations::get("quit"));
   #[cfg(target_os = "macos")]
-  let with_shortcut = |item: CustomMenuItem| item.accelerator("CmdOrCtrl+O");
-  #[cfg(not(target_os = "macos"))]
-  let with_shortcut = |item: CustomMenuItem| item;
-
-  if is_app_locked {
-    return menu.add_item(with_shortcut(item("open", "unlock_pastebar")));
-  }
-
-  let quick_paste = item("open_quick_paste", "open_quick_paste");
-
-  // Open PasteBar is nearest to the tray icon, which is below the menu on Windows and above it
-  // on macOS
-  #[cfg(target_os = "windows")]
-  let menu = menu.add_item(quick_paste);
-
-  let menu = if is_split {
-    menu.add_submenu(SystemTraySubmenu::new(
-      Translations::get("open_pastebar"),
-      SystemTrayMenu::new()
-        .add_item(item("open_history", "history_window"))
-        .add_item(item("open", "boards_window"))
-        .add_item(with_shortcut(item("open_both", "both_windows")))
-        .add_native_item(SystemTrayMenuItem::Separator)
-        .add_item(item("join_windows", "join_windows")),
-    ))
-  } else {
-    menu.add_item(with_shortcut(item("open", "open_pastebar")))
-  };
-
-  #[cfg(not(target_os = "windows"))]
-  let menu = menu.add_item(quick_paste);
+  let quit = quit.accelerator("CmdOrCtrl+Q");
+  menu.push(quit);
 
   menu
 }
 
-fn add_recent_history_items_to_menu(
+fn recent_history_entry(
   recent_history: &[ClipboardHistory],
   auto_mask_words_list: Vec<String>,
   is_history_enabled: bool,
-) -> Option<SystemTrayMenu> {
-  let history_items = create_recent_history_items(recent_history, auto_mask_words_list);
-  if !history_items.is_empty() {
-    let mut history_submenu = SystemTrayMenu::new();
+  is_app_locked: bool,
+) -> Option<MenuEntry> {
+  if recent_history.is_empty() {
+    return None;
+  }
 
-    if !is_history_enabled {
-      let menu_item = CustomMenuItem::new(
-        "history_is_disabled".to_string(),
+  let title = Translations::get("recent_history");
+  if is_app_locked {
+    return Some(MenuEntry::item("history_is_disabled", title).disabled());
+  }
+  Some(MenuEntry::submenu(
+    title,
+    recent_history_entries(recent_history, auto_mask_words_list, is_history_enabled),
+  ))
+}
+
+/// Open PasteBar, which is a group with both windows while the view is split, and Quick Paste
+fn add_open_items(menu: &mut Vec<MenuEntry>, is_app_locked: bool, is_split: bool) {
+  let item = |id: &str, text: &str| MenuEntry::item(id, Translations::get(text));
+
+  #[cfg(target_os = "macos")]
+  let with_shortcut = |item: MenuEntry| item.accelerator("CmdOrCtrl+O");
+  #[cfg(not(target_os = "macos"))]
+  let with_shortcut = |item: MenuEntry| item;
+
+  if is_app_locked {
+    menu.push(with_shortcut(item("open", "unlock_pastebar")));
+    return;
+  }
+
+  let quick_paste = item("open_quick_paste", "open_quick_paste");
+  let open = if is_split {
+    MenuEntry::submenu(
+      Translations::get("open_pastebar"),
+      vec![
+        item("open_history", "history_window"),
+        item("open", "boards_window"),
+        with_shortcut(item("open_both", "both_windows")),
+        MenuEntry::Separator,
+        item("join_windows", "join_windows"),
+      ],
+    )
+  } else {
+    with_shortcut(item("open", "open_pastebar"))
+  };
+
+  // Open PasteBar is nearest to the tray icon, which is below the menu on Windows and above it
+  // on macOS
+  if cfg!(target_os = "windows") {
+    menu.extend([quick_paste, open]);
+  } else {
+    menu.extend([open, quick_paste]);
+  }
+}
+
+fn recent_history_entries(
+  recent_history: &[ClipboardHistory],
+  auto_mask_words_list: Vec<String>,
+  is_history_enabled: bool,
+) -> Vec<MenuEntry> {
+  let mut entries = Vec::new();
+
+  if !is_history_enabled {
+    entries.push(
+      MenuEntry::item(
+        "history_is_disabled",
         Translations::get("history_capture_is_disabled"),
       )
-      .disabled();
-
-      history_submenu = history_submenu.add_item(menu_item);
-    }
-
-    for item in history_items {
-      history_submenu = history_submenu.add_item(item);
-    }
-    history_submenu = history_submenu.add_native_item(SystemTrayMenuItem::Separator);
-
-    let (item_id, item_label) = if is_history_enabled {
-      (
-        "disable_history_capture",
-        Translations::get("disable_history_capture"),
-      )
-    } else {
-      (
-        "enable_history_capture",
-        Translations::get("enable_history_capture"),
-      )
-    };
-
-    #[cfg(target_os = "windows")]
-    let menu_item = CustomMenuItem::new(item_id.to_string(), item_label);
-
-    #[cfg(target_os = "macos")]
-    let menu_item = CustomMenuItem::new(item_id.to_string(), item_label).accelerator("CmdOrCtrl+H");
-
-    history_submenu = history_submenu.add_item(menu_item);
-
-    Some(history_submenu)
-  } else {
-    None
+      .disabled(),
+    );
   }
+
+  entries.extend(create_recent_history_items(
+    recent_history,
+    auto_mask_words_list,
+  ));
+  entries.push(MenuEntry::Separator);
+
+  let id = if is_history_enabled {
+    "disable_history_capture"
+  } else {
+    "enable_history_capture"
+  };
+  let toggle = MenuEntry::item(id, Translations::get(id));
+  #[cfg(target_os = "macos")]
+  let toggle = toggle.accelerator("CmdOrCtrl+H");
+  entries.push(toggle);
+
+  entries
 }
 
 fn create_recent_history_items(
   recent_history: &[ClipboardHistory],
   auto_mask_words_list: Vec<String>,
-) -> Vec<CustomMenuItem> {
+) -> Vec<MenuEntry> {
   // Precompile the regex patterns for each word in auto_mask_words_list
   let regex_patterns: Vec<Regex> = auto_mask_words_list
     .iter()
@@ -387,7 +391,7 @@ fn create_recent_history_items(
   recent_history
     .iter()
     .enumerate()
-    .map(|(index, item)| {
+    .map(|(_index, item)| {
       let value = item
         .value
         .as_ref()
@@ -426,17 +430,115 @@ fn create_recent_history_items(
         title
       };
 
-      let item_number = ((index + 1) % 10).to_string();
-
-      #[cfg(target_os = "windows")]
-      {
-        CustomMenuItem::new(item.history_id.clone(), final_title)
-      }
+      let entry = MenuEntry::item(&item.history_id, final_title);
 
       #[cfg(target_os = "macos")]
-      {
-        CustomMenuItem::new(item.history_id.clone(), final_title).accelerator(&item_number)
-      }
+      let entry = entry.accelerator(&((_index + 1) % 10).to_string());
+
+      entry
     })
     .collect()
+}
+
+#[cfg(test)]
+mod tests {
+  use super::*;
+
+  fn item(id: &str, order: i32, flags: &[&str], parent: Option<&str>) -> serde_json::Value {
+    let has = |flag| flags.contains(&flag);
+    serde_json::json!({
+      "itemId": id, "name": format!("Name {id}"), "parentId": parent, "orderNumber": order,
+      "isActive": !has("inactive"), "isDeleted": false, "isDisabled": has("disabled"),
+      "isFolder": has("folder"), "isSeparator": has("separator"), "isBoard": false,
+      "isClip": false, "isMenu": true, "createdAt": 0, "updatedAt": 0,
+      "createdDate": "2026-01-01T00:00:00", "updatedDate": "2026-01-01T00:00:00",
+      "tabId": null, "collectionId": "c",
+    })
+  }
+
+  fn tree(items: Vec<serde_json::Value>) -> Vec<AssociatedItemTree> {
+    let items: Vec<collections_service::AssociatedMenu> = items
+      .into_iter()
+      .map(|item| serde_json::from_value(item).unwrap())
+      .collect();
+    build_tree(&items, &None)
+  }
+
+  /// One line for each entry, with the disabled ones in brackets
+  fn lines(entries: &[MenuEntry], depth: usize) -> Vec<String> {
+    let indent = "  ".repeat(depth);
+    entries
+      .iter()
+      .flat_map(|entry| match entry {
+        MenuEntry::Separator => vec![format!("{indent}---")],
+        MenuEntry::Item { id, is_enabled, .. } if *is_enabled => vec![format!("{indent}{id}")],
+        MenuEntry::Item { id, .. } => vec![format!("{indent}({id})")],
+        MenuEntry::Submenu { text, entries } => {
+          let mut result = vec![format!("{indent}{text}:")];
+          result.extend(lines(entries, depth + 1));
+          result
+        }
+      })
+      .collect()
+  }
+
+  fn example() -> Vec<AssociatedItemTree> {
+    tree(vec![
+      item("second", 2, &["disabled"], None),
+      item("first", 1, &[], None),
+      item("line", 3, &["separator"], None),
+      item("folder", 4, &["folder"], None),
+      item("inside", 1, &[], Some("folder")),
+      item("hidden", 5, &["inactive"], None),
+    ])
+  }
+
+  #[test]
+  fn shows_items_in_order() {
+    let mut menu = Vec::new();
+    add_items_to_menu(&mut menu, &example(), false);
+    assert_eq!(
+      lines(&menu, 0),
+      ["first", "(second)", "---", "Name folder:", "  inside"]
+    );
+  }
+
+  #[test]
+  fn shows_nothing_inside_folders_while_locked() {
+    let mut menu = Vec::new();
+    add_items_to_menu(&mut menu, &example(), true);
+    assert_eq!(lines(&menu, 0), ["(first)", "(second)", "---", "(folder)"]);
+  }
+
+  #[test]
+  fn opens_windows_from_the_menu() {
+    let open_items = |is_app_locked, is_split| {
+      let mut menu = Vec::new();
+      add_open_items(&mut menu, is_app_locked, is_split);
+      lines(&menu, 0)
+    };
+
+    assert_eq!(open_items(true, true), ["open"]);
+    let mut joined = open_items(false, false);
+    joined.sort();
+    assert_eq!(joined, ["open", "open_quick_paste"]);
+
+    let split = open_items(false, true);
+    for line in ["  open_history", "  open", "  open_both", "  join_windows"] {
+      assert!(split.iter().any(|l| l == line), "{split:?}");
+    }
+  }
+
+  #[test]
+  fn can_be_compared() {
+    let build = || {
+      let mut menu = Vec::new();
+      add_items_to_menu(&mut menu, &example(), false);
+      menu
+    };
+    assert_eq!(build(), build());
+    let mut changed = build();
+    changed[0] = MenuEntry::item("first", "Another name");
+    assert_ne!(changed, build());
+  }
 }

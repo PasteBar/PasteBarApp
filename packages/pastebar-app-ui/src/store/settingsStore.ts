@@ -1,7 +1,6 @@
-import { invoke } from '@tauri-apps/api'
-import { emit, listen } from '@tauri-apps/api/event'
-import { relaunch } from '@tauri-apps/api/process'
-import { checkUpdate, installUpdate } from '@tauri-apps/api/updater'
+import { invoke } from '@tauri-apps/api/core'
+import { relaunch } from '@tauri-apps/plugin-process'
+import { check } from '@tauri-apps/plugin-updater'
 import { rememberAnalyticsChoice, trackUpdateAvailable } from '~/lib/analytics'
 import { semverCompare } from '~/libs/utils'
 import i18n from '~/locales'
@@ -12,6 +11,8 @@ import {
 import dayjs from 'dayjs'
 import { atomWithStore } from 'jotai-zustand'
 import { createStore } from 'zustand/vanilla'
+
+import { emitToWindows, listenToWindows } from '~/lib/window-events'
 
 import DOMPurify from '../components/libs/dompurify'
 import {
@@ -491,7 +492,7 @@ export const getLastAnalyticsChange = () => lastAnalyticsChange
 export const settingsStore = createStore<SettingsStoreState & Settings>()((set, get) => ({
   ...initialState,
   syncStateUpdate: (setting: string, value: string | boolean | number | null) => {
-    emit('settings-store-sync', { setting, value })
+    emitToWindows('settings-store-sync', { setting, value })
   },
 
   updateSetting: async (name: string, value: string | boolean | number | null) => {
@@ -1066,8 +1067,12 @@ export const settingsStore = createStore<SettingsStoreState & Settings>()((set, 
     showUpdateErrorPermissionDenied.value = false
 
     try {
-      await checkUpdate()
-      await installUpdate()
+      const update = await check()
+      if (!update) {
+        throw new Error('No update found')
+      }
+      // On Windows, PasteBar is closed here and the installer starts it again
+      await update.downloadAndInstall()
       showUpdateInstalling.value = false
       showRestartAfterUpdate.value = true
       get().setIsFirstRunAfterUpdate(true)
@@ -1083,10 +1088,11 @@ export const settingsStore = createStore<SettingsStoreState & Settings>()((set, 
       }, 600)
     } catch (e) {
       console.error('Install Update Error:', e)
-      const { message } = e as Error
+      // The updater fails with a text
+      const message = (e instanceof Error ? e.message : String(e)).toLowerCase()
       if (
-        message?.toLocaleLowerCase().includes('permission') ||
-        message?.toLocaleLowerCase().includes('denied')
+        message.includes('permission') ||
+        message.includes('denied')
       ) {
         showUpdateErrorPermissionDenied.value = true
       }
@@ -1097,25 +1103,26 @@ export const settingsStore = createStore<SettingsStoreState & Settings>()((set, 
   checkForUpdate: async (isManualCheck?: boolean) => {
     showUpdateChecking.value = true
     try {
-      const { shouldUpdate, manifest } = await checkUpdate()
+      const update = await check()
+      // Checked again before it is installed
+      await update?.close().catch(() => {})
       await new Promise(resolve => setTimeout(resolve, 1000))
 
       if (
-        shouldUpdate &&
-        manifest?.version &&
-        !get().shouldSkipVersionCheck(manifest?.version, isManualCheck)
+        update?.version &&
+        !get().shouldSkipVersionCheck(update.version, isManualCheck)
       ) {
-        availableVersionNumber.value = manifest?.version ?? null
-        if (manifest?.body && window['markdown']) {
+        availableVersionNumber.value = update.version
+        if (update.body && window['markdown']) {
           // @ts-expect-error
           window['markdown'].ready.then(markdown => {
             try {
-              const html = markdown.parse(manifest?.body)
+              const html = markdown.parse(update.body)
               availableVersionBody.value = DOMPurify.sanitize(html as string, {
                 USE_PROFILES: { html: true },
               })
             } catch (e) {
-              if (import.meta.env.TAURI_DEBUG) {
+              if (import.meta.env.TAURI_ENV_DEBUG) {
                 console.error('Markdown Parse Error:', e)
               }
               availableVersionBody.value = null
@@ -1125,14 +1132,15 @@ export const settingsStore = createStore<SettingsStoreState & Settings>()((set, 
           availableVersionBody.value = null
         }
 
-        if (manifest?.date) {
-          const versionDate = manifest?.date.split(' ')[0] ?? null
+        if (update.date) {
+          // Without the time, which would move it to the day before in some time zones
+          const versionDate = update.date.slice(0, 10)
           availableVersionDate.value = dayjs(versionDate).format('DD MMMM, YYYY')
           availableVersionDateISO.value = dayjs(versionDate).format('YYYY-MM-DD')
         }
         showUpdateAvailable.value = true
         showUpdateChecking.value = false
-        trackUpdateAvailable(manifest?.version)
+        trackUpdateAvailable(update.version)
       } else {
         if (isManualCheck) {
           showUpdateAppIsLatest.value = true
@@ -1336,7 +1344,7 @@ export const settingsStore = createStore<SettingsStoreState & Settings>()((set, 
   },
 }))
 
-export const listenToSettingsStoreEvents = listen('settings-store-sync', async event => {
+export const listenToSettingsStoreEvents = listenToWindows('settings-store-sync', async event => {
   const { payload } = event
   const { setting, value } = payload as {
     setting: string
@@ -1439,7 +1447,7 @@ export const settingsStoreAtom = atomWithStore(settingsStore)
 
 export { showUpdateAppIsLatest, showUpdateChecking }
 
-if (import.meta.env.TAURI_DEBUG) {
+if (import.meta.env.TAURI_ENV_DEBUG) {
   // @ts-expect-error
   window.settingsStore = settingsStore
 }

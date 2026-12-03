@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
-import { invoke } from '@tauri-apps/api'
-import { confirm } from '@tauri-apps/api/dialog'
+import { invoke } from '@tauri-apps/api/core'
+import { confirm } from '@tauri-apps/plugin-dialog'
 import { CopyComponent } from '~/libs/bbcode'
 import i18n from '~/locales'
 import { LANGUAGES } from '~/locales/languges'

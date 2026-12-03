@@ -7,9 +7,8 @@ import React, {
   useState,
 } from 'react'
 import { UniqueIdentifier } from '@dnd-kit/core'
+import { invoke } from '@tauri-apps/api/core'
 import { listen } from '@tauri-apps/api/event'
-import { invoke } from '@tauri-apps/api/tauri'
-import { appWindow } from '@tauri-apps/api/window'
 import { isKeyAltPressed, isKeyCtrlPressed, settingsStoreAtom } from '~/store'
 import { useAtomValue } from 'jotai'
 import { throttle } from 'lodash-es'
@@ -23,6 +22,7 @@ import InfiniteLoader from 'react-window-infinite-loader'
 import useResizeObserver from 'use-resize-observer'
 
 import { trackSearchUsed } from '~/lib/analytics'
+import { appWindow } from '~/lib/window'
 
 import mergeRefs from '~/components/atoms/merge-refs'
 import ToolTip from '~/components/atoms/tooltip'
@@ -169,7 +169,7 @@ export default function ClipboardHistoryQuickPastePage() {
     delay: 100,
     onCopied: () => {
       if (isQuickPasteAutoClose) {
-        appWindow?.close()
+        appWindow.destroy()
       }
     },
   })
@@ -179,7 +179,7 @@ export default function ClipboardHistoryQuickPastePage() {
       delay: 100,
       onPasted: () => {
         if (isQuickPasteAutoClose) {
-          appWindow?.close()
+          appWindow.destroy()
         }
       },
     })
@@ -635,7 +635,7 @@ export default function ClipboardHistoryQuickPastePage() {
       } else if (isShowSearch.value && searchTerm.length === 0) {
         isShowSearch.value = false
       } else if (!isShowSearch.value) {
-        appWindow?.close()
+        appWindow.destroy()
       }
       return
     }

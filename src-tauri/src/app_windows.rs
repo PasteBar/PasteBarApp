@@ -11,7 +11,7 @@ use std::sync::Mutex;
 use std::time::Duration;
 
 use fns::debounce;
-use tauri::{AppHandle, Manager, Menu, MenuItem, Submenu, Window};
+use tauri::{AppHandle, Emitter, Manager, WebviewUrl, WebviewWindow, WebviewWindowBuilder};
 use window_state::{AppHandleExt, StateFlags, WindowExt};
 
 use crate::menu::{self, DbItems, DbRecentHistoryItems};
@@ -155,7 +155,7 @@ fn last_open_windows(app: &AppHandle) -> OpenWindows {
 
 /// A minimized window counts as closed, although it is visible for Windows.
 fn is_open(app: &AppHandle, label: &str) -> bool {
-  app.get_window(label).map_or(false, |window| {
+  app.get_webview_window(label).map_or(false, |window| {
     window.is_visible().unwrap_or(false) && !window.is_minimized().unwrap_or(false)
   })
 }
@@ -179,27 +179,29 @@ pub fn remember_open_windows(app: &AppHandle) {
 }
 
 /// Opens a window also when it is minimized, which show() does not do.
-pub fn open_window(window: &Window) -> tauri::Result<()> {
+pub fn open_window(window: &WebviewWindow) -> tauri::Result<()> {
   window.show()?;
   window.unminimize()?;
   window.set_focus()
 }
 
 fn emit_window_event(app: &AppHandle, event: &str) {
-  if let Err(e) = app.emit_all("window-events", event) {
+  if let Err(e) = app.emit("window-events", event) {
     eprintln!("Failed to emit {}: {}", event, e);
   }
 }
 
 fn show_main(app: &AppHandle) -> Result<(), String> {
-  let window = app.get_window(MAIN).ok_or("Main window not found")?;
+  let window = app
+    .get_webview_window(MAIN)
+    .ok_or("Main window not found")?;
   open_window(&window).map_err(|e| e.to_string())?;
   emit_window_event(app, "main-window-show");
   Ok(())
 }
 
 fn hide_label(app: &AppHandle, label: &str) -> Result<(), String> {
-  if let Some(window) = app.get_window(label) {
+  if let Some(window) = app.get_webview_window(label) {
     window.hide().map_err(|e| e.to_string())?;
     if label == MAIN {
       emit_window_event(app, "main-window-hide");
@@ -210,35 +212,21 @@ fn hide_label(app: &AppHandle, label: &str) -> Result<(), String> {
 
 /// Must not run on the main thread. On Windows, creating a window there can freeze the app.
 fn show_history(app: &AppHandle) -> Result<(), String> {
-  let window = match app.get_window(HISTORY) {
+  let window = match app.get_webview_window(HISTORY) {
     Some(window) => window,
     None => create_history_window(app)?,
   };
   open_window(&window).map_err(|e| e.to_string())
 }
 
-fn create_history_window(app: &AppHandle) -> Result<Window, String> {
-  let menu = Menu::new().add_submenu(Submenu::new(
-    "PasteBar",
-    Menu::new()
-      .add_native_item(MenuItem::CloseWindow)
-      .add_native_item(MenuItem::Copy)
-      .add_native_item(MenuItem::SelectAll)
-      .add_native_item(MenuItem::Undo)
-      .add_native_item(MenuItem::Redo)
-      .add_native_item(MenuItem::Paste),
-  ));
-
-  let window_builder = tauri::WindowBuilder::new(
-    app,
-    HISTORY,
-    tauri::WindowUrl::App("history-index".into()),
-  )
-  .title("PasteBar History")
-  .max_inner_size(700.0, 2200.0)
-  .min_inner_size(300.0, 400.0)
-  .menu(menu)
-  .visible(false);
+fn create_history_window(app: &AppHandle) -> Result<WebviewWindow, String> {
+  let window_builder =
+    WebviewWindowBuilder::new(app, HISTORY, WebviewUrl::App("history-index".into()))
+      .title("PasteBar History")
+      .max_inner_size(700.0, 2200.0)
+      .min_inner_size(300.0, 400.0)
+      .use_https_scheme(true)
+      .visible(false);
 
   #[cfg(target_os = "macos")]
   let window_builder = window_builder
@@ -246,7 +234,10 @@ fn create_history_window(app: &AppHandle) -> Result<Window, String> {
     .hidden_title(true);
 
   #[cfg(target_os = "windows")]
-  let window_builder = window_builder.decorations(false).transparent(true);
+  let window_builder = window_builder
+    .decorations(false)
+    .shadow(false)
+    .transparent(true);
 
   let window = window_builder.build().map_err(|e| e.to_string())?;
 
@@ -320,15 +311,15 @@ fn has_focus(app: &AppHandle, label: &str) -> bool {
   // Not is_focused(): the focus is in the web page, which is a window of its own
   let foreground = unsafe { winapi::um::winuser::GetForegroundWindow() } as isize;
   app
-    .get_window(label)
+    .get_webview_window(label)
     .and_then(|window| window.hwnd().ok())
-    .map_or(false, |hwnd| hwnd.0 == foreground)
+    .map_or(false, |hwnd| hwnd.0 as isize == foreground)
 }
 
 #[cfg(not(target_os = "windows"))]
 fn has_focus(app: &AppHandle, label: &str) -> bool {
   app
-    .get_window(label)
+    .get_webview_window(label)
     .map_or(false, |window| window.is_focused().unwrap_or(false))
 }
 
@@ -338,8 +329,8 @@ async fn toggle(app: AppHandle, is_focus_needed: bool) -> Result<(), String> {
   let _change = CHANGE.lock().await;
 
   let open = open_windows(&app);
-  let is_hiding = open.any()
-    && (!is_focus_needed || has_focus(&app, MAIN) || has_focus(&app, HISTORY));
+  let is_hiding =
+    open.any() && (!is_focus_needed || has_focus(&app, MAIN) || has_focus(&app, HISTORY));
 
   match windows_after_toggle(is_split(&app), open, last_open_windows(&app), is_hiding) {
     OpenWindows::NONE => {
@@ -363,18 +354,17 @@ pub fn spawn_toggle_from_tray(app: &AppHandle) {
 }
 
 /// Hides a window that the user closed. The view stays split.
-pub fn hide(window: &Window) -> Result<(), String> {
-  let app = window.app_handle();
+pub fn hide(app: &AppHandle, label: &str) -> Result<(), String> {
   // Also before, because the other one can be minimized. Then this one was open last.
-  remember_open_windows(&app);
-  hide_label(&app, window.label())?;
-  remember_open_windows(&app);
+  remember_open_windows(app);
+  hide_label(app, label)?;
+  remember_open_windows(app);
   Ok(())
 }
 
 fn set_split(app: &AppHandle, is_split: bool) -> Result<(), String> {
   save_setting(app, SPLIT_SETTING, Some(is_split), None)?;
-  if let Err(e) = app.emit_all("split-view-changed", is_split) {
+  if let Err(e) = app.emit("split-view-changed", is_split) {
     eprintln!("Failed to emit the split view: {}", e);
   }
   if let Err(e) = menu::update_system_menu(
@@ -389,7 +379,7 @@ fn set_split(app: &AppHandle, is_split: bool) -> Result<(), String> {
 }
 
 fn switch_main_state(app: &AppHandle, from: &str, to: &str) {
-  if let Some(window) = app.get_window(MAIN) {
+  if let Some(window) = app.get_webview_window(MAIN) {
     if let Err(e) = window.switch_state(from, to) {
       eprintln!("Failed to change the size of the main window: {}", e);
     }
@@ -404,10 +394,10 @@ pub async fn join(app: AppHandle) -> Result<(), String> {
 
   set_split(&app, false)?;
 
-  if let Some(window) = app.get_window(HISTORY) {
+  if let Some(window) = app.get_webview_window(HISTORY) {
     window.remember_state(StateFlags::all());
-    // Unlike a click on the close button, this really closes it
-    window.close().map_err(|e| e.to_string())?;
+    // close() would only ask, like a click on the close button, which hides it
+    window.destroy().map_err(|e| e.to_string())?;
   }
 
   // A minimized window has no size that can be changed
@@ -463,19 +453,19 @@ pub async fn toggle_windows(app_handle: AppHandle) -> Result<(), String> {
 
 /// Opens the window that calls this, or the one with the label.
 #[tauri::command]
-pub async fn show_window(window: Window, label: Option<String>) -> Result<(), String> {
+pub async fn show_window(window: WebviewWindow, label: Option<String>) -> Result<(), String> {
   let windows = match label.as_deref().unwrap_or(window.label()) {
     HISTORY => OpenWindows::HISTORY,
     _ => OpenWindows::MAIN,
   };
-  open(window.app_handle(), windows).await
+  open(window.app_handle().clone(), windows).await
 }
 
 /// Hides the window that calls this.
 #[tauri::command]
-pub async fn hide_window(window: Window) -> Result<(), String> {
+pub async fn hide_window(window: WebviewWindow) -> Result<(), String> {
   let _change = CHANGE.lock().await;
-  hide(&window)
+  hide(window.app_handle(), window.label())
 }
 
 fn windows_at_start(is_split: bool, last_open: OpenWindows, is_main_hidden: bool) -> OpenWindows {
@@ -515,7 +505,7 @@ pub fn spawn_open_at_start(app: &AppHandle) {
 #[cfg(debug_assertions)]
 pub fn open_devtools_at_start(app: &AppHandle) {
   if get_windows_at_start(app).main {
-    if let Some(window) = app.get_window(MAIN) {
+    if let Some(window) = app.get_webview_window(MAIN) {
       window.open_devtools();
     }
   }
@@ -593,8 +583,14 @@ mod tests {
       )])
     };
     assert!(has_one_panel(&settings("isHistoryPanelVisibleOnly", true)));
-    assert!(has_one_panel(&settings("isSavedClipsPanelVisibleOnly", true)));
-    assert!(!has_one_panel(&settings("isHistoryPanelVisibleOnly", false)));
+    assert!(has_one_panel(&settings(
+      "isSavedClipsPanelVisibleOnly",
+      true
+    )));
+    assert!(!has_one_panel(&settings(
+      "isHistoryPanelVisibleOnly",
+      false
+    )));
     assert!(!has_one_panel(&HashMap::new()));
   }
 
