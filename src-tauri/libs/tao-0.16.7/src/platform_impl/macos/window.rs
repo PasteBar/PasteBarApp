@@ -1307,14 +1307,23 @@ impl UnownedWindow {
   // Allow directly accessing the current monitor internally without unwrapping.
   pub(crate) fn current_monitor_inner(&self) -> RootMonitorHandle {
     unsafe {
+      // A window that is not on any screen, for example after its monitor was disconnected, has
+      // none. A message to nil is a null reference in Rust, which debug builds stop at.
       let screen: id = msg_send![*self.ns_window, screen];
-      let desc = NSScreen::deviceDescription(screen);
-      let key = util::ns_string_id_ref("NSScreenNumber");
-      let value = NSDictionary::valueForKey_(desc, *key);
-      let display_id: NSUInteger = msg_send![value, unsignedIntegerValue];
-      RootMonitorHandle {
-        inner: MonitorHandle::new(display_id.try_into().unwrap()),
-      }
+      let value = if screen == nil {
+        nil
+      } else {
+        let desc = NSScreen::deviceDescription(screen);
+        let key = util::ns_string_id_ref("NSScreenNumber");
+        NSDictionary::valueForKey_(desc, *key)
+      };
+      let inner = if value == nil {
+        monitor::primary_monitor()
+      } else {
+        let display_id: NSUInteger = msg_send![value, unsignedIntegerValue];
+        MonitorHandle::new(display_id.try_into().unwrap())
+      };
+      RootMonitorHandle { inner }
     }
   }
 
