@@ -17,16 +17,29 @@
     },
     "allowlist": {
       "window": {
-        "all": true
+        "create": true,
+        "center": true,
+        "maximize": true,
+        "unmaximize": true,
+        "minimize": true,
+        "show": true,
+        "hide": true,
+        "close": true,
+        "setAlwaysOnTop": true,
+        "setSize": true,
+        "setFocus": true,
+        "setCursorVisible": true,
+        "startDragging": true
       },
       "shell": {
         "open": true
       },
       "dialog": {
-        "all": true
+        "open": true,
+        "message": true,
+        "confirm": true
       },
       "http": {
-        "all": true,
         "request": true,
         "scope": [
           "http://localhost:8788/api/user/*",
@@ -36,17 +49,24 @@
       },
       "protocol": {
         "asset": true,
-        "assetScope": ["**"]
+        "assetScope": {
+          "allow": ["**"]
+        }
       },
       "clipboard": {
-        "all": true
+        "readText": true
       },
       "globalShortcut": {
         "all": true
       },
-      "all": true,
       "path": {
         "all": true
+      },
+      "os": {
+        "all": true
+      },
+      "process": {
+        "relaunch": true
       }
     },
     "bundle": {
