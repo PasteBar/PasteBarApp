@@ -1125,7 +1125,10 @@ export function ClipboardHistoryRowComponent({
                       </ToolTip>
                     </div>
                   ) : (
-                    <div className={`${labelsOffset}`} key="labels-panel">
+                    <div
+                      className={`flex flex-wrap items-center justify-end gap-0.5 ${labelsOffset}`}
+                      key="labels-panel"
+                    >
                       {clipboard.hasMaskedWords && (
                         <Box
                           className={`bg-slate-200 text-slate-700 dark:bg-slate-600 dark:text-slate-300 text-xs rounded-sm px-0.5`}

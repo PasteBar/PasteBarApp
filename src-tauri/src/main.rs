@@ -114,10 +114,11 @@ fn main() {
         app.set_activation_policy(tauri::ActivationPolicy::Accessory);
       }
 
-      app_lock::lock_at_start(app.handle());
-
+      // Before the lock, because a save loads all settings again, and the lock can be only in memory
       #[cfg(target_os = "windows")]
       tray::save_missing_click_settings(app.handle());
+
+      app_lock::lock_at_start(app.handle());
 
       #[cfg(target_os = "macos")]
       main_window::set_menu(app)?;

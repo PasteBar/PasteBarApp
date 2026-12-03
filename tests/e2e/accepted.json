@@ -69,11 +69,23 @@
     "reason": "Copying the data to another folder failed when there were images. Now it works"
   },
   {
-    "path": "^(start|data|sync|pages)/.*Tray\\w*OnWindows",
+    "path": "^start/settings/isLeftClickTrayToOpenEnabledOnWindows$",
+    "to": "\"valueBool\":true",
     "reason": "A left click toggles the windows by default, and a double click on the icon then counts as one click"
   },
   {
-    "path": "^tray/clicks/(after a restart: )?open=true [^/]+/(double|doubleOnly)/window$",
+    "path": "^start/settings/(isDoubleClickTrayToOpenEnabledOnWindows|isLeftClickTrayDisabledOnWindows)$",
+    "to": "\"valueBool\":false",
+    "reason": "A left click toggles the windows by default, and a double click on the icon then counts as one click"
+  },
+  {
+    "path": "^tray/clicks/(after a restart: )?open=true [^/]+/double/window$",
+    "to": "open -> hidden",
+    "reason": "A left click toggles the windows by default, and a double click on the icon then counts as one click"
+  },
+  {
+    "path": "^tray/clicks/(after a restart: )?open=true [^/]+/doubleOnly/window$",
+    "to": "open -> open",
     "reason": "A left click toggles the windows by default, and a double click on the icon then counts as one click"
   }
 ]

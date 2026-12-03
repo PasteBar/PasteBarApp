@@ -308,6 +308,7 @@ fn missing_click_settings(settings: &SettingsMap) -> Vec<(&'static str, bool)> {
 #[cfg(target_os = "windows")]
 pub fn save_missing_click_settings(app: &AppHandle) {
   let app_settings = app.state::<AppSettings>();
+  let mut can_save = true;
   for (name, value) in missing_click_settings(&app_settings.all()) {
     let setting = Setting {
       name: name.to_string(),
@@ -315,8 +316,14 @@ pub fn save_missing_click_settings(app: &AppHandle) {
       value_bool: Some(value),
       value_int: None,
     };
-    if let Err(e) = app_settings.save(&setting) {
-      eprintln!("Failed to save {}: {}", name, e);
+    if can_save {
+      if let Err(e) = app_settings.save(&setting) {
+        eprintln!("Failed to save {}: {}", name, e);
+        // Not the others either: the next start would take them for a choice of the user
+        can_save = false;
+      }
+    }
+    if !can_save {
       app_settings.set_in_memory(setting);
     }
   }
