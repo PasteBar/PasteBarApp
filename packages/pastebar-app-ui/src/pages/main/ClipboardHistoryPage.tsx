@@ -642,6 +642,22 @@ export default function ClipboardHistoryPage() {
 
 
 
+  // Leave keyboard navigation and close the panels it opened
+  const exitKeyboardNavigation = () => {
+    if (pinnedPanelAutoOpenedByKeyboard.value) {
+      setIsShowHistoryPinned(false)
+      pinnedPanelAutoOpenedByKeyboard.value = false
+    }
+
+    if (pinnedClipsPanelAutoOpenedByKeyboard.value) {
+      setIsShowPinned(false)
+      pinnedClipsPanelAutoOpenedByKeyboard.value = false
+    }
+
+    resetKeyboardNavigation()
+    keyboardIndexSelectedPinnedItem.value = -1
+  }
+
   // Helper function to reset to history context
   const resetToHistory = () => {
     currentNavigationContext.value = 'history'
@@ -899,22 +915,7 @@ export default function ClipboardHistoryPage() {
           pinnedPanelAutoOpenedByKeyboard.value = false
         }
       } else {
-        // Auto-close pinned history panel if it was auto-opened by keyboard navigation
-        if (pinnedPanelAutoOpenedByKeyboard.value) {
-          setIsShowHistoryPinned(false)
-          pinnedPanelAutoOpenedByKeyboard.value = false
-        }
-        
-        // Auto-close pinned clips panel if it was auto-opened by keyboard navigation
-        if (pinnedClipsPanelAutoOpenedByKeyboard.value) {
-          setIsShowPinned(false)
-          pinnedClipsPanelAutoOpenedByKeyboard.value = false
-        }
-
-        // Reset all navigation state including pinned items
-        resetKeyboardNavigation()
-        keyboardIndexSelectedPinnedItem.value = -1
-        pinnedPanelAutoOpenedByKeyboard.value = false
+        exitKeyboardNavigation()
       }
     },
     {
@@ -1929,7 +1930,6 @@ export default function ClipboardHistoryPage() {
             })
 
             setTimeout(() => {
-              doRefetchFindClipboardHistory()
               setDragOverPinnedId(null)
               setDragOverTrashId(null)
               setDragOverBoardId(null)
@@ -2086,6 +2086,10 @@ export default function ClipboardHistoryPage() {
                               autoFocus={searchTerm.length > 0}
                               key="search-history"
                               type="search"
+                              onFocus={() => {
+                                // A selected row would take focus back while typing
+                                exitKeyboardNavigation()
+                              }}
                               onChange={e => {
                                 setSearchTerm(e.target.value)
                               }}

@@ -91,6 +91,18 @@ pub fn delete_file_and_maybe_parent(file_path: &Path) -> Result<(), std::io::Err
   Ok(())
 }
 
+/// Deletes image files by the paths stored in the database, which use the
+/// {{base_folder}} placeholder. Call it after the rows are gone, so that a failed
+/// database delete does not leave items without their image.
+pub fn delete_stored_image_files<'a>(stored_paths: impl IntoIterator<Item = &'a String>) {
+  for stored_path in stored_paths {
+    let path = crate::db::to_absolute_image_path(stored_path);
+    if let Err(e) = delete_file_and_maybe_parent(Path::new(&path)) {
+      eprintln!("Error deleting image file {}: {}", path, e);
+    }
+  }
+}
+
 pub fn remove_dir_if_exists<P: AsRef<Path>>(path: P) -> std::io::Result<()> {
   if path.as_ref().exists() {
     fs::remove_dir_all(path)
@@ -278,7 +290,8 @@ pub fn apply_global_templates(text: &str, settings_map: &HashMap<String, Setting
         .clone()
     };
 
-    result = re.replace_all(&result, value).to_string();
+    // NoExpand: the value is plain text, so "$HOME" must not be read as a regex group
+    result = re.replace_all(&result, regex::NoExpand(value)).to_string();
   }
 
   result
@@ -306,4 +319,64 @@ pub fn is_windows_system_uses_dark_theme() -> bool {
     }
   }
   false
+}
+
+#[cfg(test)]
+mod tests {
+  use super::*;
+
+  fn text_setting(name: &str, text: Option<&str>, enabled: Option<bool>) -> (String, Setting) {
+    (
+      name.to_string(),
+      Setting {
+        name: name.to_string(),
+        value_text: text.map(str::to_string),
+        value_bool: enabled,
+        value_int: None,
+      },
+    )
+  }
+
+  #[test]
+  fn stored_image_paths_are_resolved_before_deleting() {
+    let dir = tempfile::tempdir().unwrap();
+    let data_dir = dir.path().to_path_buf();
+    let _ = crate::db::APP_CONSTANTS.set(crate::db::AppConstants {
+      app_dev_data_dir: data_dir.clone(),
+      app_data_dir: data_dir.clone(),
+      app_detect_languages_supported: [""; 23],
+    });
+
+    let folder = data_dir.join("clipboard-images").join("abc");
+    fs::create_dir_all(&folder).unwrap();
+    let (deleted, kept) = (folder.join("deleted.png"), folder.join("kept.png"));
+    fs::write(&deleted, "x").unwrap();
+    fs::write(&kept, "x").unwrap();
+
+    let stored = crate::db::to_relative_image_path(deleted.to_str().unwrap());
+    assert!(stored.starts_with("{{base_folder}}"));
+
+    delete_stored_image_files([&stored]);
+    assert!(!deleted.exists());
+    assert!(kept.exists());
+  }
+
+  #[test]
+  fn global_template_values_keep_dollar_signs() {
+    for value in ["$HOME/bin", "US$100", "a$$b", "${name}", "$1"] {
+      let templates = serde_json::json!([
+        { "name": "path", "value": value, "isEnabled": true }
+      ])
+      .to_string();
+      let settings = HashMap::from([
+        text_setting(GLOBAL_TEMPLATES_ENABLED_KEY, None, Some(true)),
+        text_setting("globalTemplates", Some(&templates), None),
+      ]);
+
+      assert_eq!(
+        apply_global_templates("cd {{path}} end", &settings),
+        format!("cd {value} end")
+      );
+    }
+  }
 }

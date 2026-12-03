@@ -41,7 +41,7 @@ use crate::schema::link_metadata::dsl::link_metadata as link_metadata_dsl;
 use img_hash::{HasherConfig, ImageHash};
 
 use crate::services::utils::{
-  debug_output, delete_file_and_maybe_parent, has_emoji, has_valid_tld, is_base64_image,
+  debug_output, delete_stored_image_files, has_emoji, has_valid_tld, is_base64_image,
   is_image_url, is_youtube_url, mask_value, remove_dir_if_exists,
 };
 
@@ -673,14 +673,6 @@ pub fn delete_clipboard_history_older_than(
     .filter(is_image.eq(true))
     .load::<ClipboardHistory>(connection)?;
 
-  for item in image_items_to_delete.iter() {
-    if let Some(ref path) = item.image_path_full_res {
-      if let Err(e) = delete_file_and_maybe_parent(&Path::new(path)) {
-        eprintln!("Error deleting image file {}: {}", path, e);
-      }
-    }
-  }
-
   // Handle link items - rebuild filter conditions for links
   let mut link_filter_conditions = clipboard_history::table
     .filter(updated_at.lt(threshold_timestamp))
@@ -729,6 +721,12 @@ pub fn delete_clipboard_history_older_than(
     0
   };
 
+  delete_stored_image_files(
+    image_items_to_delete
+      .iter()
+      .filter_map(|item| item.image_path_full_res.as_ref()),
+  );
+
   // Delete associated link metadata
   delete_link_metadata_by_history_ids(&history_ids_to_delete);
 
@@ -767,14 +765,6 @@ pub fn delete_recent_clipboard_history(
     .filter(|item| item.is_image == Some(true))
     .collect();
 
-  for item in image_items {
-    if let Some(ref path) = item.image_path_full_res {
-      if let Err(e) = delete_file_and_maybe_parent(&Path::new(path)) {
-        eprintln!("Error deleting image file {}: {}", path, e);
-      }
-    }
-  }
-
   // Handle link items
   let link_items: Vec<&ClipboardHistory> = records_to_delete
     .iter()
@@ -809,6 +799,12 @@ pub fn delete_recent_clipboard_history(
   } else {
     0
   };
+
+  delete_stored_image_files(
+    image_items
+      .iter()
+      .filter_map(|item| item.image_path_full_res.as_ref()),
+  );
 
   // Delete associated link metadata
   delete_link_metadata_by_history_ids(&history_ids_to_delete);
@@ -848,17 +844,6 @@ pub fn delete_all_clipboard_histories(keep_pinned: bool, keep_starred: bool) -> 
       .load::<ClipboardHistory>(connection)
       .expect("Error loading items to delete");
 
-    // Delete image files for items being deleted
-    for item in items_to_delete.iter() {
-      if item.is_image == Some(true) {
-        if let Some(ref path) = item.image_path_full_res {
-          if let Err(e) = delete_file_and_maybe_parent(&Path::new(path)) {
-            eprintln!("Error deleting image file {}: {}", path, e);
-          }
-        }
-      }
-    }
-
     // Get history IDs for link metadata cleanup
     let history_ids_to_delete: Vec<String> = items_to_delete
       .iter()
@@ -878,6 +863,13 @@ pub fn delete_all_clipboard_histories(keep_pinned: bool, keep_starred: bool) -> 
         .expect("Error deleting filtered clipboard histories");
     }
 
+    delete_stored_image_files(
+      items_to_delete
+        .iter()
+        .filter(|item| item.is_image == Some(true))
+        .filter_map(|item| item.image_path_full_res.as_ref()),
+    );
+
     // Delete associated link metadata
     delete_link_metadata_by_history_ids(&history_ids_to_delete);
   }
@@ -893,21 +885,21 @@ pub fn delete_clipboard_history_by_ids(history_ids_value: &[String]) -> String {
     .load::<ClipboardHistory>(connection)
     .expect("Error loading clipboard history items");
 
-  for item in image_items_to_delete.iter() {
-    if let Some(ref path) = item.image_path_full_res {
-      match delete_file_and_maybe_parent(&Path::new(path)) {
-        Ok(_) => println!("Successfully deleted image file: {}", path),
-        Err(e) => eprintln!("Error deleting image file {}: {}", path, e),
-      }
+  match diesel::delete(clipboard_history.filter(history_id.eq_any(history_ids_value)))
+    .execute(connection)
+  {
+    Ok(_) => {
+      delete_stored_image_files(
+        image_items_to_delete
+          .iter()
+          .filter_map(|item| item.image_path_full_res.as_ref()),
+      );
+      delete_link_metadata_by_history_ids(&history_ids_value);
+
+      "ok".to_string()
     }
+    Err(e) => format!("Error deleting clipboard history items: {}", e),
   }
-
-  delete_link_metadata_by_history_ids(&history_ids_value);
-
-  let _ = diesel::delete(clipboard_history.filter(history_id.eq_any(history_ids_value)))
-    .execute(connection);
-
-  "ok".to_string()
 }
 
 pub fn find_clipboard_histories_by_value_or_filter(
