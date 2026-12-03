@@ -792,7 +792,7 @@ export function ClipCard({
               className={`overflow-hidden px-2.5 pr-1 py-1 break-words whitespace-pre-wrap flex gap-2 items-center justify-start flex-row ${
                 canReorangeClips ? 'cursor-grab' : 'cursor-pointer'
               } ${isLargeView ? 'min-h-[30px]' : ''}`}
-              {...(canReorangeClips ? listeners : {})}
+              {...(canReorangeClips && !isClipNameEditing ? listeners : {})}
             >
               {!isClipEdit ? (
                 isSearch.value && clip.value?.trim() ? (
