@@ -98,6 +98,7 @@ The log is `%LOCALAPPDATA%\app.anothervision.pasteBar\logs\pastebar.log` on Wind
       instead of clicks.*
 - [ ] **P3. Tray menu:** choose a clip, a history item, a link, a file and an image. After 3 seconds it is
       pasted into the app you clicked. Meanwhile, the windows of PasteBar work.
+      Choose two history items within 3 seconds: both are pasted, in that order.
 - [ ] **P4.** Leave the tray menu open and copy something with a script
       (`Start-Sleep 5; Set-Clipboard test`). The menu stays, and its items work.
 - [ ] **P5. Look:** the windows have no new border, shadow or round corners that were not there before,

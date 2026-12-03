@@ -159,6 +159,12 @@ Branch `v2/sync-client-data-db-level-encryption` (also the tag `archive/*`), las
 **macOS**
 - The app menu has no Cut, so Cmd+X may not work in text fields. Add `.cut()` in `main_window.rs`.
 
+- Clips wait for their paste on their own, because they can run a command. A clip and another item that are chosen within 3 seconds can both paste the second one. Solve it together with topic 1.
+
+**Moving the data to another folder** (`data_folder_service.rs`)
+- What is copied during the move is missing in the new folder. Stop the capture until the new database is open.
+- If the new folder already has PasteBar data and the move fails at the end, its database stays, but its images can be the newer ones.
+
 **Backup**
 - `create_backup` copies the database file while it is in use. A copy during a write could be damaged. Use `VACUUM INTO` or the backup function of SQLite.
 - Clearing the history deletes all its image files first, and then the items. An image copied in that moment can lose its file.

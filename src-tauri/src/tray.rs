@@ -395,7 +395,8 @@ fn use_item(app: &AppHandle, item_id: &str) {
     let (sender, receiver) = channel::<(AppHandle, Choice)>();
     thread::spawn(move || {
       for (app, choice) in receiver {
-        log_error(use_choice(&app, choice));
+        // On a thread of its own, so that the next ones still work after a crash
+        let _ = thread::spawn(move || log_error(use_choice(&app, choice))).join();
       }
     });
     sender
@@ -427,6 +428,11 @@ fn find_choice(item_id: &str) -> Option<Choice> {
 }
 
 fn use_choice(app: &AppHandle, choice: Choice) -> Result<(), String> {
+  // It can have waited for others
+  if app_lock::is_locked(app) {
+    return Ok(());
+  }
+
   let is_copy_only = get_bool_setting(app, "isMenuItemCopyOnlyEnabled", false);
 
   let (item_id, is_copied) = match choice {

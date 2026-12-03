@@ -82,8 +82,8 @@ fn copy_images(from: &Path, to: &Path, new_folders: &mut Vec<PathBuf>) -> Result
       new_folders.push(copy_path);
     }
     let mut options = CopyOptions::new();
-    // Each image has its own name, so one that is there is the same
-    options.skip_exist = true;
+    // One that is there can be from before the image of a clip was replaced
+    options.overwrite = true;
     // Into the folder, because the folder of the same name does not exist there yet
     copy(&source, to, &options).map_err(|e| format!("Failed to copy {}: {}", name, e))?;
   }
