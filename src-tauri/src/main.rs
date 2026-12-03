@@ -101,14 +101,16 @@ fn return_focus_to_previous_window(app_handle: &tauri::AppHandle) -> Result<(), 
 // hide. If the event loop is wedged rather than gone the oneshot sender is
 // never dropped, so without this the caller would await forever.
 #[cfg(target_os = "macos")]
-const FOCUS_RESTORE_TIMEOUT: StdDuration = StdDuration::from_secs(5);
+const FOCUS_RESTORE_TIMEOUT: StdDuration = StdDuration::from_secs(1);
 
-// Set when Quick Paste is closed after focus restoration failed. Closing it
-// normally hides the application, which by then could pull away a window the
-// user has opened since.
+// Set on a Quick Paste window when focus restoration failed. Closing the window
+// normally hides the application, which by then could pull away a window the user
+// has opened since. Each Quick Paste window has its own flag.
 #[cfg(target_os = "macos")]
-static SKIP_HIDE_ON_QUICKPASTE_CLOSE: std::sync::atomic::AtomicBool =
-  std::sync::atomic::AtomicBool::new(false);
+type SkipHideOnClose = std::sync::Arc<std::sync::atomic::AtomicBool>;
+
+#[cfg(target_os = "macos")]
+static QUICKPASTE_SKIP_HIDE: Mutex<Option<SkipHideOnClose>> = Mutex::new(None);
 
 #[cfg(target_os = "macos")]
 async fn return_focus_to_previous_window_on_main_thread(
@@ -163,6 +165,12 @@ async fn quickpaste_hide_paste_close(
     .get_window("quickpaste")
     .ok_or_else(|| "Failed to get quickpaste window".to_string())?;
 
+  #[cfg(target_os = "macos")]
+  let skip_hide_on_close = QUICKPASTE_SKIP_HIDE
+    .lock()
+    .ok()
+    .and_then(|skip_hide| skip_hide.clone());
+
   // Hide the window
   window
     .hide()
@@ -175,14 +183,23 @@ async fn quickpaste_hide_paste_close(
     // application. Still put the item on the clipboard so the user can paste it
     // manually, then tear the Quick Paste window down so it cannot be orphaned.
     let copy_result = clipboard_commands::copy_history_item(app_handle.clone(), history_id);
-    if copy_result != "ok" {
+    if copy_result == "ok" {
+      // The window closes as it does after a paste, so say that nothing was pasted
+      tauri::api::dialog::message(
+        None::<&tauri::Window>,
+        "PasteBar",
+        Translations::get("quick_paste_copied_only"),
+      );
+    } else {
       eprintln!(
         "Failed to copy history item after focus restoration error: {}",
         copy_result
       );
     }
 
-    SKIP_HIDE_ON_QUICKPASTE_CLOSE.store(true, std::sync::atomic::Ordering::SeqCst);
+    if let Some(skip_hide) = skip_hide_on_close {
+      skip_hide.store(true, std::sync::atomic::Ordering::SeqCst);
+    }
     if let Err(close_error) = window.close() {
       eprintln!(
         "Failed to close Quick Paste window after focus restoration error: {}",
@@ -686,17 +703,18 @@ async fn open_quickpaste_window(app_handle: tauri::AppHandle, title: String) -> 
   {
     let app_handle_clone = app_handle.clone();
 
-    // A failed close may have left this set
     #[cfg(target_os = "macos")]
-    SKIP_HIDE_ON_QUICKPASTE_CLOSE.store(false, std::sync::atomic::Ordering::SeqCst);
+    let skip_hide_on_close = SkipHideOnClose::default();
+    #[cfg(target_os = "macos")]
+    if let Ok(mut skip_hide) = QUICKPASTE_SKIP_HIDE.lock() {
+      *skip_hide = Some(skip_hide_on_close.clone());
+    }
 
     quickpaste_window.on_window_event(move |e| match e {
       tauri::WindowEvent::Destroyed => {
         #[cfg(target_os = "macos")]
         {
-          let skip_hide =
-            SKIP_HIDE_ON_QUICKPASTE_CLOSE.swap(false, std::sync::atomic::Ordering::SeqCst);
-          if !skip_hide {
+          if !skip_hide_on_close.load(std::sync::atomic::Ordering::SeqCst) {
             if let Err(e) = return_focus_to_previous_window(&app_handle_clone) {
               eprintln!("Failed to return focus to previous window: {}", e);
             }
