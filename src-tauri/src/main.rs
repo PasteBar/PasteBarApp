@@ -272,6 +272,13 @@ async fn get_bool_setting(
 
 #[tauri::command]
 fn update_setting(setting: Setting, app_handle: tauri::AppHandle) -> Result<String, String> {
+  // Quick Paste has no lock screen
+  if setting.name == "isAppLocked" && setting.value_bool == Some(true) {
+    if let Some(window) = app_handle.get_window("quickpaste") {
+      let _ = window.close();
+    }
+  }
+
   match insert_or_update_setting_by_name(&setting, app_handle) {
     Ok(result) => Ok(result),
     Err(err) => Err(err.to_string()),
@@ -506,25 +513,29 @@ fn set_icon(app_handle: tauri::AppHandle, name: &str, is_dark: bool) {
 
 /// The tray menu exists before the page has loaded and shows the lock screen.
 fn lock_at_start(app: &tauri::AppHandle) {
-  let is_required = {
-    let settings = app.state::<Mutex<HashMap<String, Setting>>>();
-    let settings = settings.lock().unwrap();
-    settings
-      .get("isScreenLockPassCodeRequireOnStart")
-      .and_then(|setting| setting.value_bool)
-      .unwrap_or(false)
+  let locked = Setting {
+    name: "isAppLocked".to_string(),
+    value_bool: Some(true),
+    value_text: None,
+    value_int: None,
   };
 
-  if is_required {
-    let setting = Setting {
-      name: "isAppLocked".to_string(),
-      value_bool: Some(true),
-      value_text: None,
-      value_int: None,
-    };
-    if let Err(e) = insert_or_update_setting_by_name(&setting, app.clone()) {
-      eprintln!("Failed to lock PasteBar: {}", e);
+  {
+    let settings = app.state::<Mutex<HashMap<String, Setting>>>();
+    let mut settings = settings.lock().unwrap();
+    let is_required = settings
+      .get("isScreenLockPassCodeRequireOnStart")
+      .and_then(|setting| setting.value_bool)
+      .unwrap_or(false);
+    if !is_required {
+      return;
     }
+    // In memory first, so that it is locked also when it cannot be saved
+    settings.insert(locked.name.clone(), locked.clone());
+  }
+
+  if let Err(e) = insert_or_update_setting_by_name(&locked, app.clone()) {
+    eprintln!("Failed to save the lock: {}", e);
   }
 }
 
@@ -565,8 +576,10 @@ fn spawn_open_quickpaste(app: &tauri::AppHandle) {
   let app = app.clone();
   tauri::async_runtime::spawn(async move {
     let result = match app.get_window("quickpaste") {
-      Some(window) => app_windows::open_window(&window).map_err(|e| e.to_string()),
-      None => create_quickpaste_window(app, Translations::get("quick_paste_title")).await,
+      Some(window) if !is_app_locked(&app) => {
+        app_windows::open_window(&window).map_err(|e| e.to_string())
+      }
+      _ => create_quickpaste_window(app, Translations::get("quick_paste_title")).await,
     };
     if let Err(e) = result {
       eprintln!("Failed to open Quick Paste: {}", e);
