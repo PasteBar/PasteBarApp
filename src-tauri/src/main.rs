@@ -89,7 +89,6 @@ use std::time::Instant;
 use tokio::sync::Mutex as TokioMutex;
 use window_state::AppHandleExt;
 use window_state::StateFlags;
-use window_state::WindowExt;
 
 #[cfg(target_os = "macos")]
 fn return_focus_to_previous_window(app_handle: &tauri::AppHandle) -> Result<(), String> {
@@ -625,10 +624,26 @@ async fn open_quickpaste_window(app_handle: tauri::AppHandle, title: String) -> 
     return Ok(());
   }
 
-  let window_width = 310.0;
-  let window_height = 420.0;
+  let (min_width, min_height) = (310.0, 420.0);
+  let (max_width, max_height) = (500.0, 800.0);
 
   let main_window = app_handle.get_window("main").unwrap();
+
+  let target = quickpaste_position::Target::find(&main_window)
+    .map_err(|e| eprintln!("Failed to find the Quick Paste position: {}", e))
+    .ok();
+
+  // The size from the last time, but not the position: that could be on another monitor.
+  // Set before the window exists, because resizing it later does not happen at once.
+  let (mut window_width, mut window_height) = app_handle
+    .saved_window_size("quickpaste")
+    .map_or((min_width, min_height), |size| (size.width, size.height));
+  if let Some(target) = &target {
+    (window_width, window_height) = target.limit_size((window_width, window_height));
+  }
+  window_width = window_width.clamp(min_width, max_width);
+  window_height = window_height.clamp(min_height, max_height);
+
   let is_main_window_visible = main_window.is_visible().unwrap();
 
   if is_main_window_visible {
@@ -645,20 +660,18 @@ async fn open_quickpaste_window(app_handle: tauri::AppHandle, title: String) -> 
   .always_on_top(true)
   .maximizable(false)
   .resizable(true)
-  .max_inner_size(500.0, 800.0)
-  .min_inner_size(window_width, window_height)
+  .max_inner_size(max_width, max_height)
+  .min_inner_size(min_width, min_height)
   .minimizable(false)
   .inner_size(window_width, window_height)
   .visible(false);
 
   let quickpaste_window = window_builder.build().map_err(|e| e.to_string())?;
 
-  // The size from the last time, but not the position: that could be on another monitor
-  if let Err(e) = quickpaste_window.restore_state(StateFlags::SIZE) {
-    eprintln!("Failed to restore the Quick Paste window size: {}", e);
-  }
-  if let Err(e) = quickpaste_position::move_near_cursor(&quickpaste_window) {
-    eprintln!("Failed to move the Quick Paste window: {}", e);
+  if let Some(target) = target {
+    if let Err(e) = target.move_window(&quickpaste_window) {
+      eprintln!("Failed to move the Quick Paste window: {}", e);
+    }
   }
 
   {

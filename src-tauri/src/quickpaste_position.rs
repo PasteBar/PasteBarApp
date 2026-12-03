@@ -14,10 +14,8 @@ const CURSOR_DISTANCE: f64 = 50.0;
 /// Space between the window and the edge of the monitor
 const EDGE_DISTANCE: f64 = 8.0;
 
-/// Tauri does not report the area without the menu bar. This is its height on a MacBook
-/// with a notch, where it is the highest.
-#[cfg(target_os = "macos")]
-const MENU_BAR_HEIGHT: f64 = 38.0;
+/// Title bar and borders, at most
+const WINDOW_FRAME: (f64, f64) = (16.0, 40.0);
 
 #[derive(Clone, Copy, Debug, PartialEq)]
 struct Area {
@@ -72,43 +70,156 @@ fn find_area(cursor: (f64, f64), areas: &[Area]) -> Option<usize> {
   })
 }
 
-#[cfg(target_os = "windows")]
-pub fn move_near_cursor<R: Runtime>(window: &Window<R>) -> Result<(), String> {
-  let cursor = match Mouse::get_mouse_position() {
-    Mouse::Position { x, y } => (x, y),
-    Mouse::Error => return Err("Failed to get the mouse position".to_string()),
+/// The place where the window will open
+pub struct Target {
+  cursor: (f64, f64),
+  /// The monitor with the cursor, without the taskbar, or the menu bar and the Dock
+  area: Area,
+  /// Pixels per point, or 1 when the area is in points
+  scale_factor: f64,
+}
+
+impl Target {
+  /// Makes a window that was resized on a large monitor fit on this one. Takes and returns
+  /// the inner size in points.
+  pub fn limit_size(&self, (width, height): (f64, f64)) -> (f64, f64) {
+    (
+      width.min(self.area.width / self.scale_factor - 2.0 * EDGE_DISTANCE - WINDOW_FRAME.0),
+      height.min(self.area.height / self.scale_factor - 2.0 * EDGE_DISTANCE - WINDOW_FRAME.1),
+    )
+  }
+
+  #[cfg(target_os = "windows")]
+  pub fn find<R: Runtime>(window: &Window<R>) -> Result<Self, String> {
+    let (x, y) = get_cursor()?;
+    let cursor = (x as f64, y as f64);
+
+    let monitors = window.available_monitors().map_err(|e| e.to_string())?;
+    let areas: Vec<Area> = monitors
+      .iter()
+      .map(|monitor| Area {
+        x: monitor.position().x as f64,
+        y: monitor.position().y as f64,
+        width: monitor.size().width as f64,
+        height: monitor.size().height as f64,
+      })
+      .collect();
+    let index = find_area(cursor, &areas).ok_or("No monitor found")?;
+
+    Ok(Self {
+      cursor,
+      area: get_work_area((x, y)).unwrap_or(areas[index]),
+      scale_factor: monitors[index].scale_factor(),
+    })
+  }
+
+  #[cfg(target_os = "macos")]
+  pub fn find<R: Runtime>(window: &Window<R>) -> Result<Self, String> {
+    let (x, y) = get_cursor()?;
+    let cursor = (x as f64, y as f64);
+
+    // NSScreen can only be used on the main thread
+    let (tx, rx) = std::sync::mpsc::channel();
+    window
+      .run_on_main_thread(move || {
+        let _ = tx.send(get_screens());
+      })
+      .map_err(|e| e.to_string())?;
+    let (areas, visible_areas): (Vec<Area>, Vec<Area>) =
+      rx.recv().map_err(|e| e.to_string())?.into_iter().unzip();
+    let index = find_area(cursor, &areas).ok_or("No monitor found")?;
+
+    Ok(Self {
+      cursor,
+      area: visible_areas[index],
+      scale_factor: 1.0,
+    })
+  }
+
+  pub fn move_window<R: Runtime>(&self, window: &Window<R>) -> Result<(), String> {
+    // The window still has the scale factor of the monitor it was created on
+    let size = window
+      .outer_size()
+      .map_err(|e| e.to_string())?
+      .to_logical::<f64>(window.scale_factor().map_err(|e| e.to_string())?);
+    let size = (
+      size.width * self.scale_factor,
+      size.height * self.scale_factor,
+    );
+    let (x, y) = position_near_cursor(self.cursor, self.area, size, self.scale_factor);
+
+    #[cfg(target_os = "windows")]
+    {
+      let position = tauri::PhysicalPosition::new(x.round() as i32, y.round() as i32);
+
+      // Moving to a monitor with another scale factor resizes the window, which can move it
+      // again. The second time it already has the right size.
+      window.set_position(position).map_err(|e| e.to_string())?;
+      window.set_position(position).map_err(|e| e.to_string())
+    }
+
+    #[cfg(target_os = "macos")]
+    window
+      .set_position(tauri::LogicalPosition::new(x, y))
+      .map_err(|e| e.to_string())
+  }
+}
+
+fn get_cursor() -> Result<(i32, i32), String> {
+  match Mouse::get_mouse_position() {
+    Mouse::Position { x, y } => Ok((x, y)),
+    Mouse::Error => Err("Failed to get the mouse position".to_string()),
+  }
+}
+
+/// The complete and the visible area of each screen
+#[cfg(target_os = "macos")]
+fn get_screens() -> Vec<(Area, Area)> {
+  use cocoa::appkit::NSScreen;
+  use cocoa::base::nil;
+  use cocoa::foundation::{NSArray, NSRect};
+
+  let to_area = |rect: NSRect| Area {
+    x: rect.origin.x,
+    y: rect.origin.y,
+    width: rect.size.width,
+    height: rect.size.height,
   };
 
-  let monitors = window.available_monitors().map_err(|e| e.to_string())?;
-  let areas: Vec<Area> = monitors
-    .iter()
-    .map(|monitor| Area {
-      x: monitor.position().x as f64,
-      y: monitor.position().y as f64,
-      width: monitor.size().width as f64,
-      height: monitor.size().height as f64,
-    })
-    .collect();
+  unsafe {
+    let screens = NSScreen::screens(nil);
+    let frames: Vec<(Area, Area)> = (0..NSArray::count(screens))
+      .map(|index| {
+        let screen = NSArray::objectAtIndex(screens, index);
+        (
+          to_area(NSScreen::frame(screen)),
+          to_area(NSScreen::visibleFrame(screen)),
+        )
+      })
+      .collect();
 
-  let cursor_position = (cursor.0 as f64, cursor.1 as f64);
-  let index = find_area(cursor_position, &areas).ok_or("No monitor found")?;
-  let scale_factor = monitors[index].scale_factor();
-  let area = get_work_area(cursor).unwrap_or(areas[index]);
+    // The first screen is the one with the origin
+    let main_height = frames.first().map_or(0.0, |(frame, _)| frame.height);
+    frames
+      .into_iter()
+      .map(|(frame, visible_frame)| {
+        (
+          from_bottom_left(frame, main_height),
+          from_bottom_left(visible_frame, main_height),
+        )
+      })
+      .collect()
+  }
+}
 
-  // The window still has the scale factor of the monitor it was created on
-  let size = window
-    .outer_size()
-    .map_err(|e| e.to_string())?
-    .to_logical::<f64>(window.scale_factor().map_err(|e| e.to_string())?);
-  let size = (size.width * scale_factor, size.height * scale_factor);
-
-  let (x, y) = position_near_cursor(cursor_position, area, size, scale_factor);
-  let position = tauri::PhysicalPosition::new(x.round() as i32, y.round() as i32);
-
-  // Moving to a monitor with another scale factor resizes the window, which can move it
-  // again. The second time it already has the right size.
-  window.set_position(position).map_err(|e| e.to_string())?;
-  window.set_position(position).map_err(|e| e.to_string())
+/// NSScreen counts up from the bottom of the main screen. The cursor and window positions
+/// count down from its top.
+#[cfg(any(target_os = "macos", test))]
+fn from_bottom_left(area: Area, main_height: f64) -> Area {
+  Area {
+    y: main_height - area.y - area.height,
+    ..area
+  }
 }
 
 /// The monitor without the taskbar
@@ -133,51 +244,6 @@ fn get_work_area((x, y): (i32, i32)) -> Option<Area> {
     width: (info.rcWork.right - info.rcWork.left) as f64,
     height: (info.rcWork.bottom - info.rcWork.top) as f64,
   })
-}
-
-#[cfg(not(target_os = "windows"))]
-pub fn move_near_cursor<R: Runtime>(window: &Window<R>) -> Result<(), String> {
-  let cursor = match Mouse::get_mouse_position() {
-    Mouse::Position { x, y } => (x as f64, y as f64),
-    Mouse::Error => return Err("Failed to get the mouse position".to_string()),
-  };
-
-  let areas: Vec<Area> = window
-    .available_monitors()
-    .map_err(|e| e.to_string())?
-    .iter()
-    .map(|monitor| {
-      // Tauri multiplies the points of each monitor by its own scale factor
-      let position = monitor.position().to_logical::<f64>(monitor.scale_factor());
-      let size = monitor.size().to_logical::<f64>(monitor.scale_factor());
-      Area {
-        x: position.x,
-        y: position.y,
-        width: size.width,
-        height: size.height,
-      }
-    })
-    .collect();
-
-  let index = find_area(cursor, &areas).ok_or("No monitor found")?;
-
-  #[allow(unused_mut)]
-  let mut area = areas[index];
-  #[cfg(target_os = "macos")]
-  {
-    area.y += MENU_BAR_HEIGHT;
-    area.height -= MENU_BAR_HEIGHT;
-  }
-
-  let size = window
-    .outer_size()
-    .map_err(|e| e.to_string())?
-    .to_logical::<f64>(window.scale_factor().map_err(|e| e.to_string())?);
-
-  let (x, y) = position_near_cursor(cursor, area, (size.width, size.height), 1.0);
-  window
-    .set_position(tauri::LogicalPosition::new(x, y))
-    .map_err(|e| e.to_string())
 }
 
 #[cfg(test)]
@@ -304,6 +370,41 @@ mod tests {
     ];
     assert_eq!(find_area((1950.0, 490.0), &monitors), Some(1));
     assert_eq!(find_area((1950.0, 490.0), &[]), None);
+  }
+
+  #[test]
+  fn makes_a_large_window_fit() {
+    let target = |width, height, scale_factor| Target {
+      cursor: (0.0, 0.0),
+      area: area(0.0, 0.0, width, height),
+      scale_factor,
+    };
+    assert_eq!(
+      target(1920.0, 1040.0, 1.0).limit_size((500.0, 800.0)),
+      (500.0, 800.0)
+    );
+    let (width, height) = target(1280.0, 720.0, 1.0).limit_size((500.0, 800.0));
+    assert_eq!((width, height), (500.0, 664.0));
+    // The same monitor area, but with larger points
+    assert_eq!(
+      target(2560.0, 1440.0, 2.0).limit_size((500.0, 800.0)),
+      (500.0, 664.0)
+    );
+    let size = (width + WINDOW_FRAME.0, height + WINDOW_FRAME.1);
+    let (_, y) = position_near_cursor((600.0, 700.0), area(0.0, 0.0, 1280.0, 720.0), size, 1.0);
+    assert_eq!((y, y + size.1), (8.0, 712.0));
+  }
+
+  #[test]
+  fn converts_macos_screens() {
+    // The main screen, its area without the menu bar and the Dock, and screens above,
+    // below and to the right, aligned at the bottom
+    let convert = |y, height| from_bottom_left(area(0.0, y, 100.0, height), 900.0).y;
+    assert_eq!(convert(0.0, 900.0), 0.0);
+    assert_eq!(convert(70.0, 792.0), 38.0);
+    assert_eq!(convert(900.0, 1080.0), -1080.0);
+    assert_eq!(convert(-1080.0, 1080.0), 900.0);
+    assert_eq!(convert(0.0, 1440.0), -540.0);
   }
 
   #[test]
