@@ -8,7 +8,7 @@ The branch is `feat/tauri-v2`.
 
 | Your machine | Read |
 |---|---|
-| Mac | [Rules](#rules), [Start](#start), [Part 1](#part-1-macos), [Part 4](#part-4-all-systems) |
+| Mac | [Rules](#rules), [Start](#start), [Part 1](#part-1-macos) with [Quick Paste](#quick-paste-on-a-mac), [Part 4](#part-4-all-systems) |
 | Windows 11 | [Rules](#rules), [Start](#start), [Part 2](#part-2-windows), [Part 4](#part-4-all-systems) |
 | Windows on ARM | The same, and [Part 3](#part-3-windows-on-arm) |
 
@@ -16,7 +16,7 @@ Letters with numbers such as V13 are steps in TESTING-0.7.1.md. How to report is
 
 ## Rules
 
-- **Only test.** Do not change code, commit, push, or comment on GitHub.
+- **Only test.** Do not change code, commit, push, or comment on GitHub, unless the owner or a task below says so.
 - **The clipboard is replaced** by most steps. An agent asks the owner before it starts.
 - **The passcode is shared** with the installed PasteBar. Never set, change or remove one.
 - **No private content in the results.** The repository is public.
@@ -91,6 +91,60 @@ The log is `%LOCALAPPDATA%\app.anothervision.pasteBar\logs\pastebar.log` on Wind
 - [ ] **N12.** Lock while the menu bar menu is open, with the history submenu open too. It closes.
 - [ ] **N10. `pastebar://` links:** run `open pastebar://test` (`open pastebar-test://test` does nothing,
       which is right). Only for a build from the code.
+
+### Quick Paste on a Mac
+
+Quick Paste got new code on 3 December. On Windows, the next window is prepared hidden in the background. **On a Mac
+this is switched off**, because nobody has tested it there. So there are two tasks: check that Quick Paste still works as
+it is, and then try the prepared window.
+
+**Task 1: as it is now.** Use `npm start`, with a hotkey for Quick Paste. Have an app with a text field in front, such
+as Notes.
+
+- [ ] QM1. Open it 20 times with the hotkey, and close it with Escape, with the hotkey and with the red button. Each time
+      you are back in the app from before.
+- [ ] QM2. Copy something and open it right away. The new item is on top and selected.
+- [ ] QM3. Press the hotkey and type at once, without waiting. The search gets all letters, and the app behind gets none.
+- [ ] QM4. Press the hotkey 10 times as fast as you can. At the end, there is one window or none, and the hotkey still
+      works.
+- [ ] QM5. Choose an item with Enter. It is pasted into the app from before. Repeat with the main window open and with
+      the history window open: afterwards they are as they were.
+- [ ] QM6. Change the size of the window, close it, and open it again. It has the new size.
+- [ ] QM7. Lock PasteBar with the passcode of the owner, or skip this. Then press the hotkey: the main window opens with
+      the lock screen **and stays in front**. *New code decides whether PasteBar hides itself here.* Unlock, open Quick
+      Paste, and let PasteBar lock itself: Quick Paste closes.
+- [ ] QM8. The labels of an item are side by side. Add a word to the list of masked words, and copy code that contains it:
+      the dot and the language are next to each other, also in the main window.
+
+**Task 2: try the prepared window.** Make a branch `try/macos-prepared-quick-paste` from `feat/tauri-v2`. Remove
+`#[cfg(target_os = "windows")]` in these four places, and nothing else:
+
+| File | Where |
+|---|---|
+| `src-tauri/src/quick_paste.rs` | above `pub fn spawn_prepare` |
+| `src-tauri/src/quick_paste.rs` | above the call of `spawn_prepare` in `WindowEvent::Destroyed` |
+| `src-tauri/src/commands/app_commands.rs` | above `if hotkeys::has_quick_paste_hotkey` |
+| `src-tauri/src/hotkeys/mod.rs` | above `pub fn has_quick_paste_hotkey` |
+
+How it works is at the top of `quick_paste.rs`. The next window is made 1 second after one was closed, and 5 seconds
+after the start if there is a hotkey. Then:
+
+- [ ] QM9. Repeat QM1 to QM8.
+- [ ] QM10. **It must not disturb other apps.** Close Quick Paste and type in Notes for 5 seconds without a pause. No letter
+      is lost, and PasteBar does not come to the front. Repeat with PasteBar hidden (Cmd+H), and with Notes in full
+      screen. *The window is made while you type, so this is the most likely problem.*
+- [ ] QM11. There is no empty window on the screen, in Mission Control, in the Dock menu or in Cmd+Tab while it waits.
+- [ ] QM12. **After a long wait:** leave it for 30 minutes, and once let the Mac sleep. The next opening shows the list, and
+      not an empty window. *macOS can put hidden pages to sleep. If a page does not answer within a second, the
+      terminal says "The prepared Quick Paste window does not answer", and another window opens. Write down whether
+      you saw that.*
+- [ ] QM13. Quit PasteBar from its menu while a window waits. It ends, and no process of it is left in Activity Monitor.
+- [ ] QM14. **Is it faster?** Record the screen (Cmd+Shift+5) and open Quick Paste 5 times with each version. Count the time
+      from the moment the window appears until the list is in it. On Windows it went from about 200 ms to 30 ms. Also
+      write down the memory of PasteBar with its web processes, with and without a waiting window.
+
+**Report** the results of both tasks, with the macOS version and chip. Push the branch of task 2 also if something fails,
+and describe what. Do not merge it. If everything passes, say so, and it can be switched on for 0.8.0.
 
 ## Part 2: Windows
 
