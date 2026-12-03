@@ -259,7 +259,10 @@ fn app_ready(app_handle: tauri::AppHandle) -> Result<String, String> {
     .unwrap_or(false);
 
   // A window that was saved in the narrow history layout is too small for the full one
-  if !window.is_minimized().unwrap_or(false) {
+  let is_normal = !window.is_minimized().unwrap_or(false)
+    && !window.is_maximized().unwrap_or(false)
+    && !window.is_fullscreen().unwrap_or(false);
+  if is_normal {
     let min_width = {
       let settings_map = app_settings.lock().unwrap();
       get_main_window_min_width(&settings_map)
@@ -568,9 +571,10 @@ async fn open_quickpaste_window(app_handle: tauri::AppHandle, title: String) -> 
 
   // The size from the last time, but not the position: that could be on another monitor.
   // Set before the window exists, because resizing it later does not happen at once.
-  let (mut window_width, mut window_height) = app_handle
+  let preferred_size = app_handle
     .saved_window_size("quickpaste")
-    .map_or((min_width, min_height), |size| (size.width, size.height));
+    .unwrap_or(tauri::LogicalSize::new(min_width, min_height));
+  let (mut window_width, mut window_height) = (preferred_size.width, preferred_size.height);
   if let Some(target) = &target {
     (window_width, window_height) = target.limit_size((window_width, window_height));
   }
@@ -611,23 +615,31 @@ async fn open_quickpaste_window(app_handle: tauri::AppHandle, title: String) -> 
     let app_handle_clone = app_handle.clone();
     let window_clone = quickpaste_window.clone();
     let opened_size = tauri::LogicalSize::new(window_width, window_height);
-    let last_size = Mutex::new(opened_size);
 
     quickpaste_window.on_window_event(move |e| match e {
       tauri::WindowEvent::Resized(size) => {
         if let Ok(scale_factor) = window_clone.scale_factor() {
-          *last_size.lock().unwrap() = size.to_logical::<f64>(scale_factor);
+          let size = size.to_logical::<f64>(scale_factor);
+          // It can have opened smaller to fit the monitor. Save only what the user changed.
+          let choose = |size: f64, opened: f64, preferred: f64| {
+            if (size - opened).abs() > 1. {
+              size
+            } else {
+              preferred
+            }
+          };
+          app_handle_clone.set_saved_window_size(
+            "quickpaste",
+            tauri::LogicalSize::new(
+              choose(size.width, opened_size.width, preferred_size.width),
+              choose(size.height, opened_size.height, preferred_size.height),
+            ),
+          );
         }
       }
       tauri::WindowEvent::Destroyed => {
-        // Only a size that was chosen by the user, not one that was reduced to fit the monitor
-        let size = *last_size.lock().unwrap();
-        if (size.width - opened_size.width).abs() > 1.
-          || (size.height - opened_size.height).abs() > 1.
-        {
-          if let Err(e) = app_handle_clone.save_window_size("quickpaste", size) {
-            eprintln!("Failed to save the Quick Paste window size: {}", e);
-          }
+        if let Err(e) = app_handle_clone.save_window_state(StateFlags::empty()) {
+          eprintln!("Failed to save the Quick Paste window size: {}", e);
         }
 
         #[cfg(target_os = "macos")]

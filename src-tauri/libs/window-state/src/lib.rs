@@ -6,7 +6,7 @@ use bitflags::bitflags;
 use serde::{Deserialize, Serialize};
 use tauri::{
   plugin::{Builder as PluginBuilder, TauriPlugin},
-  LogicalSize, Manager, PhysicalPosition, PhysicalSize, RunEvent, Runtime, Window,
+  LogicalSize, Manager, Monitor, PhysicalPosition, PhysicalSize, RunEvent, Runtime, Window,
   WindowEvent,
 };
 
@@ -110,8 +110,9 @@ impl WindowStateCache {
     self.states.lock().unwrap().get(label).cloned()
   }
 
-  fn set(&self, label: &str, state: WindowState) {
-    self.states.lock().unwrap().insert(label.into(), state);
+  fn update(&self, label: &str, change: impl FnOnce(&mut WindowState)) {
+    let mut states = self.states.lock().unwrap();
+    change(states.entry(label.into()).or_default());
   }
 
   fn write_to_disk<R: Runtime>(&self, app: &tauri::AppHandle<R>) -> Result<()> {
@@ -134,8 +135,9 @@ pub trait AppHandleExt {
   fn save_window_state(&self, flags: StateFlags) -> Result<()>;
   /// The saved inner size, also when the window does not exist yet
   fn saved_window_size(&self, label: &str) -> Option<LogicalSize<f64>>;
-  /// Saves the inner size of a window that this plugin does not track
-  fn save_window_size(&self, label: &str, size: LogicalSize<f64>) -> Result<()>;
+  /// Changes the saved inner size of a window that this plugin does not track. It is written
+  /// to disk with the next save.
+  fn set_saved_window_size(&self, label: &str, size: LogicalSize<f64>);
 }
 
 impl<R: Runtime> AppHandleExt for tauri::AppHandle<R> {
@@ -147,10 +149,10 @@ impl<R: Runtime> AppHandleExt for tauri::AppHandle<R> {
       if cache.denylist.contains(&label) {
         continue;
       }
-      if let (Some(window), Some(mut state)) = (self.get_window(&label), cache.get(&label)) {
+      if let Some(window) = self.get_window(&label) {
         // Fails when the window is being closed. The others still have to be saved.
-        if window.update_state(&mut state, flags).is_ok() {
-          cache.set(&label, state);
+        if let Ok(observation) = window.observe(flags) {
+          cache.update(&label, |state| observation.apply(state));
         }
       }
     }
@@ -163,13 +165,11 @@ impl<R: Runtime> AppHandleExt for tauri::AppHandle<R> {
     cache.get(label).and_then(|state| state.usable_size())
   }
 
-  fn save_window_size(&self, label: &str, size: LogicalSize<f64>) -> Result<()> {
-    let cache = self.state::<WindowStateCache>();
-    let mut state = cache.get(label).unwrap_or_default();
-    state.width = size.width;
-    state.height = size.height;
-    cache.set(label, state);
-    cache.write_to_disk(self)
+  fn set_saved_window_size(&self, label: &str, size: LogicalSize<f64>) {
+    self.state::<WindowStateCache>().update(label, |state| {
+      state.width = size.width;
+      state.height = size.height;
+    });
   }
 }
 
@@ -204,15 +204,10 @@ impl<R: Runtime> WindowExt for Window<R> {
           PhysicalPosition::new(state.x, state.y)
         };
 
-        let is_reachable = self.available_monitors()?.iter().any(|monitor| {
-          is_title_bar_reachable(
-            position,
-            state.width * monitor.scale_factor(),
-            *monitor.position(),
-            *monitor.size(),
-            monitor.scale_factor(),
-          )
-        });
+        let is_reachable = self
+          .available_monitors()?
+          .iter()
+          .any(|monitor| MonitorArea::from(monitor).has_title_bar(position, state.width));
 
         if is_reachable {
           // Moving to a monitor with another scale factor resizes the window, which can move
@@ -221,7 +216,10 @@ impl<R: Runtime> WindowExt for Window<R> {
           self.set_position(position)?;
         } else {
           // The monitor is gone, or the window was saved while it was minimized
-          if let (Some(size), Some(monitor)) = (state.usable_size(), self.current_monitor()?) {
+          let size = state
+            .usable_size()
+            .filter(|_| flags.contains(StateFlags::SIZE));
+          if let (Some(size), Some(monitor)) = (size, self.current_monitor()?) {
             let available = monitor.size().to_logical::<f64>(monitor.scale_factor());
             let (max_width, max_height) = (available.width * 0.9, available.height * 0.9);
 
@@ -245,45 +243,97 @@ impl<R: Runtime> WindowExt for Window<R> {
         self.set_fullscreen(state.fullscreen)?;
       }
     } else {
-      let mut state = WindowState::default();
-      self.update_state(&mut state, flags)?;
-      cache.set(self.label(), state);
+      let observation = self.observe(flags)?;
+      cache.update(self.label(), |state| observation.apply(state));
     }
 
     Ok(())
   }
 }
 
+/// What a window reported. Only these values change in the saved state, because another
+/// thread can be saving the others at the same time.
+#[derive(Default)]
+struct Observation {
+  maximized: Option<bool>,
+  fullscreen: Option<bool>,
+  visible: Option<bool>,
+  size: Option<LogicalSize<f64>>,
+  position: Option<PhysicalPosition<i32>>,
+  /// The monitor of a maximized window
+  maximized_on: Option<MonitorArea>,
+}
+
+impl Observation {
+  fn apply(self, state: &mut WindowState) {
+    if let Some(maximized) = self.maximized {
+      state.maximized = maximized;
+    }
+    if let Some(fullscreen) = self.fullscreen {
+      state.fullscreen = fullscreen;
+    }
+    if let Some(visible) = self.visible {
+      state.visible = visible;
+    }
+    if let Some(size) = self.size {
+      state.width = size.width;
+      state.height = size.height;
+    }
+
+    let position = match self.maximized_on {
+      // Maximized on another monitor than the one it was on before, so it has to open there
+      Some(monitor)
+        if !monitor
+          .has_title_bar_center(PhysicalPosition::new(state.x, state.y), state.width) =>
+      {
+        Some(monitor.default_position())
+      }
+      _ => self.position,
+    };
+    if let Some(position) = position {
+      state.x = position.x;
+      state.y = position.y;
+      state.prev_x = position.x;
+      state.prev_y = position.y;
+    }
+  }
+}
+
 trait WindowExtInternal {
-  fn update_state(&self, state: &mut WindowState, flags: StateFlags) -> tauri::Result<()>;
+  fn observe(&self, flags: StateFlags) -> tauri::Result<Observation>;
 }
 
 impl<R: Runtime> WindowExtInternal for Window<R> {
-  fn update_state(&self, state: &mut WindowState, flags: StateFlags) -> tauri::Result<()> {
+  fn observe(&self, flags: StateFlags) -> tauri::Result<Observation> {
+    let mut observation = Observation::default();
+
     // Windows moves a minimized window to -32000, -32000 and makes it tiny. Keep what was
     // saved before.
     if self.is_minimized()? {
-      return Ok(());
+      return Ok(observation);
     }
 
     let is_maximized = self.is_maximized()?;
     let is_fullscreen = self.is_fullscreen()?;
 
     if flags.contains(StateFlags::MAXIMIZED) {
-      state.maximized = is_maximized;
+      observation.maximized = Some(is_maximized);
     }
 
     if flags.contains(StateFlags::FULLSCREEN) {
-      state.fullscreen = is_fullscreen;
+      observation.fullscreen = Some(is_fullscreen);
     }
 
     if flags.contains(StateFlags::VISIBLE) {
-      state.visible = self.is_visible()?;
+      observation.visible = Some(self.is_visible()?);
     }
 
-    // The size and position to go back to from a maximized window
+    // Keep the size and position to go back to
     if is_maximized || is_fullscreen {
-      return Ok(());
+      if flags.contains(StateFlags::POSITION) {
+        observation.maximized_on = self.current_monitor()?.as_ref().map(MonitorArea::from);
+      }
+      return Ok(observation);
     }
 
     if flags.contains(StateFlags::SIZE) {
@@ -291,20 +341,15 @@ impl<R: Runtime> WindowExtInternal for Window<R> {
       let size = self.inner_size()?.to_logical::<f64>(self.scale_factor()?);
 
       if size.width >= MIN_SAVED_SIZE.width && size.height >= MIN_SAVED_SIZE.height {
-        state.width = size.width;
-        state.height = size.height;
+        observation.size = Some(size);
       }
     }
 
     if flags.contains(StateFlags::POSITION) {
-      let position = self.outer_position()?;
-      state.x = position.x;
-      state.y = position.y;
-      state.prev_x = position.x;
-      state.prev_y = position.y;
+      observation.position = Some(self.outer_position()?);
     }
 
-    Ok(())
+    Ok(observation)
   }
 }
 
@@ -393,10 +438,8 @@ impl Builder {
         window.on_window_event(move |e| {
           if let WindowEvent::CloseRequested { .. } = e {
             let cache = window_clone.state::<WindowStateCache>();
-            if let Some(mut state) = cache.get(window_clone.label()) {
-              if window_clone.update_state(&mut state, flags).is_ok() {
-                cache.set(window_clone.label(), state);
-              }
+            if let Ok(observation) = window_clone.observe(flags) {
+              cache.update(window_clone.label(), |state| observation.apply(state));
             }
           }
         });
@@ -410,33 +453,60 @@ impl Builder {
   }
 }
 
-/// Whether enough of the top of the window is on the monitor to move the window with it.
-fn is_title_bar_reachable(
+#[derive(Clone, Copy)]
+struct MonitorArea {
   position: PhysicalPosition<i32>,
-  width: f64,
-  monitor_position: PhysicalPosition<i32>,
-  monitor_size: PhysicalSize<u32>,
+  size: PhysicalSize<u32>,
   scale_factor: f64,
-) -> bool {
-  let overlap = |start: f64, length: f64, monitor_start: i32, monitor_length: u32| {
-    let monitor_start = monitor_start as f64;
-    (start + length).min(monitor_start + monitor_length as f64) - start.max(monitor_start)
-  };
+}
 
-  let visible_width = overlap(
-    position.x as f64,
-    width,
-    monitor_position.x,
-    monitor_size.width,
-  );
-  let visible_height = overlap(
-    position.y as f64,
-    40. * scale_factor,
-    monitor_position.y,
-    monitor_size.height,
-  );
+impl From<&Monitor> for MonitorArea {
+  fn from(monitor: &Monitor) -> Self {
+    Self {
+      position: *monitor.position(),
+      size: *monitor.size(),
+      scale_factor: monitor.scale_factor(),
+    }
+  }
+}
 
-  visible_width >= 100. * scale_factor && visible_height >= 20. * scale_factor
+impl MonitorArea {
+  /// Whether enough of the top of the window is on the monitor to move the window with it.
+  /// The width is in points.
+  fn has_title_bar(&self, position: PhysicalPosition<i32>, width: f64) -> bool {
+    let overlap = |start: i32, length: f64, monitor_start: i32, monitor_length: u32| {
+      let (start, monitor_start) = (start as f64, monitor_start as f64);
+      (start + length).min(monitor_start + monitor_length as f64) - start.max(monitor_start)
+    };
+
+    let visible_width = overlap(
+      position.x,
+      width * self.scale_factor,
+      self.position.x,
+      self.size.width,
+    );
+    let visible_height = overlap(
+      position.y,
+      40. * self.scale_factor,
+      self.position.y,
+      self.size.height,
+    );
+
+    visible_width >= 100. * self.scale_factor && visible_height >= 20. * self.scale_factor
+  }
+
+  /// Whether a window belongs to this monitor, and not only reaches into it.
+  fn has_title_bar_center(&self, position: PhysicalPosition<i32>, width: f64) -> bool {
+    let x = position.x as f64 + width * self.scale_factor / 2. - self.position.x as f64;
+    let y = position.y as f64 + 20. * self.scale_factor - self.position.y as f64;
+
+    (0. ..self.size.width as f64).contains(&x) && (0. ..self.size.height as f64).contains(&y)
+  }
+
+  fn default_position(&self) -> PhysicalPosition<i32> {
+    let distance = (50. * self.scale_factor).round() as i32;
+    PhysicalPosition::new(self.position.x + distance, self.position.y + distance)
+  }
 }
 
 pub fn debug_output<F: FnOnce()>(f: F) {
@@ -449,14 +519,66 @@ pub fn debug_output<F: FnOnce()>(f: F) {
 mod tests {
   use super::*;
 
-  fn is_reachable(x: i32, y: i32, monitor: (i32, i32, u32, u32), scale_factor: f64) -> bool {
-    is_title_bar_reachable(
-      PhysicalPosition::new(x, y),
-      1100. * scale_factor,
-      PhysicalPosition::new(monitor.0, monitor.1),
-      PhysicalSize::new(monitor.2, monitor.3),
+  fn monitor_area(area: (i32, i32, u32, u32), scale_factor: f64) -> MonitorArea {
+    MonitorArea {
+      position: PhysicalPosition::new(area.0, area.1),
+      size: PhysicalSize::new(area.2, area.3),
       scale_factor,
-    )
+    }
+  }
+
+  fn is_reachable(x: i32, y: i32, monitor: (i32, i32, u32, u32), scale_factor: f64) -> bool {
+    monitor_area(monitor, scale_factor).has_title_bar(PhysicalPosition::new(x, y), 1100.)
+  }
+
+  #[test]
+  fn opens_maximized_on_the_monitor_where_it_was_maximized() {
+    let saved = WindowState {
+      width: 1100.,
+      height: 730.,
+      x: 400,
+      y: 200,
+      prev_x: 400,
+      prev_y: 200,
+      ..Default::default()
+    };
+    let maximize_on = |monitor| {
+      let mut state = saved.clone();
+      Observation {
+        maximized: Some(true),
+        maximized_on: Some(monitor),
+        ..Default::default()
+      }
+      .apply(&mut state);
+      state
+    };
+
+    let same = maximize_on(monitor_area((0, 0, 1920, 1080), 1.));
+    assert!(same.maximized);
+    assert_eq!((same.x, same.y, same.width), (400, 200, 1100.));
+
+    let other = maximize_on(monitor_area((1920, -200, 3840, 2160), 2.));
+    assert_eq!((other.x, other.y, other.prev_x), (2020, -100, 2020));
+    assert_eq!((other.width, other.height), (1100., 730.));
+  }
+
+  #[test]
+  fn changes_only_what_was_observed() {
+    let mut state = WindowState {
+      width: 900.,
+      height: 700.,
+      x: 10,
+      maximized: true,
+      ..Default::default()
+    };
+    Observation::default().apply(&mut state);
+    Observation {
+      position: Some(PhysicalPosition::new(30, 40)),
+      ..Default::default()
+    }
+    .apply(&mut state);
+    assert!(state.maximized);
+    assert_eq!((state.width, state.x, state.y), (900., 30, 40));
   }
 
   #[test]
