@@ -278,7 +278,8 @@ pub fn apply_global_templates(text: &str, settings_map: &HashMap<String, Setting
         .clone()
     };
 
-    result = re.replace_all(&result, value).to_string();
+    // NoExpand: the value is plain text, so "$HOME" must not be read as a regex group
+    result = re.replace_all(&result, regex::NoExpand(value)).to_string();
   }
 
   result
@@ -306,4 +307,40 @@ pub fn is_windows_system_uses_dark_theme() -> bool {
     }
   }
   false
+}
+
+#[cfg(test)]
+mod tests {
+  use super::*;
+
+  fn text_setting(name: &str, text: Option<&str>, enabled: Option<bool>) -> (String, Setting) {
+    (
+      name.to_string(),
+      Setting {
+        name: name.to_string(),
+        value_text: text.map(str::to_string),
+        value_bool: enabled,
+        value_int: None,
+      },
+    )
+  }
+
+  #[test]
+  fn global_template_values_keep_dollar_signs() {
+    for value in ["$HOME/bin", "US$100", "a$$b", "${name}", "$1"] {
+      let templates = serde_json::json!([
+        { "name": "path", "value": value, "isEnabled": true }
+      ])
+      .to_string();
+      let settings = HashMap::from([
+        text_setting(GLOBAL_TEMPLATES_ENABLED_KEY, None, Some(true)),
+        text_setting("globalTemplates", Some(&templates), None),
+      ]);
+
+      assert_eq!(
+        apply_global_templates("cd {{path}} end", &settings),
+        format!("cd {value} end")
+      );
+    }
+  }
 }

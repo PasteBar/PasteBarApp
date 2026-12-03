@@ -806,6 +806,8 @@ export const settingsStore = createStore<SettingsStoreState & Settings>()((set, 
       await get().updateSetting('isSavedClipsPanelVisibleOnly', true)
     }
 
+    // There is only one panel now, so nothing to split
+    invoke('join_windows')
     return get().updateSetting('isHistoryPanelVisibleOnly', isVisible)
   },
   setIsSavedClipsPanelVisibleOnly: async (isVisible: boolean) => {
@@ -821,6 +823,8 @@ export const settingsStore = createStore<SettingsStoreState & Settings>()((set, 
       await get().updateSetting('isHistoryPanelVisibleOnly', true)
     }
 
+    // There is only one panel now, so nothing to split
+    invoke('join_windows')
     return get().updateSetting('isSavedClipsPanelVisibleOnly', isVisible)
   },
   setIsSimplifiedLayout: async (isEnabled: boolean) => {

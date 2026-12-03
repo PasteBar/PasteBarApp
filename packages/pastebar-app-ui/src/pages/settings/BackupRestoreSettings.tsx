@@ -70,13 +70,20 @@ export default function BackupRestoreSettings() {
 
   const { relaunchApp } = useAtomValue(settingsStoreAtom)
 
-  const [includeImages, setIncludeImages] = useState(true)
+  const [includeImages, setIncludeImages] = useState(() => {
+    const saved = localStorage.getItem('backupIncludeImages')
+    return saved !== null ? JSON.parse(saved) : true
+  })
   const [backupOnRestore, setBackupOnRestore] = useState(() => {
     const saved = localStorage.getItem('backupOnRestore')
     return saved !== null ? JSON.parse(saved) : true
   })
 
-  // Save backup on restore preference to localStorage
+  // Save backup preferences to localStorage
+  useEffect(() => {
+    localStorage.setItem('backupIncludeImages', JSON.stringify(includeImages))
+  }, [includeImages])
+
   useEffect(() => {
     localStorage.setItem('backupOnRestore', JSON.stringify(backupOnRestore))
   }, [backupOnRestore])

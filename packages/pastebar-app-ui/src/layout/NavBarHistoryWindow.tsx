@@ -1,5 +1,5 @@
 import { useEffect } from 'react'
-import { appWindow, WebviewWindow } from '@tauri-apps/api/window'
+import { appWindow } from '@tauri-apps/api/window'
 import {
   clipboardHistoryStoreAtom,
   collectionsStoreAtom,
@@ -47,6 +47,8 @@ import { useToast } from '~/components/ui/use-toast'
 import { Icons } from '~/components/icons'
 import { ThemeModeToggle } from '~/components/theme-mode-toggle'
 import { Badge, Box, Button, Flex, Shortcut, Text } from '~/components/ui'
+
+import { hideWindow, showWindow } from '~/lib/commands'
 
 import { useDeleteClipboardHistoryByIds } from '~/hooks/queries/use-history-items'
 import { useDeleteItemById } from '~/hooks/queries/use-items'
@@ -97,8 +99,9 @@ export function NavBarHistoryWindow() {
     isWindowOnTop.value = false
   }
 
+  // Closing would join the windows
   const closeWindow = () => {
-    appWindow.close()
+    hideWindow()
   }
   const { deleteClipboardHistoryByIds } = useDeleteClipboardHistoryByIds()
   const { deleteItemById } = useDeleteItemById()
@@ -623,16 +626,18 @@ export function NavBarHistoryWindow() {
             </MenubarItem>
             <MenubarItem
               onClick={() => {
-                const main = WebviewWindow.getByLabel('main')
-                if (main) {
-                  main?.show()
-                  main?.setFocus()
-                }
+                showWindow('main')
               }}
             >
               {t('Open PasteBar', { ns: 'navbar' })}
               <MenubarShortcut>
                 <Shortcut keys="CTRL+O" />
+              </MenubarShortcut>
+            </MenubarItem>
+            <MenubarItem onClick={toggleIsSplitPanelView}>
+              {t('Join Windows', { ns: 'common' })}
+              <MenubarShortcut>
+                <Shortcut keys="CTRL+N" />
               </MenubarShortcut>
             </MenubarItem>
             <MenubarItem onClick={closeWindow}>
