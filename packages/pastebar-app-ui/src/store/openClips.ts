@@ -36,10 +36,18 @@ export const setPinnedClipOpen = (
 export function closeAllButLastClip() {
   const { clipItems } = collectionsStore.getState()
 
-  openClipIds.value = openClipIds.value
-    .filter(id => clipItems.some(item => item.itemId === id))
-    .slice(-1)
-  openPinnedClipIds.value = openPinnedClipIds.value
-    .filter(id => clipItems.some(item => item.itemId === id && item.isPinned))
-    .slice(-1)
+  const keepLast = (
+    openIds: Signal<UniqueIdentifier[]>,
+    isThere: (item: (typeof clipItems)[number]) => boolean
+  ) => {
+    const ids = openIds.value
+    const idsThere = ids.filter(id =>
+      clipItems.some(item => item.itemId === id && isThere(item))
+    )
+    // Without one in this collection, they can be in another one
+    openIds.value = (idsThere.length > 0 ? idsThere : ids).slice(-1)
+  }
+
+  keepLast(openClipIds, () => true)
+  keepLast(openPinnedClipIds, item => Boolean(item.isPinned))
 }

@@ -173,7 +173,7 @@ export function BoardComponent({
   panelHeight,
   currentTabLayout,
   selectedItemIds,
-  openClipIds = [],
+  openClipIds,
   closeGlobalSearch,
   setCurrentTab,
   setSelectedItemId,
@@ -750,8 +750,11 @@ export function BoardComponent({
                                           showOrganizeLayoutValue
                                         }
                                         isHistoryDragActive={isHistoryDragActive}
-                                        isShowDetails={openClipIds.includes(item.id)}
-                                        setIsClipOpen={setBoardClipOpen}
+                                        isShowDetails={openClipIds?.includes(item.id)}
+                                        setIsClipOpen={
+                                          // Search results are not opened here
+                                          openClipIds ? setBoardClipOpen : undefined
+                                        }
                                         setSelectedItemId={setSelectedItemId}
                                         isSelected={selectedItemIds.includes(item.id)}
                                         selectedOrder={
@@ -991,7 +994,7 @@ export function BoardWithPanel({
   panelHeight,
   currentTabLayout,
   selectedItemIds,
-  openClipIds = [],
+  openClipIds,
   order,
   isLastBoard,
   setSelectedItemId,

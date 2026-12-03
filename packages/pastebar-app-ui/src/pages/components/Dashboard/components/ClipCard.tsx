@@ -334,9 +334,6 @@ export interface ClipDragData {
 /** The open clips that are on the page now. Others can be open on another tab. */
 const shownOpenClips = new Set<string>()
 
-const isKeyOfClip = (key: string, clipId: UniqueIdentifier, isPinnedBoard?: boolean) =>
-  key.startsWith(`${clipId}:::`) && key.endsWith(':::pinned') === Boolean(isPinnedBoard)
-
 export function ClipCard({
   clip,
   boardColor,
@@ -570,9 +567,14 @@ export function ClipCard({
     // With several open clips on the page, search in the one under the mouse or the one
     // opened last
     if (!isLargeView) {
-      const shownKeys = (isPinnedBoard ? openPinnedClipIds : openClipIds).value
-        .map(id => [...shownOpenClips].find(key => isKeyOfClip(key, id, isPinnedBoard)))
-        .filter(Boolean)
+      const shownKeys = [
+        ...openPinnedClipIds.value.map(id => `${id}:::pinned`),
+        ...openClipIds.value.map(id =>
+          [...shownOpenClips].find(
+            key => key.startsWith(`${id}:::`) && key !== `${id}:::pinned`
+          )
+        ),
+      ].filter(key => key && shownOpenClips.has(key))
       const targetKey =
         shownKeys.find(key => key === hoveringClipIdBoardId.value) ??
         shownKeys[shownKeys.length - 1]
