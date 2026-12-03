@@ -8,6 +8,7 @@ import {
   clipNotesDelays,
   clipNotesSizes,
   fontSizeIncrements,
+  getLastAnalyticsChange,
   settingsStoreAtom,
   themeStoreAtom,
   uiStoreAtom,
@@ -263,6 +264,7 @@ export default function UserPreferences() {
   const saveAnalyticsPreference = async (isEnabled: boolean) => {
     if (await setIsAnonymousAnalyticsEnabled(isEnabled)) return
 
+    const failedChange = getLastAnalyticsChange()
     const retryLabel = t('Try again', { ns: 'settings2' })
     toast({
       id: 'usage-statistics-error',
@@ -271,7 +273,15 @@ export default function UserPreferences() {
       variant: 'destructive',
       // The switch already shows the new choice, so using it again would undo it
       action: (
-        <ToastAction altText={retryLabel} onClick={() => saveAnalyticsPreference(isEnabled)}>
+        <ToastAction
+          altText={retryLabel}
+          onClick={() => {
+            // Not when the user has made another choice since
+            if (getLastAnalyticsChange() === failedChange) {
+              saveAnalyticsPreference(isEnabled)
+            }
+          }}
+        >
           {retryLabel}
         </ToastAction>
       ),

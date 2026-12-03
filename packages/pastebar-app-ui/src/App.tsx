@@ -17,7 +17,7 @@ import { useAnalyticsTracking } from '~/hooks/use-analytics'
 import useKeyPressAlt from '~/hooks/use-keypress-alt'
 import { useSignal } from '~/hooks/use-signal'
 import {
-  getDefaultAnalyticsPreference,
+  isAnalyticsAllowed,
   trackMenuPasteUsed,
   trackOnboardingCompleted,
 } from '~/lib/analytics'
@@ -211,9 +211,9 @@ function App() {
 
           isSearchNameOrLabelOnly: settings.isSearchNameOrLabelOnly?.valueBool,
           isSkipAutoStartPrompt: settings.isSkipAutoStartPrompt?.valueBool,
-          isAnonymousAnalyticsEnabled:
-            settings.isAnonymousAnalyticsEnabled?.valueBool ??
-            getDefaultAnalyticsPreference(),
+          isAnonymousAnalyticsEnabled: isAnalyticsAllowed(
+            settings.isAnonymousAnalyticsEnabled?.valueBool
+          ),
           isShowCollectionNameOnNavBar: settings.isShowCollectionNameOnNavBar?.valueBool,
           isHideCollectionsOnNavBar: settings.isHideCollectionsOnNavBar?.valueBool,
           isShowNavBarItemsOnHoverOnly: settings.isShowNavBarItemsOnHoverOnly?.valueBool,

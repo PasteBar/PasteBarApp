@@ -248,16 +248,22 @@ fn get_device_id() -> Result<String, String> {
   }
 }
 
-// Not on the main thread: the settings are locked while a copied image is being saved
-#[tauri::command(async)]
-fn get_bool_setting(
+#[tauri::command]
+async fn get_bool_setting(
   name: String,
-  app_settings: tauri::State<Mutex<HashMap<String, Setting>>>,
-) -> Option<bool> {
-  let settings_map = app_settings.lock().unwrap();
-  settings_map
-    .get(&name)
-    .and_then(|setting| setting.value_bool)
+  app_handle: tauri::AppHandle,
+) -> Result<Option<bool>, String> {
+  // The settings are locked while a copied image is being saved. Wait for that on a thread
+  // that nothing else needs.
+  tauri::async_runtime::spawn_blocking(move || {
+    let app_settings = app_handle.state::<Mutex<HashMap<String, Setting>>>();
+    let settings_map = app_settings.lock().unwrap();
+    settings_map
+      .get(&name)
+      .and_then(|setting| setting.value_bool)
+  })
+  .await
+  .map_err(|e| e.to_string())
 }
 
 #[tauri::command]

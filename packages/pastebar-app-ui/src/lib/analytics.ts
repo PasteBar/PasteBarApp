@@ -42,13 +42,31 @@ const REQUEST_TIMEOUT_MS = 15_000
 /** How often a window reports that it is being used. */
 const ACTIVITY_INTERVAL_MS = 60_000
 
-/** The opt-out of the Plausible script that PasteBar used before. */
-export function getDefaultAnalyticsPreference(): boolean {
+/** Also used by the Plausible script that PasteBar had before */
+const OPT_OUT_KEY = 'plausible_ignore'
+
+/**
+ * An opt-out is also kept outside the database. Restoring a backup from before it must not
+ * turn statistics on again.
+ */
+export function isAnalyticsAllowed(savedValue: boolean | null | undefined): boolean {
   try {
-    return localStorage.getItem('plausible_ignore') !== 'true'
+    return savedValue !== false && localStorage.getItem(OPT_OUT_KEY) !== 'true'
   } catch {
     // It may be there, but it cannot be read
     return false
+  }
+}
+
+export function rememberAnalyticsChoice(isEnabled: boolean): void {
+  try {
+    if (isEnabled) {
+      localStorage.removeItem(OPT_OUT_KEY)
+    } else {
+      localStorage.setItem(OPT_OUT_KEY, 'true')
+    }
+  } catch {
+    // The choice is in the database
   }
 }
 
@@ -108,6 +126,10 @@ const pendingKeys = new Set<string>()
 /** What was delivered, in case it cannot be written to storage. */
 const deliveredValues = new Map<string, string>()
 
+function getDeliveredValue(key: string): string | null {
+  return deliveredValues.get(key) ?? readStorage(key)
+}
+
 /** To be sent again when PasteBar is used, for example after starting offline. */
 const undeliveredEvents: AnalyticsEvent[] = []
 
@@ -142,8 +164,7 @@ async function post(event: AnalyticsEvent, deviceId: string): Promise<boolean> {
  */
 async function isEnabledInSavedSettings(): Promise<boolean> {
   try {
-    const savedValue = await getBoolSetting('isAnonymousAnalyticsEnabled')
-    return savedValue ?? getDefaultAnalyticsPreference()
+    return isAnalyticsAllowed(await getBoolSetting('isAnonymousAnalyticsEnabled'))
   } catch {
     return false
   }
@@ -156,28 +177,38 @@ function isEnabledInThisWindow(): boolean {
   return isAnalyticsPreferenceReady && isAnonymousAnalyticsEnabled
 }
 
+function canSend(): boolean {
+  return Boolean(themeStore.getState().deviceId) && isEnabledInThisWindow()
+}
+
 /** The only place that sends anything. */
 async function send(event: AnalyticsEvent): Promise<void> {
   const { deviceId } = themeStore.getState()
-  if (!deviceId || !isEnabledInThisWindow()) return
+  if (!canSend()) return
 
   const { once } = event
+  // With the value, so that the first use after midnight does not wait for the day before
+  const pendingKey = once ? `${once.key}=${once.value}` : ''
+  const previousValue = once ? getDeliveredValue(once.key) : null
   if (once) {
-    const lastValue = deliveredValues.get(once.key) ?? readStorage(once.key)
-    if (pendingKeys.has(once.key) || lastValue === once.value) return
-    pendingKeys.add(once.key)
+    if (pendingKeys.has(pendingKey) || previousValue === once.value) return
+    pendingKeys.add(pendingKey)
   }
 
   const isAllowed = (await isEnabledInSavedSettings()) && isEnabledInThisWindow()
   const isDelivered = isAllowed && (await post(event, deviceId))
 
   if (once) {
-    // Remembered only after delivery, so a failed send is retried the next time
-    if (isDelivered) {
+    // Remembered only after delivery, so a failed send is retried the next time. A newer
+    // day, week or month that was delivered in the meantime stays.
+    const currentValue = getDeliveredValue(once.key)
+    const isReplacedByNewer =
+      currentValue !== previousValue && (currentValue ?? '') > once.value
+    if (isDelivered && !isReplacedByNewer) {
       deliveredValues.set(once.key, once.value)
       writeStorage(once.key, once.value)
     }
-    pendingKeys.delete(once.key)
+    pendingKeys.delete(pendingKey)
   } else if (isAllowed && !isDelivered && event.isRetried) {
     undeliveredEvents.push(event)
   }
@@ -273,6 +304,9 @@ export function watchActivity(): () => void {
   let lastReportedDay = ''
 
   const report = () => {
+    // Nothing would be sent, and the next use has to count
+    if (window.isMainWindow && !canSend()) return
+
     const now = Date.now()
     const day = utcDayKey()
     if (now - lastReportedAt < ACTIVITY_INTERVAL_MS && day === lastReportedDay) return
