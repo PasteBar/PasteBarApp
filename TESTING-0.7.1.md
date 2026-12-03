@@ -27,7 +27,8 @@ changes are merged to `main` through their own pull requests.
 | 18 | The main window opens maximized if it was | Only if PasteBar was quit from its menu, not after a Windows restart | | #347 |
 | 19 | Quick Paste remembers its size however it is closed | Only when closed with its close button | | #347 |
 | 20 | New option: keep multiple clips open | Opening a clip always closed the other one | | #348 |
-| 21 | Pull requests are built on Windows and macOS | No automatic build | | #340 (merged) |
+| 21 | The main window opens from the tray menu, tray icon and hotkey when it is minimized | It stayed minimized | | #347 |
+| 22 | Pull requests are built on Windows and macOS | No automatic build | | #340 (merged) |
 
 Already on `main` since 0.7.0: the first version of Traditional Chinese and a global
 hotkey fix (#333), and missing list keys in Quick Paste (#339).
@@ -185,7 +186,7 @@ With two or more monitors:
       one. It fits on the screen. Back on the large one, it is high again.
 - [ ] Q17. On a Mac, open it with the cursor near the Dock. It does not go behind the Dock.
 
-## Part S: size and position of the main window (17, 18), Windows and Mac
+## Part S: size and position of the main window (17, 18, 21), Windows and Mac
 
 After each step, wait two seconds before you quit. Then quit from the tray menu and run
 `npm start` again.
@@ -204,6 +205,9 @@ After each step, wait two seconds before you quit. Then quit from the tray menu 
 - [ ] S7. With two monitors: leave the window on the second one, quit, disconnect that monitor
       and start. The window is in the center of the other one.
 - [ ] S8. Close the main window to the tray, wait, and open it again. Nothing has moved.
+- [ ] S9. Minimize the main window and choose Open PasteBar in the tray menu. It opens in front.
+- [ ] S10. Minimize it again and open it with the hotkey, and on Windows with a double-click on
+      the tray icon. It opens the first time.
 
 ## Part W: Windows only (11)
 
