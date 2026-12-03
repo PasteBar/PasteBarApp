@@ -2,7 +2,6 @@ import { invoke } from '@tauri-apps/api'
 import { emit, listen } from '@tauri-apps/api/event'
 import { relaunch } from '@tauri-apps/api/process'
 import { checkUpdate, installUpdate } from '@tauri-apps/api/updater'
-import { joinWindows } from '~/lib/commands'
 import { semverCompare } from '~/libs/utils'
 import i18n from '~/locales'
 import {
@@ -808,7 +807,7 @@ export const settingsStore = createStore<SettingsStoreState & Settings>()((set, 
     }
 
     // There is only one panel now, so nothing to split
-    joinWindows()
+    invoke('join_windows')
     return get().updateSetting('isHistoryPanelVisibleOnly', isVisible)
   },
   setIsSavedClipsPanelVisibleOnly: async (isVisible: boolean) => {
@@ -825,7 +824,7 @@ export const settingsStore = createStore<SettingsStoreState & Settings>()((set, 
     }
 
     // There is only one panel now, so nothing to split
-    joinWindows()
+    invoke('join_windows')
     return get().updateSetting('isSavedClipsPanelVisibleOnly', isVisible)
   },
   setIsSimplifiedLayout: async (isEnabled: boolean) => {
