@@ -88,7 +88,7 @@ fn cached_active_app_name() -> impl Fn() -> Option<String> {
 fn read_windows_text() -> Result<String, String> {
   // Another app can have the clipboard open for a moment. The same as arboard and Chromium do.
   let mut attempts = 5;
-  let _clipboard = loop {
+  let clipboard = loop {
     match clipboard_win::Clipboard::new() {
       Ok(clipboard) => break clipboard,
       Err(e) if attempts == 0 => return Err(e.to_string()),
@@ -102,17 +102,20 @@ fn read_windows_text() -> Result<String, String> {
   }
   let bytes: Vec<u8> = clipboard_win::get(formats::RawData(formats::CF_UNICODETEXT))
     .map_err(|e: clipboard_win::ErrorCode| e.to_string())?;
-  Ok(decode_windows_text(&bytes))
+
+  // Other apps need it, and decoding a long text takes time
+  drop(clipboard);
+  decode_windows_text(&bytes)
 }
 
 #[cfg(target_os = "windows")]
-fn decode_windows_text(bytes: &[u8]) -> String {
+fn decode_windows_text(bytes: &[u8]) -> Result<String, String> {
   let text: Vec<u16> = bytes
     .chunks_exact(2)
     .map(|unit| u16::from_ne_bytes([unit[0], unit[1]]))
     .take_while(|unit| *unit != 0)
     .collect();
-  String::from_utf16_lossy(&text)
+  String::from_utf16(&text).map_err(|e| e.to_string())
 }
 
 /// The app of the window that owns the clipboard, named like the app in front. None when no
@@ -296,8 +299,9 @@ fn capture_quiet_clipboard<N: PartialEq, C>(
 ) -> (N, ClipboardSource, Option<C>) {
   let mut sequence_number = get_sequence_number();
   let mut source = ClipboardSource::new(None);
-  // The owner right away for every copy, because the app can be gone after the wait
-  source.set_copy(get_app_name(), get_owner_app_name());
+  // The owner first and for every copy, because the app can be gone a moment later
+  let owner = get_owner_app_name();
+  source.set_copy(get_app_name(), owner);
 
   for _ in 0..CLIPBOARD_CAPTURE_ATTEMPTS {
     let mut quiet_checks = 0;
@@ -330,7 +334,8 @@ fn capture_quiet_clipboard<N: PartialEq, C>(
 
     // Now, because the app of the new copy can be gone after the next wait
     sequence_number = new_sequence_number;
-    source.set_copy(get_app_name(), get_owner_app_name());
+    let owner = get_owner_app_name();
+    source.set_copy(get_app_name(), owner);
   }
 
   (sequence_number, source, None)
@@ -1113,11 +1118,15 @@ mod tests {
     };
     let units = |text: &str| text.encode_utf16().collect::<Vec<_>>();
 
-    assert_eq!(decode(&units("copied\r\n\0\0\0")), "copied\r\n");
-    assert_eq!(decode(&units("no nul 繁 😀")), "no nul 繁 😀");
-    assert_eq!(decode(&[]), "");
-    // Half of a character in the unused part of the block
-    assert_eq!(decode(&[0x61, 0, 0xD800, 0x62]), "a");
+    assert_eq!(
+      decode(&units("copied\r\n\0\0\0")).unwrap(),
+      "copied\r\n"
+    );
+    assert_eq!(decode(&units("no nul 繁 😀")).unwrap(), "no nul 繁 😀");
+    assert_eq!(decode(&[]).unwrap(), "");
+    // Half of a character in the unused part of the block, and in the text itself
+    assert_eq!(decode(&[0x61, 0, 0xD800, 0x62]).unwrap(), "a");
+    assert!(decode(&[0x61, 0xD800, 0x62, 0]).is_err());
   }
 
   #[test]
