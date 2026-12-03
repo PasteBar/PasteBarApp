@@ -218,3 +218,12 @@ Words or sentences listed below will not be captured in clipboard history if fou
 none: 無
 passcode reset: 密碼重設
 password reset: 密碼重設
+"Found existing \"pastebar-data\" folder. The application will use this folder to store data.": "找到現有的「pastebar-data」資料夾。應用程式將使用此資料夾儲存資料。"
+"Failed to create directory. Please check permissions and try again.": "建立目錄失敗。請檢查權限後再試一次。"
+"An error occurred during directory processing.": "處理目錄時發生錯誤。"
+"Please select a new directory different from the current one.": "請選擇與目前不同的新目錄。"
+"Invalid directory selected.": "選取的目錄無效。"
+"Failed to apply custom database location.": "套用自訂資料庫位置失敗。"
+"Please select a directory first.": "請先選擇目錄。"
+"An error occurred during directory selection or setup.": "選擇或設定目錄時發生錯誤。"
+"Password is incorrect": "密碼不正確"

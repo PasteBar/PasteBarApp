@@ -44,3 +44,5 @@ Total backup space {{size}}: '備份總空間：{{size}}'
 and images: 和圖片
 selected file: 所選檔案
 will be permanently deleted.: 將被永久刪除。
+"Could not determine backup folder location from path {{path}}": "無法從路徑 {{path}} 判斷備份資料夾位置"
+"Failed to derive a valid backup folder location.": "無法取得有效的備份資料夾位置。"

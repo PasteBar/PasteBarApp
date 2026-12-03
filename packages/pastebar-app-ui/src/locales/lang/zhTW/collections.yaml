@@ -24,3 +24,4 @@ Show collection name on the navbar: 在導覽列顯示收藏集名稱
 Switch collections: 切換收藏集
 You can add the selected text to your clips or menu. Please select the option below.: 您可以將所選文字新增至片段或選單。請在下方選擇選項。
 You need to select a different collection before deleting the current one.: 刪除目前收藏集前，請先選擇另一個收藏集。
+"Title too short": "標題過短"
