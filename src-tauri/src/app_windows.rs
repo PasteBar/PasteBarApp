@@ -128,6 +128,18 @@ pub fn is_split_in(settings: &HashMap<String, Setting>) -> bool {
     .unwrap_or(false)
 }
 
+/// With only one panel there is nothing to split. The shortcut can still ask for it.
+fn has_one_panel(settings: &HashMap<String, Setting>) -> bool {
+  ["isHistoryPanelVisibleOnly", "isSavedClipsPanelVisibleOnly"]
+    .iter()
+    .any(|name| {
+      settings
+        .get(*name)
+        .and_then(|setting| setting.value_bool)
+        .unwrap_or(false)
+    })
+}
+
 fn is_split(app: &AppHandle) -> bool {
   let settings = app.state::<Mutex<HashMap<String, Setting>>>();
   let settings = settings.lock().unwrap();
@@ -354,6 +366,8 @@ pub fn spawn_toggle_from_tray(app: &AppHandle) {
 /// Hides a window that the user closed. The view stays split.
 pub fn hide(window: &Window) -> Result<(), String> {
   let app = window.app_handle();
+  // Also before, because the other one can be minimized. Then this one was open last.
+  remember_open_windows(&app);
   hide_label(&app, window.label())?;
   remember_open_windows(&app);
   Ok(())
@@ -415,7 +429,12 @@ pub fn spawn_join(app: &AppHandle) {
 #[tauri::command]
 pub async fn split_windows(app_handle: AppHandle) -> Result<(), String> {
   let _change = CHANGE.lock().await;
-  if is_split(&app_handle) {
+  let can_split = {
+    let settings = app_handle.state::<Mutex<HashMap<String, Setting>>>();
+    let settings = settings.lock().unwrap();
+    !is_split_in(&settings) && !has_one_panel(&settings)
+  };
+  if !can_split {
     return Ok(());
   }
 
@@ -540,6 +559,25 @@ mod tests {
     assert_eq!(windows_at_start(true, W::BOTH, false), W::BOTH);
     assert_eq!(windows_at_start(true, W::BOTH, true), W::HISTORY);
     assert_eq!(windows_at_start(true, W::MAIN, true), W::NONE);
+  }
+
+  #[test]
+  fn does_not_split_one_panel() {
+    let settings = |name: &str, value| {
+      HashMap::from([(
+        name.to_string(),
+        Setting {
+          name: name.to_string(),
+          value_bool: Some(value),
+          value_text: None,
+          value_int: None,
+        },
+      )])
+    };
+    assert!(has_one_panel(&settings("isHistoryPanelVisibleOnly", true)));
+    assert!(has_one_panel(&settings("isSavedClipsPanelVisibleOnly", true)));
+    assert!(!has_one_panel(&settings("isHistoryPanelVisibleOnly", false)));
+    assert!(!has_one_panel(&HashMap::new()));
   }
 
   #[test]
