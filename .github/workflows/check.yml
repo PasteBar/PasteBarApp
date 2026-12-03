@@ -1,0 +1,80 @@
+name: PR Build Check
+
+on:
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: check-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  ui:
+    name: Build UI
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+
+      - name: Setup node
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      # package-lock.json pins two public GitHub packages with git+ssh URLs,
+      # and runners have no SSH key.
+      - name: Fetch public GitHub packages over HTTPS
+        run: |
+          git config --global --add url."https://github.com/".insteadOf "ssh://git@github.com/"
+          git config --global --add url."https://github.com/".insteadOf "git@github.com:"
+
+      - name: Install packages
+        run: npm ci
+
+      - name: Build UI
+        run: npm run build --workspace packages/pastebar-app-ui
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: dist-ui
+          path: packages/pastebar-app-ui/dist-ui
+          # Failed jobs can be re-run for 30 days without rebuilding the UI.
+          retention-days: 30
+
+  rust:
+    name: cargo check (${{ matrix.os }})
+    needs: ui
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [windows-latest, macos-latest]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+
+      # tauri::generate_context! reads the built UI at compile time.
+      - uses: actions/download-artifact@v4
+        with:
+          name: dist-ui
+          path: packages/pastebar-app-ui/dist-ui
+
+      - name: Install Rust stable
+        uses: dtolnay/rust-toolchain@stable
+
+      - uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: src-tauri
+
+      - name: cargo check
+        working-directory: src-tauri
+        run: cargo check --locked
