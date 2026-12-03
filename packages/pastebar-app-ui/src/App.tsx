@@ -347,13 +347,6 @@ function App() {
       uiStore.setOSType(osType)
     })
 
-    appWindow.innerSize().then(size => {
-      const { width, height } = size
-      if (width < 740 || height < 600) {
-        appWindow.setSize(new LogicalSize(750, 620))
-      }
-    })
-
     // Set Hardware Id
     if (themeStore.deviceId === '') {
       invoke('get_device_id').then(id => {
