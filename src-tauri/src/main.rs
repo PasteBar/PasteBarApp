@@ -265,13 +265,6 @@ fn app_ready(
 
   let app_settings = app_handle.state::<Mutex<HashMap<String, Setting>>>();
 
-  let hide_main_window_on_startup = app_settings
-    .lock()
-    .unwrap()
-    .get("isKeepMainWindowClosedOnRestartEnabled")
-    .map(|setting| setting.value_bool.unwrap_or(false))
-    .unwrap_or(false);
-
   // A window that was saved in the narrow history layout is too small for the full one
   let is_normal = !window.is_minimized().unwrap_or(false)
     && !window.is_maximized().unwrap_or(false)
@@ -301,7 +294,7 @@ fn app_ready(
   // closed must stay closed.
   static IS_STARTED: AtomicBool = AtomicBool::new(false);
   if calling_window.label() == "main" && !IS_STARTED.swap(true, Ordering::Relaxed) {
-    app_windows::spawn_open_at_start(&app_handle, hide_main_window_on_startup);
+    app_windows::spawn_open_at_start(&app_handle);
   }
 
   debug_output(|| {
@@ -1122,9 +1115,11 @@ async fn main() {
         }
       }
 
-      // The windows open later, in app_ready, and only those that were open last. In debug
-      // builds the developer tools open there too: on macOS they show the window they belong to.
+      // The windows open later, in app_ready, and only those that were open last
       window.hide().unwrap();
+
+      #[cfg(debug_assertions)]
+      app_windows::open_devtools_at_start(&app.handle());
 
       let handle = app.handle().clone();
       let w = app.get_window("main").unwrap();
