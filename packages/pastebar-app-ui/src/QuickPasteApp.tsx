@@ -205,14 +205,12 @@ function QuickPasteApp() {
     const listenToHistoryItemsUnlisten = listen(
       'update-history-items-quickpaste',
       async event => {
-        removeFromFoundClipboardHistory(
-          queryClient,
-          event.payload as DeletedHistoryPayload
-        )
+        const deleted = event.payload as DeletedHistoryPayload
+        removeFromFoundClipboardHistory(queryClient, deleted)
+        clipboardHistoryStore.removeFromShownClipboardHistory(deleted.historyIds)
         await queryClient.invalidateQueries({
           queryKey: ['get_clipboard_history'],
         })
-        clipboardHistoryStore.updateClipboardHistory(!isQuickPasteSelectionMoved.value)
       }
     )
 
