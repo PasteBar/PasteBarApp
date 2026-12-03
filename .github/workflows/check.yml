@@ -45,7 +45,8 @@ jobs:
         with:
           name: dist-ui
           path: packages/pastebar-app-ui/dist-ui
-          retention-days: 1
+          # Failed jobs can be re-run for 30 days without rebuilding the UI.
+          retention-days: 30
 
   rust:
     name: cargo check (${{ matrix.os }})
