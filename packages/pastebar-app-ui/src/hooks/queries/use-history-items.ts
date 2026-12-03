@@ -3,7 +3,11 @@ import { UniqueIdentifier } from '@dnd-kit/core'
 import { QueryClient, useInfiniteQuery, useQueryClient } from '@tanstack/react-query'
 import { emit } from '@tauri-apps/api/event'
 import { invoke } from '@tauri-apps/api/tauri'
-import { CLIPBOARD_HISTORY_SCROLL_PAGE_SIZE, clipboardHistoryStoreAtom } from '~/store'
+import {
+  CLIPBOARD_HISTORY_SCROLL_PAGE_SIZE,
+  clipboardHistoryStoreAtom,
+  settingsStore,
+} from '~/store'
 import { useAtomValue } from 'jotai'
 
 import { hasEmoji } from '~/lib/utils'
@@ -338,16 +342,42 @@ export function useGetClipboardHistoryById() {
 }
 
 /**
- * Run the search/filter that is on screen again. Its query is disabled and only
- * runs on demand, so invalidateQueries and refetchQueries both skip it.
+ * Remove deleted items from the search/filter results that are on screen. That
+ * query is disabled and only runs on demand, so invalidateQueries and
+ * refetchQueries both skip it.
  */
-export function refetchFoundClipboardHistory(queryClient: QueryClient) {
+export function removeFromFoundClipboardHistory(
+  queryClient: QueryClient,
+  historyIds: UniqueIdentifier[]
+) {
+  const { isHistoryAutoUpdateOnCaputureEnabled } = settingsStore.getState()
+
   queryClient
     .getQueryCache()
     .findAll({ queryKey: ['find_clipboard_histories_by_value_or_filters'] })
-    .filter(query => query.getObserversCount() > 0 && query.state.data !== undefined)
-    .forEach(query => {
-      query.fetch().catch(e => console.error('refetch found history error', e))
+    .filter(query => query.getObserversCount() > 0)
+    .forEach(async query => {
+      const isSearching = query.state.fetchStatus !== 'idle'
+      if (!isSearching && query.state.data === undefined) return
+
+      // With auto-update off the user decides when new captures show up, so only
+      // take the deleted items out of the list.
+      if (!isSearching && !isHistoryAutoUpdateOnCaputureEnabled) {
+        queryClient.setQueryData<ClipboardHistoryItem[]>(
+          query.queryKey,
+          found => found?.filter(({ historyId }) => !historyIds.includes(historyId))
+        )
+        return
+      }
+
+      // Search again, which also refills results that were cut off at 100. A search
+      // already running may have read the items before they were deleted.
+      try {
+        await query.cancel({ revert: true })
+        await query.fetch()
+      } catch (e) {
+        console.error('refresh found history error', e)
+      }
     })
 }
 
@@ -358,7 +388,7 @@ export function useDeleteClipboardHistoryByIds() {
     Record<UniqueIdentifier, unknown>,
     UniqueIdentifier
   >('delete_clipboard_history_by_ids', {
-    onSuccess: data => {
+    onSuccess: (data, { historyIds }) => {
       if (data === 'ok') {
         queryClient.invalidateQueries({
           queryKey: ['get_clipboard_history'],
@@ -367,10 +397,11 @@ export function useDeleteClipboardHistoryByIds() {
           queryKey: ['get_clipboard_history_pinned'],
         })
 
-        refetchFoundClipboardHistory(queryClient)
+        const deletedIds = historyIds as UniqueIdentifier[]
+        removeFromFoundClipboardHistory(queryClient, deletedIds)
 
         if (!window.isQuickPasteWindow) {
-          emit('update-history-items-quickpaste')
+          emit('update-history-items-quickpaste', deletedIds)
         }
 
         invoke('build_system_menu')

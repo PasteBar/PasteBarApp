@@ -1923,7 +1923,6 @@ export default function ClipboardHistoryPage() {
             })
 
             setTimeout(() => {
-              doRefetchFindClipboardHistory()
               setDragOverPinnedId(null)
               setDragOverTrashId(null)
               setDragOverBoardId(null)

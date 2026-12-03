@@ -1,4 +1,5 @@
 import { useEffect } from 'react'
+import { UniqueIdentifier } from '@dnd-kit/core'
 import { useQueryClient } from '@tanstack/react-query'
 import { listen } from '@tauri-apps/api/event'
 import { type } from '@tauri-apps/api/os'
@@ -8,7 +9,7 @@ import { useAtomValue } from 'jotai'
 
 import { ThemeProvider } from '~/components/theme-provider'
 
-import { refetchFoundClipboardHistory } from './hooks/queries/use-history-items'
+import { removeFromFoundClipboardHistory } from './hooks/queries/use-history-items'
 import { copiedItem, pastedItem } from './hooks/use-copypaste-history-item'
 import { appSettings } from './lib/commands'
 import ClipboardHistoryQuickPastePage from './pages/main/ClipboardHistoryQuickPastePage'
@@ -202,8 +203,11 @@ function QuickPasteApp() {
 
     const listenToHistoryItemsUnlisten = listen(
       'update-history-items-quickpaste',
-      async () => {
-        refetchFoundClipboardHistory(queryClient)
+      async event => {
+        removeFromFoundClipboardHistory(
+          queryClient,
+          event.payload as UniqueIdentifier[]
+        )
         await queryClient.invalidateQueries({
           queryKey: ['get_clipboard_history'],
         })
