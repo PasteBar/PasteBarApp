@@ -18,17 +18,21 @@ use tauri::{AppHandle, Emitter, Manager, Wry};
 use tauri_plugin_clipboard_manager::ClipboardExt;
 
 use crate::app_windows::{self, OpenWindows};
-use crate::{app_lock, quick_paste};
 use crate::commands::clipboard_commands::{
   self, copy_paste_clip_item_from_menu, write_image_to_clipboard,
 };
 use crate::menu::{MenuEntry, TrayMenu};
+#[cfg(target_os = "windows")]
+use crate::models::Setting;
 use crate::services::collections_service::AssociatedMenu;
 use crate::services::history_service;
 use crate::services::settings_service::AppSettings;
+#[cfg(any(target_os = "windows", test))]
+use crate::services::settings_service::SettingsMap;
 use crate::services::utils::{
   self, apply_global_templates, ensure_url_or_email_prefix, remove_special_bbcode_tags,
 };
+use crate::{app_lock, quick_paste};
 
 const TRAY_ID: &str = "app-tray";
 
@@ -268,10 +272,60 @@ fn get_bool_setting(app: &AppHandle, name: &str, default: bool) -> bool {
   app.state::<AppSettings>().get_bool(name, default)
 }
 
+#[cfg(any(target_os = "windows", test))]
+const LEFT_CLICK_TOGGLES: &str = "isLeftClickTrayToOpenEnabledOnWindows";
+#[cfg(any(target_os = "windows", test))]
+const DOUBLE_CLICK_TOGGLES: &str = "isDoubleClickTrayToOpenEnabledOnWindows";
+#[cfg(any(target_os = "windows", test))]
+const NO_MENU_ON_LEFT_CLICK: &str = "isLeftClickTrayDisabledOnWindows";
+
+/// The click settings that were never saved. A left click toggles the windows, unless the user
+/// already chose something else.
+#[cfg(any(target_os = "windows", test))]
+fn missing_click_settings(settings: &SettingsMap) -> Vec<(&'static str, bool)> {
+  let saved = |name: &str| settings.get(name).and_then(|setting| setting.value_bool);
+  let names = [
+    LEFT_CLICK_TOGGLES,
+    DOUBLE_CLICK_TOGGLES,
+    NO_MENU_ON_LEFT_CLICK,
+  ];
+
+  let is_new = names.iter().all(|name| saved(name).is_none());
+  let left = saved(LEFT_CLICK_TOGGLES).unwrap_or(is_new);
+  // Before 0.8.0, a double click toggled the windows until it was turned off
+  [
+    (LEFT_CLICK_TOGGLES, left),
+    (DOUBLE_CLICK_TOGGLES, !left),
+    (NO_MENU_ON_LEFT_CLICK, false),
+  ]
+  .into_iter()
+  .filter(|(name, _)| saved(name).is_none())
+  .collect()
+}
+
+/// Saves them, so that the settings page shows what the clicks do. Call it before the tray icon
+/// exists.
+#[cfg(target_os = "windows")]
+pub fn save_missing_click_settings(app: &AppHandle) {
+  let app_settings = app.state::<AppSettings>();
+  for (name, value) in missing_click_settings(&app_settings.all()) {
+    let setting = Setting {
+      name: name.to_string(),
+      value_text: None,
+      value_bool: Some(value),
+      value_int: None,
+    };
+    if let Err(e) = app_settings.save(&setting) {
+      eprintln!("Failed to save {}: {}", name, e);
+      app_settings.set_in_memory(setting);
+    }
+  }
+}
+
 #[cfg(target_os = "windows")]
 fn is_menu_on_left_click(app: &AppHandle) -> bool {
-  !get_bool_setting(app, "isLeftClickTrayDisabledOnWindows", false)
-    && !get_bool_setting(app, "isLeftClickTrayToOpenEnabledOnWindows", false)
+  !get_bool_setting(app, NO_MENU_ON_LEFT_CLICK, false)
+    && !get_bool_setting(app, LEFT_CLICK_TOGGLES, false)
 }
 
 #[cfg(not(target_os = "windows"))]
@@ -298,14 +352,24 @@ pub fn update_left_click_tray_env(
 
 #[cfg(target_os = "windows")]
 fn on_tray_icon_event(tray: &TrayIcon, event: TrayIconEvent) {
+  // A double click is a click, a double click, and a second release of the button
+  static IS_SECOND_RELEASE: AtomicBool = AtomicBool::new(false);
+
   let app = tray.app_handle();
   match event {
+    // A new click, also when the release before was lost
+    TrayIconEvent::Click {
+      button: MouseButton::Left,
+      button_state: MouseButtonState::Down,
+      ..
+    } => IS_SECOND_RELEASE.store(false, Ordering::Relaxed),
     TrayIconEvent::Click {
       button: MouseButton::Left,
       button_state: MouseButtonState::Up,
       ..
     } => {
-      if get_bool_setting(app, "isLeftClickTrayToOpenEnabledOnWindows", false) {
+      let is_second_release = IS_SECOND_RELEASE.swap(false, Ordering::Relaxed);
+      if !is_second_release && get_bool_setting(app, LEFT_CLICK_TOGGLES, false) {
         app_windows::spawn_toggle_from_tray(app);
       }
     }
@@ -313,7 +377,11 @@ fn on_tray_icon_event(tray: &TrayIcon, event: TrayIconEvent) {
       button: MouseButton::Left,
       ..
     } => {
-      if get_bool_setting(app, "isDoubleClickTrayToOpenEnabledOnWindows", true) {
+      IS_SECOND_RELEASE.store(true, Ordering::Relaxed);
+      // Its first click already toggled them, and they would go back
+      if !get_bool_setting(app, LEFT_CLICK_TOGGLES, false)
+        && get_bool_setting(app, DOUBLE_CLICK_TOGGLES, false)
+      {
         app_windows::spawn_toggle_from_tray(app);
       }
     }
@@ -542,4 +610,65 @@ fn paste(app: &AppHandle) {
   let _ = app;
 
   VKey.press_paste();
+}
+
+#[cfg(test)]
+mod tests {
+  use super::*;
+
+  /// All three values after the start: left click, double click, no menu
+  fn after_start(saved: &[(&str, bool)]) -> [bool; 3] {
+    let mut values: std::collections::HashMap<&str, bool> = saved.iter().copied().collect();
+    let settings = saved
+      .iter()
+      .map(|(name, value)| {
+        let setting = crate::models::Setting {
+          name: name.to_string(),
+          value_text: None,
+          value_bool: Some(*value),
+          value_int: None,
+        };
+        (name.to_string(), setting)
+      })
+      .collect();
+    for (name, value) in missing_click_settings(&settings) {
+      assert!(values.insert(name, value).is_none(), "{name} was changed");
+    }
+    [
+      LEFT_CLICK_TOGGLES,
+      DOUBLE_CLICK_TOGGLES,
+      NO_MENU_ON_LEFT_CLICK,
+    ]
+    .map(|name| values[name])
+  }
+
+  #[test]
+  fn a_left_click_toggles_the_windows_by_default() {
+    assert_eq!(after_start(&[]), [true, false, false]);
+  }
+
+  #[test]
+  fn keeps_what_the_user_chose() {
+    assert_eq!(
+      after_start(&[(DOUBLE_CLICK_TOGGLES, true)]),
+      [false, true, false]
+    );
+    assert_eq!(
+      after_start(&[(DOUBLE_CLICK_TOGGLES, false)]),
+      [false, false, false]
+    );
+    assert_eq!(
+      after_start(&[(LEFT_CLICK_TOGGLES, true)]),
+      [true, false, false]
+    );
+    // The double click worked, although the settings page did not show it
+    assert_eq!(
+      after_start(&[(LEFT_CLICK_TOGGLES, false)]),
+      [false, true, false]
+    );
+    assert_eq!(
+      after_start(&[(NO_MENU_ON_LEFT_CLICK, true)]),
+      [false, true, true]
+    );
+  }
 }

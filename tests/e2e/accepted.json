@@ -67,5 +67,13 @@
   {
     "path": "^sync/dataFolder/(copied|filesAfterCopy/\\d+)$",
     "reason": "Copying the data to another folder failed when there were images. Now it works"
+  },
+  {
+    "path": "^(start|data|sync|pages)/.*Tray\\w*OnWindows",
+    "reason": "A left click toggles the windows by default, and a double click on the icon then counts as one click"
+  },
+  {
+    "path": "^tray/clicks/(after a restart: )?open=true [^/]+/(double|doubleOnly)/window$",
+    "reason": "A left click toggles the windows by default, and a double click on the icon then counts as one click"
   }
 ]

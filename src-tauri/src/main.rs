@@ -116,6 +116,9 @@ fn main() {
 
       app_lock::lock_at_start(app.handle());
 
+      #[cfg(target_os = "windows")]
+      tray::save_missing_click_settings(app.handle());
+
       #[cfg(target_os = "macos")]
       main_window::set_menu(app)?;
 
