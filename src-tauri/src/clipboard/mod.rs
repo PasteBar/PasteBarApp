@@ -669,6 +669,7 @@ where
       }
 
       if !is_app_excluded && !is_image_capture_disabled {
+        history_service::forget_last_text_copy();
         do_refresh_clipboard = Some(history_service::add_clipboard_history_from_image(
           image_binary,
           should_auto_star_on_double_copy,

@@ -389,44 +389,71 @@ fn create_new_history(
 }
 
 lazy_static! {
-  static ref MARKDOWN_LINK: Regex = Regex::new(r"!?\[([^\]\n]*)\]\([^)\n]*\)").unwrap();
-  static ref MARKDOWN_LINE_START: Regex =
-    Regex::new(r"(?m)^[ \t]*(?:(?:>|#{1,6}|[-*+]|\d+[.)]|\[[ xX]\])[ \t]+)+").unwrap();
-  static ref MARKDOWN_LINE: Regex = Regex::new(r"(?m)^[ \t]*(?:```\w*|[-*_=|: \t]{3,})$").unwrap();
+  /// Markdown signs, and what stays of them. Links first, because the address can have signs too.
+  static ref MARKDOWN_SIGNS: Vec<(Regex, &'static str)> = [
+    (r"(?m)^[ \t]*(?:```\w*|[-*_=]{3,}|\|[-: |\t]+\|)[ \t]*$", ""),
+    (r"(?m)^[ \t]*(?:(?:>|#{1,6}|[-*+]|\d+[.)]|\[[ xX]\])[ \t]+)+", ""),
+    (r"!?\[([^\]\n]*)\]\([^)\n]*\)", "$1"),
+    (r"\*\*\*([^*\n]+)\*\*\*", "$1"),
+    (r"\*\*([^\n]+?)\*\*", "$1"),
+    (r"\*([^*\s](?:[^*\n]*[^*\s])?)\*", "$1"),
+    (r"\b_{1,3}([^\s_](?:[^\n]*?[^\s_])?)_{1,3}\b", "$1"),
+    (r"~~([^\n]+?)~~", "$1"),
+    (r"`([^`\n]+)`", "$1"),
+    (r"\\([!-/:-@\[-`{-~])", "$1"),
+  ]
+  .into_iter()
+  .map(|(signs, text)| (Regex::new(signs).unwrap(), text))
+  .collect();
+
+  /// Only used while the setting is on
+  static ref LAST_TEXT_COPY: Mutex<Option<TextCopy>> = Mutex::new(None);
+}
+
+struct TextCopy {
+  text: String,
+  app_name: Option<String>,
+  time: i64,
+}
+
+fn words(text: &str) -> String {
+  text.split_whitespace().collect::<Vec<_>>().join(" ")
 }
 
 fn text_without_markdown(text: &str) -> String {
-  let text = text.replace("\r\n", "\n");
-  let text = MARKDOWN_LINE.replace_all(&text, "");
-  let text = MARKDOWN_LINE_START.replace_all(&text, "");
-  let text = MARKDOWN_LINK.replace_all(&text, "$1");
-  text
-    .replace(['*', '_', '~', '`', '\\', '|'], "")
-    .split_whitespace()
-    .collect::<Vec<_>>()
-    .join(" ")
+  let mut text = text.replace("\r\n", "\n");
+  for (signs, rest) in MARKDOWN_SIGNS.iter() {
+    text = signs.replace_all(&text, *rest).to_string();
+  }
+  let rows = text.lines().map(|line| {
+    let line = line.trim();
+    if line.starts_with('|') && line.ends_with('|') {
+      line.replace('|', " ")
+    } else {
+      line.to_string()
+    }
+  });
+  words(&rows.collect::<Vec<_>>().join("\n"))
 }
 
 /// Whether an app copied the same text twice: as plain text, and right after that as Markdown
-fn is_same_copy_with_markdown(
-  newest: &ClipboardHistory,
-  text: &str,
-  app_name: Option<&str>,
-  now: i64,
-) -> bool {
-  let Some(newest_text) = newest.value.as_deref() else {
-    return false;
-  };
-  let length = |text: &str| text.chars().filter(|c| !c.is_whitespace()).count();
+fn is_same_copy_with_markdown(last: &TextCopy, new: &TextCopy) -> bool {
+  let app_name = new.app_name.as_deref().unwrap_or_default();
 
-  app_name.is_some_and(|name| !name.is_empty() && !name.starts_with("PasteBar"))
-    && newest.copied_from_app.as_deref() == app_name
-    && (0..1000).contains(&(now - newest.updated_at))
-    && length(text) > length(newest_text)
+  !app_name.is_empty()
+    && !app_name.starts_with("PasteBar")
+    && last.app_name.as_deref() == Some(app_name)
+    && (0..1000).contains(&(new.time - last.time))
     && {
-      let plain_text = text_without_markdown(text);
-      !plain_text.is_empty() && plain_text == text_without_markdown(newest_text)
+      let plain_text = words(&last.text);
+      !plain_text.is_empty()
+        && plain_text != words(&new.text)
+        && plain_text == text_without_markdown(&new.text)
     }
+}
+
+pub fn forget_last_text_copy() {
+  *LAST_TEXT_COPY.lock().unwrap() = None;
 }
 
 pub fn add_clipboard_history_from_text(
@@ -438,12 +465,16 @@ pub fn add_clipboard_history_from_text(
 ) -> String {
   // Before looking for an older item with this text, which would move to the top
   if should_skip_same_text_copy {
-    if let Ok(newest) = get_first_clipboard_item() {
-      let now = Utc::now().timestamp_millis();
-      if is_same_copy_with_markdown(&newest, &text, _copied_from_app.as_deref(), now) {
-        return "skipped".to_string();
-      }
+    let copy = TextCopy {
+      text: text.clone(),
+      app_name: _copied_from_app.clone(),
+      time: Utc::now().timestamp_millis(),
+    };
+    let mut last_copy = LAST_TEXT_COPY.lock().unwrap();
+    if last_copy.as_ref().is_some_and(|last| is_same_copy_with_markdown(last, &copy)) {
+      return "skipped".to_string();
     }
+    *last_copy = Some(copy);
   }
 
   let mut _is_image_data = is_base64_image(&text);
@@ -1324,18 +1355,12 @@ mod tests {
   use super::*;
 
   fn is_skipped(first: &str, second: &str, app_names: (Option<&str>, Option<&str>), ms: i64) -> bool {
-    let mut newest = create_new_history(
-      "id".to_string(),
-      vec![],
-      PathBuf::new(),
-      String::new(),
-      0,
-      0,
-      0,
-      app_names.0.map(String::from),
-    );
-    newest.value = Some(first.to_string());
-    is_same_copy_with_markdown(&newest, second, app_names.1, newest.updated_at + ms)
+    let copy = |text: &str, app_name: Option<&str>, time| TextCopy {
+      text: text.to_string(),
+      app_name: app_name.map(String::from),
+      time,
+    };
+    is_same_copy_with_markdown(&copy(first, app_names.0, 5000), &copy(second, app_names.1, 5000 + ms))
   }
 
   const JOPLIN: (Option<&str>, Option<&str>) = (Some("Joplin"), Some("Joplin"));
@@ -1344,13 +1369,16 @@ mod tests {
   fn a_second_copy_with_markdown_is_skipped() {
     for (first, second) in [
       ("bold text", "**bold** text"),
+      ("boldness", "**bold**ness"),
       ("bold, and italic.", "**bold**, and *italic*."),
+      ("both and under", "***both*** and _under_"),
       ("Title\n\nfirst\nsecond", "# Title\n\n- first\n- second"),
       ("Title\r\nfirst", "## Title\r\n\r\n1. first"),
       ("a task\nanother", "- [ ] a task\n- [x] another"),
-      ("see the page", "see [the page](https://example.com/a?b=c)"),
+      ("see the page", "see [the page](https://example.com/a_b?b=c)"),
       ("let a = 1", "```js\nlet a = 1\n```"),
       ("snake_case name", "snake\\_case **name**"),
+      ("run npm start now", "run `npm start` now"),
       ("жирный текст", "**жирный** текст"),
       ("quoted", "> quoted"),
       ("a\tb\n1\t2", "| a | b |\n| --- | --- |\n| 1 | 2 |"),
@@ -1365,6 +1393,11 @@ mod tests {
       ("same text", "same text"),
       ("same text", "same  text"),
       ("foo bar", "foobar"),
+      ("foobar", "foo_bar"),
+      ("foobarbaz", "foo_bar_baz"),
+      ("ab", "a*b"),
+      ("ab", "a|b"),
+      ("a b", "a * b"),
       ("text", "**other text**"),
       ("text", "text and more"),
       ("1. first", "2. first"),

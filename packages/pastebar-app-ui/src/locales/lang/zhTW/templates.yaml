@@ -22,3 +22,8 @@ noGlobalTemplatesYet: 尚未定義任何全域範本。點擊「新增範本」�
 templateEnabledLabel: 已啟用
 templateNameLabel: 名稱
 templateValueLabel: 值
+'Date and Time in Clips': '片段中的日期和時間'
+? 'Write one of these words in a text clip, a template or a menu item, and the current date or time is filled in when you copy it. You can add a format after a colon. Clips with code and history items are not changed.'
+: '在文字片段、範本或選單項目中寫入以下任一詞語，複製時會填入目前的日期或時間。可在冒號後加上格式。程式碼片段和歷史記錄不會變更。'
+'Date format': '日期格式'
+'Time format': '時間格式'

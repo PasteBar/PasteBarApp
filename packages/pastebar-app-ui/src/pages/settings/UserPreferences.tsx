@@ -62,6 +62,7 @@ import md from '~/store/example.md?raw'
 
 import { NoteIconType } from '../components/Dashboard/components/utils'
 import CustomDatabaseLocationSettings from './CustomDatabaseLocationSettings'
+import DatePlaceholdersSettings from './DatePlaceholdersSettings'
 import GlobalTemplatesSettings from './GlobalTemplatesSettings'
 import HotkeySettings from './HotkeySettings'
 
@@ -1628,6 +1629,7 @@ export default function UserPreferences() {
                   </Card>
                 </Box>
                 <GlobalTemplatesSettings />
+                <DatePlaceholdersSettings />
                 <Spacer h={6} />
                 <Link to={returnRoute} replace>
                   <Button

@@ -40,7 +40,7 @@ Priority while you work: **open bugs first, then the agreed features, then optio
 | # | Issue # | Title | Category | Reporter | Date | Platform | Sergey in chat | Status |
 |---|---------|-------|----------|----------|------|----------|----------------|--------|
 | 1 | #336 (existing) | Ignore near-simultaneous duplicate clipboard copies (Joplin) | Feature | Reporter B | 2026-09-18 | Windows (Joplin WYSIWYG) | Agreed to add it | **Done** in 0.8.0 as a setting (off), not released yet. Needs a test with the real Joplin |
-| 2 | | `${date}` variable / template in clips | Feature | Reporter B | 2026-09-24 | Windows | Agreed, worth adding | Open |
+| 2 | | `${date}` variable / template in clips | Feature | Reporter B | 2026-09-24 | Windows | Agreed, worth adding | **Done** in 0.8.0 as a setting (off), not released yet. With `{{date}}` instead of `${date}` |
 | 3 | | Export only app settings | Feature | Reporter A | 2025-12-08 | Windows | — | Open |
 | 4 | | Limit on number of clipboard history items | Feature | Reporter A | 2025-12-08 | Windows | — | Open |
 | 5 | | Show emails/links in Quick Paste as plain text | Feature | Reporter C | 2025-12-08 | Mac | Suggested not clicking the link; use keys or the copy icon | Open |
@@ -100,7 +100,7 @@ Priority while you work: **open bugs first, then the agreed features, then optio
 - **Category:** Feature
 - **Reporter / date:** Reporter B, 24 September 2026
 - **Platform:** Windows (clip templates / daily snippets)
-- **Status:** Open
+- **Status:** **Done** on `feat/tauri-v2` as a setting that is off by default. Not released yet.
 
 **What the user asked:** A date function in clips, so a daily template pastes with today's date already filled in, instead of going through Special Copy every time. (“По поводу функции date — было бы очень удобно.”)
 
@@ -114,6 +114,8 @@ Priority while you work: **open bugs first, then the agreed features, then optio
 - The user does not have to run Special Copy → Add Current Date/Time for a daily template.
 - Existing `{{field}}` templates and the `$` typography fix still work.
 - Date format should be documented and, ideally, configurable.
+
+**Done in 0.8.0:** Settings > User Preferences > "Date and Time in Clips". It is `{{date}}`, `{{time}}` and `{{datetime}}`, because templates in PasteBar already use two braces and `${name}` has to stay as it is. The standard formats can be chosen, and a clip can have its own, such as `{{date:DD.MM.YYYY}}`. It works in text clips, templates and menu items, not in clips with code or history items. A field or global template of the user with the same name wins. Checks: `tests/ui/dates-run.cjs`, Rust tests in `date_placeholders.rs`.
 
 ---
 

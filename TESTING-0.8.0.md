@@ -244,6 +244,14 @@ so please test it there too.
 - [ ] R16. Switch on: copy the same text twice within a second in another app. It gets a star, as before. Copy two
       different texts quickly one after the other: both are there.
 
+**Date and time in clips (2).** Settings > User Preferences > "Date and Time in Clips".
+- [ ] R17. Switch off (default): a clip with the text `Today is {{date}}` is copied exactly like that.
+- [ ] R18. Switch on: copy the clip with the mouse, with a double click, from the tray menu (after adding it to the Paste
+      Menu), and paste it. Each time the current date is in it. `{{time}}`, `{{datetime}}` and `{{date:D.M.YY}}` too.
+- [ ] R19. Switch on: a clip with code and a history item with `{{date}}` are copied without a change. In a template, the
+      tab "Result" shows the date. With a global template named `date`, its value is used.
+- [ ] R20. Change both formats in the settings. The next copy uses them, also from the tray menu.
+
 ## Before the release
 
 These need the real keys, so only the owner can do them:

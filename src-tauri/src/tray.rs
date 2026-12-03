@@ -24,6 +24,7 @@ use crate::commands::clipboard_commands::{
 use crate::menu::{MenuEntry, TrayMenu};
 #[cfg(target_os = "windows")]
 use crate::models::Setting;
+use crate::services::date_placeholders::fill_dates;
 use crate::services::collections_service::AssociatedMenu;
 use crate::services::history_service;
 use crate::services::settings_service::AppSettings;
@@ -556,19 +557,19 @@ fn copy_or_open_menu_item(
         .map_err(|e| format!("Failed to open url: {}", e))?;
       return Ok(false);
     }
-    copy_text(app, value)?;
+    copy_text(app, value, true)?;
   } else if item.is_path.unwrap_or(false) {
     if !is_copy_only {
       opener::open(value).map_err(|e| format!("Failed to open path: {}", e))?;
       return Ok(false);
     }
-    copy_text(app, value)?;
+    copy_text(app, value, true)?;
   } else if let (Some(true), Some(path)) = (item.is_image, &item.image_path_full_res) {
     copy_image(path)?;
   } else if value.is_empty() {
-    copy_text(app, &item.name)?;
+    copy_text(app, &item.name, true)?;
   } else {
-    copy_text(app, &remove_special_bbcode_tags(value))?;
+    copy_text(app, &remove_special_bbcode_tags(value), item.is_code != Some(true))?;
   }
   Ok(true)
 }
@@ -580,7 +581,7 @@ fn copy_history_item(app: &AppHandle, history_id: &str) -> Result<(), String> {
   if let (Some(true), Some(false)) = (item.is_image, item.is_link) {
     copy_image(&item.image_path_full_res.ok_or("The image has no file")?)
   } else {
-    copy_text(app, &item.value.ok_or("The history item is empty")?)
+    copy_text(app, &item.value.ok_or("The history item is empty")?, false)
   }
 }
 
@@ -591,8 +592,12 @@ fn copy_image(path: &str) -> Result<(), String> {
     .map_err(|e| format!("Failed to copy the image: {}", e))
 }
 
-fn copy_text(app: &AppHandle, text: &str) -> Result<(), String> {
-  let text = apply_global_templates(text, &app.state::<AppSettings>().all());
+fn copy_text(app: &AppHandle, text: &str, has_dates: bool) -> Result<(), String> {
+  let settings = app.state::<AppSettings>().all();
+  let mut text = apply_global_templates(text, &settings);
+  if has_dates {
+    text = fill_dates(&text, &settings, &[]);
+  }
   app
     .clipboard()
     .write_text(text)

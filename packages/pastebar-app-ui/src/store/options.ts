@@ -10,6 +10,10 @@ export const defaultOptions = {
   deleteConfirmation: 'ask' as 'ask' | 'askSafely' | 'doNotAsk',
   /** Read in Rust, when something is copied */
   isSkipSameTextCopyEnabled: false,
+  /** These three are read in Rust, when a clip is copied */
+  isDatePlaceholdersEnabled: false,
+  datePlaceholderFormat: 'YYYY-MM-DD',
+  timePlaceholderFormat: 'HH:mm',
 }
 
 export type Options = typeof defaultOptions
