@@ -11,7 +11,10 @@ const [exe, identifier] = process.argv.slice(2)
 const work = path.join(os.tmpdir(), 'pastebar-e2e-portable', 'PasteBar ключ portable')
 const win = new Win()
 const app = new App({ exe: path.resolve(exe), version: 'v2', identifier, work, port: 9362, win })
-process.on('exit', () => app.kill())
+process.on('exit', () => {
+  app.kill()
+  app.removeFromAutostart()
+})
 
 let failed = 0
 function equal(name, got, want) {
@@ -84,7 +87,6 @@ async function main() {
   equal('no errors in the pages', app.errors.filter(e => !/img-srcset|Content-Security/.test(e)), [])
 
   await app.quit()
-  app.removeFromAutostart()
   await app.clean()
   win.stop()
   console.log(failed ? `${failed} failed` : 'All passed')

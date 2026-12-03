@@ -154,8 +154,8 @@ def set_bounds(hwnd, x=None, y=None, width=None, height=None):
 def min_size(hwnd):
     """The smallest size that the user can give a window"""
     points = (ctypes.wintypes.POINT * 5)()
-    ctypes.windll.user32.SendMessageW.argtypes = [ctypes.c_void_p, ctypes.c_uint, ctypes.c_size_t, ctypes.c_void_p]
-    ctypes.windll.user32.SendMessageW(hwnd, 0x0024, 0, ctypes.addressof(points))  # WM_GETMINMAXINFO
+    if send(hwnd, 0x0024, 0, ctypes.addressof(points)) is None:  # WM_GETMINMAXINFO
+        raise RuntimeError("The window does not answer")
     return [points[3].x, points[3].y]
 
 

@@ -11,7 +11,10 @@ const [exe, identifier] = process.argv.slice(2)
 const work = path.join(os.tmpdir(), 'pastebar-e2e-options')
 const win = new Win()
 const app = new App({ exe: path.resolve(exe), version: 'v2', identifier, work, port: 9363, win })
-process.on('exit', () => app.kill())
+process.on('exit', () => {
+  app.kill()
+  app.removeFromAutostart()
+})
 
 let failed = 0
 function equal(name, got, want) {
@@ -20,6 +23,13 @@ function equal(name, got, want) {
   console.log(isEqual ? 'ok  ' : 'FAIL', name, isEqual ? '' : `got ${JSON.stringify(got)}, want ${JSON.stringify(want)}`)
 }
 
+// Each start empties the list
+const errors = []
+const keepErrors = () => errors.push(...app.errors.filter(e => !/img-srcset|Content-Security/.test(e)))
+const restart = async () => {
+  keepErrors()
+  await app.restart()
+}
 const size = async () => {
   await app.settled()
   return (await app.page('main')).evaluate(() => [innerWidth, innerHeight])
@@ -39,19 +49,19 @@ async function main() {
   await app.clean()
   await app.start()
   await set({ isHistoryEnabled: false, isAnonymousAnalyticsEnabled: false, isFirstRun: false, isSkipAutoStartPrompt: true })
-  await app.restart()
+  await restart()
 
   console.log('-- the smallest size')
   equal('without the option', await limit(), [720, 620])
   await set({ isHistoryPanelVisibleOnly: true })
   equal('history only, without the option: needs a restart, as before', await limit(), [720, 620])
-  await app.restart()
+  await restart()
   equal('after the restart', await limit(), [310, 620])
   await set({ isSmallWindowAllowed: true })
   equal('with the option: at once', await limit(), [300, 400])
   await app.setMainSize(300, 400)
   equal('it can be that small', await size(), [300, 400])
-  await app.restart()
+  await restart()
   equal('the same after a restart', [await size(), await limit()], [[300, 400], [300, 400]])
   await set({ isSmallWindowAllowed: false })
   equal('turned off: grows', [await size(), await limit()], [[310, 620], [310, 620]])
@@ -86,7 +96,7 @@ async function main() {
   write({ isTitleBarHidden: true, isEscapeHidesWindow: true, historyLimit: 250, screenLockPassCode: 'x', isAutoClearSettingsEnabled: true })
   equal('it says that history can be deleted', await app.invoke('check_settings_file', { path: file }), true)
   equal('imported', await app.invoke('import_settings', { path: file }), { theme: 'dark' })
-  await app.restart()
+  await restart()
   const settings = await app.settings()
   equal('as in the file', [settings.isTitleBarHidden.valueBool, settings.historyLimit.valueInt, settings.screenLockPassCode?.valueText || null], [true, 250, null])
 
@@ -137,9 +147,9 @@ async function main() {
   equal('there is a place to drag the window by', bar > 60, true)
   console.log('   ', bar, 'of', await page.evaluate(() => innerWidth), 'points can be dragged')
 
-  equal('no errors in the pages', app.errors.filter(e => !/img-srcset|Content-Security/.test(e)), [])
+  keepErrors()
+  equal('no errors in the pages', errors, [])
   await app.quit()
-  app.removeFromAutostart()
   await app.clean()
   win.stop()
   console.log(failed ? `${failed} failed` : 'All passed')
