@@ -114,6 +114,29 @@ npm start
 
 ---
 
+## 🎙️ From the makers of PasteBar
+
+<a href="https://www.talkbar.app">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="assets/talkbar-logos/talkbar-logo-warm-white.svg">
+    <img alt="TalkBar" src="assets/talkbar-logos/talkbar-logo.svg" width="280">
+  </picture>
+</a>
+
+### TalkBar, Private Meeting Note Taker with Built-in AI
+
+If you already rely on PasteBar to keep copied work on your computer, [TalkBar](https://www.talkbar.app) does the same for your conversations. It captures meetings and calls from your desktop, then turns them into searchable notes that stay on your machine — no account, and no cloud.
+
+- Records meetings and calls on your computer, with no bot joining the call
+- Live transcript, summaries, and action items, stored locally
+- Local AI on your machine, or your own API key
+
+Available for Windows and Mac with Apple silicon.
+
+**[Learn more about TalkBar](https://www.talkbar.app)**
+
+---
+
 ## 🤝 Contributing
 
 We welcome contributions! PasteBar is open-source and community-driven. Feel free to:
