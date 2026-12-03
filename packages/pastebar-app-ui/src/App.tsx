@@ -28,7 +28,7 @@ import { useToast } from './components/ui/use-toast'
 import { keepFirstClipboardHistoryPage } from './hooks/queries/use-history-items'
 import { copiedItem, pastedItem } from './hooks/use-copypaste-history-item'
 import { NavBarHistoryWindow } from './layout/NavBarHistoryWindow'
-import { appReady } from './lib/commands'
+import { appReady, showWindow } from './lib/commands'
 import {
   APP_TOURS,
   clipboardHistoryStoreAtom,
@@ -310,8 +310,7 @@ function App() {
               if (document.hasFocus()) {
                 await appWindow.hide()
               } else {
-                await appWindow.show()
-                await appWindow.setFocus()
+                await showWindow()
               }
             }).catch(e => {
               console.error(e)
