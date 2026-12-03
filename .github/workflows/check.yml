@@ -54,7 +54,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        os: [windows-latest, macos-latest]
+        os: [windows-latest, windows-11-arm, macos-latest]
     runs-on: ${{ matrix.os }}
     timeout-minutes: 45
     steps:
@@ -78,3 +78,9 @@ jobs:
       - name: cargo check
         working-directory: src-tauri
         run: cargo check --locked
+
+      # Also links and runs it, which cargo check does not
+      - name: cargo test
+        if: matrix.os == 'windows-11-arm'
+        working-directory: src-tauri
+        run: cargo test --locked
