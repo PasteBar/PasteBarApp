@@ -155,7 +155,7 @@ import {
   coordinateGetter,
   getActiveIdFromPinned,
 } from '../components/Dashboard/components/utils'
-import { BOARD } from '../components/Dashboard/Dashboard'
+import { BOARD } from '~/libs/board-constants'
 
 export const TRASH_ID = 'trash'
 

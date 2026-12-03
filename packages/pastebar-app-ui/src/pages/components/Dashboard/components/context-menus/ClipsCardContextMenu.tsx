@@ -80,7 +80,7 @@ import {
 } from '~/hooks/queries/use-items'
 import { useSignal } from '~/hooks/use-signal'
 
-import { BOARD } from '../../Dashboard'
+import { BOARD } from '~/libs/board-constants'
 import { Board } from '../Board'
 import { Clip } from '../ClipCard'
 import { getNoteOptions, parseItemOptions, shouldShowNoteIcon } from '../utils'

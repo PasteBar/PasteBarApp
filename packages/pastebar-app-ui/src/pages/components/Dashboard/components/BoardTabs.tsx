@@ -80,7 +80,7 @@ import { useSignal } from '~/hooks/use-signal'
 
 import { CreateDashboardItemType, Tabs as TabsType } from '~/types/menu'
 
-import { CLIP, TAB } from '../Dashboard'
+import { CLIP, TAB } from '~/libs/board-constants'
 import { ClipSelectedIconMenu } from './ClipSelectedIconMenu'
 import ColorSelector from './ColorSelector'
 import TabsContextMenu from './context-menus/TabsContextMenu'

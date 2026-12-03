@@ -52,7 +52,7 @@ import { useUpdateMovedClipsInCollection } from '~/hooks/queries/use-collections
 import { useDeleteItemById, useUpdateItemById } from '~/hooks/queries/use-items'
 import { useSignal } from '~/hooks/use-signal'
 
-import { BOARD } from '../../Dashboard'
+import { BOARD } from '~/libs/board-constants'
 import { Board } from '../Board'
 import { Clip } from '../ClipCard'
 import { collectChildrenIds } from '../utils'

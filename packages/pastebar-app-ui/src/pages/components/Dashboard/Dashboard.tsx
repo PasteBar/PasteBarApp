@@ -26,6 +26,7 @@ import {
 } from '@dnd-kit/sortable'
 import { CSS } from '@dnd-kit/utilities'
 import { Portal } from '@radix-ui/react-portal'
+import { BOARD, CLIP, TAB } from '~/libs/board-constants'
 import createBoardTree from '~/libs/create-board-tree'
 import {
   activeOverTabId,
@@ -126,10 +127,6 @@ import {
   findBoardsById,
   hasDraggableData,
 } from './components/utils'
-
-export const BOARD = 'board' as const
-export const CLIP = 'clip' as const
-export const TAB = 'tab' as const
 
 export type UpdatedClip = {
   itemId: string

@@ -69,7 +69,7 @@ import { useUpdateItemById } from '~/hooks/queries/use-items'
 import { useSignal } from '~/hooks/use-signal'
 
 import { highlightMatchedText } from '../../helpers'
-import { BOARD, CLIP } from '../Dashboard'
+import { BOARD, CLIP } from '~/libs/board-constants'
 import { Card, CardContent, CardHeader } from './BaseCard'
 import { BoardDelete } from './BoardDelete'
 import { BoardDropZone } from './BoardDropZone'

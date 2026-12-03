@@ -16,7 +16,6 @@ import { ErrorBoundary } from 'react-error-boundary'
 import { TooltipProvider } from '~/components/ui/tooltip'
 
 import { fallbackRender } from './error'
-import main from './pages'
 import QuickPasteApp from './QuickPasteApp'
 
 const queryClient = new QueryClient({

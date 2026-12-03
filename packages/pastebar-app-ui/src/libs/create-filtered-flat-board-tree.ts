@@ -1,4 +1,4 @@
-import { BOARD, CLIP } from '~/pages/components/Dashboard/Dashboard'
+import { BOARD, CLIP } from '~/libs/board-constants'
 
 import { Item, Tabs } from '~/types/menu'
 
