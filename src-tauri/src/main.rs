@@ -103,6 +103,13 @@ fn return_focus_to_previous_window(app_handle: &tauri::AppHandle) -> Result<(), 
 #[cfg(target_os = "macos")]
 const FOCUS_RESTORE_TIMEOUT: StdDuration = StdDuration::from_secs(5);
 
+// Set when Quick Paste is closed after focus restoration failed. Closing it
+// normally hides the application, which by then could pull away a window the
+// user has opened since.
+#[cfg(target_os = "macos")]
+static SKIP_HIDE_ON_QUICKPASTE_CLOSE: std::sync::atomic::AtomicBool =
+  std::sync::atomic::AtomicBool::new(false);
+
 #[cfg(target_os = "macos")]
 async fn return_focus_to_previous_window_on_main_thread(
   app_handle: &tauri::AppHandle,
@@ -175,6 +182,7 @@ async fn quickpaste_hide_paste_close(
       );
     }
 
+    SKIP_HIDE_ON_QUICKPASTE_CLOSE.store(true, std::sync::atomic::Ordering::SeqCst);
     if let Err(close_error) = window.close() {
       eprintln!(
         "Failed to close Quick Paste window after focus restoration error: {}",
@@ -678,12 +686,20 @@ async fn open_quickpaste_window(app_handle: tauri::AppHandle, title: String) -> 
   {
     let app_handle_clone = app_handle.clone();
 
+    // A failed close may have left this set
+    #[cfg(target_os = "macos")]
+    SKIP_HIDE_ON_QUICKPASTE_CLOSE.store(false, std::sync::atomic::Ordering::SeqCst);
+
     quickpaste_window.on_window_event(move |e| match e {
       tauri::WindowEvent::Destroyed => {
         #[cfg(target_os = "macos")]
         {
-          if let Err(e) = return_focus_to_previous_window(&app_handle_clone) {
-            eprintln!("Failed to return focus to previous window: {}", e);
+          let skip_hide =
+            SKIP_HIDE_ON_QUICKPASTE_CLOSE.swap(false, std::sync::atomic::Ordering::SeqCst);
+          if !skip_hide {
+            if let Err(e) = return_focus_to_previous_window(&app_handle_clone) {
+              eprintln!("Failed to return focus to previous window: {}", e);
+            }
           }
           if is_main_window_visible {
             let _ = app_handle_clone
