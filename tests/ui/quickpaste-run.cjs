@@ -99,6 +99,46 @@ const scenarios = {
     check('9  Up into the pinned items and back down', JSON.stringify(seen) === JSON.stringify(expected), seen)
     await browser.close()
   },
+  async 'pinned items opened with the mouse'() {
+    const { browser, page } = await open({ pinned: 3 })
+    const row = () => page.evaluate(() => (document.querySelector('.history-item[aria-selected=true]')?.textContent.match(/item \d+/) || [''])[0])
+    const isOpen = () => page.evaluate(() => document.body.innerText.includes('item 9002'))
+    await page.getByTitle('View pinned history').click()
+    await page.waitForTimeout(300)
+    await page.evaluate(() => window.__capture())
+    await page.waitForTimeout(700)
+    check('25 stays open when something is copied', await isOpen(), await row())
+    if (!(await isOpen())) await page.getByTitle('View pinned history').click()
+    const seen = [await row()]
+    for (const key of ['ArrowDown', 'ArrowDown', 'ArrowDown', 'ArrowDown', 'ArrowUp', 'ArrowUp']) {
+      await press(page, key, 1, 250)
+      seen.push(`${await row()}${(await isOpen()) ? ' open' : ''}`)
+    }
+    const expected = ['item 9000', 'item 9001 open', 'item 9002 open', 'item 301', 'item 1', 'item 301', 'item 9002 open']
+    check('26 Down goes through the pinned items, then into the history', JSON.stringify(seen) === JSON.stringify(expected), seen)
+    await browser.close()
+  },
+  async 'search while the first pinned item is selected'() {
+    const pasted = page => page.evaluate(() => window.__calls.filter(c => c.startsWith('quick_paste') || c.includes('istoryId')).join(' '))
+    for (const [name, open_] of [['27 with the search key', p => p.keyboard.press('Control+f')], ['28 by typing a letter', p => p.keyboard.type('t')]]) {
+      const { browser, page } = await open({ pinned: 1 })
+      await press(page, 'ArrowUp', 1, 250)
+      await open_(page)
+      await page.waitForTimeout(500)
+      await page.keyboard.press('Enter')
+      await page.waitForTimeout(500)
+      const calls = await pasted(page)
+      check(`${name}, Enter takes the item that is shown`, calls.includes('"h1"') && !calls.includes('h9000'), calls.slice(0, 200))
+      await browser.close()
+    }
+  },
+  async 'pinned items in another order than they are stored'() {
+    const { browser, page } = await open({ pinned: 3, pinnedStoredInReverse: true })
+    const row = () => page.evaluate(() => (document.querySelector('.history-item[aria-selected=true]')?.textContent.match(/item \d+/) || [''])[0])
+    await press(page, 'ArrowUp', 1, 400)
+    check('29 the first Up selects the last pinned item', (await row()) === 'item 9002', await row())
+    await browser.close()
+  },
   async 'page keys and Home'() {
     const { browser, page } = await open()
     await press(page, 'PageDown', 6, 120)

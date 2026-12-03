@@ -53,7 +53,7 @@ Priority while you work: **open bugs first, then the agreed features, then optio
 | 12 | | Option to disable delete confirmation | Compact UI | Reporter A | 2025-12-08 | Windows 10 | Declined compact UI for now | Open (low priority / optional) |
 | 13 | | Cursor jumping in the clip name field | Bug | Reporter D | 2026-09-18 | — (most reported bug) | — | **Fixed** (committed, not necessarily released) |
 | 14 | | Slow drag-and-drop on boards with 40+ clips | Performance | Reporter D | 2026-09-19 to 2026-09-22 | Windows (i5-11400, 32 GB); offered to test | Planned to optimize for the next release | **Fixed** in 0.8.0, not released yet |
-| 15 | | Quick Paste pinned clips: Down arrow closes the pinned section | Bug | Reporter B | 2026-09-24 | Windows 10 (two PCs); mostly fresh installs, faded after a day | Could not reproduce on Mac; would try Windows later | **Partly addressed** |
+| 15 | | Quick Paste pinned clips: Down arrow closes the pinned section | Bug | Reporter B | 2026-09-24 | Windows 10 (two PCs); mostly fresh installs, faded after a day | Could not reproduce on Mac; would try Windows later | **Fixed** in 0.8.0, not released yet |
 | 16 | | Hotkeys fail in the Windows portable build; Ctrl+~ shown as "CTRL + Undefined" | Bug | Reporter A | 2025-12-08 | Windows 10 portable | Suggested triple combos and trying the full install; hotkeys work on his Win10 | **Partly addressed** |
 | 17 | | Mac hotkey stops after a few uses; some 3-key combos never work | Bug | Reporter C | 2025-12-08 | Mac | Some combos (e.g. Command+/) are already taken; suggested Command+Control+V / P | **Partly addressed** |
 | 18 | | Quick Paste not shown over a full-screen app on Mac | Bug (behavior dispute) | Reporter C | 2025-12-08 | Mac | Said it opens in another space and that is expected | Open (clarify / optional) |
@@ -351,7 +351,7 @@ Priority while you work: **open bugs first, then the agreed features, then optio
 - **Category:** Bug
 - **Reporter / date:** Reporter B, 24 September 2026
 - **Platform:** Windows 10, seen on two PCs; mostly on fresh installs; seemed to go away after a day of use
-- **Status:** **Partly addressed**
+- **Status:** **Fixed** on `feat/tauri-v2`, not released yet. Ask Reporter B to test it.
 
 **What the user asked:** In Quick Paste, the first Down arrow inside the pinned clips section **closes the section** instead of moving to the next pinned clip. The bug was not stable.
 
@@ -367,6 +367,8 @@ Priority while you work: **open bugs first, then the agreed features, then optio
 - From the last pinned clip, Down moves into the normal history list.
 - Up from the first history item opens or enters pinned items (Q6 still passes).
 - Reproduce on a fresh Windows 10 profile if possible (that is how Reporter B first saw it).
+
+**Done in 0.8.0:** Opening the pinned items with the mouse left the selection on the first history item, so Down moved there and closed the section. Now the first pinned item is selected, and Down goes through the pinned items and then into the history, where the section closes as before. Two more problems in the same place are fixed: after opening the search, Enter pasted a pinned item that was no longer visible, and the first Up could mark another item than Enter pasted. Checks 25 to 29 in `tests/ui/quickpaste-run.cjs`.
 
 ---
 

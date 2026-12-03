@@ -217,6 +217,14 @@ as before, and with it on, it does what is described. *Text like this says what 
       text with the mouse: the clip does not move.
 - [ ] R6. Drag an item from the history to a board.
 
+**Pinned items in Quick Paste (15).** A bug fix, without a setting. Pin three history items first.
+- [ ] R7. Open Quick Paste and click "3 Pinned". The first pinned item is selected. Down goes to the second and third, and
+      then to the first item of the history. Enter takes the marked item.
+- [ ] R8. Press Up on the first item of the history: the last pinned item is selected. Then type a letter: the search
+      opens, and Enter takes the first result, not a pinned item.
+- [ ] R9. Change the order of the pinned items in the main window. Quick Paste has the same order, and Up and Enter
+      take the marked item.
+
 ## Before the release
 
 These need the real keys, so only the owner can do them:

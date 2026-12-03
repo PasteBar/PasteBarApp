@@ -17,19 +17,20 @@ const saved = page => page.evaluate(() => { const last = window.__moves.at(-1); 
   let before = await t.page.evaluate(() => window.__moves.length)
   let [x, y] = await centre(t.page, 'big3')
   await t.page.mouse.move(x, y); await t.page.mouse.down(); await t.page.waitForTimeout(1300); await t.page.mouse.up(); await t.page.waitForTimeout(400)
-  check('tab: holding a clip for a second changes nothing', (await t.page.evaluate(() => window.__moves.length)) === before && (await t.page.getByText('Done Organize').count()) === 1)
+  check('tab: holding a clip for a second saves nothing', (await t.page.evaluate(() => window.__moves.length)) === before)
 
   const board2 = await t.page.getByText('clip21', { exact: true }).last().boundingBox()
   await drag(t, 'big3', [board2.x + 200, board2.y + 12], { move: 800 })
   const boards = await t.page.evaluate(() => Object.fromEntries((window.__moves.at(-1) || []).map(m => [m.itemId, m.parentId])))
   check('tab: to another board', boards.big3 === 'board2', JSON.stringify(boards))
 
-  before = await first(t.page, 3)
+  before = await first(t.page)
+  let count = await t.page.evaluate(() => window.__moves.length)
   ;[x, y] = await centre(t.page, 'big0')
-  await t.page.mouse.move(x, y); await t.page.mouse.down(); await t.page.mouse.move(x, y + 90, { steps: 12 }); await t.page.waitForTimeout(200)
-  const count = await t.page.evaluate(() => window.__moves.length)
+  await t.page.mouse.move(x, y); await t.page.mouse.down(); await t.page.mouse.move(x, y + 90, { steps: 12 }); await t.page.waitForTimeout(600)
+  const during = await first(t.page)
   await t.page.keyboard.press('Escape'); await t.page.mouse.up(); await t.page.waitForTimeout(1200)
-  check('tab: Escape cancels and saves nothing', (await t.page.evaluate(() => window.__moves.length)) === count)
+  check('tab: Escape cancels, saves nothing and restores the order', during !== before && (await first(t.page)) === before && (await t.page.evaluate(() => window.__moves.length)) === count, `${before} -> ${during} -> ${await first(t.page)}`)
 
   // The menu of a clip still opens while organizing, with the right button and with its icon
   const box = await centre(t.page, 'big0')
@@ -39,7 +40,8 @@ const saved = page => page.evaluate(() => { const last = window.__moves.at(-1); 
   check('tab: right click opens the menu of the clip', items.some(i => i.includes('Rename')), items.length)
   await t.page.keyboard.press('Escape'); await t.page.waitForTimeout(300)
   await t.page.getByText('Done Organize').click(); await t.page.waitForTimeout(500)
-  check('tab: done', (await t.page.getByText('Done Organize').count()) === 0)
+  // Also after the second on one clip above: it must not have switched on the organizing of one board
+  check('tab: done, and no clip can be moved any more', (await t.page.getByText('Done Organize').count()) === 0 && (await t.page.locator('.clip_tour .cursor-grab').count()) === 0)
   await rightClick(t.page, 'big0', 'Rename')
   check('afterwards: rename with the menu', (await t.page.evaluate(() => document.activeElement?.value)) === 'big0', await t.page.evaluate(() => document.activeElement?.value))
   await t.browser.close()
@@ -95,6 +97,13 @@ const saved = page => page.evaluate(() => { const last = window.__moves.at(-1); 
   await organize(t.page, 'tab')
   r = await drag(t, 'big1', 'big7')
   check('120 clips on a slow computer: the drag starts', r.start !== null && (await order(t.page)).indexOf('big1') === 7, `${r.start} ms`)
+  const menus = await t.page.evaluate(() => {
+    // The menu of a clip is in the tree of React, also while it is closed
+    const root = document.getElementById('root')
+    const walk = (fiber, found = 0) => { for (let f = fiber; f; f = f.sibling) { if (f.memoizedProps?.itemId?.startsWith?.('big') && 'setIsShowDetails' in f.memoizedProps) found++; found += walk(f.child) } return found }
+    return walk(root[Object.keys(root).find(k => k.startsWith('__reactContainer'))])
+  })
+  check('120 clips: not a menu for each clip', menus <= 2, menus)
   await t.browser.close()
   console.log(`${pass} of ${all} passed`); process.exit(pass === all ? 0 : 1)
 })().catch(e => { console.log('ERROR', String(e).slice(0, 700)); process.exit(1) })

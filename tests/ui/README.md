@@ -13,7 +13,7 @@ node run.js
 - `quickpaste-run.cjs`: keyboard, search and loading in Quick Paste
 - `clips-run.cjs`: several open clips
 - `drag-run.cjs`: dragging clips on large boards. `node drag.cjs 4 40 120` measures it with 40 and 120 clips on a computer
-  that is four times slower. Measure with a production build, with its address in `QP_URL`
+  that is four times slower. Measure with a production build, with its address in `QP_URL` (`npx vite build`, then `npx vite preview --port 4472`)
 - `split-run.cjs`: history and boards in two windows
 - `tauri2-run.cjs`: events between windows, hotkey message, updates, all pages
 
