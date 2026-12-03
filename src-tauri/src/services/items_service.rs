@@ -30,7 +30,7 @@ use crate::db::establish_pool_db_connection;
 use diesel::prelude::*;
 use diesel::result::Error;
 
-use super::utils::delete_stored_image_files;
+use super::image_files_service::delete_unused_image_files;
 
 #[derive(Queryable, Serialize, Deserialize, Debug, Clone)]
 #[serde(rename_all = "camelCase")]
@@ -262,7 +262,11 @@ pub fn delete_image_by_item_by_id(item_id: String) -> String {
     .execute(connection);
 
   if updated.is_ok() {
-    delete_stored_image_files(item_with_images_to_delete.image_path_full_res.as_ref());
+    let image_paths: Vec<String> = item_with_images_to_delete
+      .image_path_full_res
+      .into_iter()
+      .collect();
+    delete_unused_image_files(connection, &image_paths);
   }
 
   "ok".to_string()
@@ -289,7 +293,11 @@ pub fn delete_item_by_id(item_id: String, collection_id: String) -> String {
     .execute(connection)
     .is_ok()
   {
-    delete_stored_image_files(item_with_images_to_delete.image_path_full_res.as_ref());
+    let image_paths: Vec<String> = item_with_images_to_delete
+      .image_path_full_res
+      .into_iter()
+      .collect();
+    delete_unused_image_files(connection, &image_paths);
   }
 
   let _ = diesel::delete(
@@ -327,11 +335,13 @@ pub fn delete_items_by_ids(item_ids: &[String], collection_id: String) -> String
   };
 
   match diesel::delete(items.filter(item_id_field.eq_any(item_ids))).execute(connection) {
-    Ok(_) => delete_stored_image_files(
-      items_with_images
-        .iter()
-        .filter_map(|item| item.image_path_full_res.as_ref()),
-    ),
+    Ok(_) => {
+      let image_paths: Vec<String> = items_with_images
+        .into_iter()
+        .filter_map(|item| item.image_path_full_res)
+        .collect();
+      delete_unused_image_files(connection, &image_paths);
+    }
     Err(e) => debug_output(|| {
       eprintln!("Error deleting items: {}", e);
     }),
