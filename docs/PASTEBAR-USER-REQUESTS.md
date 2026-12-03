@@ -50,7 +50,7 @@ Priority while you work: **open bugs first, then the agreed features, then optio
 | 9 | | Hide window title bar / menu (View, Help) | Compact UI | Reporter A | 2025-12-08 | Windows 10 | Declined compact UI for now | Open (low priority / optional) |
 | 10 | | Close the main window with Esc | Compact UI | Reporter A | 2025-12-08 | Windows 10 | Declined compact UI for now | Open (low priority / optional) |
 | 11 | | Allow a smaller window (~300×400) | Compact UI | Reporter A | 2025-12-08 | Windows 10 | Declined compact UI for now | Open (low priority / optional) |
-| 12 | | Option to disable delete confirmation | Compact UI | Reporter A | 2025-12-08 | Windows 10 | Declined compact UI for now | Open (low priority / optional) |
+| 12 | | Option to disable delete confirmation | Compact UI | Reporter A | 2025-12-08 | Windows 10 | Declined compact UI for now | **Done** in 0.8.0 as a setting (off), not released yet. With #330 |
 | 13 | | Cursor jumping in the clip name field | Bug | Reporter D | 2026-09-18 | — (most reported bug) | — | **Fixed** (committed, not necessarily released) |
 | 14 | | Slow drag-and-drop on boards with 40+ clips | Performance | Reporter D | 2026-09-19 to 2026-09-22 | Windows (i5-11400, 32 GB); offered to test | Planned to optimize for the next release | **Fixed** in 0.8.0, not released yet |
 | 15 | | Quick Paste pinned clips: Down arrow closes the pinned section | Bug | Reporter B | 2026-09-24 | Windows 10 (two PCs); mostly fresh installs, faded after a day | Could not reproduce on Mac; would try Windows later | **Fixed** in 0.8.0, not released yet |
@@ -286,7 +286,7 @@ Priority while you work: **open bugs first, then the agreed features, then optio
 - **Category:** Compact UI
 - **Reporter / date:** Reporter A, 8 December 2025
 - **Platform:** Windows 10
-- **Status:** Open — **low priority / optional**
+- **Status:** **Done** on `feat/tauri-v2` as a setting that is off by default, together with #330. Not released yet.
 
 **What the user asked:** Ability to turn off the confirmation when deleting an item from the three-dot menu. (“Возможность отключить подтверждение для удаления элементов из списка (кнопка в виде трёх точек — Удалить).”)
 
@@ -295,6 +295,8 @@ Priority while you work: **open bugs first, then the agreed features, then optio
 **Finding:** Not implemented. `docs/BACKLOG.md` §5 lists a related but narrower item, **#330**: a quick second click should not confirm a delete; ignore confirmation for about 400 ms, **or** make it an option.
 
 **Suggested acceptance criteria (if done later):** A setting skips the confirmation in the row’s three-dot Delete action (and, if it is the same prompt, keyboard delete). Accidental deletes should still be hard to mass-trigger; pinned/starred behavior stays consistent. Consider #330 (ignore a double-click confirm) in the same change.
+
+**Done in 0.8.0:** Settings > User Preferences > "Question before deleting" has three choices. "Ask, and confirm with a second click" is as before, and the default. "Ask, and ignore double clicks" ignores a second click within 0.6 seconds and a key that is held (#330). It works for history items, clips, boards and menu items. "Delete history items without asking" deletes them with one click or one press of the Delete key, and a held key deletes only one. Clips, boards and menu items still ask. Dialogs for tabs, collections and clearing the history are unchanged. Checks: `tests/ui/delete-run.cjs`.
 
 ---
 

@@ -1,0 +1,42 @@
+/**
+ * Options that change nothing until somebody turns them on.
+ *
+ * This is the only place with their defaults. The main, history and Quick Paste windows read them
+ * here, and changes reach all open windows at once. A name must not change, because it is saved in
+ * the database, and Rust reads some of them by name.
+ */
+export const defaultOptions = {
+  /** Only history items are deleted without a question */
+  deleteConfirmation: 'ask' as 'ask' | 'askSafely' | 'doNotAsk',
+}
+
+export type Options = typeof defaultOptions
+export type OptionName = keyof Options
+
+export const isOptionName = (name: string): name is OptionName => name in defaultOptions
+
+type SavedSettings = Record<
+  string,
+  | {
+      valueBool?: boolean | null
+      valueText?: string | null
+      valueInt?: number | null
+    }
+  | undefined
+>
+
+/** The options as they are saved, and the default for those that are not */
+export function readOptions(settings: SavedSettings): Options {
+  return Object.fromEntries(
+    Object.entries(defaultOptions).map(([name, value]) => {
+      const saved = settings[name]
+      const savedValue =
+        typeof value === 'boolean'
+          ? saved?.valueBool
+          : typeof value === 'number'
+            ? saved?.valueInt
+            : saved?.valueText
+      return [name, savedValue ?? value]
+    })
+  ) as Options
+}

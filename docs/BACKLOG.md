@@ -101,7 +101,7 @@ Branch `v2/sync-client-data-db-level-encryption` (also the tag `archive/*`), las
 
 | Issue | Request | Notes |
 |---|---|---|
-| #330 | A second click must not confirm a delete | A quick double-click confirms the question. Ignore the confirmation for about 400 ms, or make it an option |
+| #330 | A second click must not confirm a delete | Done in 0.8.0, as a setting |
 | #290 | Move or copy several selected clips to another board or tab | Today only one is moved. Several can already be selected |
 | #326 | Mask text copied from chosen apps, such as KeePass | Since 0.8.0 the app that copied is known also when it is in the background (Windows). A third choice next to "exclude": save it masked. Also respect `ExcludeClipboardContentFromMonitorProcessing`, `CanIncludeInClipboardHistory` (Windows) and `org.nspasteboard.ConcealedType` (macOS), which password managers set |
 | #336 | No second history entry with Markdown (Joplin) | The app writes the clipboard twice. Join two captures from the same app within about a second if one contains the other |

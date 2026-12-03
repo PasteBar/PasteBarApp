@@ -2,6 +2,7 @@ import { useMemo } from 'react'
 import { UniqueIdentifier } from '@dnd-kit/core'
 import { Signal } from '@preact/signals-react'
 import { invoke } from '@tauri-apps/api/core'
+import { nextDeleteStep } from '~/libs/delete-question'
 import { showDeleteMenuItemsConfirmation } from '~/store'
 import {
   CopyCheck,
@@ -264,7 +265,14 @@ export const MenuIconMenu = ({
           <DropdownMenuItem
             disabled={selectedItemsWithoutFolders.length === 0}
             onClick={async e => {
-              if (showDeleteMenuItemsConfirmation.value) {
+              const step = nextDeleteStep({
+                isAsked: showDeleteMenuItemsConfirmation.value,
+              })
+              if (step === 'ignore') {
+                e.preventDefault()
+                return
+              }
+              if (step === 'delete') {
                 await deleteMenuItemsByIds({
                   itemIds: selectedItemsWithoutFolders,
                   collectionId,

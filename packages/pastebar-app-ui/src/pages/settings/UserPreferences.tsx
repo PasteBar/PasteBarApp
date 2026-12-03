@@ -30,6 +30,8 @@ import { useTranslation } from 'react-i18next'
 import { Link } from 'react-router-dom'
 import AutoSize from 'react-virtualized-auto-sizer'
 
+import { ToastAction } from '~/components/ui/toast'
+import { useToast } from '~/components/ui/use-toast'
 import { LanguageFlag } from '~/components/atoms/language-flag'
 import Spacer from '~/components/atoms/spacer'
 import ToolTipNotes from '~/components/atoms/tooltip-notes'
@@ -46,12 +48,15 @@ import {
   CardTitle,
   Checkbox,
   Flex,
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
   Switch,
   Text,
   TextNormal,
 } from '~/components/ui'
-import { ToastAction } from '~/components/ui/toast'
-import { useToast } from '~/components/ui/use-toast'
 
 import md from '~/store/example.md?raw'
 
@@ -109,6 +114,8 @@ export default function UserPreferences() {
     isSingleClickToCopyPaste,
     isMultipleClipsOpenEnabled,
     setIsMultipleClipsOpenEnabled,
+    deleteConfirmation,
+    setOption,
     setIsSingleClickToCopyPaste,
     isSingleClickKeyboardFocus, // New state
     setIsSingleClickKeyboardFocus, // New setter
@@ -600,7 +607,12 @@ export default function UserPreferences() {
                                   : ''
                               } dark:text-slate-200 px-3 !py-0.5`}
                             >
-                              <LanguageFlag flag={flag} flagSrc={flagSrc} className="mr-3" /> {name}
+                              <LanguageFlag
+                                flag={flag}
+                                flagSrc={flagSrc}
+                                className="mr-3"
+                              />{' '}
+                              {name}
                             </Button>
                           )
                         )}
@@ -937,6 +949,62 @@ export default function UserPreferences() {
                 <Box className="animate-in fade-in max-w-xl mt-4">
                   <Card
                     className={`${
+                      deleteConfirmation === 'ask' &&
+                      'opacity-80 bg-gray-100 dark:bg-gray-900/80'
+                    }`}
+                  >
+                    <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-1">
+                      <CardTitle
+                        id="delete-question-title"
+                        className="animate-in fade-in text-md font-medium w-full"
+                      >
+                        {t('Question before deleting', { ns: 'settings2' })}
+                      </CardTitle>
+                    </CardHeader>
+                    <CardContent>
+                      <Text className="text-sm text-muted-foreground">
+                        {t(
+                          'The second click on Delete confirms it. A double click can do that by accident. Without a question, only history items are deleted. Clips, boards and menu items always ask.',
+                          { ns: 'settings2' }
+                        )}
+                      </Text>
+                      <Box className="mt-4">
+                        <Select
+                          value={deleteConfirmation}
+                          onValueChange={value => {
+                            setOption(
+                              'deleteConfirmation',
+                              value as typeof deleteConfirmation
+                            )
+                          }}
+                        >
+                          <SelectTrigger aria-labelledby="delete-question-title">
+                            <SelectValue />
+                          </SelectTrigger>
+                          <SelectContent>
+                            <SelectItem value="ask">
+                              {t('Ask, and confirm with a second click', {
+                                ns: 'settings2',
+                              })}
+                            </SelectItem>
+                            <SelectItem value="askSafely">
+                              {t('Ask, and ignore double clicks', { ns: 'settings2' })}
+                            </SelectItem>
+                            <SelectItem value="doNotAsk">
+                              {t('Delete history items without asking', {
+                                ns: 'settings2',
+                              })}
+                            </SelectItem>
+                          </SelectContent>
+                        </Select>
+                      </Box>
+                    </CardContent>
+                  </Card>
+                </Box>
+
+                <Box className="animate-in fade-in max-w-xl mt-4">
+                  <Card
+                    className={`${
                       !isSingleClickKeyboardFocus &&
                       'opacity-80 bg-gray-100 dark:bg-gray-900/80'
                     }`}
@@ -1060,10 +1128,7 @@ export default function UserPreferences() {
                               { ns: 'settings2' }
                             )}
                           </li>
-                          <li>
-                            •{' '}
-                            {t('Press Escape to cancel', { ns: 'settings2' })}
-                          </li>
+                          <li>• {t('Press Escape to cancel', { ns: 'settings2' })}</li>
                           <li>
                             •{' '}
                             {t('Press Backspace/Delete to clear the hotkey', {

@@ -15,6 +15,7 @@ node run.js
 - `drag-run.cjs`: dragging clips on large boards. `node drag.cjs 4 40 120` measures it with 40 and 120 clips on a computer
   that is four times slower. Measure with a production build, with its address in `QP_URL` (in `packages/pastebar-app-ui`:
   `npx vite build`, then `npx vite preview --port 4472`, and here `QP_URL=http://localhost:4472`)
+- `delete-run.cjs`: the question before deleting, with single and double clicks and held keys
 - `split-run.cjs`: history and boards in two windows
 - `tauri2-run.cjs`: events between windows, hotkey message, updates, all pages
 

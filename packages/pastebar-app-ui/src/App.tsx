@@ -42,6 +42,7 @@ import {
   listenToSignalStoreEvents,
   openOnBoardingTourName,
   openOSXSystemPermissionsModal,
+  readOptions,
   settingsStoreAtom,
   themeStoreAtom,
   uiStoreAtom,
@@ -152,6 +153,7 @@ function App() {
         }
 
         settingsStore.initSettings({
+          ...readOptions(settings),
           appDataDir: import.meta.env.TAURI_ENV_DEBUG ? appDevDataDir : appDataDir,
           // Initialize new DB path settings for type conformity; actual value loaded by loadInitialCustomDbPath
           customDbPath: null,

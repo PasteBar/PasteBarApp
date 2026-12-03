@@ -27,7 +27,7 @@ async function main() {
   }
 
   let failed = 0
-  for (const name of ['quickpaste-run', 'clips-run', 'drag-run', 'split-run', 'tauri2-run']) {
+  for (const name of ['quickpaste-run', 'clips-run', 'drag-run', 'delete-run', 'split-run', 'tauri2-run']) {
     console.log(`== ${name}`)
     const page = name === 'quickpaste-run' ? `${url}/quickpaste-index.html` : url
     const { status } = spawnSync(process.execPath, [path.join(__dirname, `${name}.cjs`)], {

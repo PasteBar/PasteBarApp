@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { UniqueIdentifier } from '@dnd-kit/core'
 import { Signal } from '@preact/signals-react'
+import { nextDeleteStep } from '~/libs/delete-question'
 import { useHotkeys } from 'react-hotkeys-hook'
 
 const useDeleteConfirmationTimer = ({
@@ -59,10 +60,11 @@ const useDeleteConfirmationTimer = ({
     async e => {
       e.preventDefault()
 
-      if (showConfirmation) {
+      const step = nextDeleteStep({ isAsked: showConfirmation, isHistory: true })
+      if (step === 'delete') {
         await onConfirmedDelete()
         resetTimer()
-      } else {
+      } else if (step === 'ask') {
         startTimer()
       }
     },

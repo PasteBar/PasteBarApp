@@ -225,6 +225,16 @@ as before, and with it on, it does what is described. *Text like this says what 
 - [ ] R9. Change the order of the pinned items in the main window. Quick Paste has the same order, and Up and Enter
       take the marked item.
 
+**Question before deleting (12, #330).** Settings > User Preferences > "Question before deleting".
+- [ ] R10. First choice (default): everything is as before. The second click deletes, also a double click.
+- [ ] R11. "Ask, and ignore double clicks": double-click Delete in the menus of a history item, a clip, an empty board and
+      an item of the Paste Menu, and with several selected history items. Nothing is deleted. A second click after a
+      second deletes. Holding the Delete key deletes nothing.
+- [ ] R12. "Delete history items without asking": one click deletes a history item. Select one with the arrow keys and
+      press Delete (on a Mac, the Backspace key): it is gone, and the next one is selected. Holding the key deletes
+      only one. A clip still asks.
+- [ ] R13. With the history in its own window: change the setting in the main window. It works in both at once.
+
 ## Before the release
 
 These need the real keys, so only the owner can do them:
