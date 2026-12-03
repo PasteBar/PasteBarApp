@@ -439,6 +439,7 @@ export function useDeleteClipboardHistoryByIds() {
             settingsStore.getState().isHistoryAutoUpdateOnCaputureEnabled,
         }
         removeFromFoundClipboardHistory(queryClient, deleted)
+        clipboardHistoryStore.getState().removeFromShownClipboardHistory(deleted.historyIds)
 
         if (!window.isQuickPasteWindow) {
           emit('update-history-items-quickpaste', deleted)

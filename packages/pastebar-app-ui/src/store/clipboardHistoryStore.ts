@@ -204,11 +204,12 @@ export const clipboardHistoryStore = createStore<ClipboardHistoryStoreState>()(
       addDisplayFields(_clipboardHistory)
 
       if (isPaused) {
-        const firstItemId = _clipboardHistory[0].historyId
-
-        const newClipboardHistoryCount = clipboardHistory.findIndex(
-          item => item.historyId === firstItemId
-        )
+        // Not the position of the first shown item: after 50 copies it is not in this list
+        const firstShown = shownHistory[0]
+        const newClipboardHistoryCount = clipboardHistory.filter(
+          ({ historyId, updatedAt }) =>
+            historyId !== firstShown.historyId && updatedAt > firstShown.updatedAt
+        ).length
 
         set(() => ({
           newClipboardHistoryCount,
