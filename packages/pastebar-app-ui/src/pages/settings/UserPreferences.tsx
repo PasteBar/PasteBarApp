@@ -8,6 +8,7 @@ import {
   clipNotesDelays,
   clipNotesSizes,
   fontSizeIncrements,
+  getLastAnalyticsChange,
   settingsStoreAtom,
   themeStoreAtom,
   uiStoreAtom,
@@ -49,6 +50,8 @@ import {
   Text,
   TextNormal,
 } from '~/components/ui'
+import { ToastAction } from '~/components/ui/toast'
+import { useToast } from '~/components/ui/use-toast'
 
 import md from '~/store/example.md?raw'
 
@@ -57,11 +60,14 @@ import CustomDatabaseLocationSettings from './CustomDatabaseLocationSettings'
 import GlobalTemplatesSettings from './GlobalTemplatesSettings'
 
 export default function UserPreferences() {
+  const { toast } = useToast()
   const { t } = useTranslation()
 
   const {
     isSkipAutoStartPrompt,
     setIsSkipAutoStartPrompt,
+    isAnonymousAnalyticsEnabled,
+    setIsAnonymousAnalyticsEnabled,
     isShowCollectionNameOnNavBar,
     setIsShowCollectionNameOnNavBar,
     isHideCollectionsOnNavBar,
@@ -253,6 +259,33 @@ export default function UserPreferences() {
     const translatedUnit = seconds === 1 ? ' ' + t('second') : ' ' + t('seconds')
     return formattedSeconds + translatedUnit
   }
+  const saveAnalyticsPreference = async (isEnabled: boolean) => {
+    if (await setIsAnonymousAnalyticsEnabled(isEnabled)) return
+
+    const failedChange = getLastAnalyticsChange()
+    const retryLabel = t('Try again', { ns: 'settings2' })
+    toast({
+      id: 'usage-statistics-error',
+      title: t('Error', { ns: 'common' }),
+      description: t('Could not save this setting.', { ns: 'settings2' }),
+      variant: 'destructive',
+      // The switch already shows the new choice, so using it again would undo it
+      action: (
+        <ToastAction
+          altText={retryLabel}
+          onClick={() => {
+            // Not when the user has made another choice since
+            if (getLastAnalyticsChange() === failedChange) {
+              saveAnalyticsPreference(isEnabled)
+            }
+          }}
+        >
+          {retryLabel}
+        </ToastAction>
+      ),
+    })
+  }
+
   return (
     <AutoSize disableWidth>
       {({ height }) => {
@@ -318,6 +351,39 @@ export default function UserPreferences() {
                           </Checkbox>
                         </Flex>
                       )}
+                    </CardContent>
+                  </Card>
+                </Box>
+
+                <Box className="animate-in fade-in max-w-xl mt-4">
+                  <Card
+                    className={`${
+                      !isAnonymousAnalyticsEnabled
+                        ? 'opacity-80 bg-gray-100 dark:bg-gray-900/80'
+                        : ''
+                    }`}
+                  >
+                    <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-1">
+                      <CardTitle
+                        id="usage-statistics-title"
+                        className="animate-in fade-in text-md font-medium w-full"
+                      >
+                        {t('Usage statistics', { ns: 'settings2' })}
+                      </CardTitle>
+                      <Switch
+                        checked={isAnonymousAnalyticsEnabled}
+                        aria-labelledby="usage-statistics-title"
+                        className="ml-auto"
+                        onCheckedChange={saveAnalyticsPreference}
+                      />
+                    </CardHeader>
+                    <CardContent>
+                      <Text className="text-sm text-muted-foreground">
+                        {t(
+                          'Help improve PasteBar by sharing which features you use, along with your app version, operating system and an identifier that stays the same for this device. Clipboard contents and search text are never sent. You can turn this off at any time.',
+                          { ns: 'settings2' }
+                        )}
+                      </Text>
                     </CardContent>
                   </Card>
                 </Box>

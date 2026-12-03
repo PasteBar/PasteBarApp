@@ -170,6 +170,24 @@ fn get_device_id() -> Result<String, String> {
 }
 
 #[tauri::command]
+async fn get_bool_setting(
+  name: String,
+  app_handle: tauri::AppHandle,
+) -> Result<Option<bool>, String> {
+  // The settings are locked while a copied image is being saved. Wait for that on a thread
+  // that nothing else needs.
+  tauri::async_runtime::spawn_blocking(move || {
+    let app_settings = app_handle.state::<Mutex<HashMap<String, Setting>>>();
+    let settings_map = app_settings.lock().unwrap();
+    settings_map
+      .get(&name)
+      .and_then(|setting| setting.value_bool)
+  })
+  .await
+  .map_err(|e| e.to_string())
+}
+
+#[tauri::command]
 fn update_setting(setting: Setting, app_handle: tauri::AppHandle) -> Result<String, String> {
   match insert_or_update_setting_by_name(&setting, app_handle) {
     Ok(result) => Ok(result),
@@ -873,11 +891,18 @@ async fn main() {
                 let delay = if cfg!(target_os = "windows") { 3 } else { 0 };
 
                 rt.block_on(async {
+                  let main_window = app_clone.get_window("main");
+                  let menu_item_id = item_id_string.clone();
+
                   if is_copy_only {
                     // For copy-only mode, use copy function instead of copy-paste
                     clipboard_commands::copy_clip_item(app_clone, item_id_string, true).await;
                   } else {
                     copy_paste_clip_item_from_menu(app_clone, item_id_string, delay).await;
+                  }
+
+                  if let Some(w) = main_window {
+                    let _ = w.emit("execMenuItemById", menu_item_id);
                   }
                 });
               });
@@ -1282,6 +1307,7 @@ async fn main() {
     .invoke_handler(tauri::generate_handler![
       app_ready,
       get_app_settings,
+      get_bool_setting,
       update_setting,
       update_left_click_tray_env,
       backup_restore_commands::create_backup,

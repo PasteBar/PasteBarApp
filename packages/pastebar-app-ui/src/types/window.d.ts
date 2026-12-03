@@ -8,26 +8,6 @@ declare global {
     isHistoryWindow: boolean
     isQuickPasteWindow: boolean
     highlighter: unknown
-    plausible: (
-      event: string,
-      {
-        callback,
-        props,
-      }: {
-        callback?: () => void
-        props: Record<string, unknown>
-      }
-    ) => void
-    statsEvent: (
-      event: string,
-      {
-        callback,
-        props,
-      }: {
-        callback?: () => void
-        props: Record<string, unknown>
-      }
-    ) => void
     PasteBar: {
       APP_UI_VERSION: string
       APP_VERSION: string

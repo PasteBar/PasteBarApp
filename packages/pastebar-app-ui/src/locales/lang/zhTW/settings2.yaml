@@ -80,3 +80,8 @@ Tray Icon Behavior on Windows: Windows 系統匣圖示行為
 ? When enabled, single click will copy/paste items in Quick Paste window. If global single click is also enabled, both settings work together.
 : 啟用後，在快速貼上視窗中單擊即可複製/貼上項目。若全域單擊功能也已啟用，兩個設定將同時作用。
 When enabled, the Quick Paste window will automatically close after copying or pasting an item.: 啟用後，複製或貼上項目後，快速貼上視窗將自動關閉。
+Usage statistics: 使用統計資料
+? Help improve PasteBar by sharing which features you use, along with your app version, operating system and an identifier that stays the same for this device. Clipboard contents and search text are never sent. You can turn this off at any time.
+: '分享您使用了哪些功能，以及應用程式版本、作業系統和此裝置的固定識別碼，協助改進 PasteBar。剪貼簿內容和搜尋文字絕不會傳送。您可以隨時關閉此功能。'
+Could not save this setting.: '無法儲存此設定。'
+Try again: '重試'

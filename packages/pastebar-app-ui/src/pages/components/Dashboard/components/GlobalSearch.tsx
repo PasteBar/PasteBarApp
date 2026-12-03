@@ -19,6 +19,8 @@ import { useHotkeys } from 'react-hotkeys-hook'
 import { useTranslation } from 'react-i18next'
 import { useNavigate } from 'react-router-dom'
 
+import { trackSearchUsed } from '~/lib/analytics'
+
 import mergeRefs from '~/components/atoms/merge-refs'
 import SimpleBar from '~/components/libs/simplebar-react'
 import {
@@ -90,6 +92,7 @@ export function GlobalSearch({ isDark }: { isDark: boolean }) {
   } = useAtomValue(settingsStoreAtom)
 
   const [copiedItem, handleCopyClipItem] = useCopyClipItem({})
+  const [, handleCopyMenuItem] = useCopyClipItem({ isClip: false })
   const [pastedItem] = usePasteClipItem({})
 
   const { clipItems, tabs, setCurrentTab } = useAtomValue(collectionsStoreAtom)
@@ -101,6 +104,12 @@ export function GlobalSearch({ isDark }: { isDark: boolean }) {
   const { menuItems } = useAtomValue(collectionsStoreAtom)
 
   const debouncedSearchTerm = useDebounce(searchTerm, 300)
+
+  useEffect(() => {
+    if (debouncedSearchTerm.trim().length > 1) {
+      trackSearchUsed()
+    }
+  }, [debouncedSearchTerm])
 
   const [showSearchModal, setShowSearchModal] = useState(false)
 
@@ -339,7 +348,7 @@ export function GlobalSearch({ isDark }: { isDark: boolean }) {
       // For menus, copy the menu item value
       const menuData = selectedItem.data
       if (menuData?.value) {
-        handleCopyClipItem(selectedItem.id)
+        handleCopyMenuItem(selectedItem.id)
         setTimeout(() => {
           setShowSearchModal(false)
         }, 1000)
@@ -349,6 +358,7 @@ export function GlobalSearch({ isDark }: { isDark: boolean }) {
     selectedIndex,
     getCurrentItems,
     handleCopyClipItem,
+    handleCopyMenuItem,
     setCurrentTab,
     closeGlobalSearchNavigateHistory,
   ])

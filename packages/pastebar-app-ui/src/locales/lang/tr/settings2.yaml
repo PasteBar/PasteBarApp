@@ -78,3 +78,8 @@ Left-click toggles app visibility: Sol tık uygulama görünürlüğünü deği�
 Left-clicking the tray icon shows or hides the main application window: Tepsi simgesine sol tıklamak ana uygulama penceresini gösterir veya gizler
 Prevents the context menu from appearing when left-clicking the tray icon: Tepsi simgesine sol tıklarken bağlam menüsünün görünmesini engeller
 Tray Icon Behavior on Windows: Windows'ta Tepsi Simgesi Davranışı
+Usage statistics: Kullanım istatistikleri
+? Help improve PasteBar by sharing which features you use, along with your app version, operating system and an identifier that stays the same for this device. Clipboard contents and search text are never sent. You can turn this off at any time.
+: 'Hangi özellikleri kullandığınızı, uygulama sürümünüzü, işletim sisteminizi ve bu cihaz için aynı kalan bir tanımlayıcıyı paylaşarak PasteBar''ın geliştirilmesine yardımcı olun. Pano içeriği ve arama metni asla gönderilmez. Bunu istediğiniz zaman kapatabilirsiniz.'
+Could not save this setting.: 'Bu ayar kaydedilemedi.'
+Try again: 'Tekrar dene'

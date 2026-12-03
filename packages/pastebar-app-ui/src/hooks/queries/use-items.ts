@@ -1,5 +1,6 @@
 import { UniqueIdentifier } from '@dnd-kit/core'
 import { useQueryClient } from '@tanstack/react-query'
+import { trackClipCreated, trackClipStarred } from '~/lib/analytics'
 import { newBoardItemId, newClipItemId } from '~/store'
 
 import { LinkMetadata } from '~/types/history'
@@ -51,8 +52,11 @@ export function useUpdateItemById() {
     Record<string, unknown>,
     string
   >('update_item_by_id', {
-    onSuccess: data => {
+    onSuccess: (data, { updatedItem }) => {
       if (data === 'ok') {
+        if ((updatedItem as { isFavorite?: boolean } | undefined)?.isFavorite) {
+          trackClipStarred()
+        }
         queryClient.invalidateQueries({
           queryKey: ['get_active_collection_with_clips'],
         })
@@ -155,8 +159,11 @@ export function useUpdateItemByIds() {
 
   const { mutate: updateItemByIds, isPending: updateItemByIdsPending } =
     useInvokeMutation<Record<string, unknown>, string>('update_items_by_ids', {
-      onSuccess: data => {
+      onSuccess: (data, { updatedData }) => {
         if (data === 'ok') {
+          if ((updatedData as { isFavorite?: boolean } | undefined)?.isFavorite) {
+            trackClipStarred()
+          }
           queryClient.invalidateQueries({
             queryKey: ['get_active_collection_with_clips'],
           })
@@ -221,11 +228,17 @@ export function useCreateItem(invalidate = true) {
 
   const { mutateAsync: createNewItem, isSuccess: createNewItemSuccess } =
     useInvokeMutation<Record<string, unknown>, string>('create_item', {
-      onSuccess: data => {
-        if (data && invalidate) {
-          queryClient.invalidateQueries({
-            queryKey: ['get_active_collection_with_clips'],
-          })
+      onSuccess: (data, { item }) => {
+        if (data) {
+          // Boards, folders and separators are created here too
+          if ((item as { isClip?: boolean } | undefined)?.isClip) {
+            trackClipCreated()
+          }
+          if (invalidate) {
+            queryClient.invalidateQueries({
+              queryKey: ['get_active_collection_with_clips'],
+            })
+          }
         }
       },
     })

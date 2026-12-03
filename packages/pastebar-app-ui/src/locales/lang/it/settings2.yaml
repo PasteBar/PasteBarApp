@@ -74,3 +74,8 @@ Preserve starred items when clearing history: Conserva elementi preferiti durant
 History Item Preview Max Lines: Limite massimo di righe di anteprima degli elementi della cronologia
 Set the maximum number of lines to display in the preview of a history item: Imposta il numero massimo di righe da visualizzare nell'anteprima di un elemento della cronologia
 Preview Max Lines: Righe di anteprima
+Usage statistics: Statistiche di utilizzo
+? Help improve PasteBar by sharing which features you use, along with your app version, operating system and an identifier that stays the same for this device. Clipboard contents and search text are never sent. You can turn this off at any time.
+: 'Aiuta a migliorare PasteBar condividendo le funzioni che usi, insieme alla versione dell''app, al sistema operativo e a un identificatore che resta lo stesso per questo dispositivo. Il contenuto degli appunti e il testo cercato non vengono mai inviati. Puoi disattivare questa opzione in qualsiasi momento.'
+Could not save this setting.: 'Impossibile salvare questa impostazione.'
+Try again: 'Riprova'
