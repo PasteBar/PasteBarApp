@@ -383,8 +383,14 @@ export default function ClipboardHistoryQuickPastePage() {
   // A new search starts at the first result. This is done while typing, not when the
   // results arrive, so that moving down right after typing works.
   useEffect(() => {
-    isQuickPasteSelectionMoved.value = false
-    if (searchTerm || historyFilters.length || codeFilters.length || appFilters.length) {
+    // One letter does not search yet, so the list stays as it is
+    if (
+      searchTerm.length > 1 ||
+      historyFilters.length ||
+      codeFilters.length ||
+      appFilters.length
+    ) {
+      isQuickPasteSelectionMoved.value = false
       keyboardIndexSelectedPinnedItem.value = -1
       keyboardIndexSelectedItem.value = 0
     }
@@ -521,7 +527,7 @@ export default function ClipboardHistoryQuickPastePage() {
 
   const loadMoreClipBoardHistory = async () => {
     if (!isClipboardHistoryFetchingNextPage) {
-      await fetchNextClipboardHistoryPage({ cancelRefetch: false })
+      await fetchNextClipboardHistoryPage()
     }
   }
 

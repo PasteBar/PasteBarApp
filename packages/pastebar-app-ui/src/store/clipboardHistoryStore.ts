@@ -1,4 +1,5 @@
 import { UniqueIdentifier } from '@dnd-kit/core/dist/types'
+import { invoke } from '@tauri-apps/api/tauri'
 import { timeAgoCache, timeAgoInstance } from '~/locales/locales'
 import { atomWithStore } from 'jotai-zustand'
 import { createStore } from 'zustand/vanilla'
@@ -9,6 +10,7 @@ import { invokeFetcher } from '~/hooks/queries/use-invoke'
 
 import { ClipboardHistoryItem, LinkMetadata } from '~/types/history'
 
+import { CLIPBOARD_HISTORY_SCROLL_PAGE_SIZE } from './constants'
 import { settingsStore } from './settingsStore'
 
 export interface ClipboardHistoryStoreState {
@@ -31,12 +33,63 @@ export interface ClipboardHistoryStoreState {
   ) => Promise<LinkMetadata | void>
   removeLinkMetaData: (historyId: UniqueIdentifier) => Promise<void>
   updateClipboardHistory: (isScrollToTop?: boolean) => void
+  /** Adds the items after the last shown one, whatever was copied since. */
+  loadOlderClipboardHistory: () => Promise<void>
   setClipboardHistory: (
     history: ClipboardHistoryItem[],
     force?: boolean,
     isFound?: boolean,
     isPinned?: boolean
   ) => void
+}
+
+/** Adds the links and times that the list shows. */
+function addDisplayFields(clipboardHistory: ClipboardHistoryItem[]) {
+  let previousTimeAgo: string | null = null
+  const now = Date.now()
+
+  clipboardHistory.forEach((clipboard, i) => {
+    if (clipboard.links) {
+      try {
+        clipboard.arrLinks = JSON.parse(clipboard.links as string)
+      } catch (e) {
+        clipboard.arrLinks = []
+      }
+    }
+
+    if (clipboard.hasEmoji) {
+      clipboard.hasEmoji = hasEmoji(clipboard.value as string)
+    }
+
+    const updatedAt = clipboard.updatedAt
+
+    let cacheEntry = timeAgoCache.get(updatedAt)
+
+    if (!cacheEntry || now - cacheEntry.timestamp > 60 * 1000 || i === 0) {
+      const clipboardItemTimeAgo = timeAgoInstance().format(updatedAt, {
+        round: 'floor',
+      })
+      const clipboardItemTimeAgoShort = timeAgoInstance().format(
+        updatedAt,
+        'twitter-first-minute',
+        { round: 'floor' }
+      )
+
+      cacheEntry = {
+        timestamp: now,
+        timeAgo: clipboardItemTimeAgo,
+        timeAgoShort: clipboardItemTimeAgoShort,
+      }
+
+      timeAgoCache.set(updatedAt, cacheEntry)
+    }
+
+    clipboard.timeAgo = cacheEntry.timeAgo
+    clipboard.timeAgoShort = cacheEntry.timeAgoShort
+    clipboard.showTimeAgo = i === 0 || cacheEntry.timeAgo !== previousTimeAgo
+
+    previousTimeAgo = cacheEntry.timeAgo
+  })
 }
 
 export const clipboardHistoryStore = createStore<ClipboardHistoryStoreState>()(
@@ -136,78 +189,17 @@ export const clipboardHistoryStore = createStore<ClipboardHistoryStoreState>()(
       force = false,
       isFound = false
     ) => {
-      let previousTimeAgo: string | null = null
-      const now = Date.now()
-
       const shownHistory = get().clipboardHistory
       const isPaused =
         !settingsStore.getState().isHistoryAutoUpdateOnCaputureEnabled &&
         shownHistory.length > 0 &&
         !force
 
-      // While paused, new captures are held back, but older items are still added when
-      // the user scrolls down to them
-      const lastShown = shownHistory[shownHistory.length - 1]
-      const shownIds = isPaused
-        ? new Set(shownHistory.map(({ historyId }) => historyId))
-        : null
-      // By time and not by position, because the last shown item can be copied again, which
-      // moves it to the top, or deleted
-      const olderHistory = shownIds
-        ? clipboardHistory.filter(
-            ({ historyId, updatedAt }) =>
-              !shownIds.has(historyId) && updatedAt <= lastShown.updatedAt
-          )
-        : []
+      // While paused, new captures are held back. Older items are added by
+      // loadOlderClipboardHistory.
+      const _clipboardHistory = isPaused ? shownHistory : clipboardHistory
 
-      const _clipboardHistory = !isPaused
-        ? clipboardHistory
-        : olderHistory.length > 0
-          ? [...shownHistory, ...olderHistory]
-          : shownHistory
-
-      _clipboardHistory.forEach((clipboard, i) => {
-        if (clipboard.links) {
-          try {
-            clipboard.arrLinks = JSON.parse(clipboard.links as string)
-          } catch (e) {
-            clipboard.arrLinks = []
-          }
-        }
-
-        if (clipboard.hasEmoji) {
-          clipboard.hasEmoji = hasEmoji(clipboard.value as string)
-        }
-
-        const updatedAt = clipboard.updatedAt
-
-        let cacheEntry = timeAgoCache.get(updatedAt)
-
-        if (!cacheEntry || now - cacheEntry.timestamp > 60 * 1000 || i === 0) {
-          const clipboardItemTimeAgo = timeAgoInstance().format(updatedAt, {
-            round: 'floor',
-          })
-          const clipboardItemTimeAgoShort = timeAgoInstance().format(
-            updatedAt,
-            'twitter-first-minute',
-            { round: 'floor' }
-          )
-
-          cacheEntry = {
-            timestamp: now,
-            timeAgo: clipboardItemTimeAgo,
-            timeAgoShort: clipboardItemTimeAgoShort,
-          }
-
-          timeAgoCache.set(updatedAt, cacheEntry)
-        }
-
-        clipboard.timeAgo = cacheEntry.timeAgo
-        clipboard.timeAgoShort = cacheEntry.timeAgoShort
-        clipboard.showTimeAgo = i === 0 || cacheEntry.timeAgo !== previousTimeAgo
-
-        previousTimeAgo = cacheEntry.timeAgo
-      })
+      addDisplayFields(_clipboardHistory)
 
       if (isPaused) {
         const firstItemId = _clipboardHistory[0].historyId
@@ -217,7 +209,6 @@ export const clipboardHistoryStore = createStore<ClipboardHistoryStoreState>()(
         )
 
         set(() => ({
-          clipboardHistory: _clipboardHistory,
           newClipboardHistoryCount,
           newClipboardHistory: clipboardHistory,
         }))
@@ -235,6 +226,40 @@ export const clipboardHistoryStore = createStore<ClipboardHistoryStoreState>()(
         newClipboardHistory: [],
         newClipboardHistoryCount: 0,
       }))
+    },
+    loadOlderClipboardHistory: async () => {
+      const shownHistory = get().clipboardHistory
+      const lastShown = shownHistory[shownHistory.length - 1]
+      if (!lastShown) return
+
+      const shownIds = new Set(shownHistory.map(({ historyId }) => historyId))
+      const limit = CLIPBOARD_HISTORY_SCROLL_PAGE_SIZE * 2
+      // The position of the next item is not exactly the number of shown ones: items were
+      // copied since, which moves it down, or deleted, which moves it up
+      let offset = Math.max(0, shownHistory.length - CLIPBOARD_HISTORY_SCROLL_PAGE_SIZE)
+
+      for (;;) {
+        const page = await invoke<ClipboardHistoryItem[]>('get_clipboard_history', {
+          limit,
+          offset,
+        })
+        const olderHistory = page.filter(
+          ({ historyId, updatedAt }) =>
+            !shownIds.has(historyId) && updatedAt <= lastShown.updatedAt
+        )
+
+        // The list was replaced in the meantime
+        if (get().clipboardHistory !== shownHistory) return
+
+        if (olderHistory.length > 0) {
+          const clipboardHistory = [...shownHistory, ...olderHistory]
+          addDisplayFields(clipboardHistory)
+          set(() => ({ clipboardHistory }))
+          return
+        }
+        if (page.length < limit) return
+        offset += page.length
+      }
     },
     updateClipboardHistory: (isScrollToTop = true) => {
       const { newClipboardHistory, scrollToTopHistoryList, setClipboardHistory } = get()

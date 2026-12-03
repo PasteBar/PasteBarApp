@@ -1700,7 +1700,7 @@ export default function ClipboardHistoryPage() {
 
   const loadMoreClipBoardHistory = async () => {
     if (!isClipboardHistoryFetchingNextPage) {
-      await fetchNextClipboardHistoryPage({ cancelRefetch: false })
+      await fetchNextClipboardHistoryPage()
     }
   }
 
