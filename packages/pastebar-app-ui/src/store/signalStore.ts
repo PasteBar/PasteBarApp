@@ -10,6 +10,8 @@ import { CreateDashboardItemType, CreateMenuItem } from '~/types/menu'
 import { ACTION_TYPE_COMFIRMATION_MODAL, APP_TOURS } from './constants'
 import { Song, SongSourceType } from './playerStore'
 
+import { settingsStore } from './settingsStore'
+
 type ValueOf<T> = T[keyof T]
 export type ActionType = ValueOf<typeof ACTION_TYPE_COMFIRMATION_MODAL>
 export type AppTourType = ValueOf<typeof APP_TOURS>
@@ -49,7 +51,8 @@ export const isHistoryCopyPasting = signal(false)
 export const showEditTabs = signal(false)
 
 // Clip Dashboard Signals
-export const showDetailsClipId = signal<UniqueIdentifier | null>(null)
+/** Clips that are open on the boards. The one opened last is at the end. */
+export const openClipIds = signal<UniqueIdentifier[]>([])
 export const showOrganizeLayout = signal(false)
 export const showClipsMoveOnBoardId: Signal<UniqueIdentifier | null> = signal(null)
 export const showClipFindKeyPressed = signal(false)
@@ -121,7 +124,8 @@ export const keyboardSelectedBoardId = signal<UniqueIdentifier | null>(null)
 // Keyboard Navigation Signals for Pinned Clips
 export const keyboardIndexSelectedPinnedClip = signal<number>(-1)
 export const pinnedClipsPanelAutoOpenedByKeyboard = signal<boolean>(false)
-export const showDetailsPinnedClipId = signal<UniqueIdentifier | null>(null)
+/** Clips that are open in the pinned clips panel */
+export const openPinnedClipIds = signal<UniqueIdentifier[]>([])
 
 export function closeEdit() {
   showDeleteClipConfirmationId.value = null
@@ -163,7 +167,9 @@ export function resetKeyboardNavigation() {
   currentBoardIndex.value = 0
   keyboardIndexSelectedPinnedClip.value = -1
   pinnedClipsPanelAutoOpenedByKeyboard.value = false
-  showDetailsPinnedClipId.value = null
+  if (!settingsStore.getState().isMultipleClipsOpenEnabled) {
+    openPinnedClipIds.value = []
+  }
 }
 
 export const showInvalidTrackWarningAddSong: Signal<{

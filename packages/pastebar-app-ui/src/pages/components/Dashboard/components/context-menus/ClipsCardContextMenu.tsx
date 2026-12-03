@@ -99,7 +99,7 @@ interface ClipsCardContextMenuProps {
   isImageData: boolean | undefined
   isMp3: boolean | undefined
   arrLinks: string[] | undefined
-  setShowDetails: (id: UniqueIdentifier | null) => void
+  setIsShowDetails: (isShowDetails: boolean) => void
   setSelectedItemId: (id: UniqueIdentifier) => void
   isPinned: boolean | undefined
   isMenu: boolean | undefined
@@ -110,7 +110,7 @@ interface ClipsCardContextMenuProps {
 
 export default function ClipsCardContextMenuComponent({
   itemId,
-  setShowDetails,
+  setIsShowDetails,
   isLargeView,
   isShowDetails,
   isImage,
@@ -467,7 +467,7 @@ export default function ClipsCardContextMenuComponent({
             {!isShowDetails ? (
               <ContextMenuItem
                 onClick={() => {
-                  setShowDetails(itemId)
+                  setIsShowDetails(true)
                 }}
               >
                 {t('Open', { ns: 'contextMenus' })}
@@ -478,7 +478,7 @@ export default function ClipsCardContextMenuComponent({
             ) : (
               <ContextMenuItem
                 onClick={() => {
-                  setShowDetails(null)
+                  setIsShowDetails(false)
                 }}
               >
                 {t('Close', { ns: 'contextMenus' })}

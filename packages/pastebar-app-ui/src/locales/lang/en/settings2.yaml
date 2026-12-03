@@ -29,7 +29,10 @@ Hide the App Dock Icon: Hide the App Dock Icon
 History Item Preview Max Lines: History Item Preview Max Lines
 'How to set hotkeys:': 'How to set hotkeys:'
 Keep Items on Clear: Keep Items on Clear
+Keep multiple clips open: Keep multiple clips open
 Keep Pinned Items: Keep Pinned Items
+? Keep saved clips open on any board when you open another one. When this is off, opening a clip closes the one that was open before.
+: Keep saved clips open on any board when you open another one. When this is off, opening a clip closes the one that was open before.
 Keep Starred Items: Keep Starred Items
 ? Keep the main application window hidden when the app restarts. You can reopen it using the menu bar or taskbar menu, or using global hotkeys.
 : Keep the main application window hidden when the app restarts. You can reopen it using the menu bar or taskbar menu, or using global hotkeys.

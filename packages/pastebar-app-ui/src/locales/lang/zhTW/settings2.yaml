@@ -29,7 +29,10 @@ Hide the App Dock Icon: 隱藏應用程式 Dock 圖示
 History Item Preview Max Lines: 歷史項目預覽最大行數
 'How to set hotkeys:': '如何設定快捷鍵：'
 Keep Items on Clear: 清除時保留項目
+Keep multiple clips open: 同時開啟多個片段
 Keep Pinned Items: 保留已釘選項目
+? Keep saved clips open on any board when you open another one. When this is off, opening a clip closes the one that was open before.
+: 開啟其他片段時，任何看板上已開啟的片段都會保持開啟。關閉此選項後，開啟一個片段會關閉先前開啟的片段。
 Keep Starred Items: 保留已加星號項目
 ? Keep the main application window hidden when the app restarts. You can reopen it using the menu bar or taskbar menu, or using global hotkeys.
 : 應用程式重新啟動時保持主視窗隱藏。您可以使用選單列或工作列選單，或使用全域快捷鍵重新開啟它。

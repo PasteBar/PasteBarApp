@@ -8,6 +8,9 @@ Hide Collections Navbar: Koleksiyonlar Gezinme Çubuğunu Gizle
 Hide collections menu dropdown on the navigation bar: Gezinme çubuğundaki koleksiyonlar açılır menüsünü gizle
 Hide collections menu on the navbar: Gezinme çubuğundaki koleksiyonlar menüsünü gizle
 Hide the App Dock Icon: Uygulama Dock Simgesini Gizle
+Keep multiple clips open: Birden fazla klibi açık tut
+? Keep saved clips open on any board when you open another one. When this is off, opening a clip closes the one that was open before.
+: Başka bir klip açtığınızda kayıtlı klipler tüm panolarda açık kalır. Kapalıyken bir klip açmak, önceden açık olanı kapatır.
 Keep the main application window hidden when the app restarts. You can reopen it using the menu bar or taskbar menu, or using global hotkeys.: Uygulama yeniden başladığında ana uygulama penceresini gizli tut. Menü çubuğu veya görev çubuğu menüsünü kullanarak veya global kısayol tuşlarını kullanarak yeniden açabilirsiniz.
 No keys set: Tuş atanmadı
 PasteBar Quick Paste: PasteBar Hızlı Yapıştır

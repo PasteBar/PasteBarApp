@@ -8,6 +8,9 @@ Hide Collections Navbar: Приховати панель колекцій
 Hide collections menu dropdown on the navigation bar: Приховати випадаюче меню колекцій на панелі навігації
 Hide collections menu on the navbar: Приховати меню колекцій на панелі навігації
 Hide the App Dock Icon: Приховати іконку додатку в Dock
+Keep multiple clips open: Кілька відкритих кліпів
+? Keep saved clips open on any board when you open another one. When this is off, opening a clip closes the one that was open before.
+: Збережені кліпи залишаються відкритими на будь-якій дошці, коли ви відкриваєте інший. Якщо вимкнено, під час відкриття кліпу попередній закривається.
 Keep the main application window hidden when the app restarts. You can reopen it using the menu bar or taskbar menu, or using global hotkeys.: Тримати головне вікно додатку прихованим при перезапуску. Ви можете відкрити його через меню в рядку меню або панелі завдань, або використовуючи глобальні гарячі клавіші.
 No keys set: Клавіші не встановлені
 Press keys: Натисніть клавіші
