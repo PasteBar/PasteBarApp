@@ -1,14 +1,12 @@
 //! Hotkeys that work while another app is in front.
 //!
 //! The system is only asked on the main thread. The plugin does that anyway and waits for it, so
-//! holding a lock on another thread could stop both. For the same reason, nothing here asks the
-//! system while the settings are locked.
+//! holding a lock on another thread could stop both.
 
 mod keys;
 mod layout;
 mod registry;
 
-use std::collections::HashMap;
 use std::sync::Mutex;
 
 use serde::Serialize;
@@ -17,9 +15,9 @@ use tauri_plugin_global_shortcut::{GlobalShortcutExt, Shortcut, ShortcutState};
 
 use self::keys::RecordedKeys;
 use self::registry::{HotkeyAction, HotkeyBackend, Registry};
-use crate::app_windows;
+use crate::{app_windows, quick_paste};
 use crate::models::Setting;
-use crate::services::settings_service::insert_or_update_setting_by_name;
+use crate::services::settings_service::AppSettings;
 use crate::services::translations::translations::Translations;
 use crate::services::utils::debug_output;
 
@@ -128,7 +126,7 @@ fn spawn_action(app: &AppHandle, action: HotkeyAction) {
     let result = match action {
       HotkeyAction::ToggleWindows => app_windows::toggle_windows(app).await,
       HotkeyAction::QuickPaste => {
-        crate::open_quickpaste_window(app, Translations::get("quick_paste_title")).await
+        quick_paste::open_quickpaste_window(app, Translations::get("quick_paste_title")).await
       }
     };
     if let Err(e) = result {
@@ -138,8 +136,7 @@ fn spawn_action(app: &AppHandle, action: HotkeyAction) {
 }
 
 fn read_saved(app: &AppHandle) -> SavedHotkeys {
-  let settings = app.state::<Mutex<HashMap<String, Setting>>>();
-  let settings = settings.lock().unwrap();
+  let settings = app.state::<AppSettings>().all();
   HotkeyAction::ALL
     .into_iter()
     .map(|action| {
@@ -149,15 +146,6 @@ fn read_saved(app: &AppHandle) -> SavedHotkeys {
       (action, text.unwrap_or_default())
     })
     .collect()
-}
-
-/// The settings are locked while a copied image is being saved. This waits for that on a thread
-/// that nothing else needs.
-async fn read_saved_async(app: &AppHandle) -> Result<SavedHotkeys, String> {
-  let app = app.clone();
-  tauri::async_runtime::spawn_blocking(move || read_saved(&app))
-    .await
-    .map_err(|e| e.to_string())
 }
 
 async fn on_main_thread<T: Send + 'static>(
@@ -193,11 +181,8 @@ pub fn spawn_sync(app: &AppHandle) {
   let app = app.clone();
   tauri::async_runtime::spawn(async move {
     let _change = CHANGE.lock().await;
-    let result = match read_saved_async(&app).await {
-      Ok(saved) => on_main_thread(&app, move |state| state.sync(&saved)).await,
-      Err(e) => Err(e),
-    };
-    match result {
+    let saved = read_saved(&app);
+    match on_main_thread(&app, move |state| state.sync(&saved)).await {
       Ok(()) => emit_changed(&app).await,
       Err(e) => eprintln!("Failed to register the hotkeys: {}", e),
     }
@@ -205,7 +190,7 @@ pub fn spawn_sync(app: &AppHandle) {
 }
 
 async fn get_status(app: &AppHandle) -> Result<Vec<HotkeyStatus>, String> {
-  let saved = read_saved_async(app).await?;
+  let saved = read_saved(app);
   // On the main thread also because of the labels: each thread has its own keyboard layout, and
   // Windows changes the one of the thread with the windows
   on_main_thread(app, move |state| {
@@ -271,7 +256,7 @@ async fn stop_recording(app: &AppHandle, label: &str) -> Result<(), String> {
     return Ok(());
   }
 
-  let saved = read_saved_async(app).await?;
+  let saved = read_saved(app);
   on_main_thread(app, move |state| state.stop_recording(&saved)).await?;
   emit_changed(app).await;
   Ok(())
@@ -331,7 +316,7 @@ async fn change_hotkey(
   shortcut: Option<Shortcut>,
 ) -> Result<(), Problem> {
   let _change = CHANGE.lock().await;
-  let mut saved = read_saved_async(app).await.map_err(not_saved)?;
+  let mut saved = read_saved(app);
   let before = saved.clone();
   let mut result = on_main_thread(app, move |state| {
     // First the old ones, because they stay when the new one does not work
@@ -376,8 +361,9 @@ async fn save(app: &AppHandle, action: HotkeyAction, text: String) -> Result<(),
   };
   let app = app.clone();
   tauri::async_runtime::spawn_blocking(move || {
-    insert_or_update_setting_by_name(&setting, app)
-      .map(|_| ())
+    app
+      .state::<AppSettings>()
+      .save(&setting)
       .map_err(|e| e.to_string())
   })
   .await

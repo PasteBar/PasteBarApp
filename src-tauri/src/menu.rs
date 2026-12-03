@@ -3,14 +3,13 @@ use serde::{Deserialize, Serialize};
 
 use crate::app_windows;
 use crate::tray;
-use crate::models::{ClipboardHistory, Setting};
+use crate::models::ClipboardHistory;
+use crate::services::settings_service::{auto_mask_words, AppSettings};
 use crate::services::utils::{debug_output, mask_value};
 use crate::services::{collections_service, history_service};
 
 use crate::services::translations::translations::Translations;
 
-use std::collections::HashMap;
-use std::sync::Mutex;
 use tauri::Manager;
 
 /// What the tray menu shows, and the items behind it
@@ -149,14 +148,13 @@ fn add_items_to_menu(
 }
 
 pub fn build_tray_menu(app_handle: &tauri::AppHandle) -> Result<TrayMenu, String> {
-  let app_settings = app_handle.state::<Mutex<HashMap<String, Setting>>>();
   let db_items_result = get_active_collection_with_menu_items();
   let db_recent_history_items_result = match history_service::get_recent_clipboard_histories(10) {
     Ok(items) => items,
     Err(_) => Vec::new(),
   };
 
-  let settings_map = app_settings.lock().unwrap();
+  let settings_map = app_handle.state::<AppSettings>().all();
 
   let mut is_history_enabled = true;
   let mut is_app_locked = false;
@@ -174,22 +172,7 @@ pub fn build_tray_menu(app_handle: &tauri::AppHandle) -> Result<TrayMenu, String
     }
   }
 
-  let mut auto_mask_words_list = Vec::new();
-
-  if let Some(setting) = settings_map.get("isAutoMaskWordsListEnabled") {
-    if let Some(value_bool) = setting.value_bool {
-      if value_bool {
-        auto_mask_words_list = settings_map
-          .get("autoMaskWordsList")
-          .and_then(|s| s.value_text.as_ref())
-          .map_or(Vec::new(), |exclusion_list_text| {
-            exclusion_list_text.lines().map(String::from).collect()
-          });
-      }
-    }
-  }
-
-  drop(settings_map);
+  let auto_mask_words_list = auto_mask_words(&settings_map);
 
   match db_items_result {
     Ok(db_items) => {

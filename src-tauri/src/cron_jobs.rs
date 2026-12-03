@@ -1,5 +1,5 @@
 use crate::commands::history_commands;
-use crate::services::settings_service::get_all_settings;
+use crate::services::settings_service::load_all_settings;
 use crate::services::utils::debug_output;
 use clokwerk::Scheduler;
 pub static SCHEDULER: once_cell::sync::Lazy<std::sync::Mutex<Scheduler>> =
@@ -16,30 +16,35 @@ pub fn setup_cron_jobs() {
 }
 
 fn run_history_cleanup_job() {
-  let app_settings = get_all_settings(None).unwrap_or_default(); // Fetch latest settings
-  let locked_settings = app_settings.lock().unwrap();
+  let settings = match load_all_settings() {
+    Ok(settings) => settings,
+    Err(e) => {
+      eprintln!("Failed to load the settings: {}", e);
+      return;
+    }
+  };
 
-  let auto_clear_enabled = locked_settings
+  let auto_clear_enabled = settings
     .get("isAutoClearSettingsEnabled")
     .and_then(|s| s.value_bool)
     .unwrap_or(false);
 
   if auto_clear_enabled {
-    let duration_type: String = locked_settings
+    let duration_type: String = settings
       .get("autoClearSettingsDurationType")
       .and_then(|s| s.value_text.clone())
       .unwrap_or("months".to_string());
-    let duration = locked_settings
+    let duration = settings
       .get("autoClearSettingsDuration")
       .and_then(|s| s.value_int)
       .unwrap_or(1);
 
-    let keep_pinned = locked_settings
+    let keep_pinned = settings
       .get("isKeepPinnedOnClearEnabled")
       .and_then(|s| s.value_bool)
       .unwrap_or(false);
     
-    let keep_starred = locked_settings
+    let keep_starred = settings
       .get("isKeepStarredOnClearEnabled")
       .and_then(|s| s.value_bool)
       .unwrap_or(false);

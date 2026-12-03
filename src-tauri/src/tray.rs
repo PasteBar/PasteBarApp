@@ -1,6 +1,5 @@
 //! The tray icon, its menu and what its clicks do.
 
-use std::collections::HashMap;
 use std::sync::atomic::{AtomicBool, Ordering};
 use std::sync::Mutex;
 use std::thread;
@@ -18,13 +17,14 @@ use tauri::{AppHandle, Emitter, Manager, Wry};
 use tauri_plugin_clipboard_manager::ClipboardExt;
 
 use crate::app_windows::{self, OpenWindows};
+use crate::{app_lock, quick_paste};
 use crate::commands::clipboard_commands::{
   self, copy_paste_clip_item_from_menu, write_image_to_clipboard,
 };
 use crate::menu::{MenuEntry, TrayMenu};
-use crate::models::Setting;
 use crate::services::collections_service::AssociatedMenu;
 use crate::services::history_service;
+use crate::services::settings_service::AppSettings;
 use crate::services::utils::{
   self, apply_global_templates, ensure_url_or_email_prefix, remove_special_bbcode_tags,
 };
@@ -264,12 +264,7 @@ pub fn set_icon(app_handle: AppHandle, name: &str, is_dark: bool) -> Result<(), 
 }
 
 fn get_bool_setting(app: &AppHandle, name: &str, default: bool) -> bool {
-  let settings = app.state::<Mutex<HashMap<String, Setting>>>();
-  let settings = settings.lock().unwrap();
-  settings
-    .get(name)
-    .and_then(|setting| setting.value_bool)
-    .unwrap_or(default)
+  app.state::<AppSettings>().get_bool(name, default)
 }
 
 #[cfg(target_os = "windows")]
@@ -349,12 +344,12 @@ fn emit_history_enabled(app: &AppHandle, is_enabled: bool) {
 
 fn on_menu_click(app: &AppHandle, id: &str) {
   match id {
-    "quit" => crate::quit(app),
+    "quit" => app_windows::quit(app),
     "open" => app_windows::spawn_open(app, OpenWindows::MAIN),
     "open_history" => app_windows::spawn_open(app, OpenWindows::HISTORY),
     "open_both" => app_windows::spawn_open(app, OpenWindows::BOTH),
     "join_windows" => app_windows::spawn_join(app),
-    "open_quick_paste" => crate::spawn_open_quickpaste(app),
+    "open_quick_paste" => quick_paste::spawn_open(app),
     "add_first_menu_item" => {
       app_windows::spawn_open(app, OpenWindows::MAIN);
       emit_to_main(app, "menu:add_first_menu_item", ());
@@ -377,7 +372,7 @@ fn on_menu_click(app: &AppHandle, id: &str) {
 /// Copies, pastes or opens a menu item, clip or history item.
 fn use_item(app: &AppHandle, item_id: &str) -> Result<(), String> {
   // The menu can have been open when PasteBar was locked
-  if crate::is_app_locked(app) {
+  if app_lock::is_locked(app) {
     return Ok(());
   }
 
@@ -475,11 +470,7 @@ fn copy_image(path: &str) -> Result<(), String> {
 }
 
 fn copy_text(app: &AppHandle, text: &str) -> Result<(), String> {
-  let text = {
-    let settings = app.state::<Mutex<HashMap<String, Setting>>>();
-    let settings = settings.lock().unwrap();
-    apply_global_templates(text, &settings)
-  };
+  let text = apply_global_templates(text, &app.state::<AppSettings>().all());
   app
     .clipboard()
     .write_text(text)

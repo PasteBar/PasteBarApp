@@ -6,10 +6,7 @@ use image::{ImageBuffer, RgbaImage};
 use std::borrow::Cow;
 use std::fs::File;
 use std::io::Read;
-use std::{
-  collections::HashMap,
-  sync::{Arc, Mutex},
-};
+use std::sync::{Arc, Mutex};
 use tauri::{self};
 use tauri::{
   plugin::{Builder, TauriPlugin},
@@ -23,8 +20,8 @@ use clipboard_win::{formats, get_clipboard};
 use active_win_pos_rs::get_active_window;
 
 use crate::cron_jobs;
-use crate::models::Setting;
 use crate::services::history_service;
+use crate::services::settings_service::AppSettings;
 use crate::services::utils::debug_output;
 
 // How long the clipboard must be unchanged before it is read: 5 checks, 10 ms apart.
@@ -386,12 +383,10 @@ where
   }
 
   fn get_bool_setting(&self, name: &str, default_value: bool) -> bool {
-    let app_settings = self.app_handle.state::<Mutex<HashMap<String, Setting>>>();
-    let settings_map = app_settings.lock().unwrap();
-    settings_map
-      .get(name)
-      .and_then(|setting| setting.value_bool)
-      .unwrap_or(default_value)
+    self
+      .app_handle
+      .state::<AppSettings>()
+      .get_bool(name, default_value)
   }
 
   fn read_text(&self) -> Option<ClipboardContent> {
@@ -492,8 +487,7 @@ where
       (source, text.unwrap_or_else(|| self.read_image()))
     };
 
-    let app_settings = self.app_handle.state::<Mutex<HashMap<String, Setting>>>();
-    let settings_map = app_settings.lock().unwrap();
+    let settings_map = self.app_handle.state::<AppSettings>().all();
 
     if let Some(setting) = settings_map.get("isHistoryEnabled") {
       if let Some(value_bool) = setting.value_bool {

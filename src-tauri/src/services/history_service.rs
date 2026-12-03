@@ -5,7 +5,8 @@ use lazy_static::lazy_static;
 
 use crate::db::establish_pool_db_connection;
 use crate::models::models::{LinkMetadata, UpdatedHistoryData};
-use crate::models::{ClipboardHistory, Setting};
+use crate::models::ClipboardHistory;
+use crate::services::settings_service::{auto_mask_words, SettingsMap};
 use crate::services::image_files_service::delete_unused_image_files;
 use crate::services::link_metadata_service::{
   delete_all_link_metadata_with_history_ids, delete_link_metadata_by_history_ids,
@@ -18,7 +19,7 @@ use serde_json::to_string;
 
 use base64::{engine::general_purpose, Engine as _};
 use chrono::{Duration, NaiveDateTime, Utc};
-use std::{collections::HashMap, sync::Mutex};
+use std::sync::Mutex;
 
 use diesel::prelude::*;
 use diesel::result::Error;
@@ -826,7 +827,7 @@ pub fn find_clipboard_histories_by_value_or_filter(
   code_filters: &Vec<String>,
   app_filters: &Vec<String>,
   max_results: i64,
-  app_settings: tauri::State<Mutex<HashMap<String, Setting>>>,
+  app_settings: &SettingsMap,
 ) -> Result<Vec<ClipboardHistoryWithMetaData>, Error> {
   let connection = &mut establish_pool_db_connection();
 
@@ -925,21 +926,7 @@ pub fn find_clipboard_histories_by_value_or_filter(
     query_builder = query_builder.filter(copied_from_app.eq_any(app_filters));
   }
 
-  let settings_map = app_settings.lock().unwrap();
-  let mut auto_mask_words_list = Vec::new();
-
-  if let Some(setting) = settings_map.get("isAutoMaskWordsListEnabled") {
-    if let Some(value_bool) = setting.value_bool {
-      if value_bool {
-        auto_mask_words_list = settings_map
-          .get("autoMaskWordsList")
-          .and_then(|s| s.value_text.as_ref())
-          .map_or(Vec::new(), |exclusion_list_text| {
-            exclusion_list_text.lines().map(String::from).collect()
-          });
-      }
-    }
-  }
+  let auto_mask_words_list = auto_mask_words(app_settings);
 
   let query_results = query_builder
     .order(updated_date.desc())

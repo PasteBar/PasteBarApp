@@ -1,7 +1,7 @@
 use crate::models::models::UpdatedItemData;
 use crate::services::history_service;
 
-use crate::models::Setting;
+use crate::services::settings_service::AppSettings;
 use crate::services::items_service::update_item_by_id;
 use crate::services::request_service::{
   run_web_request, run_web_scraping, HttpRequest, HttpScraping,
@@ -21,7 +21,6 @@ use inputbot::KeybdKey::*;
 use serde::{Deserialize, Serialize};
 use std::borrow::Cow;
 use std::collections::HashMap;
-use std::sync::Mutex;
 use std::{thread, time::Duration};
 use tauri::{self, AppHandle};
 use tauri::{Emitter, Manager};
@@ -253,8 +252,7 @@ pub async fn copy_clip_item(
           ) {
             Ok(filled_template) => {
               // Apply global templates after local template processing
-              let app_settings = app_handle.state::<Mutex<HashMap<String, Setting>>>();
-              let settings_map = app_settings.lock().unwrap();
+              let settings_map = app_handle.state::<AppSettings>().all();
               let final_text = apply_global_templates(&filled_template, &settings_map);
 
               if let Err(e) = manager.write_text(&final_text) {
@@ -462,8 +460,7 @@ pub async fn copy_clip_item(
     };
 
     // Apply global templates
-    let app_settings = app_handle.state::<Mutex<HashMap<String, Setting>>>();
-    let settings_map = app_settings.lock().unwrap();
+    let settings_map = app_handle.state::<AppSettings>().all();
     let final_text = apply_global_templates(&clean_text, &settings_map);
 
     match manager.write_text(final_text) {
@@ -644,8 +641,7 @@ pub fn run_template_fill(
   }
 
   // Get global templates from settings for use in the loop
-  let app_settings = app_handle.state::<Mutex<HashMap<String, Setting>>>();
-  let settings_map = app_settings.lock().unwrap();
+  let settings_map = app_handle.state::<AppSettings>().all();
   
   // Get global templates from settings
   let global_templates_enabled = settings_map

@@ -192,6 +192,34 @@ pub fn establish_pool_db_connection(
     .unwrap_or_else(|_| panic!("Error connecting to db pool"))
 }
 
+pub type DbConnection =
+  diesel_r2d2::PooledConnection<diesel_r2d2::ConnectionManager<SqliteConnection>>;
+
+/// For places that can report the error. The other function ends the thread, which ends
+/// PasteBar on the main one.
+pub fn try_db_connection() -> Result<DbConnection, diesel::result::Error> {
+  let pool = DB_POOL_CONNECTION
+    .read()
+    .unwrap_or_else(std::sync::PoisonError::into_inner)
+    .clone();
+  pool.get().map_err(|e| {
+    diesel::result::Error::DatabaseError(
+      diesel::result::DatabaseErrorKind::Unknown,
+      Box::new(format!("No connection to the database: {}", e)),
+    )
+  })
+}
+
+/// An empty database with all tables, only for one test
+#[cfg(test)]
+pub fn memory_connection() -> DbConnection {
+  let manager = diesel_r2d2::ConnectionManager::<SqliteConnection>::new(":memory:");
+  let pool = r2d2::Pool::builder().max_size(1).build(manager).unwrap();
+  let mut connection = pool.get().unwrap();
+  connection.run_pending_migrations(MIGRATIONS).unwrap();
+  connection
+}
+
 pub fn _establish_direct_db_connection() -> SqliteConnection {
   let db_path = get_db_path().clone();
   println!("Connecting to database at: {}", db_path);

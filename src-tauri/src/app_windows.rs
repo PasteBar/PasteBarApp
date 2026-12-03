@@ -6,8 +6,6 @@
 //!
 //! Nothing here depends on the tray, the menu or the hotkeys. They only call these functions.
 
-use std::collections::HashMap;
-use std::sync::Mutex;
 use std::time::Duration;
 
 use fns::debounce;
@@ -16,7 +14,7 @@ use window_state::{AppHandleExt, StateFlags, WindowExt};
 
 use crate::menu;
 use crate::models::Setting;
-use crate::services::settings_service::insert_or_update_setting_by_name;
+use crate::services::settings_service::{AppSettings, SettingsMap};
 use crate::services::utils::debug_output;
 
 const MAIN: &str = "main";
@@ -99,9 +97,7 @@ fn windows_after_toggle(
 }
 
 fn get_setting(app: &AppHandle, name: &str) -> Option<Setting> {
-  let settings = app.state::<Mutex<HashMap<String, Setting>>>();
-  let settings = settings.lock().unwrap();
-  settings.get(name).cloned()
+  app.state::<AppSettings>().get(name)
 }
 
 fn save_setting(
@@ -116,13 +112,14 @@ fn save_setting(
     value_bool,
     value_int: None,
   };
-  insert_or_update_setting_by_name(&setting, app.clone())
-    .map(|_| ())
+  app
+    .state::<AppSettings>()
+    .save(&setting)
     .map_err(|e| format!("Failed to save {}: {}", name, e))
 }
 
 /// Also used for the tray menu, which already has the settings.
-pub fn is_split_in(settings: &HashMap<String, Setting>) -> bool {
+pub fn is_split_in(settings: &SettingsMap) -> bool {
   settings
     .get(SPLIT_SETTING)
     .and_then(|setting| setting.value_bool)
@@ -130,7 +127,7 @@ pub fn is_split_in(settings: &HashMap<String, Setting>) -> bool {
 }
 
 /// With only one panel there is nothing to split. The shortcut can still ask for it.
-fn has_one_panel(settings: &HashMap<String, Setting>) -> bool {
+fn has_one_panel(settings: &SettingsMap) -> bool {
   ["isHistoryPanelVisibleOnly", "isSavedClipsPanelVisibleOnly"]
     .iter()
     .any(|name| {
@@ -142,9 +139,7 @@ fn has_one_panel(settings: &HashMap<String, Setting>) -> bool {
 }
 
 fn is_split(app: &AppHandle) -> bool {
-  let settings = app.state::<Mutex<HashMap<String, Setting>>>();
-  let settings = settings.lock().unwrap();
-  is_split_in(&settings)
+  is_split_in(&app.state::<AppSettings>().all())
 }
 
 fn last_open_windows(app: &AppHandle) -> OpenWindows {
@@ -414,8 +409,7 @@ pub fn spawn_join(app: &AppHandle) {
 pub async fn split_windows(app_handle: AppHandle) -> Result<(), String> {
   let _change = CHANGE.lock().await;
   let can_split = {
-    let settings = app_handle.state::<Mutex<HashMap<String, Setting>>>();
-    let settings = settings.lock().unwrap();
+    let settings = app_handle.state::<AppSettings>().all();
     !is_split_in(&settings) && !has_one_panel(&settings)
   };
   if !can_split {
@@ -461,6 +455,20 @@ pub async fn show_window(window: WebviewWindow, label: Option<String>) -> Result
 pub async fn hide_window(window: WebviewWindow) -> Result<(), String> {
   let _change = CHANGE.lock().await;
   hide(window.app_handle(), window.label())
+}
+
+pub fn quit(app: &AppHandle) {
+  remember_open_windows(app);
+  if let Err(e) = app.save_window_state(StateFlags::all()) {
+    eprintln!("Failed to save window state: {}", e);
+  }
+  app.exit(0);
+}
+
+/// Closing the main window is not enough while the history window exists.
+#[tauri::command]
+pub fn quit_app(app_handle: AppHandle) {
+  quit(&app_handle);
 }
 
 fn windows_at_start(is_split: bool, last_open: OpenWindows, is_main_hidden: bool) -> OpenWindows {
@@ -567,7 +575,7 @@ mod tests {
   #[test]
   fn does_not_split_one_panel() {
     let settings = |name: &str, value| {
-      HashMap::from([(
+      SettingsMap::from([(
         name.to_string(),
         Setting {
           name: name.to_string(),
@@ -586,7 +594,7 @@ mod tests {
       "isHistoryPanelVisibleOnly",
       false
     )));
-    assert!(!has_one_panel(&HashMap::new()));
+    assert!(!has_one_panel(&SettingsMap::new()));
   }
 
   #[test]

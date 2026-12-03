@@ -1,40 +1,22 @@
 use crate::models::models::UpdatedHistoryData;
-use crate::models::{ClipboardHistory, Setting};
+use crate::models::ClipboardHistory;
 use crate::services::history_service::{self, ClipboardHistoryWithMetaData};
 use crate::services::utils::{ensure_url_prefix, is_base64_image, pretty_print_struct};
 use chrono::{Duration, Local};
 use url::Url;
 
-use std::collections::HashMap;
 use std::fs::File;
 use std::io::Write;
-use std::sync::Mutex;
+use crate::services::settings_service::{auto_mask_words, AppSettings};
 use crate::services::utils::ask_save_path;
 
 #[tauri::command]
 pub fn get_clipboard_history(
-  app_settings: tauri::State<Mutex<HashMap<String, Setting>>>,
+  app_settings: tauri::State<AppSettings>,
   limit: Option<i64>,
   offset: Option<i64>,
 ) -> Vec<ClipboardHistoryWithMetaData> {
-  let mut auto_mask_words_list = Vec::new();
-
-  {
-    let settings_map = app_settings.lock().unwrap();
-
-    if let Some(setting) = settings_map.get("isAutoMaskWordsListEnabled") {
-      if let Some(value_bool) = setting.value_bool {
-        if value_bool {
-          auto_mask_words_list = settings_map
-            .get("autoMaskWordsList")
-            .and_then(|s| s.value_text.as_ref())
-            .map_or(Vec::new(), |exclusion_list_text| {
-              exclusion_list_text.lines().map(String::from).collect()
-            });
-        }
-      }
-    }
-  }
+  let auto_mask_words_list = auto_mask_words(&app_settings.all());
 
   history_service::get_clipboard_histories(limit, offset, auto_mask_words_list)
     .unwrap_or_else(|_| Vec::new())
@@ -56,7 +38,7 @@ pub fn find_clipboard_histories_by_value_or_filters(
   filters: Vec<String>,
   code_filters: Vec<String>,
   app_filters: Vec<String>,
-  app_settings: tauri::State<Mutex<HashMap<String, Setting>>>,
+  app_settings: tauri::State<AppSettings>,
 ) -> Vec<ClipboardHistoryWithMetaData> {
   history_service::find_clipboard_histories_by_value_or_filter(
     &query,
@@ -64,7 +46,7 @@ pub fn find_clipboard_histories_by_value_or_filters(
     &code_filters,
     &app_filters,
     100,
-    app_settings,
+    &app_settings.all(),
   )
   .unwrap_or_else(|_| Vec::new())
 }
@@ -81,7 +63,7 @@ pub async fn get_history_items_source_apps() -> Result<Vec<Option<String>>, Stri
 pub fn search_clipboard_histories_by_value_or_filters(
   query: String,
   filters: Vec<String>,
-  app_settings: tauri::State<Mutex<HashMap<String, Setting>>>,
+  app_settings: tauri::State<AppSettings>,
 ) -> Vec<ClipboardHistoryWithMetaData> {
   let code_filters = Vec::new();
   let app_filters = Vec::new();
@@ -92,7 +74,7 @@ pub fn search_clipboard_histories_by_value_or_filters(
     &code_filters,
     &app_filters,
     300,
-    app_settings,
+    &app_settings.all(),
   )
   .unwrap_or_else(|_| Vec::new())
 }
@@ -104,26 +86,9 @@ pub fn get_recent_clipboard_histories(limit: i64) -> Vec<ClipboardHistory> {
 
 #[tauri::command]
 pub fn get_clipboard_history_pinned(
-  app_settings: tauri::State<Mutex<HashMap<String, Setting>>>,
+  app_settings: tauri::State<AppSettings>,
 ) -> Vec<ClipboardHistoryWithMetaData> {
-  let mut auto_mask_words_list = Vec::new();
-
-  {
-    let settings_map = app_settings.lock().unwrap();
-
-    if let Some(setting) = settings_map.get("isAutoMaskWordsListEnabled") {
-      if let Some(value_bool) = setting.value_bool {
-        if value_bool {
-          auto_mask_words_list = settings_map
-            .get("autoMaskWordsList")
-            .and_then(|s| s.value_text.as_ref())
-            .map_or(Vec::new(), |exclusion_list_text| {
-              exclusion_list_text.lines().map(String::from).collect()
-            });
-        }
-      }
-    }
-  }
+  let auto_mask_words_list = auto_mask_words(&app_settings.all());
 
   history_service::get_pinned_clipboard_histories(auto_mask_words_list)
     .unwrap_or_else(|_| Vec::new())
