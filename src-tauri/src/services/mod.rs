@@ -1,3 +1,4 @@
+pub mod data_folder_service;
 pub mod collections_service;
 pub mod history_service;
 pub mod image_files_service;

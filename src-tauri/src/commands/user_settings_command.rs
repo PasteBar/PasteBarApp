@@ -12,24 +12,8 @@ use crate::services::user_settings_service::{
   self as user_settings_service, get_all_settings, get_custom_db_path, get_setting,
   remove_custom_db_path, remove_setting, set_custom_db_path, set_setting,
 };
-use fs_extra::dir::{copy, CopyOptions};
+use crate::services::data_folder_service;
 use std::path::PathBuf;
-
-fn rollback_moves(items: &[(PathBuf, PathBuf)]) {
-  for (src, dest) in items.iter().rev() {
-    if dest.exists() {
-      if dest.is_dir() {
-        let mut options = CopyOptions::new();
-        options.overwrite = true;
-        let _ = copy(dest, src, &options);
-        let _ = fs::remove_dir_all(dest);
-      } else {
-        let _ = fs::copy(dest, src);
-        let _ = fs::remove_file(dest);
-      }
-    }
-  }
-}
 
 #[derive(serde::Serialize)]
 pub enum PathStatus {
@@ -151,63 +135,26 @@ pub fn cmd_set_and_relocate_data(
   fs::create_dir_all(&new_data_dir)
     .map_err(|e| format!("Failed to create new data directory: {}", e))?;
 
-  let items_to_relocate = vec!["pastebar-db.data", "clip-images", "clipboard-images"];
+  let db_path = PathBuf::from(get_db_path());
+  let db_name = db_path
+    .file_name()
+    .and_then(|name| name.to_str())
+    .ok_or("The database has no name")?;
 
-  let mut moved_items: Vec<(PathBuf, PathBuf)> = Vec::new();
-
-  for item_name in items_to_relocate {
-    let source_path = current_data_dir.join(item_name);
-    let dest_path = new_data_dir.join(item_name);
-
-    if !source_path.exists() {
-      println!(
-        "Source item {} does not exist, skipping.",
-        source_path.display()
-      );
-      continue;
-    }
-
-    match operation.as_str() {
-      "move" => {
-        if source_path.is_dir() {
-          let mut options = CopyOptions::new();
-          options.overwrite = true;
-          copy(&source_path, &dest_path, &options)
-            .map_err(|e| format!("Failed to copy directory: {}", e))?;
-          if let Err(e) = fs::remove_dir_all(&source_path) {
-            let _ = fs_extra::dir::remove(&dest_path);
-            rollback_moves(&moved_items);
-            return Err(format!("Failed to remove original directory: {}", e));
-          }
-        } else {
-          fs::copy(&source_path, &dest_path).map_err(|e| format!("Failed to copy file: {}", e))?;
-          if let Err(e) = fs::remove_file(&source_path) {
-            let _ = fs::remove_file(&dest_path);
-            rollback_moves(&moved_items);
-            return Err(format!("Failed to remove original file: {}", e));
-          }
-        }
-        moved_items.push((source_path.clone(), dest_path.clone()));
-      }
-      "copy" => {
-        if source_path.is_dir() {
-          let mut options = CopyOptions::new();
-          options.overwrite = true;
-          copy(&source_path, &dest_path, &options)
-            .map_err(|e| format!("Failed to copy directory: {}", e))?;
-        } else {
-          fs::copy(&source_path, &dest_path).map_err(|e| format!("Failed to copy file: {}", e))?;
-        }
-      }
-      "none" => {
-        // Do nothing, just switch to the new location
-      }
-      _ => return Err("Invalid operation specified. Use 'move', 'copy', or 'none'.".to_string()),
-    }
+  match operation.as_str() {
+    "move" | "copy" => data_folder_service::copy_data(&current_data_dir, &new_data_dir, db_name)?,
+    // Only switches to the data that is there
+    "none" => {}
+    _ => return Err("Invalid operation specified. Use 'move', 'copy', or 'none'.".to_string()),
   }
 
   user_settings_service::set_custom_db_path(&new_parent_dir_path)?;
   crate::db::reinitialize_connection_pool();
+
+  // Last, because Windows does not delete a database that is open
+  if operation == "move" {
+    data_folder_service::remove_data(&current_data_dir, db_name);
+  }
 
   Ok(format!(
     "Data successfully {} to {}. Please restart the application.",

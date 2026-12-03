@@ -284,6 +284,10 @@ impl<R: Runtime> WindowExt for Window<R> {
       }
 
       if flags.contains(StateFlags::MAXIMIZED) && state.maximized {
+        #[cfg(target_os = "windows")]
+        if let Ok(hwnd) = self.hwnd() {
+          remember_normal_position(hwnd.0 as isize);
+        }
         self.maximize()?;
       }
 
@@ -310,6 +314,19 @@ impl<R: Runtime> WindowExt for WebviewWindow<R> {
 
   fn switch_state(&self, from: &str, to: &str) -> Result<()> {
     self.as_ref().window().switch_state(from, to)
+  }
+}
+
+/// tao marks a hidden window as maximized before it is. Then Windows does not store the position
+/// to go back to, except when someone asks for it before.
+#[cfg(target_os = "windows")]
+fn remember_normal_position(hwnd: isize) {
+  use winapi::um::winuser::{GetWindowPlacement, WINDOWPLACEMENT};
+
+  unsafe {
+    let mut placement: WINDOWPLACEMENT = std::mem::zeroed();
+    placement.length = std::mem::size_of::<WINDOWPLACEMENT>() as u32;
+    GetWindowPlacement(hwnd as _, &mut placement);
   }
 }
 
