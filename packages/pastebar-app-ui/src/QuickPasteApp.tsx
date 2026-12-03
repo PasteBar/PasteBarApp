@@ -8,6 +8,10 @@ import { useAtomValue } from 'jotai'
 
 import { ThemeProvider } from '~/components/theme-provider'
 
+import {
+  DeletedHistoryPayload,
+  removeFromFoundClipboardHistory,
+} from './hooks/queries/use-history-items'
 import { copiedItem, pastedItem } from './hooks/use-copypaste-history-item'
 import { appSettings } from './lib/commands'
 import ClipboardHistoryQuickPastePage from './pages/main/ClipboardHistoryQuickPastePage'
@@ -201,7 +205,11 @@ function QuickPasteApp() {
 
     const listenToHistoryItemsUnlisten = listen(
       'update-history-items-quickpaste',
-      async () => {
+      async event => {
+        removeFromFoundClipboardHistory(
+          queryClient,
+          event.payload as DeletedHistoryPayload
+        )
         await queryClient.invalidateQueries({
           queryKey: ['get_clipboard_history'],
         })

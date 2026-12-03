@@ -24,6 +24,7 @@ import { themeStoreAtom } from '~/store/themeStore'
 import { uiStoreAtom } from '~/store/uiStore'
 
 import {
+  DeletedHistoryPayload,
   useFindClipboardHistory,
   useGetPinnedClipboardHistories,
   useInfiniteClipboardHistory,
@@ -291,6 +292,63 @@ export default function ClipboardHistoryQuickPastePage() {
     pinnedClipboardHistory,
     keyboardIndexSelectedItem.value,
   ])
+
+  // The selection is an index, so a delete in another window would move it to a
+  // different item. Find the selected item again when the list changes.
+  const previousHistoryRef = useRef(clipboardHistory)
+  const deletedIdsRef = useRef<UniqueIdentifier[] | null>(null)
+
+  useEffect(() => {
+    const previousHistory = previousHistoryRef.current
+    const deletedIds = deletedIdsRef.current
+    previousHistoryRef.current = clipboardHistory
+    deletedIdsRef.current = null
+
+    const selectedIndex = keyboardIndexSelectedItem.value
+    const selected = previousHistory[selectedIndex]
+    if (!deletedIds || !selected) return
+
+    const newIndex = clipboardHistory.findIndex(
+      ({ historyId }) => historyId === selected.historyId
+    )
+    if (newIndex >= 0) {
+      keyboardIndexSelectedItem.value = newIndex
+      return
+    }
+
+    // The selected item was deleted: select the one that took its place
+    const keptBefore = previousHistory
+      .slice(0, selectedIndex)
+      .filter(({ historyId }) => !deletedIds.includes(historyId)).length
+    keyboardIndexSelectedItem.value = Math.max(
+      0,
+      Math.min(keptBefore, clipboardHistory.length - 1)
+    )
+  }, [clipboardHistory])
+
+  useEffect(() => {
+    const unlistenDeleted = listen<DeletedHistoryPayload>(
+      'update-history-items-quickpaste',
+      ({ payload: { historyIds } }) => {
+        // Otherwise the list does not change, and a later change is not about this
+        const isListAffected = previousHistoryRef.current.some(({ historyId }) =>
+          historyIds.includes(historyId)
+        )
+        if (isListAffected) {
+          deletedIdsRef.current = historyIds
+        }
+      }
+    )
+
+    return () => {
+      unlistenDeleted.then(unlisten => unlisten())
+    }
+  }, [])
+
+  // A new search starts at the first result
+  useEffect(() => {
+    deletedIdsRef.current = null
+  }, [debouncedSearchTerm, historyFilters, codeFilters, appFilters])
 
   const doRefetchFindClipboardHistory = useCallback(() => {
     if (hasSearchOrFilter) {

@@ -207,8 +207,14 @@ export const clipboardHistoryStore = createStore<ClipboardHistoryStoreState>()(
         return
       }
 
+      // Search results do not show the captures waiting in newClipboardHistory
+      if (isFound) {
+        set(() => ({ foundClipboardHistory: _clipboardHistory }))
+        return
+      }
+
       set(() => ({
-        [isFound ? 'foundClipboardHistory' : 'clipboardHistory']: _clipboardHistory,
+        clipboardHistory: _clipboardHistory,
         newClipboardHistory: [],
         newClipboardHistoryCount: 0,
       }))
