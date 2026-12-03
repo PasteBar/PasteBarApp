@@ -528,7 +528,8 @@ export default function ClipboardHistoryQuickPastePage() {
     ) {
       refetchFindClipboardHistory()
       if (!isQuickPasteSelectionMoved.value) {
-        scrollToTopHistoryList()
+        // Also with auto-update off, because the first result is selected
+        scrollToTopHistoryList(true)
       }
     }
   }, [debouncedSearchTerm, historyFilters, codeFilters, appFilters])

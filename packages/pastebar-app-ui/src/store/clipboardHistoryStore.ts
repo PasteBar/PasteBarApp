@@ -33,6 +33,8 @@ export interface ClipboardHistoryStoreState {
   ) => Promise<LinkMetadata | void>
   removeLinkMetaData: (historyId: UniqueIdentifier) => Promise<void>
   updateClipboardHistory: (isScrollToTop?: boolean) => void
+  /** Keeps everything else that is shown, also what is not in the query cache. */
+  removeFromShownClipboardHistory: (historyIds: UniqueIdentifier[]) => void
   /** Adds the items after the last shown one, whatever was copied since. */
   loadOlderClipboardHistory: () => Promise<void>
   setClipboardHistory: (
@@ -227,6 +229,18 @@ export const clipboardHistoryStore = createStore<ClipboardHistoryStoreState>()(
         newClipboardHistoryCount: 0,
       }))
     },
+    removeFromShownClipboardHistory: (historyIds: UniqueIdentifier[]) => {
+      const isDeleted = ({ historyId }: ClipboardHistoryItem) =>
+        historyIds.includes(historyId)
+
+      set(({ clipboardHistory, newClipboardHistory, newClipboardHistoryCount }) => ({
+        clipboardHistory: clipboardHistory.filter(item => !isDeleted(item)),
+        newClipboardHistory: newClipboardHistory.filter(item => !isDeleted(item)),
+        newClipboardHistoryCount:
+          newClipboardHistoryCount -
+          newClipboardHistory.slice(0, newClipboardHistoryCount).filter(isDeleted).length,
+      }))
+    },
     loadOlderClipboardHistory: async () => {
       const shownHistory = get().clipboardHistory
       const lastShown = shownHistory[shownHistory.length - 1]
@@ -237,19 +251,27 @@ export const clipboardHistoryStore = createStore<ClipboardHistoryStoreState>()(
       // The position of the next item is not exactly the number of shown ones: items were
       // copied since, which moves it down, or deleted, which moves it up
       let offset = Math.max(0, shownHistory.length - CLIPBOARD_HISTORY_SCROLL_PAGE_SIZE)
+      let isSearchingBack = true
 
       for (;;) {
         const page = await invoke<ClipboardHistoryItem[]>('get_clipboard_history', {
           limit,
           offset,
         })
-        const olderHistory = page.filter(
-          ({ historyId, updatedAt }) =>
-            !shownIds.has(historyId) && updatedAt <= lastShown.updatedAt
-        )
+        const isOlder = ({ historyId, updatedAt }: ClipboardHistoryItem) =>
+          !shownIds.has(historyId) && updatedAt <= lastShown.updatedAt
 
         // The list was replaced in the meantime
         if (get().clipboardHistory !== shownHistory) return
+
+        // So many were deleted that the next item can be before this page
+        if (isSearchingBack && offset > 0 && (page.length === 0 || isOlder(page[0]))) {
+          offset = Math.max(0, offset - limit)
+          continue
+        }
+        isSearchingBack = false
+
+        const olderHistory = page.filter(isOlder)
 
         if (olderHistory.length > 0) {
           const clipboardHistory = [...shownHistory, ...olderHistory]
