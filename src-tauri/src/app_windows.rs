@@ -507,15 +507,6 @@ pub fn spawn_open_at_start(app: &AppHandle) {
     if let Err(e) = show(&app, windows) {
       eprintln!("Failed to open the windows: {}", e);
     }
-
-    // Not before: on macOS they are docked in the window, and opening them shows the window,
-    // although it was closed. On Windows they have a window of their own.
-    #[cfg(debug_assertions)]
-    if windows.main {
-      if let Some(window) = app.get_window(MAIN) {
-        window.open_devtools();
-      }
-    }
   });
 }
 

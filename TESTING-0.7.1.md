@@ -114,8 +114,8 @@ The other A steps are the same on both systems. Doing them on Windows is enough.
 - [ ] M7. The menu bar menu starts with Open PasteBar, and Open Quick Paste is right below it.
 - [ ] M8. Cmd+W closes the history window and the view stays split. Do it also with the main
       window, and when it is the only open window: let go of W first and of Cmd after it.
-      PasteBar does not crash (29). Minimize a window with the minimize button or menu item of PasteBar. The menu opens
-      it again.
+      PasteBar does not crash (29). Minimize a window with the minimize button or menu item of
+      PasteBar. The menu opens it again.
 - [ ] M9. Hide PasteBar with Cmd+H, then open it with the menu and with the hotkey.
 - [ ] M10. The red, yellow and green buttons of macOS are not shown in either window (28): at the
       start, after splitting, joining and splitting again, resizing, Cmd+H and opening again,
@@ -541,6 +541,12 @@ Checked by commands on the same machine:
   calls in `quickpaste_position.rs`, as elsewhere, and a few style warnings
 - TypeScript: the same 408 errors as on `main`, none new
 
+After these tests, changes 27 and 29 were changed a little. Please repeat these on a Mac:
+
+- Restart with only the history window open. The boards window stays closed, in `npm start` too.
+- M8, with the main window as the only open one.
+- S7, if there is a second monitor.
+
 Still open on a Mac: M1 to M7, M9, M11, M12, Q, S, the rest of V, and A. Changes 25 and 26 only
 affect Windows. On a Mac, M5 checks that the app shown in history is still right.
 
@@ -576,9 +582,9 @@ affect Windows. On a Mac, M5 checks that the app shown in history is still right
 | 24 | Pull requests are built on Windows and macOS | No automatic build | | #340 (merged) |
 | 25 | Windows: copied text no longer ends with invisible characters | Text from `clip` and some other apps was saved with NUL characters and a line break at the end | | #345 |
 | 26 | Windows: history shows the app that copied | It showed the app in front, which is wrong for scripts and password managers, and the exclusion list missed those | | #345 |
-| 27 | macOS, development builds: a closed main window stays closed at the start | The developer tools opened it, and both windows were then saved as open | | |
-| 28 | macOS: the red, yellow and green buttons stay hidden | They could appear over the logo, for example after a restart or a split | | |
-| 29 | macOS, debug builds: Cmd+W no longer crashes PasteBar when it hides the last window, nor does a window that is on no screen | Letting go of W ended PasteBar with "null reference produced" | | |
+| 27 | macOS, development builds: a closed main window stays closed at the start | The developer tools opened it, and both windows were then saved as open | | #349 |
+| 28 | macOS: the red, yellow and green buttons stay hidden | They could appear over the logo, for example after a restart or a split | | #349 |
+| 29 | macOS, debug builds: Cmd+W no longer crashes PasteBar when it hides the last window, nor does a window that is on no screen | Letting go of W ended PasteBar with "null reference produced" | | #349 |
 
 Already on `main` since 0.7.0: the first version of Traditional Chinese and a global
 hotkey fix (#333), and missing list keys in Quick Paste (#339).
