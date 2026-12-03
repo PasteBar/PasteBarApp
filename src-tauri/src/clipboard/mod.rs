@@ -48,6 +48,9 @@ const CLIPBOARD_CAPTURE_ATTEMPTS: usize = 3;
 enum ClipboardContent {
   Text(String),
   Image(ImageData<'static>),
+  /// An image file that still has to be decoded, which can take a while
+  #[cfg(target_os = "windows")]
+  EncodedImage(Vec<u8>),
   Unsupported,
 }
 
@@ -107,14 +110,15 @@ impl ClipboardSource {
 /// Waits until the clipboard is quiet and reads it. Starts over when it changed during the
 /// read, so that the content always belongs to the source. Reading can also change the
 /// sequence number by itself, when an app only provides its data on request.
-/// Returns None when the clipboard does not stop changing. The next event tries again.
+/// The content is None when the clipboard does not stop changing. The next event tries
+/// again, starting with the apps that were seen in front during this attempt.
 #[cfg(target_os = "windows")]
 fn capture_quiet_clipboard<N: PartialEq, C>(
   get_sequence_number: impl Fn() -> N,
   get_app_name: impl Fn() -> Option<String>,
   wait: impl Fn(),
   read: impl Fn() -> C,
-) -> Option<(N, ClipboardSource, C)> {
+) -> (N, ClipboardSource, Option<C>) {
   let mut sequence_number = get_sequence_number();
   let mut source = ClipboardSource::new(get_app_name());
 
@@ -144,7 +148,7 @@ fn capture_quiet_clipboard<N: PartialEq, C>(
 
     let new_sequence_number = get_sequence_number();
     if new_sequence_number == sequence_number {
-      return Some((sequence_number, source, content));
+      return (sequence_number, source, Some(content));
     }
 
     // Now, because the app of the new copy can be gone after the next wait
@@ -153,7 +157,7 @@ fn capture_quiet_clipboard<N: PartialEq, C>(
     source.possible_app_names.extend(source.app_name.clone());
   }
 
-  None
+  (sequence_number, source, None)
 }
 
 #[derive(Debug)]
@@ -175,6 +179,9 @@ where
   clipboard_manager: Arc<Mutex<ClipboardManager>>,
   #[cfg(target_os = "windows")]
   last_sequence_number: Option<std::num::NonZeroU32>,
+  /// The sequence number of content that could not be read, and the apps seen with it
+  #[cfg(target_os = "windows")]
+  unread_content: Option<(Option<std::num::NonZeroU32>, Vec<String>)>,
 }
 
 impl<R> ClipboardMonitor<R>
@@ -192,6 +199,8 @@ where
       clipboard_manager,
       #[cfg(target_os = "windows")]
       last_sequence_number: None,
+      #[cfg(target_os = "windows")]
+      unread_content: None,
     }
   }
 
@@ -218,11 +227,19 @@ where
       return ClipboardContent::Unsupported;
     }
 
-    let clipboard_manager = self.clipboard_manager.lock().unwrap();
-    match clipboard_manager.get_image_binary() {
-      Ok(image) => ClipboardContent::Image(image),
-      Err(_) => ClipboardContent::Unsupported,
-    }
+    #[cfg(target_os = "windows")]
+    let image = read_encoded_image().map(ClipboardContent::EncodedImage);
+
+    #[cfg(not(target_os = "windows"))]
+    let image = {
+      let clipboard_manager = self.clipboard_manager.lock().unwrap();
+      clipboard_manager
+        .get_image_binary()
+        .ok()
+        .map(ClipboardContent::Image)
+    };
+
+    image.unwrap_or(ClipboardContent::Unsupported)
   }
 }
 
@@ -246,23 +263,37 @@ where
         return CallbackResult::Next;
       }
 
-      let captured = capture_quiet_clipboard(
+      let (new_sequence_number, mut source, content) = capture_quiet_clipboard(
         clipboard_win::seq_num,
         cached_active_app_name(),
         || std::thread::sleep(CLIPBOARD_CHECK_INTERVAL),
         || self.read_text().unwrap_or_else(|| self.read_image()),
       );
 
-      match captured {
-        Some((sequence_number, source, content)) => {
-          // Otherwise the next event for this content tries again
-          if !matches!(content, ClipboardContent::Unsupported) {
-            self.last_sequence_number = sequence_number;
-          }
-          (source, content)
+      // Compared with the number at the start: reading can change it
+      if let Some((unread_sequence_number, app_names)) = self.unread_content.take() {
+        if unread_sequence_number == sequence_number {
+          source.possible_app_names.extend(app_names);
         }
-        None => (ClipboardSource::new(None), ClipboardContent::Unsupported),
       }
+
+      let content = decode_image(
+        content.unwrap_or(ClipboardContent::Unsupported),
+        // Only while the clipboard still has the same content
+        || {
+          let bitmap = get_clipboard(formats::Bitmap).ok()?;
+          (clipboard_win::seq_num() == new_sequence_number).then_some(bitmap)
+        },
+      );
+
+      // The next event for content that could not be read tries again
+      if matches!(content, ClipboardContent::Unsupported) {
+        self.unread_content = Some((new_sequence_number, source.possible_app_names.clone()));
+      } else {
+        self.last_sequence_number = new_sequence_number;
+      }
+
+      (source, content)
     };
 
     #[cfg(not(target_os = "windows"))]
@@ -573,6 +604,7 @@ impl ClipboardManager {
     Ok(base64_str)
   }
 
+  #[cfg(not(target_os = "windows"))]
   pub fn get_image_binary(&self) -> Result<ImageData<'static>, String> {
     // Use our safe image retrieval function instead of clipboard_rs
     get_image_safe()
@@ -629,54 +661,73 @@ impl ClipboardManager {
   }
 }
 
-// Safe image retrieval function to avoid clipboard corruption
+/// The image on the clipboard as a PNG or BMP file. PNG is the safest format, and DIB is
+/// safer than DIBV5.
 #[cfg(target_os = "windows")]
-fn get_image_safe() -> Result<ImageData<'static>, String> {
-  // Try PNG format first (safest) - using the correct format ID
-  let png_format = clipboard_win::register_format("PNG")
-    .map(|f| f.into())
-    .unwrap_or(0);
-  if png_format != 0 && clipboard_win::is_format_avail(png_format) {
-    match get_clipboard(formats::RawData(png_format)) {
-      Ok(png_data) => {
-        // Load PNG data directly using image crate
-        match image::load_from_memory(&png_data) {
-          Ok(img) => {
-            let rgba_img = img.to_rgba8();
-            let (width, height) = img.dimensions();
-            return Ok(ImageData {
-              width: width as usize,
-              height: height as usize,
-              bytes: Cow::Owned(rgba_img.into_raw()),
-            });
-          }
-          Err(e) => println!("PNG decode error: {}", e),
-        }
+fn read_encoded_image() -> Option<Vec<u8>> {
+  if let Some(png_format) = clipboard_win::register_format("PNG") {
+    let png_format = png_format.into();
+    if clipboard_win::is_format_avail(png_format) {
+      match get_clipboard(formats::RawData(png_format)) {
+        Ok(png) if is_image_file(&png) => return Some(png),
+        Ok(_) => println!("PNG clipboard error: not a valid image"),
+        Err(e) => println!("PNG clipboard error: {}", e),
       }
-      Err(e) => println!("PNG clipboard error: {}", e),
     }
   }
 
-  // Fallback to DIB format (safer than DIBV5)
   if clipboard_win::is_format_avail(formats::CF_DIB) {
     match get_clipboard(formats::Bitmap) {
-      Ok(bmp_data) => match image::load_from_memory(&bmp_data) {
-        Ok(img) => {
-          let rgba_img = img.to_rgba8();
-          let (width, height) = img.dimensions();
-          return Ok(ImageData {
-            width: width as usize,
-            height: height as usize,
-            bytes: Cow::Owned(rgba_img.into_raw()),
-          });
-        }
-        Err(e) => println!("BMP decode error: {}", e),
-      },
+      Ok(bmp) => return Some(bmp),
       Err(e) => println!("BMP clipboard error: {}", e),
     }
   }
 
-  Err("No supported image format found in clipboard".to_string())
+  None
+}
+
+/// Reads only the header, which is quick also for large images.
+#[cfg(target_os = "windows")]
+fn is_image_file(bytes: &[u8]) -> bool {
+  image::io::Reader::new(std::io::Cursor::new(bytes))
+    .with_guessed_format()
+    .map_or(false, |reader| reader.into_dimensions().is_ok())
+}
+
+/// Done after the clipboard was read and checked, so that a copy made while a large image
+/// is being decoded does not replace it.
+#[cfg(target_os = "windows")]
+fn decode_image(
+  content: ClipboardContent,
+  read_other_format: impl FnOnce() -> Option<Vec<u8>>,
+) -> ClipboardContent {
+  let encoded_image = match content {
+    ClipboardContent::EncodedImage(encoded_image) => encoded_image,
+    content => return content,
+  };
+
+  let image = image::load_from_memory(&encoded_image).or_else(|e| {
+    println!("Image decode error: {}", e);
+    match read_other_format() {
+      Some(encoded_image) => image::load_from_memory(&encoded_image),
+      None => Err(e),
+    }
+  });
+
+  match image {
+    Ok(image) => {
+      let (width, height) = image.dimensions();
+      ClipboardContent::Image(ImageData {
+        width: width as usize,
+        height: height as usize,
+        bytes: Cow::Owned(image.to_rgba8().into_raw()),
+      })
+    }
+    Err(e) => {
+      println!("Image decode error: {}", e);
+      ClipboardContent::Unsupported
+    }
+  }
 }
 
 #[cfg(target_os = "macos")]
@@ -715,7 +766,7 @@ mod tests {
   use std::cell::Cell;
 
   // (sequence number, app in front) at the start and after each wait or read
-  fn capture(timeline: &[(u32, &str)]) -> Option<(u32, ClipboardSource, u32)> {
+  fn capture(timeline: &[(u32, &str)]) -> (u32, ClipboardSource, Option<u32>) {
     let step = Cell::new(0);
     let now = || timeline[step.get().min(timeline.len() - 1)];
     let next = || step.set(step.get() + 1);
@@ -737,9 +788,34 @@ mod tests {
   }
 
   #[test]
+  fn decodes_captured_images() {
+    for format in [image::ImageOutputFormat::Png, image::ImageOutputFormat::Bmp] {
+      let mut file = std::io::Cursor::new(Vec::new());
+      RgbaImage::from_pixel(3, 2, image::Rgba([1, 2, 3, 255]))
+        .write_to(&mut file, format)
+        .unwrap();
+      let file = file.into_inner();
+      assert!(is_image_file(&file));
+
+      match decode_image(ClipboardContent::EncodedImage(file.clone()), || None) {
+        ClipboardContent::Image(image) => {
+          assert_eq!((image.width, image.height), (3, 2));
+          assert_eq!(image.bytes[..4], [1, 2, 3, 255]);
+        }
+        _ => panic!("not an image"),
+      }
+
+      let damaged = ClipboardContent::EncodedImage(b"damaged".to_vec());
+      let content = decode_image(damaged, || Some(file));
+      assert!(matches!(content, ClipboardContent::Image(_)));
+    }
+    assert!(!is_image_file(b"not an image"));
+  }
+
+  #[test]
   fn captures_a_quiet_clipboard() {
-    let (sequence_number, source, content) = capture(&[(1, "Editor")]).unwrap();
-    assert_eq!((sequence_number, content), (1, 1));
+    let (sequence_number, source, content) = capture(&[(1, "Editor")]);
+    assert_eq!((sequence_number, content), (1, Some(1)));
     assert_eq!(source.app_name.as_deref(), Some("Editor"));
     assert!(!is_excluded(&source));
   }
@@ -751,15 +827,15 @@ mod tests {
       vec![(1, "KeePass"), (2, "KeePass"), (2, "Browser")],
       vec![(1, "KeePass"), (2, "Browser")],
     ] {
-      assert!(is_excluded(&capture(&timeline).unwrap().1), "{timeline:?}");
+      assert!(is_excluded(&capture(&timeline).1), "{timeline:?}");
     }
   }
 
   #[test]
   fn a_newer_copy_is_captured_with_its_own_app() {
     let (sequence_number, source, content) =
-      capture(&[(1, "Editor"), (1, "Editor"), (2, "KeePass")]).unwrap();
-    assert_eq!((sequence_number, content), (2, 2));
+      capture(&[(1, "Editor"), (1, "Editor"), (2, "KeePass")]);
+    assert_eq!((sequence_number, content), (2, Some(2)));
     assert_eq!(source.app_name.as_deref(), Some("KeePass"));
     assert!(is_excluded(&source));
   }
@@ -768,8 +844,8 @@ mod tests {
   fn starts_over_when_the_clipboard_changes_during_the_read() {
     let mut timeline = vec![(1, "Editor"); CLIPBOARD_QUIET_CHECKS + 1];
     timeline.push((2, "KeePass"));
-    let (sequence_number, source, content) = capture(&timeline).unwrap();
-    assert_eq!((sequence_number, content), (2, 2));
+    let (sequence_number, source, content) = capture(&timeline);
+    assert_eq!((sequence_number, content), (2, Some(2)));
     assert!(is_excluded(&source));
   }
 
@@ -777,8 +853,8 @@ mod tests {
   fn excluded_app_seen_only_right_after_the_read_is_excluded() {
     let mut timeline = vec![(1, "Editor"); CLIPBOARD_QUIET_CHECKS + 1];
     timeline.extend([(2, "KeePass"), (2, "Browser")]);
-    let (_, source, content) = capture(&timeline).unwrap();
-    assert_eq!(content, 2);
+    let (_, source, content) = capture(&timeline);
+    assert_eq!(content, Some(2));
     assert!(is_excluded(&source));
   }
 
@@ -786,6 +862,16 @@ mod tests {
   fn gives_up_when_the_clipboard_changes_during_every_read() {
     let count = CLIPBOARD_CAPTURE_ATTEMPTS * (CLIPBOARD_MAX_CHECKS + 1) + 1;
     let timeline: Vec<(u32, &str)> = (0..count as u32).map(|n| (n, "Editor")).collect();
-    assert!(capture(&timeline).is_none());
+    assert!(capture(&timeline).2.is_none());
+  }
+
+  #[test]
+  fn keeps_the_apps_when_giving_up() {
+    let count = CLIPBOARD_CAPTURE_ATTEMPTS * (CLIPBOARD_MAX_CHECKS + 1) + 1;
+    let mut timeline: Vec<(u32, &str)> = (0..count as u32).map(|n| (n, "Editor")).collect();
+    timeline.last_mut().unwrap().1 = "KeePass";
+    let (sequence_number, source, content) = capture(&timeline);
+    assert_eq!((sequence_number, content), (count as u32 - 1, None));
+    assert!(is_excluded(&source));
   }
 }
