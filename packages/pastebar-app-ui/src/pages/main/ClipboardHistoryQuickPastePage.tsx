@@ -470,6 +470,7 @@ export default function ClipboardHistoryQuickPastePage() {
     if (keyboardIndexSelectedPinnedItem.value > -1) {
       keyboardIndexSelectedPinnedItem.value = -1
       keyboardIndexSelectedItem.value = 0
+      scrollToTopHistoryList()
     }
   }
 
@@ -702,7 +703,11 @@ export default function ClipboardHistoryQuickPastePage() {
       if (prevSelectedItem) {
         keyboardIndexSelectedItem.value -= 1
       } else {
-        if (pinnedClipboardHistory.length > 0 && !isShowSearch.value) {
+        if (
+          pinnedClipboardHistory.length > 0 &&
+          !isShowSearch.value &&
+          !hasSearchOrFilter
+        ) {
           if (!isShowHistoryPinned) {
             setIsShowHistoryPinned(true)
           }

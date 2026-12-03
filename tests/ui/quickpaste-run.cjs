@@ -132,6 +132,32 @@ const scenarios = {
       await browser.close()
     }
   },
+  async 'pinned items, far down in the history'() {
+    const { browser, page } = await open({ pinned: 3 })
+    await page.mouse.move(150, 250)
+    await page.mouse.wheel(0, 3000)
+    await page.waitForTimeout(700)
+    await page.getByTitle('View pinned history').click()
+    await page.waitForTimeout(300)
+    await page.keyboard.type('t')
+    await page.waitForTimeout(700)
+    const s = await state(page)
+    check('30 typing a letter then selects the first item, and shows it', num(s) === 1 && s.visible, s)
+    await browser.close()
+  },
+  async 'pinned items stay out of results'() {
+    const { browser, page } = await open({ pinned: 3 })
+    await page.keyboard.type('text', { delay: 40 })
+    await page.waitForTimeout(700)
+    // The results stay when the search field is closed with its key
+    await page.evaluate(() => document.activeElement.blur())
+    await page.keyboard.press('Control+f')
+    await page.waitForTimeout(400)
+    await press(page, 'ArrowUp', 2, 200)
+    const s = await state(page)
+    check('31 Up on the first result does not select a hidden pinned item', num(s) === 1 && s.visible, s)
+    await browser.close()
+  },
   async 'pinned items in another order than they are stored'() {
     const { browser, page } = await open({ pinned: 3, pinnedStoredInReverse: true })
     const row = () => page.evaluate(() => (document.querySelector('.history-item[aria-selected=true]')?.textContent.match(/item \d+/) || [''])[0])

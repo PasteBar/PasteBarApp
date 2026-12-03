@@ -100,10 +100,12 @@ const saved = page => page.evaluate(() => { const last = window.__moves.at(-1); 
   const menus = await t.page.evaluate(() => {
     // The menu of a clip is in the tree of React, also while it is closed
     const root = document.getElementById('root')
-    const walk = (fiber, found = 0) => { for (let f = fiber; f; f = f.sibling) { if (f.memoizedProps?.itemId?.startsWith?.('big') && 'setIsShowDetails' in f.memoizedProps) found++; found += walk(f.child) } return found }
-    return walk(root[Object.keys(root).find(k => k.startsWith('__reactContainer'))])
+    const found = { clips: 0, menus: 0 }
+    const walk = fiber => { for (let f = fiber; f; f = f.sibling) { const p = f.memoizedProps; if (p?.itemId?.startsWith?.('big') && 'setIsShowDetails' in p) found.menus++; if (p?.clip?.id?.startsWith?.('big') && 'isShowOrganizeLayoutValue' in p) found.clips++; walk(f.child) } }
+    walk(root[Object.keys(root).find(k => k.startsWith('__reactContainer'))].stateNode.current)
+    return found
   })
-  check('120 clips: not a menu for each clip', menus <= 2, menus)
+  check('120 clips: not a menu for each clip', menus.clips >= 120 && menus.menus <= 2, JSON.stringify(menus))
   await t.browser.close()
   console.log(`${pass} of ${all} passed`); process.exit(pass === all ? 0 : 1)
 })().catch(e => { console.log('ERROR', String(e).slice(0, 700)); process.exit(1) })
