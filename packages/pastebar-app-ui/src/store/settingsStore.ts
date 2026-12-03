@@ -2,7 +2,7 @@ import { invoke } from '@tauri-apps/api'
 import { emit, listen } from '@tauri-apps/api/event'
 import { relaunch } from '@tauri-apps/api/process'
 import { checkUpdate, installUpdate } from '@tauri-apps/api/updater'
-import { trackUpdateAvailable } from '~/lib/analytics'
+import { rememberAnalyticsChoice, trackUpdateAvailable } from '~/lib/analytics'
 import { semverCompare } from '~/libs/utils'
 import i18n from '~/locales'
 import {
@@ -669,6 +669,7 @@ export const settingsStore = createStore<SettingsStoreState & Settings>()((set, 
   },
   setIsAnonymousAnalyticsEnabled: async (isEnabled: boolean) => {
     const applyToAllWindows = (value: boolean) => {
+      rememberAnalyticsChoice(value)
       // Ready: settings that are still loading must not replace this choice
       set(() => ({
         isAnonymousAnalyticsEnabled: value,
