@@ -5,6 +5,7 @@ import { emit } from '@tauri-apps/api/event'
 import { invoke } from '@tauri-apps/api/tauri'
 import {
   CLIPBOARD_HISTORY_SCROLL_PAGE_SIZE,
+  clipboardHistoryStore,
   clipboardHistoryStoreAtom,
   settingsStore,
 } from '~/store'
@@ -215,6 +216,22 @@ export function useInfiniteClipboardHistory() {
 
   const { setClipboardHistory } = useAtomValue(clipboardHistoryStoreAtom)
 
+  const loadMoreClipboardHistory = async () => {
+    const { clipboardHistory, loadOlderClipboardHistory } = clipboardHistoryStore.getState()
+    const fetchedCount = infiniteClipboardHistory?.pages.flat().length ?? 0
+
+    // With auto-update off, the shown list is not the same as the fetched pages
+    if (
+      clipboardHistory.length > 0 &&
+      (!settingsStore.getState().isHistoryAutoUpdateOnCaputureEnabled ||
+        clipboardHistory.length > fetchedCount)
+    ) {
+      await loadOlderClipboardHistory()
+    } else {
+      await fetchNextClipboardHistoryPage({ cancelRefetch: false })
+    }
+  }
+
   useEffect(() => {
     if (Array.isArray(infiniteClipboardHistory?.pages)) {
       const forceUpdate = !infiniteClipboardHistory?.pages.flat().length
@@ -237,7 +254,7 @@ export function useInfiniteClipboardHistory() {
     },
     isClipboardInfiniteHistoryLoading,
     isClipboardInfiniteHistoryFetched,
-    fetchNextClipboardHistoryPage,
+    fetchNextClipboardHistoryPage: loadMoreClipboardHistory,
     isClipboardHistoryFetchingNextPage,
     isClipboardInfiniteHistoryError,
   }
@@ -351,6 +368,19 @@ export function useGetClipboardHistoryById() {
 export type DeletedHistoryPayload = {
   historyIds: UniqueIdentifier[]
   isAutoUpdateEnabled: boolean
+}
+
+/** After something was copied, start again with the first page. */
+export function keepFirstClipboardHistoryPage(queryClient: QueryClient) {
+  queryClient.setQueryData(
+    ['get_clipboard_history'],
+    (oldData: { pages: unknown[]; pageParams: unknown[] } | undefined) =>
+      oldData && {
+        ...oldData,
+        pages: oldData.pages.slice(0, 1),
+        pageParams: oldData.pageParams.slice(0, 1),
+      }
+  )
 }
 
 /**

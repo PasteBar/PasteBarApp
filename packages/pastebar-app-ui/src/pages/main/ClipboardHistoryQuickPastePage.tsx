@@ -268,6 +268,11 @@ export default function ClipboardHistoryQuickPastePage() {
     { leading: true }
   )
 
+  // The next scroll event is from the user, also right after a key press
+  const onUserScroll = () => {
+    lastKeyboardMoveRef.current = 0
+  }
+
   const hasSearchOrFilter = useMemo(() => {
     return debouncedSearchTerm.length > 1 || historyFilters.length > 0
   }, [debouncedSearchTerm, historyFilters])
@@ -386,8 +391,14 @@ export default function ClipboardHistoryQuickPastePage() {
   // A new search starts at the first result. This is done while typing, not when the
   // results arrive, so that moving down right after typing works.
   useEffect(() => {
-    isQuickPasteSelectionMoved.value = false
-    if (searchTerm || historyFilters.length || codeFilters.length || appFilters.length) {
+    // One letter does not search yet, so the list stays as it is
+    if (
+      searchTerm.length > 1 ||
+      historyFilters.length ||
+      codeFilters.length ||
+      appFilters.length
+    ) {
+      isQuickPasteSelectionMoved.value = false
       keyboardIndexSelectedPinnedItem.value = -1
       keyboardIndexSelectedItem.value = 0
     }
@@ -524,7 +535,7 @@ export default function ClipboardHistoryQuickPastePage() {
 
   const loadMoreClipBoardHistory = async () => {
     if (!isClipboardHistoryFetchingNextPage) {
-      await fetchNextClipboardHistoryPage({ cancelRefetch: false })
+      await fetchNextClipboardHistoryPage()
     }
   }
 
@@ -742,7 +753,8 @@ export default function ClipboardHistoryQuickPastePage() {
       if (nextSelectedItem) {
         keyboardIndexSelectedItem.value += 5
       } else {
-        keyboardIndexSelectedItem.value = clipboardHistory.length - 1
+        // Not -1 while a search has no results yet
+        keyboardIndexSelectedItem.value = Math.max(clipboardHistory.length - 1, 0)
       }
       return
     }
@@ -1010,7 +1022,12 @@ export default function ClipboardHistoryQuickPastePage() {
 
           <Box>
             {clipboardHistory.length > 0 || hasSearchOrFilter ? (
-              <div className="relative" id="quick-paste-history-list">
+              <div
+                className="relative"
+                id="quick-paste-history-list"
+                onWheel={onUserScroll}
+                onPointerDownCapture={onUserScroll}
+              >
                 {currentTopItemTimeAgo && (
                   <Box
                     className={`${

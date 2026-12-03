@@ -10,6 +10,7 @@ import { ThemeProvider } from '~/components/theme-provider'
 
 import {
   DeletedHistoryPayload,
+  keepFirstClipboardHistoryPage,
   removeFromFoundClipboardHistory,
 } from './hooks/queries/use-history-items'
 import { copiedItem, pastedItem } from './hooks/use-copypaste-history-item'
@@ -209,17 +210,7 @@ function QuickPasteApp() {
             setTimeout(() => {
               if (isQuickPasteSelectionMoved.value) return
 
-              queryClient.setQueryData(
-                ['get_clipboard_history'],
-                (oldData: { pages: unknown[]; pageParams: unknown[] }) => {
-                  if (!oldData) return undefined
-                  return {
-                    ...oldData,
-                    pages: oldData.pages.slice(0, 1),
-                    pageParams: oldData.pageParams.slice(0, 1),
-                  }
-                }
-              )
+              keepFirstClipboardHistoryPage(queryClient)
             }, 1000)
           }
 
