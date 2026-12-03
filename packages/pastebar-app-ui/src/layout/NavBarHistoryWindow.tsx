@@ -48,7 +48,7 @@ import { Icons } from '~/components/icons'
 import { ThemeModeToggle } from '~/components/theme-mode-toggle'
 import { Badge, Box, Button, Flex, Shortcut, Text } from '~/components/ui'
 
-import { showWindow } from '~/lib/commands'
+import { hideWindow, showWindow } from '~/lib/commands'
 
 import { useDeleteClipboardHistoryByIds } from '~/hooks/queries/use-history-items'
 import { useDeleteItemById } from '~/hooks/queries/use-items'
@@ -99,8 +99,9 @@ export function NavBarHistoryWindow() {
     isWindowOnTop.value = false
   }
 
+  // Closing would join the windows
   const closeWindow = () => {
-    appWindow.close()
+    hideWindow()
   }
   const { deleteClipboardHistoryByIds } = useDeleteClipboardHistoryByIds()
   const { deleteItemById } = useDeleteItemById()
@@ -631,6 +632,12 @@ export function NavBarHistoryWindow() {
               {t('Open PasteBar', { ns: 'navbar' })}
               <MenubarShortcut>
                 <Shortcut keys="CTRL+O" />
+              </MenubarShortcut>
+            </MenubarItem>
+            <MenubarItem onClick={toggleIsSplitPanelView}>
+              {t('Join Windows', { ns: 'common' })}
+              <MenubarShortcut>
+                <Shortcut keys="CTRL+N" />
               </MenubarShortcut>
             </MenubarItem>
             <MenubarItem onClick={closeWindow}>

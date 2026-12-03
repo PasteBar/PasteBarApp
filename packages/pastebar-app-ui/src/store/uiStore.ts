@@ -1,5 +1,5 @@
 import { invoke } from '@tauri-apps/api'
-import { WebviewWindow } from '@tauri-apps/api/window'
+import { joinWindows, splitWindows } from '~/lib/commands'
 import { atomWithStore } from 'jotai-zustand'
 import { createJSONStorage, persist } from 'zustand/middleware'
 import { createStore } from 'zustand/vanilla'
@@ -140,33 +140,12 @@ export const uiStore = createStore<UIStoreState>()(
         await invoke('open_quickpaste_window', { title })
       },
 
+      // isSplitPanelView changes with the event that follows, in both windows
       toggleIsSplitPanelView: async () => {
-        const historyWindow = WebviewWindow.getByLabel('history')
-
-        if (get().isSplitPanelView) {
-          set(() => ({
-            isSplitPanelView: false,
-          }))
-          await historyWindow?.close()
-        } else {
-          set(() => ({
-            isSplitPanelView: true,
-          }))
-
-          try {
-            await invoke('open_history_window')
-
-            const history = WebviewWindow.getByLabel('history')
-            if (history) {
-              await history.isVisible()
-              setTimeout(() => {
-                history.show()
-                history.setFocus()
-              }, 600)
-            }
-          } catch (e) {
-            console.error('Failed to open history window', e)
-          }
+        try {
+          await (get().isSplitPanelView ? joinWindows() : splitWindows())
+        } catch (e) {
+          console.error('Failed to split or join the windows', e)
         }
       },
       setIsShowPinned: (isShow: boolean) =>

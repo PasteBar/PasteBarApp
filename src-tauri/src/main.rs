@@ -30,6 +30,7 @@ use window_ext::WindowToolBar;
 #[cfg(target_os = "macos")]
 mod window_ext;
 
+mod app_windows;
 mod clipboard;
 mod commands;
 mod constants;
@@ -44,6 +45,7 @@ mod schema;
 mod services;
 mod simple_cache;
 
+use crate::app_windows::OpenWindows;
 use crate::commands::clipboard_commands::copy_paste_clip_item_from_menu;
 use crate::commands::clipboard_commands::write_image_to_clipboard;
 use crate::menu::DbItems;
@@ -247,42 +249,11 @@ fn get_main_window_min_width(settings: &HashMap<String, Setting>) -> f64 {
   }
 }
 
-/// Opens a window also when it is minimized, which show() does not do.
-fn open_window<R: tauri::Runtime>(window: &tauri::Window<R>) -> tauri::Result<()> {
-  window.show()?;
-  window.unminimize()?;
-  window.set_focus()
-}
-
-/// Opens the window that calls this, or the one with the label.
 #[tauri::command]
-async fn show_window(window: tauri::Window, label: Option<String>) -> Result<(), String> {
-  let window = match label {
-    Some(label) => window.get_window(&label).ok_or("Window not found")?,
-    None => window,
-  };
-  open_window(&window).map_err(|e| e.to_string())
-}
-
-#[cfg(target_os = "windows")]
-fn toggle_main_window(app: &tauri::AppHandle) {
-  let window = app.get_window("main").unwrap();
-  // A minimized window also counts as visible
-  if window.is_visible().unwrap() && !window.is_minimized().unwrap() {
-    window.hide().unwrap();
-    window
-      .emit_all("window-events", "main-window-hide")
-      .unwrap();
-  } else {
-    open_window(&window).unwrap();
-    window
-      .emit_all("window-events", "main-window-show")
-      .unwrap();
-  }
-}
-
-#[tauri::command]
-fn app_ready(app_handle: tauri::AppHandle) -> Result<String, String> {
+fn app_ready(
+  app_handle: tauri::AppHandle,
+  calling_window: tauri::Window,
+) -> Result<String, String> {
   let window = app_handle.get_window("main").unwrap();
 
   let app_settings = app_handle.state::<Mutex<HashMap<String, Setting>>>();
@@ -319,8 +290,11 @@ fn app_ready(app_handle: tauri::AppHandle) -> Result<String, String> {
     }
   }
 
-  if !hide_main_window_on_startup {
-    window.show().unwrap();
+  // The history window and a reload of the page call this too. Then a window that the user
+  // closed must stay closed.
+  static IS_STARTED: AtomicBool = AtomicBool::new(false);
+  if calling_window.label() == "main" && !IS_STARTED.swap(true, Ordering::Relaxed) {
+    app_windows::spawn_open_at_start(&app_handle, hide_main_window_on_startup);
   }
 
   debug_output(|| {
@@ -433,171 +407,33 @@ fn set_icon(app_handle: tauri::AppHandle, name: &str, is_dark: bool) {
   }
 }
 
-#[cfg(target_os = "macos")]
-#[tauri::command]
-fn open_history_window(app_handle: tauri::AppHandle) -> Result<(), String> {
-  // check if the window is already open
-  if app_handle.get_window("history").is_some() {
-    // show if exist and return
-    let window = app_handle
-      .get_window("history")
-      .ok_or_else(|| "Failed to get history window".to_string())?;
-    // bring to front
-    window.show().map_err(|e| e.to_string())?;
-    window.unminimize().map_err(|e| e.to_string())?;
-    // window.set_focus().map_err(|e| e.to_string())?;
-
-    return Ok(());
-  }
-  let menu = Menu::new().add_submenu(Submenu::new(
-    "PasteBar",
-    Menu::new()
-      .add_native_item(MenuItem::CloseWindow)
-      .add_native_item(MenuItem::Copy)
-      .add_native_item(MenuItem::SelectAll)
-      .add_native_item(MenuItem::Undo)
-      .add_native_item(MenuItem::Redo)
-      .add_native_item(MenuItem::Paste),
-  ));
-
-  let mut window_builder = tauri::WindowBuilder::new(
-    &app_handle,
-    "history",
-    tauri::WindowUrl::App("history-index".into()),
-  )
-  .title("PasteBar History")
-  .max_inner_size(700.0, 2200.0)
-  .min_inner_size(300.0, 400.0)
-  .menu(menu)
-  .visible(false);
-
-  window_builder = window_builder
-    .title_bar_style(tauri::TitleBarStyle::Overlay)
-    .hidden_title(true);
-
-  let history_window = window_builder.build().map_err(|e| e.to_string())?;
-
-  history_window.set_transparent_titlebar(true);
-  history_window.position_traffic_lights(-10., -10.);
-
-  {
-    let app_handle_clone = app_handle.clone();
-
-    let debounced_save = debounce(
-      move |_: ()| {
-        app_handle_clone
-          .save_window_state(StateFlags::POSITION | StateFlags::SIZE)
-          .unwrap_or_else(|e| eprintln!("Failed to save window state: {}", e));
-      },
-      StdDuration::from_secs(1),
-    );
-
-    history_window.on_window_event(move |e| match e {
-      tauri::WindowEvent::Destroyed => {
-        app_handle.save_window_state(StateFlags::all()).unwrap();
-        app_handle
-          .emit_all("window-events", "history-window-closed")
-          .unwrap_or_else(|e| eprintln!("Failed to emit window closed event: {}", e));
-      }
-      tauri::WindowEvent::Moved(_) | tauri::WindowEvent::Resized(_) => {
-        debounced_save.call(());
-      }
-      _ => {}
-    });
-  }
-
-  // history_window.hide().map_err(|e| e.to_string())?;
-  history_window.show().map_err(|e| e.to_string())?;
-  history_window.set_focus().map_err(|e| e.to_string())?;
-
-  Ok(())
-}
-
-// On Windows, the open new window command must be async
-#[cfg(target_os = "windows")]
-#[tauri::command]
-async fn open_history_window(app_handle: tauri::AppHandle) -> Result<(), String> {
-  // check if the window is already open
-  if app_handle.get_window("history").is_some() {
-    // show if exist and return
-    let window = app_handle
-      .get_window("history")
-      .ok_or_else(|| "Failed to get history window".to_string())?;
-    // bring to front
-    window.show().map_err(|e| e.to_string())?;
-    window.unminimize().map_err(|e| e.to_string())?;
-    // window.set_focus().map_err(|e| e.to_string())?;
-
-    return Ok(());
-  }
-  let menu = Menu::new().add_submenu(Submenu::new(
-    "PasteBar",
-    Menu::new()
-      .add_native_item(MenuItem::CloseWindow)
-      .add_native_item(MenuItem::Copy)
-      .add_native_item(MenuItem::SelectAll)
-      .add_native_item(MenuItem::Undo)
-      .add_native_item(MenuItem::Redo)
-      .add_native_item(MenuItem::Paste),
-  ));
-
-  let mut window_builder = tauri::WindowBuilder::new(
-    &app_handle,
-    "history",
-    tauri::WindowUrl::App("history-index".into()),
-  )
-  .title("PasteBar History")
-  .decorations(false)
-  .transparent(true)
-  .max_inner_size(700.0, 2200.0)
-  .min_inner_size(300.0, 400.0)
-  .menu(menu)
-  .visible(false);
-
-  window_builder = window_builder.decorations(false).transparent(true);
-
-  let history_window = window_builder.build().map_err(|e| e.to_string())?;
-
-  {
-    let app_handle_clone = app_handle.clone();
-
-    let debounced_save = debounce(
-      move |_: ()| {
-        app_handle_clone
-          .save_window_state(StateFlags::POSITION | StateFlags::SIZE)
-          .unwrap_or_else(|e| eprintln!("Failed to save window state: {}", e));
-      },
-      StdDuration::from_secs(1),
-    );
-
-    history_window.on_window_event(move |e| match e {
-      tauri::WindowEvent::Destroyed => {
-        app_handle.save_window_state(StateFlags::all()).unwrap();
-        app_handle
-          .emit_all("window-events", "history-window-closed")
-          .unwrap_or_else(|e| eprintln!("Failed to emit window closed event: {}", e));
-      }
-      tauri::WindowEvent::Moved(_) | tauri::WindowEvent::Resized(_) => {
-        debounced_save.call(());
-      }
-      _ => {}
-    });
-  }
-
-  let _ = history_window.set_decorations(false);
-  history_window.show().map_err(|e| e.to_string())?;
-  history_window.set_focus().map_err(|e| e.to_string())?;
-
-  Ok(())
-}
-
 #[tauri::command]
 async fn open_quickpaste_window(app_handle: tauri::AppHandle, title: String) -> Result<(), String> {
   if let Some(window) = app_handle.get_window("quickpaste") {
     window.close().map_err(|e| e.to_string())?;
     return Ok(());
   }
+  create_quickpaste_window(app_handle, title).await
+}
 
+/// From the tray menu, which never closes it.
+fn spawn_open_quickpaste(app: &tauri::AppHandle) {
+  let app = app.clone();
+  tauri::async_runtime::spawn(async move {
+    let result = match app.get_window("quickpaste") {
+      Some(window) => app_windows::open_window(&window).map_err(|e| e.to_string()),
+      None => create_quickpaste_window(app, Translations::get("quick_paste_title")).await,
+    };
+    if let Err(e) = result {
+      eprintln!("Failed to open Quick Paste: {}", e);
+    }
+  });
+}
+
+async fn create_quickpaste_window(
+  app_handle: tauri::AppHandle,
+  title: String,
+) -> Result<(), String> {
   let (min_width, min_height) = (310.0, 420.0);
   let (max_width, max_height) = (500.0, 800.0);
 
@@ -739,13 +575,15 @@ async fn main() {
           app.exit(0);
         }
         "open" => {
-          let w = app.get_window("main").unwrap();
-          w.emit_all("window-events", "main-window-show").unwrap();
-          open_window(&w).unwrap();
+          app_windows::spawn_open(app, OpenWindows::MAIN);
         }
+        "open_history" => app_windows::spawn_open(app, OpenWindows::HISTORY),
+        "open_both" => app_windows::spawn_open(app, OpenWindows::BOTH),
+        "join_windows" => app_windows::spawn_join(app),
+        "open_quick_paste" => spawn_open_quickpaste(app),
         "add_first_menu_item" => {
           let w = app.get_window("main").unwrap();
-          open_window(&w).unwrap();
+          app_windows::spawn_open(app, OpenWindows::MAIN);
           w.emit("menu:add_first_menu_item", {}).unwrap();
         }
         "disable_history_capture" => {
@@ -899,7 +737,7 @@ async fn main() {
                 if query_accessibility_permissions() {
                   VKey.press_paste();
                 } else {
-                  open_window(&w).unwrap();
+                  app_windows::spawn_open(app, OpenWindows::MAIN);
                   w.emit("macosx-permissions-modal", "show").unwrap();
                 }
               }
@@ -1002,7 +840,7 @@ async fn main() {
                 if query_accessibility_permissions() {
                   VKey.press_paste();
                 } else {
-                  open_window(&w).unwrap();
+                  app_windows::spawn_open(app, OpenWindows::MAIN);
                   w.emit("macosx-permissions-modal", "show").unwrap();
                 }
               }
@@ -1026,7 +864,7 @@ async fn main() {
           .unwrap_or(false);
 
         if enable_left_click {
-          toggle_main_window(app);
+          app_windows::spawn_toggle_from_tray(app);
         }
       }
       #[cfg(target_os = "windows")]
@@ -1039,7 +877,7 @@ async fn main() {
           .unwrap_or(true);
 
         if is_enabled {
-          toggle_main_window(app);
+          app_windows::spawn_toggle_from_tray(app);
         }
       }
       _ => {}
@@ -1059,13 +897,10 @@ async fn main() {
 
       match event.event() {
         tauri::WindowEvent::CloseRequested { api, .. } => {
-          let _win = event.window();
-          if _win.label() != "history" {
-            _win.emit_all("window-events", "main-window-hide").unwrap();
-
-            event.window().hide().unwrap();
-            api.prevent_close();
+          if let Err(e) = app_windows::hide(event.window()) {
+            eprintln!("Failed to hide the window: {}", e);
           }
+          api.prevent_close();
         }
         tauri::WindowEvent::Focused(false) => {}
         tauri::WindowEvent::ThemeChanged(..) => apply_offset(),
@@ -1247,7 +1082,7 @@ async fn main() {
           println!("scheme request received: {:?}", &request);
         });
         if request.starts_with("pastebar://") {
-          open_window(&w).unwrap();
+          app_windows::spawn_open(&handle, OpenWindows::MAIN);
           handle.emit_all("scheme-request-received", request).unwrap();
         }
       })
@@ -1260,8 +1095,7 @@ async fn main() {
           println!("scheme request received on start url: {:?}", &url);
         });
         if url.starts_with("pastebar://") {
-          let w = app.get_window("main").unwrap();
-          open_window(&w).unwrap();
+          app_windows::spawn_open(&app.handle(), OpenWindows::MAIN);
           app
             .handle()
             .emit_all("scheme-request-received", url)
@@ -1275,7 +1109,11 @@ async fn main() {
     })
     .invoke_handler(tauri::generate_handler![
       app_ready,
-      show_window,
+      app_windows::show_window,
+      app_windows::hide_window,
+      app_windows::toggle_windows,
+      app_windows::split_windows,
+      app_windows::join_windows,
       get_app_settings,
       update_setting,
       update_left_click_tray_env,
@@ -1388,7 +1226,6 @@ async fn main() {
       open_path_or_app,
       autostart,
       is_autostart_enabled,
-      open_history_window,
       open_quickpaste_window,
       quickpaste_hide_paste_close,
       set_icon

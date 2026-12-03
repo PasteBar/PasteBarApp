@@ -115,6 +115,19 @@ impl WindowStateCache {
     change(states.entry(label.into()).or_default());
   }
 
+  fn switch(&self, label: &str, from: &str, to: &str) -> Option<WindowState> {
+    let mut states = self.states.lock().unwrap();
+    if let Some(current) = states.get(label).cloned() {
+      states.insert(from.into(), current);
+    }
+    let next = states
+      .get(to)
+      .filter(|state| state.usable_size().is_some())
+      .cloned()?;
+    states.insert(label.into(), next.clone());
+    Some(next)
+  }
+
   fn write_to_disk<R: Runtime>(&self, app: &tauri::AppHandle<R>) -> Result<()> {
     if let Some(app_dir) = app.path_resolver().app_config_dir() {
       create_dir_all(&app_dir)?;
@@ -172,6 +185,9 @@ pub trait WindowExt {
   fn restore_state(&self, flags: StateFlags) -> tauri::Result<()>;
   /// Remembers the state as it is now. It is written to disk with the next save.
   fn remember_state(&self, flags: StateFlags);
+  /// For a window with two layouts: saves its size and position under one name, and restores
+  /// the other one. Stays as it is when the other one was never saved.
+  fn switch_state(&self, from: &str, to: &str) -> Result<()>;
 }
 
 impl<R: Runtime> WindowExt for Window<R> {
@@ -184,6 +200,24 @@ impl<R: Runtime> WindowExt for Window<R> {
     if let Ok(observation) = self.observe(flags) {
       cache.update(self.label(), |state| observation.apply(state));
     }
+  }
+
+  fn switch_state(&self, from: &str, to: &str) -> Result<()> {
+    let flags = StateFlags::SIZE | StateFlags::POSITION | StateFlags::MAXIMIZED;
+    self.remember_state(flags);
+
+    let cache = self.state::<WindowStateCache>();
+    let current = cache.get(self.label()).unwrap_or_default();
+    let next = cache.switch(self.label(), from, to);
+
+    if let Some(next) = next {
+      if current.maximized && !next.maximized {
+        self.unmaximize()?;
+      }
+      self.restore_state(flags)?;
+    }
+
+    cache.write_to_disk(&self.app_handle())
   }
 
   fn restore_state(&self, flags: StateFlags) -> tauri::Result<()> {
@@ -573,6 +607,28 @@ mod tests {
     let other = maximize_on(monitor_area((1920, -200, 3840, 2160), 2.));
     assert_eq!((other.x, other.y, other.prev_x), (2020, -100, 2020));
     assert_eq!((other.width, other.height), (1100., 730.));
+  }
+
+  #[test]
+  fn keeps_a_size_for_each_layout() {
+    let state = |width| WindowState {
+      width,
+      height: 700.,
+      ..Default::default()
+    };
+    let cache = WindowStateCache {
+      states: Mutex::new(HashMap::from([("main".to_string(), state(1100.))])),
+      denylist: HashSet::new(),
+    };
+
+    // The first time, the window stays as it is
+    assert_eq!(cache.switch("main", "joined", "split"), None);
+    assert_eq!(cache.get("main"), Some(state(1100.)));
+
+    cache.update("main", |current| *current = state(800.));
+    assert_eq!(cache.switch("main", "split", "joined"), Some(state(1100.)));
+    assert_eq!(cache.get("main"), Some(state(1100.)));
+    assert_eq!(cache.switch("main", "joined", "split"), Some(state(800.)));
   }
 
   #[test]

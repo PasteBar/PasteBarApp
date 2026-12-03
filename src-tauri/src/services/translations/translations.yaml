@@ -8,6 +8,12 @@ en:
   open_pastebar: Open PasteBar
   unlock_pastebar: Unlock PasteBar
   quit: Quit
+  history_window: "History Window"
+  boards_window: "Boards Window"
+  both_windows: "Both Windows"
+  join_windows: "Join Windows"
+  open_quick_paste: "Open Quick Paste"
+  quick_paste_title: "PasteBar Quick Paste"
 
 de:
   add_first_item_here: Menü hier hinzufügen
@@ -19,6 +25,12 @@ de:
   open_pastebar: PasteBar öffnen
   unlock_pastebar: PasteBar entsperren
   quit: Beenden
+  history_window: "Verlaufsfenster"
+  boards_window: "Board-Fenster"
+  both_windows: "Beide Fenster"
+  join_windows: "Fenster zusammenführen"
+  open_quick_paste: "Schnelleinfügen öffnen"
+  quick_paste_title: "PasteBar Schnelleinfügen"
 
 esES:
   add_first_item_here: Añadir menú aquí
@@ -30,6 +42,12 @@ esES:
   open_pastebar: Abrir PasteBar
   unlock_pastebar: Desbloquear PasteBar
   quit: Salir
+  history_window: "Ventana de historial"
+  boards_window: "Ventana de tableros"
+  both_windows: "Ambas ventanas"
+  join_windows: "Unir ventanas"
+  open_quick_paste: "Abrir pegado rápido"
+  quick_paste_title: "Pegado rápido PasteBar"
 
 fr:
   add_first_item_here: Ajouter menu ici
@@ -41,6 +59,12 @@ fr:
   open_pastebar: Ouvrir PasteBar
   unlock_pastebar: Déverrouiller PasteBar
   quit: Quitter
+  history_window: "Fenêtre d'historique"
+  boards_window: "Fenêtre des tableaux"
+  both_windows: "Les deux fenêtres"
+  join_windows: "Réunir les fenêtres"
+  open_quick_paste: "Ouvrir le collage rapide"
+  quick_paste_title: "Collage rapide PasteBar"
 
 it:
   add_first_item_here: Aggiungi primo elemento
@@ -52,6 +76,12 @@ it:
   open_pastebar: Apri PasteBar
   unlock_pastebar: Sblocca PasteBar
   quit: Esci
+  history_window: "Finestra cronologia"
+  boards_window: "Finestra bacheche"
+  both_windows: "Entrambe le finestre"
+  join_windows: "Unisci finestre"
+  open_quick_paste: "Apri Incolla rapido"
+  quick_paste_title: "Incolla rapido PasteBar"
 
 uk:
   add_first_item_here: Додати сюди меню
@@ -63,6 +93,12 @@ uk:
   open_pastebar: Відкрити PasteBar
   unlock_pastebar: Розблокувати PasteBar
   quit: Вийти
+  history_window: "Вікно історії"
+  boards_window: "Вікно дошок"
+  both_windows: "Обидва вікна"
+  join_windows: "Об'єднати вікна"
+  open_quick_paste: "Відкрити швидку вставку"
+  quick_paste_title: "PasteBar Швидка Вставка"
 
 ru:
   add_first_item_here: Добавить сюда меню
@@ -74,6 +110,12 @@ ru:
   open_pastebar: Открыть PasteBar
   unlock_pastebar: Разблокировать PasteBar
   quit: Выйти
+  history_window: "Окно истории"
+  boards_window: "Окно досок"
+  both_windows: "Оба окна"
+  join_windows: "Объединить окна"
+  open_quick_paste: "Открыть быструю вставку"
+  quick_paste_title: "PasteBar Быстрая Вставка"
 
 zhCN:
   add_first_item_here: 在此添加第一个项目
@@ -85,6 +127,12 @@ zhCN:
   open_pastebar: 打开 PasteBar
   unlock_pastebar: 解锁 PasteBar
   quit: 退出
+  history_window: "历史窗口"
+  boards_window: "面板窗口"
+  both_windows: "两个窗口"
+  join_windows: "合并窗口"
+  open_quick_paste: "打开快速粘贴"
+  quick_paste_title: "PasteBar 快速粘贴"
 
 tr:
   add_first_item_here: İlk Öğeyi Buraya Ekle
@@ -96,6 +144,12 @@ tr:
   open_pastebar: PasteBar'ı Aç
   unlock_pastebar: PasteBar'ı Kilit Aç
   quit: Çıkış
+  history_window: "Geçmiş Penceresi"
+  boards_window: "Pano Penceresi"
+  both_windows: "Her İki Pencere"
+  join_windows: "Pencereleri Birleştir"
+  open_quick_paste: "Hızlı Yapıştırı Aç"
+  quick_paste_title: "PasteBar Hızlı Yapıştır"
 
 zhTW:
   add_first_item_here: 在此新增第一個項目
@@ -109,3 +163,9 @@ zhTW:
   quit: 結束
   quick_paste_copied_only: "PasteBar 無法切換回先前的應用程式。該項目已複製，您可以按 ⌘V 貼上。"
   quick_paste_failed: "PasteBar 無法貼上或複製該項目，請再試一次。"
+  history_window: "歷史視窗"
+  boards_window: "看板視窗"
+  both_windows: "兩個視窗"
+  join_windows: "合併視窗"
+  open_quick_paste: "開啟快速貼上"
+  quick_paste_title: "PasteBar 快速貼上"

@@ -83,6 +83,7 @@ import {
   MenubarSubTrigger,
   MenubarTrigger,
 } from '~/components/ui/menubar'
+import { hideWindow } from '~/lib/commands'
 import { useToast } from '~/components/ui/use-toast'
 import { LanguageFlag } from '~/components/atoms/language-flag'
 import ToolTip from '~/components/atoms/tooltip'
@@ -173,9 +174,9 @@ export function NavBar() {
       appWindow?.maximize()
     }
   }
-  const hideWindow = () => {
+  const closeToTray = () => {
     setIsHideMainWindow(true)
-    appWindow.hide()
+    hideWindow()
   }
   const closeWindow = () => {
     appWindow.close()
@@ -314,7 +315,7 @@ export function NavBar() {
 
   useHotkeys('ctrl+w', () => {
     if (isWindows) {
-      hideWindow()
+      closeToTray()
     }
   })
 
@@ -796,7 +797,7 @@ export function NavBar() {
                 <Shortcut keys="CTRL+L" />
               </MenubarShortcut>
             </MenubarItem>
-            <MenubarItem onClick={hideWindow}>
+            <MenubarItem onClick={closeToTray}>
               {t('Close Main Window', { ns: 'navbar' })}
               <MenubarShortcut>
                 <Shortcut keys="CTRL+W" />
@@ -876,7 +877,7 @@ export function NavBar() {
                 }}
               >
                 {isSplitPanelView
-                  ? t('Close History Window', { ns: 'common' })
+                  ? t('Join Windows', { ns: 'common' })
                   : t('Open History Window', { ns: 'common' })}
                 <MenubarShortcut className="ml-2">
                   <Shortcut keys="CTRL+N" />
@@ -1384,7 +1385,7 @@ export function NavBar() {
                     toggleIsSplitPanelView()
                   }}
                   id="navbar-toggle-history-split"
-                  title={t('Close History Window', { ns: 'common' })}
+                  title={t('Join Windows', { ns: 'common' })}
                   variant="ghost"
                   className="relative h-7 focus:outline-none px-2 mr-0 ml-2 !bg-slate-50 text-slate-400 dark:!bg-slate-900 dark:hover:!bg-slate-800 hover:text-slate-600 dark:text-slate-400"
                 >
@@ -2052,7 +2053,7 @@ export function NavBar() {
             </>
           )}
           <Button
-            onClick={hideWindow}
+            onClick={closeToTray}
             id="navbar-close-window_tour"
             variant="ghost"
             className="h-8 focus:outline-none"
