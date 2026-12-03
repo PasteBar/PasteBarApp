@@ -80,17 +80,21 @@ export default function HotkeySettings() {
     setRecording(null)
   }
 
+  // The user can already be recording the other one
+  const endRecording = (action: HotkeyAction) =>
+    setRecording(current => (current === action ? null : current))
+
   const change = async (action: HotkeyAction, call: () => Promise<unknown>) => {
     try {
       await call()
-      setError(null)
-      setRecording(null)
+      setError(current => (current?.action === action ? null : current))
+      endRecording(action)
     } catch (e) {
       // The recording goes on, so that the user can press other keys
       const problem = e as HotkeyProblem
       setError({ action, problem })
       if (problem === 'notSaved') {
-        setRecording(null)
+        endRecording(action)
       }
     }
   }

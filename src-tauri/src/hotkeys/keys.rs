@@ -168,7 +168,9 @@ pub fn check(shortcut: &Shortcut) -> Result<(), Problem> {
       || (cfg!(target_os = "macos") && modifiers == Modifiers::SUPER));
 
   let is_for_the_system = if cfg!(target_os = "macos") {
-    modifiers == Modifiers::SUPER && matches!(key.as_str(), "Q" | "W" | "Tab")
+    // PasteBar presses the place of V to paste, on every layout
+    modifiers == Modifiers::SUPER
+      && (matches!(key.as_str(), "Q" | "W" | "Tab") || shortcut.key == Code::KeyV)
   } else {
     modifiers == Modifiers::ALT && matches!(shortcut.key, Code::F4 | Code::Tab)
   };
