@@ -1307,13 +1307,11 @@ export const listenToSettingsStoreEvents = listen('settings-store-sync', async e
     setting: string
     value: string | boolean | number | null
   }
-  const isForeignWindow =
+  if (
     (window.isHistoryWindow && event.windowLabel !== 'history') ||
-    (window.isMainWindow && event.windowLabel !== 'main') ||
-    (window.isQuickPasteWindow && event.windowLabel !== 'quickpaste')
-
-  if (isForeignWindow) {
-    // Privacy-critical: stop product analytics immediately in every open webview
+    (window.isMainWindow && event.windowLabel !== 'main')
+  ) {
+    // The main window sends the statistics, so it has to know at once
     if (
       setting === 'isAnonymousAnalyticsEnabled' &&
       typeof value === 'boolean'
