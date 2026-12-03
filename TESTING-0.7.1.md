@@ -15,7 +15,7 @@ changes are merged to `main` through their own pull requests.
 | 6 | "Include images in backup" is remembered | It was ticked again every time | #306 | #343 |
 | 7 | Deleted items disappear from a filtered list right away | They stayed until you reset the filter | #329 | #343 |
 | 8 | You can type in history search while an item is selected | The field lost focus after each letter | #285 | #343 |
-| 9 | Deleting an image also deletes its file | The file stayed on disk | probably #331 | #343 |
+| 9 | Deleting an image also deletes its file, unless another clip uses it | The file stayed on disk | probably #331 | #343 |
 | 10 | Usage statistics can be turned off | There was no setting | | #342 |
 | 11 | Pull requests are built on Windows and macOS | No automatic build | | #340 (merged) |
 
@@ -90,6 +90,10 @@ Mark each step `[x]` if it works. If not, write down what happened.
       is gone, and the other image still opens in PasteBar.
 - [ ] A16. Add a history image to a board as a clip, then delete the image from history.
       The clip still shows its image.
+- [ ] A16b. Duplicate a clip that has an image and delete the original. The duplicate can
+      still be copied and pasted as an image. Repeat, and delete the duplicate instead.
+- [ ] A16c. Star one image in history, then clear recent history and keep starred items.
+      The starred image is still there and opens. The files of the others are gone.
 - [ ] A17. Search for a word and delete one result. It disappears right away.
 - [ ] A18. Search in Quick Paste, then delete one of those items in the main window. It
       disappears from Quick Paste, and the same item stays selected.
