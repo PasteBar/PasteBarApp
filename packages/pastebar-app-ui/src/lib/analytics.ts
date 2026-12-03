@@ -1,5 +1,7 @@
 import { emit, listen } from '@tauri-apps/api/event'
 
+import { appSettings } from '~/lib/commands'
+
 import { settingsStore } from '~/store/settingsStore'
 import { themeStore } from '~/store/themeStore'
 
@@ -129,33 +131,55 @@ async function post(event: AnalyticsEvent, deviceId: string): Promise<boolean> {
   }
 }
 
-/** The only place that sends anything. */
-async function send(event: AnalyticsEvent): Promise<void> {
+/**
+ * What is saved, whatever this window remembers: it can miss a change that was made in
+ * another window while it was loading.
+ */
+async function isEnabledInSavedSettings(): Promise<boolean> {
+  try {
+    const response: string | null = await appSettings()
+    if (!response) return false
+    const { settings } = JSON.parse(response)
+    return (
+      settings.isAnonymousAnalyticsEnabled?.valueBool ?? getDefaultAnalyticsPreference()
+    )
+  } catch {
+    return false
+  }
+}
+
+function isEnabledInThisWindow(): boolean {
   const { isAnalyticsPreferenceReady, isAnonymousAnalyticsEnabled } =
     settingsStore.getState()
-  const { deviceId } = themeStore.getState()
-
   // Until the settings are loaded the user may have turned statistics off
-  if (!isAnalyticsPreferenceReady || !isAnonymousAnalyticsEnabled || !deviceId) return
+  return isAnalyticsPreferenceReady && isAnonymousAnalyticsEnabled
+}
+
+/** The only place that sends anything. */
+async function send(event: AnalyticsEvent): Promise<void> {
+  const { deviceId } = themeStore.getState()
+  if (!deviceId || !isEnabledInThisWindow()) return
 
   const { once } = event
-  if (!once) {
-    if (!(await post(event, deviceId)) && event.isRetried) {
-      undeliveredEvents.push(event)
+  if (once) {
+    const lastValue = deliveredValues.get(once.key) ?? readStorage(once.key)
+    if (pendingKeys.has(once.key) || lastValue === once.value) return
+    pendingKeys.add(once.key)
+  }
+
+  const isAllowed = (await isEnabledInSavedSettings()) && isEnabledInThisWindow()
+  const isDelivered = isAllowed && (await post(event, deviceId))
+
+  if (once) {
+    // Remembered only after delivery, so a failed send is retried the next time
+    if (isDelivered) {
+      deliveredValues.set(once.key, once.value)
+      writeStorage(once.key, once.value)
     }
-    return
+    pendingKeys.delete(once.key)
+  } else if (isAllowed && !isDelivered && event.isRetried) {
+    undeliveredEvents.push(event)
   }
-
-  const lastValue = deliveredValues.get(once.key) ?? readStorage(once.key)
-  if (pendingKeys.has(once.key) || lastValue === once.value) return
-
-  pendingKeys.add(once.key)
-  // Remembered only after delivery, so a failed send is retried the next time
-  if (await post(event, deviceId)) {
-    deliveredValues.set(once.key, once.value)
-    writeStorage(once.key, once.value)
-  }
-  pendingKeys.delete(once.key)
 }
 
 function countActiveDevice(): void {

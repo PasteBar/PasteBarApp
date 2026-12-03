@@ -139,7 +139,9 @@ export default function MenuItem({
 
   const showLastCreateMenuButton = isCreatingMenuItem.value && (isLastItem || isSelected)
 
-  const [copiedItem, setCopiedItem, _, copyInProgressItemId] = useCopyClipItem({})
+  const [copiedItem, setCopiedItem, _, copyInProgressItemId] = useCopyClipItem({
+    isClip: false,
+  })
   const [pastedItem, pastingCountDown, setPastedItem] = usePasteClipItem({})
 
   const contextMenuButtonRef = useRef<HTMLButtonElement>(null)

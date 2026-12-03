@@ -8,6 +8,8 @@ import { useAtomValue } from 'jotai'
 
 type UseClipboardProps = {
   successDuration?: number
+  /** False for paste menu items, which use the same copy command */
+  isClip?: boolean
   delay?: number
   onCopied?: () => void
 }
@@ -23,6 +25,7 @@ export const copyInProgressItem = signal<UniqueIdentifier>('')
 
 export const useCopyClipItem = ({
   delay = 800,
+  isClip = true,
   onCopied = () => {},
 }: UseClipboardProps): [
   UniqueIdentifier,
@@ -41,7 +44,9 @@ export const useCopyClipItem = ({
           invoke('copy_clip_item', { itemId, copyFromMenu: false })
             .then(res => {
               if (res === 'ok') {
-                trackClipCopy()
+                if (isClip) {
+                  trackClipCopy()
+                }
                 requestAnimationFrame(() => {
                   copiedItem.value = ''
                   copyInProgressItem.value = ''
