@@ -27,21 +27,29 @@ use crate::models::Setting;
 use crate::services::history_service;
 use crate::services::utils::debug_output;
 
-// How long to wait before reading a changed clipboard.
+// How long the clipboard must be unchanged before it is read: 5 checks, 10 ms apart.
 //
 // .NET and other OLE apps first offer their data on request and then store it right
 // away. Reading in between keeps the clipboard open while Windows asks that app for
 // the data, and the app cannot answer because it is waiting for the clipboard. It
 // gives up after about a second with CLIPBRD_E_CANT_OPEN.
 #[cfg(target_os = "windows")]
-const CLIPBOARD_SETTLE_DELAY: std::time::Duration = std::time::Duration::from_millis(50);
+const CLIPBOARD_QUIET_CHECKS: usize = 5;
+#[cfg(target_os = "windows")]
+const CLIPBOARD_CHECK_INTERVAL: std::time::Duration = std::time::Duration::from_millis(10);
 
 // Read anyway when an app keeps changing the clipboard
 #[cfg(target_os = "windows")]
-const CLIPBOARD_SETTLE_ATTEMPTS: usize = 10;
+const CLIPBOARD_MAX_CHECKS: usize = 50;
 
 #[cfg(target_os = "windows")]
-const CLIPBOARD_READ_ATTEMPTS: usize = 3;
+const CLIPBOARD_CAPTURE_ATTEMPTS: usize = 3;
+
+enum ClipboardContent {
+  Text(String),
+  Image(ImageData<'static>),
+  Unsupported,
+}
 
 fn get_active_app_name() -> Option<String> {
   get_active_window()
@@ -75,53 +83,49 @@ impl ClipboardSource {
   }
 }
 
-/// Waits until the clipboard has not changed for a moment.
+/// Waits until the clipboard is quiet and reads it. Starts over when it changed during the
+/// read, so that the content always belongs to the source. Reading can also change the
+/// sequence number by itself, when an app only provides its data on request.
+/// Returns None when the clipboard does not stop changing. The next event tries again.
 #[cfg(target_os = "windows")]
-fn wait_for_settled_clipboard<T: PartialEq>(
-  get_sequence_number: impl Fn() -> T,
+fn capture_quiet_clipboard<N: PartialEq, C>(
+  get_sequence_number: impl Fn() -> N,
   get_app_name: impl Fn() -> Option<String>,
   wait: impl Fn(),
-) -> (T, ClipboardSource) {
+  read: impl Fn() -> C,
+) -> Option<(N, ClipboardSource, C)> {
   let mut sequence_number = get_sequence_number();
   let mut source = ClipboardSource::new(get_app_name());
 
-  for _ in 0..CLIPBOARD_SETTLE_ATTEMPTS {
-    wait();
-    source.possible_app_names.extend(get_app_name());
+  for _ in 0..CLIPBOARD_CAPTURE_ATTEMPTS {
+    let mut quiet_checks = 0;
 
-    let new_sequence_number = get_sequence_number();
-    if new_sequence_number == sequence_number {
-      break;
+    for _ in 0..CLIPBOARD_MAX_CHECKS {
+      wait();
+
+      let new_sequence_number = get_sequence_number();
+      let app_name = get_app_name();
+      source.possible_app_names.extend(app_name.clone());
+
+      if new_sequence_number == sequence_number {
+        quiet_checks += 1;
+        if quiet_checks == CLIPBOARD_QUIET_CHECKS {
+          break;
+        }
+      } else {
+        quiet_checks = 0;
+        sequence_number = new_sequence_number;
+        source.app_name = app_name;
+      }
     }
-    sequence_number = new_sequence_number;
-  }
 
-  (sequence_number, source)
-}
-
-/// Reads the clipboard again when it changed while it was being read, so that the content
-/// always belongs to the sequence number and source. Reading can change the number by
-/// itself, when an app only provides its data on request.
-#[cfg(target_os = "windows")]
-fn read_unchanged_clipboard<T: PartialEq, R>(
-  sequence_number: &mut T,
-  source: &mut ClipboardSource,
-  read: impl Fn() -> R,
-  get_sequence_number: impl Fn() -> T,
-  get_app_name: impl Fn() -> Option<String>,
-) -> R {
-  for _ in 1..CLIPBOARD_READ_ATTEMPTS {
     let content = read();
-
-    let new_sequence_number = get_sequence_number();
-    if new_sequence_number == *sequence_number {
-      return content;
+    if get_sequence_number() == sequence_number {
+      return Some((sequence_number, source, content));
     }
-    *sequence_number = new_sequence_number;
-    source.possible_app_names.extend(get_app_name());
   }
 
-  read()
+  None
 }
 
 #[derive(Debug)]
@@ -163,13 +167,34 @@ where
     }
   }
 
-  fn is_history_enabled(&self) -> bool {
+  fn get_bool_setting(&self, name: &str, default_value: bool) -> bool {
     let app_settings = self.app_handle.state::<Mutex<HashMap<String, Setting>>>();
     let settings_map = app_settings.lock().unwrap();
     settings_map
-      .get("isHistoryEnabled")
+      .get(name)
       .and_then(|setting| setting.value_bool)
-      .unwrap_or(true)
+      .unwrap_or(default_value)
+  }
+
+  fn read_content(&self) -> ClipboardContent {
+    let clipboard_manager = self.clipboard_manager.lock().unwrap();
+
+    if let Ok(text) = clipboard_manager.read_text() {
+      return ClipboardContent::Text(text);
+    }
+
+    // Check first if image capturing is disabled, before reading the image
+    if self.get_bool_setting("isImageCaptureDisabled", false) {
+      debug_output(|| {
+        println!("Image capturing is disabled, skipping image capture!");
+      });
+      return ClipboardContent::Unsupported;
+    }
+
+    match clipboard_manager.get_image_binary() {
+      Ok(image) => ClipboardContent::Image(image),
+      Err(_) => ClipboardContent::Unsupported,
+    }
   }
 }
 
@@ -179,30 +204,43 @@ where
 {
   fn on_clipboard_change(&mut self) -> CallbackResult {
     // Also checked below, in case it is turned off during the wait
-    if !self.is_history_enabled() {
+    if !self.get_bool_setting("isHistoryEnabled", true) {
       println!("History capturing is disabled, no event will be send!");
       return CallbackResult::Next;
     }
 
-    // Offering and storing the data are two changes. When the first one was handled
-    // after both, there is nothing new for the second.
     #[cfg(target_os = "windows")]
-    if clipboard_win::seq_num().is_some()
-      && clipboard_win::seq_num() == self.last_sequence_number
-    {
-      return CallbackResult::Next;
-    }
+    let (source, content) = {
+      // Offering and storing the data are two changes. When the first one was handled
+      // after both, there is nothing new for the second.
+      let sequence_number = clipboard_win::seq_num();
+      if sequence_number.is_some() && sequence_number == self.last_sequence_number {
+        return CallbackResult::Next;
+      }
 
-    #[cfg(target_os = "windows")]
-    let (mut sequence_number, mut source) =
-      wait_for_settled_clipboard(clipboard_win::seq_num, get_active_app_name, || {
-        std::thread::sleep(CLIPBOARD_SETTLE_DELAY)
-      });
+      let captured = capture_quiet_clipboard(
+        clipboard_win::seq_num,
+        get_active_app_name,
+        || std::thread::sleep(CLIPBOARD_CHECK_INTERVAL),
+        || self.read_content(),
+      );
+
+      match captured {
+        // Nothing could be read: the next event for this content tries again
+        None | Some((_, _, ClipboardContent::Unsupported)) => return CallbackResult::Next,
+        Some((sequence_number, source, content)) => {
+          self.last_sequence_number = sequence_number;
+          (source, content)
+        }
+      }
+    };
 
     #[cfg(not(target_os = "windows"))]
-    let source = ClipboardSource::new(get_active_app_name());
+    let (source, content) = {
+      let content = self.read_content();
+      (ClipboardSource::new(get_active_app_name()), content)
+    };
 
-    let clipboard_manager = self.clipboard_manager.lock().unwrap();
     let app_settings = self.app_handle.state::<Mutex<HashMap<String, Setting>>>();
     let settings_map = app_settings.lock().unwrap();
 
@@ -213,24 +251,6 @@ where
           return CallbackResult::Next; // Return early if history capturing is disabled
         }
       }
-    }
-
-    #[cfg(target_os = "windows")]
-    let clipboard_text = read_unchanged_clipboard(
-      &mut sequence_number,
-      &mut source,
-      || clipboard_manager.read_text(),
-      clipboard_win::seq_num,
-      get_active_app_name,
-    );
-
-    #[cfg(not(target_os = "windows"))]
-    let clipboard_text = clipboard_manager.read_text();
-
-    // Not after a failed read, so that the next event for this content tries again
-    #[cfg(target_os = "windows")]
-    if clipboard_text.is_ok() {
-      self.last_sequence_number = sequence_number;
     }
 
     history_service::increment_history_insert_count();
@@ -249,7 +269,7 @@ where
       .and_then(|s| s.value_bool)
       .unwrap_or(true);
 
-    if let Ok(mut text) = clipboard_text {
+    if let ClipboardContent::Text(mut text) = content {
       let trim_text_history = settings_map
         .get("isHistoryAutoTrimOnCaputureEnabled")
         .and_then(|s| s.value_bool)
@@ -375,63 +395,30 @@ where
           ));
         }
       }
-    } else {
-      // Check if image capturing is disabled first (before accessing clipboard)
-      let is_image_capture_disabled = settings_map
-        .get("isImageCaptureDisabled")
-        .and_then(|s| s.value_bool)
-        .unwrap_or(false);
+    } else if let ClipboardContent::Image(image_binary) = content {
+      let mut is_app_excluded = false;
 
-      if is_image_capture_disabled {
-        debug_output(|| {
-          println!("Image capturing is disabled, skipping image capture!");
-        });
-        return CallbackResult::Next;
-      }
+      if let Some(setting) = settings_map.get("isExclusionAppListEnabled") {
+        if let Some(value_bool) = setting.value_bool {
+          if value_bool {
+            let exclusion_app_list: Vec<String> = settings_map
+              .get("historyExclusionAppList")
+              .and_then(|s| s.value_text.as_ref())
+              .map_or(Vec::new(), |exclusion_list_text| {
+                exclusion_list_text.lines().map(String::from).collect()
+              });
 
-      // Only try to get image from clipboard if capture is enabled
-      #[cfg(target_os = "windows")]
-      let clipboard_image = read_unchanged_clipboard(
-        &mut sequence_number,
-        &mut source,
-        || clipboard_manager.get_image_binary(),
-        clipboard_win::seq_num,
-        get_active_app_name,
-      );
-
-      #[cfg(not(target_os = "windows"))]
-      let clipboard_image = clipboard_manager.get_image_binary();
-
-      if let Ok(image_binary) = clipboard_image {
-        #[cfg(target_os = "windows")]
-        {
-          self.last_sequence_number = sequence_number;
-        }
-
-        let mut is_app_excluded = false;
-
-        if let Some(setting) = settings_map.get("isExclusionAppListEnabled") {
-          if let Some(value_bool) = setting.value_bool {
-            if value_bool {
-              let exclusion_app_list: Vec<String> = settings_map
-                .get("historyExclusionAppList")
-                .and_then(|s| s.value_text.as_ref())
-                .map_or(Vec::new(), |exclusion_list_text| {
-                  exclusion_list_text.lines().map(String::from).collect()
-                });
-
-              is_app_excluded |= source.may_be_one_of(&exclusion_app_list);
-            }
+            is_app_excluded |= source.may_be_one_of(&exclusion_app_list);
           }
         }
+      }
 
-        if !is_app_excluded {
-          do_refresh_clipboard = Some(history_service::add_clipboard_history_from_image(
-            image_binary,
-            should_auto_star_on_double_copy,
-            source.app_name,
-          ));
-        }
+      if !is_app_excluded {
+        do_refresh_clipboard = Some(history_service::add_clipboard_history_from_image(
+          image_binary,
+          should_auto_star_on_double_copy,
+          source.app_name,
+        ));
       }
     }
 
@@ -689,34 +676,22 @@ mod tests {
   use super::*;
   use std::cell::Cell;
 
-  // Each step moves on to the next (sequence number, app in front)
-  struct Steps<'a> {
-    changes: &'a [(u32, &'a str)],
-    step: Cell<usize>,
-  }
+  // (sequence number, app in front) at the start and after each wait or read
+  fn capture(timeline: &[(u32, &str)]) -> Option<(u32, ClipboardSource, u32)> {
+    let step = Cell::new(0);
+    let now = || timeline[step.get().min(timeline.len() - 1)];
+    let next = || step.set(step.get() + 1);
 
-  impl<'a> Steps<'a> {
-    fn new(changes: &'a [(u32, &'a str)]) -> Self {
-      let step = Cell::new(0);
-      Self { changes, step }
-    }
-    fn next(&self) {
-      self.step.set(self.step.get() + 1);
-    }
-    fn sequence_number(&self) -> u32 {
-      self.changes[self.step.get().min(self.changes.len() - 1)].0
-    }
-    fn app_name(&self) -> Option<String> {
-      let (_, app_name) = self.changes[self.step.get().min(self.changes.len() - 1)];
-      Some(app_name.to_string())
-    }
-    fn settle(&self) -> (u32, ClipboardSource) {
-      wait_for_settled_clipboard(
-        || self.sequence_number(),
-        || self.app_name(),
-        || self.next(),
-      )
-    }
+    capture_quiet_clipboard(
+      || now().0,
+      || Some(now().1.to_string()),
+      next,
+      || {
+        let content = now().0;
+        next();
+        content
+      },
+    )
   }
 
   fn is_excluded(source: &ClipboardSource) -> bool {
@@ -724,62 +699,46 @@ mod tests {
   }
 
   #[test]
-  fn reads_after_one_quiet_wait() {
-    let steps = Steps::new(&[(1, "Editor"), (1, "Editor")]);
-    let (sequence_number, source) = steps.settle();
-    assert_eq!((sequence_number, steps.step.get()), (1, 1));
+  fn captures_a_quiet_clipboard() {
+    let (sequence_number, source, content) = capture(&[(1, "Editor")]).unwrap();
+    assert_eq!((sequence_number, content), (1, 1));
     assert_eq!(source.app_name.as_deref(), Some("Editor"));
     assert!(!is_excluded(&source));
   }
 
   #[test]
   fn excluded_app_that_gives_focus_back_stays_excluded() {
-    for changes in [
-      // after storing its data, and after a single change
-      [(1, "KeePass"), (2, "Browser"), (2, "Browser")],
-      [(1, "KeePass"), (1, "Browser"), (1, "Browser")],
+    for timeline in [
+      vec![(1, "KeePass"), (1, "Browser")],
+      vec![(1, "KeePass"), (2, "KeePass"), (2, "Browser")],
+      vec![(1, "KeePass"), (2, "Browser")],
     ] {
-      let (_, source) = Steps::new(&changes).settle();
-      assert_eq!(source.app_name.as_deref(), Some("KeePass"));
-      assert!(is_excluded(&source));
+      assert!(is_excluded(&capture(&timeline).unwrap().1), "{timeline:?}");
     }
   }
 
   #[test]
-  fn copy_from_an_excluded_app_during_the_wait_is_excluded() {
-    let steps = Steps::new(&[(1, "Editor"), (2, "KeePass"), (2, "KeePass")]);
-    assert!(is_excluded(&steps.settle().1));
-  }
-
-  #[test]
-  fn copy_from_an_excluded_app_during_the_read_is_excluded() {
-    let steps = Steps::new(&[(1, "Editor"), (2, "KeePass")]);
-    let mut sequence_number = 1;
-    let mut source = ClipboardSource::new(Some("Editor".to_string()));
-    let read_count = Cell::new(0);
-    let content = read_unchanged_clipboard(
-      &mut sequence_number,
-      &mut source,
-      || {
-        // The clipboard changes just before the first read
-        if read_count.get() == 0 {
-          steps.next();
-        }
-        read_count.set(read_count.get() + 1);
-        steps.sequence_number()
-      },
-      || steps.sequence_number(),
-      || steps.app_name(),
-    );
-    assert_eq!((content, sequence_number, read_count.get()), (2, 2, 2));
+  fn a_newer_copy_is_captured_with_its_own_app() {
+    let (sequence_number, source, content) =
+      capture(&[(1, "Editor"), (1, "Editor"), (2, "KeePass")]).unwrap();
+    assert_eq!((sequence_number, content), (2, 2));
+    assert_eq!(source.app_name.as_deref(), Some("KeePass"));
     assert!(is_excluded(&source));
   }
 
   #[test]
-  fn stops_waiting_for_an_app_that_never_stops() {
-    let changes: Vec<(u32, &str)> = (0..50).map(|n| (n, "Editor")).collect();
-    let steps = Steps::new(&changes);
-    steps.settle();
-    assert_eq!(steps.step.get(), CLIPBOARD_SETTLE_ATTEMPTS);
+  fn starts_over_when_the_clipboard_changes_during_the_read() {
+    let mut timeline = vec![(1, "Editor"); CLIPBOARD_QUIET_CHECKS + 1];
+    timeline.push((2, "KeePass"));
+    let (sequence_number, source, content) = capture(&timeline).unwrap();
+    assert_eq!((sequence_number, content), (2, 2));
+    assert!(is_excluded(&source));
+  }
+
+  #[test]
+  fn gives_up_when_the_clipboard_changes_during_every_read() {
+    let count = CLIPBOARD_CAPTURE_ATTEMPTS * (CLIPBOARD_MAX_CHECKS + 1) + 1;
+    let timeline: Vec<(u32, &str)> = (0..count as u32).map(|n| (n, "Editor")).collect();
+    assert!(capture(&timeline).is_none());
   }
 }
