@@ -83,7 +83,7 @@ import {
   MenubarSubTrigger,
   MenubarTrigger,
 } from '~/components/ui/menubar'
-import { hideWindow } from '~/lib/commands'
+import { hideWindow, quitApp } from '~/lib/commands'
 import { useToast } from '~/components/ui/use-toast'
 import { LanguageFlag } from '~/components/atoms/language-flag'
 import ToolTip from '~/components/atoms/tooltip'
@@ -179,7 +179,7 @@ export function NavBar() {
     hideWindow()
   }
   const closeWindow = () => {
-    appWindow.close()
+    quitApp()
   }
 
   const { deleteItemById } = useDeleteItemById()

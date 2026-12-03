@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { useQueryClient } from '@tanstack/react-query'
-import { listen } from '@tauri-apps/api/event'
+import { emit, listen } from '@tauri-apps/api/event'
 import { register, unregisterAll } from '@tauri-apps/api/globalShortcut'
 import { type } from '@tauri-apps/api/os'
 import { invoke } from '@tauri-apps/api/tauri'
@@ -75,29 +75,44 @@ function App() {
     [settingsStore]
   )
 
+  const restartIdleTimer = useCallback(() => {
+    if (appIdleTimeAutoLock.value === null || isAppLocked.value) {
+      return
+    }
+    if (idleTimerRef.current) {
+      clearTimeout(idleTimerRef.current)
+    }
+    idleTimerRef.current = setTimeout(() => {
+      isAppLocked.value = true
+    }, appIdleTimeAutoLock.value)
+  }, [appIdleTimeAutoLock])
+
   const handleActivity = useCallback(
     debounce(() => {
-      if (appIdleTimeAutoLock.value === null || isAppLocked.value) {
-        return
-      }
-      isAppLocked.value = false
-      if (idleTimerRef.current) {
-        clearTimeout(idleTimerRef.current)
-      }
-      idleTimerRef.current = setTimeout(() => {
-        isAppLocked.value = true
-      }, appIdleTimeAutoLock.value)
+      restartIdleTimer()
+      // Each window has its own timer, and one of them can be hidden
+      emit('user-activity')
     }, 1000),
-    [appIdleTimeAutoLock]
+    [restartIdleTimer]
   )
 
   useEffect(() => {
-    if (isAppLocked.value) {
-      settingsStore.setIsAppLocked(true)
-    } else {
-      settingsStore.setIsAppLocked(false)
+    const unlisten = listen('user-activity', event => {
+      if (event.windowLabel !== appWindow.label) {
+        restartIdleTimer()
+      }
+    })
+    return () => {
+      unlisten.then(stop => stop())
     }
-  }, [isAppLocked.value])
+  }, [restartIdleTimer])
+
+  useEffect(() => {
+    // Before the settings are loaded, this would save that the app is not locked
+    if (settingsStore.isAppReady) {
+      settingsStore.setIsAppLocked(isAppLocked.value)
+    }
+  }, [isAppLocked.value, settingsStore.isAppReady])
 
   useEffect(() => {
     appReady().then(async res => {

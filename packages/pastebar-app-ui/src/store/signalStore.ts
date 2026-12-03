@@ -319,11 +319,14 @@ if (!window.isQuickPasteWindow) {
     })
   })
 
+  // Not the value before the settings are loaded. It would unlock the other window.
+  let isLockLoaded = false
   effect(() => {
-    emit('signal-store-sync', {
-      signal: 'isAppLocked',
-      value: isAppLocked.value,
-    })
+    const value = isAppLocked.value
+    if (isLockLoaded) {
+      emit('signal-store-sync', { signal: 'isAppLocked', value })
+    }
+    isLockLoaded = true
   })
 }
 

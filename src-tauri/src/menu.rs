@@ -170,6 +170,9 @@ pub fn build_tray_menu(
     }
   }
 
+  // A click on a menu item locks the items first and then the settings
+  drop(settings_map);
+
   match db_items_result {
     Ok(db_items) => {
       let tree = build_tree(&db_items, &None);
