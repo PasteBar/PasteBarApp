@@ -22,7 +22,14 @@ Set system OS hotkeys to show/hide the main app window and quick paste window. S
 'How to set hotkeys:': 'So stellen Sie Hotkeys ein:'
 Click Set/Change button to start recording: Klicken Sie auf die Schaltfläche Festlegen/Ändern, um die Aufzeichnung zu starten
 Press your desired key combination (e.g., Ctrl+Shift+V): Drücken Sie Ihre gewünschte Tastenkombination (z.B. Ctrl+Shift+V)
-Press Enter to confirm or Escape to cancel: Drücken Sie Enter zum Bestätigen oder Escape zum Abbrechen
+Press Escape to cancel: Drücken Sie Escape zum Abbrechen
+Hotkey does not work: Hotkey funktioniert nicht
+Another app or the system already uses this hotkey.: Eine andere App oder das System verwendet diesen Hotkey bereits.
+PasteBar already uses this hotkey.: PasteBar verwendet diesen Hotkey bereits.
+This hotkey cannot be read. Please set it again.: Dieser Hotkey kann nicht gelesen werden. Bitte legen Sie ihn neu fest.
+This key cannot be used.: Diese Taste kann nicht verwendet werden.
+Add Ctrl, Alt or Cmd/Win.: Drücken Sie zusätzlich Ctrl, Alt oder Cmd/Win.
+Other apps need this hotkey. Please use another one.: Andere Apps brauchen diesen Hotkey. Bitte verwenden Sie einen anderen.
 Press Backspace/Delete to clear the hotkey: Drücken Sie Backspace/Delete, um den Hotkey zu löschen
 Press your key combination...: Drücken Sie Ihre Tastenkombination...
 Recording...: Aufzeichnen...

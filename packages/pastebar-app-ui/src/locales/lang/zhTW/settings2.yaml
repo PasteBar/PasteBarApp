@@ -45,7 +45,14 @@ PasteBar Quick Paste: PasteBar 快速貼上
 Preserve pinned items when clearing history: 清除歷史時保留已釘選項目
 Preserve starred items when clearing history: 清除歷史時保留已加星號項目
 Press Backspace/Delete to clear the hotkey: 按 Backspace/Delete 清除快捷鍵
-Press Enter to confirm or Escape to cancel: 按 Enter 確認或按 Escape 取消
+Press Escape to cancel: 按 Escape 取消
+Hotkey does not work: 快捷鍵無法使用
+Another app or the system already uses this hotkey.: 其他應用程式或系統已在使用此快捷鍵。
+PasteBar already uses this hotkey.: PasteBar 已在使用此快捷鍵。
+This hotkey cannot be read. Please set it again.: 無法讀取此快捷鍵，請重新設定。
+This key cannot be used.: 無法使用此按鍵。
+Add Ctrl, Alt or Cmd/Win.: 請同時按下 Ctrl、Alt 或 Cmd/Win。
+Other apps need this hotkey. Please use another one.: 其他應用程式需要此快捷鍵，請改用別的。
 Press keys: 按下按鍵
 Press your desired key combination (e.g., Ctrl+Shift+V): 按下您想要的按鍵組合（例如：Ctrl+Shift+V）
 Press your key combination...: 按下您的按鍵組合...

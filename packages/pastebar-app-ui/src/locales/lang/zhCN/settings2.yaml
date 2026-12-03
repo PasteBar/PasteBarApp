@@ -20,7 +20,14 @@ Set system OS hotkeys to show/hide the main app window and quick paste window: �
 'How to set hotkeys:': '如何设置热键：'
 Click Set/Change button to start recording: 点击设置/更改按钮开始录制
 Press your desired key combination (e.g., Ctrl+Shift+V): 按下您想要的按键组合（例如，Ctrl+Shift+V）
-Press Enter to confirm or Escape to cancel: 按回车键确认或按Escape键取消
+Press Escape to cancel: 按 Escape 取消
+Hotkey does not work: 热键无效
+Another app or the system already uses this hotkey.: 其他应用或系统已在使用此热键。
+PasteBar already uses this hotkey.: PasteBar 已在使用此热键。
+This hotkey cannot be read. Please set it again.: 无法识别此热键，请重新设置。
+This key cannot be used.: 无法使用此按键。
+Add Ctrl, Alt or Cmd/Win.: 请同时按下 Ctrl、Alt 或 Cmd/Win。
+Other apps need this hotkey. Please use another one.: 其他应用需要此热键，请换一个。
 Press Backspace/Delete to clear the hotkey: 按退格键/删除键清除热键
 Press your key combination...: 按下您的按键组合...
 Recording...: 录制中...

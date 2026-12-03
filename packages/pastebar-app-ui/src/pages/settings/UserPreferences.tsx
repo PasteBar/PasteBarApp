@@ -58,6 +58,7 @@ import md from '~/store/example.md?raw'
 import { NoteIconType } from '../components/Dashboard/components/utils'
 import CustomDatabaseLocationSettings from './CustomDatabaseLocationSettings'
 import GlobalTemplatesSettings from './GlobalTemplatesSettings'
+import HotkeySettings from './HotkeySettings'
 
 export default function UserPreferences() {
   const { toast } = useToast()
@@ -88,10 +89,6 @@ export default function UserPreferences() {
     isHideMacOSDockIcon,
     isKeepMainWindowClosedOnRestartEnabled,
     setIsKeepMainWindowClosedOnRestartEnabled,
-    hotKeysShowHideMainAppWindow,
-    hotKeysShowHideQuickPasteWindow,
-    setHotKeysShowHideMainAppWindow,
-    setHotKeysShowHideQuickPasteWindow,
     isNoteIconsEnabled,
     setIsNoteIconsEnabled,
     defaultNoteIconType,
@@ -155,103 +152,6 @@ export default function UserPreferences() {
   }, [])
 
   const isDark = themeDark()
-
-  const [mainAppHotkey, setMainAppHotkey] = useState('')
-  const [quickPasteHotkey, setQuickPasteHotkey] = useState('')
-  const [currentKeyPreview, setCurrentKeyPreview] = useState('')
-
-  const [isEditingMainApp, setIsEditingMainApp] = useState(false)
-  const [isEditingQuickPaste, setIsEditingQuickPaste] = useState(false)
-
-  useEffect(() => {
-    if (hotKeysShowHideMainAppWindow !== mainAppHotkey) {
-      setMainAppHotkey(hotKeysShowHideMainAppWindow)
-    }
-    if (hotKeysShowHideQuickPasteWindow !== quickPasteHotkey) {
-      setQuickPasteHotkey(hotKeysShowHideQuickPasteWindow)
-    }
-  }, [hotKeysShowHideMainAppWindow, hotKeysShowHideQuickPasteWindow])
-  // Removed mainAppHotkey, quickPasteHotkey from local state dependencies in the original thought process,
-  // as they are set inside this effect. The effect correctly depends on props.
-
-  const handleKeyDown = (
-    event: KeyboardEvent | React.KeyboardEvent<HTMLInputElement>,
-    setter: (value: string) => void
-  ) => {
-    event.preventDefault()
-    const { ctrlKey, shiftKey, altKey, metaKey, key } = event
-
-    if (key === 'Escape' || key === 'Esc' || key === 'Backspace' || key === 'Delete') {
-      setter('')
-      setCurrentKeyPreview('')
-      return
-    }
-
-    if (key === 'Enter') {
-      if (setter === setMainAppHotkey) {
-        setHotKeysShowHideMainAppWindow(mainAppHotkey)
-        setIsEditingMainApp(false)
-      } else {
-        setHotKeysShowHideQuickPasteWindow(quickPasteHotkey)
-        setIsEditingQuickPaste(false)
-      }
-      setCurrentKeyPreview('')
-      return
-    }
-
-    const pressedKeys = []
-    let modifierCount = 0
-    let hasNonModifier = false
-
-    // Collect modifier keys
-    if (ctrlKey) {
-      pressedKeys.push('Ctrl')
-      modifierCount++
-    }
-    if (shiftKey) {
-      pressedKeys.push('Shift')
-      modifierCount++
-    }
-    if (altKey) {
-      pressedKeys.push('Alt')
-      modifierCount++
-    }
-    if (metaKey) {
-      pressedKeys.push('Cmd')
-      modifierCount++
-    }
-
-    // Add non-modifier key
-    if (!['Control', 'Shift', 'Alt', 'Meta'].includes(key)) {
-      let keyName = key
-      // Handle special keys
-      if (key === ' ') {
-        keyName = 'Space'
-      } else if (key.length === 1) {
-        keyName = key.toUpperCase()
-      } else {
-        // Handle function keys, arrow keys, etc.
-        keyName = key.charAt(0).toUpperCase() + key.slice(1)
-      }
-      pressedKeys.push(keyName)
-      hasNonModifier = true
-    }
-
-    const keyCombo = pressedKeys.join('+')
-    setCurrentKeyPreview(keyCombo)
-
-    // Allow combinations with at least 1 modifier and 1 non-modifier key
-    // Support up to 3 modifier keys + 1 regular key (4 keys total)
-    // Example: Ctrl+Alt+Cmd+B (3 modifiers + 1 key)
-    if (hasNonModifier && modifierCount >= 1 && modifierCount <= 3) {
-      setter(keyCombo)
-    }
-  }
-
-  const handleKeyUp = () => {
-    // Clear preview when keys are released
-    setCurrentKeyPreview('')
-  }
 
   function convertMsToSeconds(milliseconds: number) {
     const seconds = milliseconds / 1000
@@ -1162,9 +1062,7 @@ export default function UserPreferences() {
                           </li>
                           <li>
                             •{' '}
-                            {t('Press Enter to confirm or Escape to cancel', {
-                              ns: 'settings2',
-                            })}
+                            {t('Press Escape to cancel', { ns: 'settings2' })}
                           </li>
                           <li>
                             •{' '}
@@ -1174,163 +1072,7 @@ export default function UserPreferences() {
                           </li>
                         </ul>
                       </div>
-                      <Box className="mb-4">
-                        <div className="relative">
-                          <InputField
-                            label={t('Show/Hide Main App Window', { ns: 'settings2' })}
-                            value={
-                              isEditingMainApp
-                                ? currentKeyPreview || mainAppHotkey
-                                : mainAppHotkey
-                            }
-                            autoFocus={isEditingMainApp}
-                            disabled={!isEditingMainApp}
-                            onKeyDown={e =>
-                              isEditingMainApp && handleKeyDown(e, setMainAppHotkey)
-                            }
-                            onKeyUp={handleKeyUp}
-                            readOnly={!isEditingMainApp}
-                            placeholder={
-                              isEditingMainApp
-                                ? t('Press your key combination...', { ns: 'settings2' })
-                                : mainAppHotkey || t('No keys set', { ns: 'settings2' })
-                            }
-                            className={`${
-                              isEditingMainApp
-                                ? 'border-blue-300 dark:border-blue-600'
-                                : ''
-                            }`}
-                          />
-                          {isEditingMainApp && (
-                            <div className="absolute right-3 top-8 text-xs text-blue-600 dark:text-blue-400">
-                              {currentKeyPreview && (
-                                <div className="flex items-center gap-1">
-                                  <div className="w-2 h-2 bg-blue-500 rounded-full animate-pulse"></div>
-                                  <span>{t('Recording...', { ns: 'settings2' })}</span>
-                                </div>
-                              )}
-                            </div>
-                          )}
-                        </div>
-                        <Flex className="mt-2 gap-2 justify-start">
-                          <Button
-                            variant="secondary"
-                            size="sm"
-                            onClick={() => {
-                              if (isEditingMainApp) {
-                                setHotKeysShowHideMainAppWindow(mainAppHotkey)
-                                setIsEditingMainApp(false)
-                                setTimeout(() => {
-                                  window.location.reload()
-                                }, 300)
-                              } else {
-                                if (isEditingQuickPaste) {
-                                  setQuickPasteHotkey(hotKeysShowHideQuickPasteWindow)
-                                  setIsEditingQuickPaste(false)
-                                }
-                                setIsEditingMainApp(true)
-                              }
-                            }}
-                          >
-                            {isEditingMainApp
-                              ? t('Done', { ns: 'common' })
-                              : !mainAppHotkey
-                                ? t('Set', { ns: 'settings2' })
-                                : t('Change', { ns: 'settings2' })}
-                          </Button>
-                          {isEditingMainApp && (
-                            <Button
-                              variant="ghost"
-                              size="sm"
-                              onClick={() => {
-                                setMainAppHotkey(hotKeysShowHideMainAppWindow)
-                                setIsEditingMainApp(false)
-                              }}
-                            >
-                              {t('Cancel', { ns: 'common' })}
-                            </Button>
-                          )}
-                        </Flex>
-                      </Box>
-                      <Box>
-                        <div className="relative">
-                          <InputField
-                            label={t('Show/Hide Quick Paste Window', { ns: 'settings2' })}
-                            value={
-                              isEditingQuickPaste
-                                ? currentKeyPreview || quickPasteHotkey
-                                : quickPasteHotkey
-                            }
-                            disabled={!isEditingQuickPaste}
-                            autoFocus={isEditingQuickPaste}
-                            onKeyDown={e =>
-                              isEditingQuickPaste && handleKeyDown(e, setQuickPasteHotkey)
-                            }
-                            onKeyUp={handleKeyUp}
-                            readOnly={!isEditingQuickPaste}
-                            placeholder={
-                              isEditingQuickPaste
-                                ? t('Press your key combination...', { ns: 'settings2' })
-                                : quickPasteHotkey ||
-                                  t('No keys set', { ns: 'settings2' })
-                            }
-                            className={`${
-                              isEditingQuickPaste
-                                ? 'border-blue-300 dark:border-blue-600'
-                                : ''
-                            }`}
-                          />
-                          {isEditingQuickPaste && (
-                            <div className="absolute right-3 top-8 text-xs text-blue-600 dark:text-blue-400">
-                              {currentKeyPreview && (
-                                <div className="flex items-center gap-1">
-                                  <div className="w-2 h-2 bg-blue-500 rounded-full animate-pulse"></div>
-                                  <span>{t('Recording...', { ns: 'settings2' })}</span>
-                                </div>
-                              )}
-                            </div>
-                          )}
-                        </div>
-                        <Flex className="mt-2 gap-2 justify-start">
-                          <Button
-                            variant="secondary"
-                            size="sm"
-                            onClick={() => {
-                              if (isEditingQuickPaste) {
-                                setHotKeysShowHideQuickPasteWindow(quickPasteHotkey)
-                                setIsEditingQuickPaste(false)
-                                setTimeout(() => {
-                                  window.location.reload()
-                                }, 300)
-                              } else {
-                                if (isEditingMainApp) {
-                                  setMainAppHotkey(hotKeysShowHideMainAppWindow)
-                                  setIsEditingMainApp(false)
-                                }
-                                setIsEditingQuickPaste(true)
-                              }
-                            }}
-                          >
-                            {isEditingQuickPaste
-                              ? t('Done', { ns: 'common' })
-                              : !quickPasteHotkey
-                                ? t('Set', { ns: 'settings2' })
-                                : t('Change', { ns: 'settings2' })}
-                          </Button>
-                          {isEditingQuickPaste && (
-                            <Button
-                              variant="ghost"
-                              size="sm"
-                              onClick={() => {
-                                setQuickPasteHotkey(hotKeysShowHideQuickPasteWindow)
-                                setIsEditingQuickPaste(false)
-                              }}
-                            >
-                              {t('Cancel', { ns: 'common' })}
-                            </Button>
-                          )}
-                        </Flex>
-                      </Box>
+                      <HotkeySettings />
                     </CardContent>
                   </Card>
                 </Box>

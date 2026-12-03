@@ -27,7 +27,14 @@ Set system OS hotkeys to show/hide the main app window and quick paste window: I
 'How to set hotkeys:': 'Come impostare i tasti di scelta rapida:'
 Click Set/Change button to start recording: Fai clic sul pulsante Imposta/Modifica per iniziare la registrazione
 Press your desired key combination (e.g., Ctrl+Shift+V): Premi la combinazione di tasti desiderata (ad esempio, Ctrl+Shift+V)
-Press Enter to confirm or Escape to cancel: Premi Invio per confermare o Esc per annullare
+Press Escape to cancel: Premi Esc per annullare
+Hotkey does not work: Il tasto di scelta rapida non funziona
+Another app or the system already uses this hotkey.: Un’altra app o il sistema usa già questa combinazione.
+PasteBar already uses this hotkey.: PasteBar usa già questa combinazione.
+This hotkey cannot be read. Please set it again.: Questa combinazione non è leggibile. Impostala di nuovo.
+This key cannot be used.: Questo tasto non può essere usato.
+Add Ctrl, Alt or Cmd/Win.: Aggiungi Ctrl, Alt o Cmd/Win.
+Other apps need this hotkey. Please use another one.: Altre app hanno bisogno di questa combinazione. Usane un’altra.
 Press Backspace/Delete to clear the hotkey: Premi Backspace/Canc per cancellare il tasto di scelta rapida
 Press your key combination...: Premi la tua combinazione di tasti...
 Recording...: Registrazione...

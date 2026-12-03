@@ -21,7 +21,14 @@ Set system OS hotkeys to show/hide the main app window and quick paste window: �
 'How to set hotkeys:': 'Як встановити гарячі клавіші:'
 Click Set/Change button to start recording: Натисніть кнопку Встановити/Змінити для початку запису
 Press your desired key combination (e.g., Ctrl+Shift+V): Натисніть бажану комбінацію клавіш (наприклад, Ctrl+Shift+V)
-Press Enter to confirm or Escape to cancel: Натисніть Enter для підтвердження або Escape для скасування
+Press Escape to cancel: Натисніть Escape, щоб скасувати
+Hotkey does not work: Гаряча клавіша не працює
+Another app or the system already uses this hotkey.: Інша програма або система вже використовує це сполучення.
+PasteBar already uses this hotkey.: PasteBar уже використовує це сполучення.
+This hotkey cannot be read. Please set it again.: Не вдалося прочитати це сполучення. Задайте його знову.
+This key cannot be used.: Цю клавішу не можна використати.
+Add Ctrl, Alt or Cmd/Win.: Додайте Ctrl, Alt або Cmd/Win.
+Other apps need this hotkey. Please use another one.: Це сполучення потрібне іншим програмам. Виберіть інше.
 Press Backspace/Delete to clear the hotkey: Натисніть Backspace/Delete для очищення гарячої клавіші
 Press your key combination...: Натисніть вашу комбінацію клавіш...
 Recording...: Запис...

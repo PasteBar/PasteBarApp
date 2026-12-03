@@ -45,7 +45,14 @@ PasteBar Quick Paste: PasteBar Quick Paste
 Preserve pinned items when clearing history: Preserve pinned items when clearing history
 Preserve starred items when clearing history: Preserve starred items when clearing history
 Press Backspace/Delete to clear the hotkey: Press Backspace/Delete to clear the hotkey
-Press Enter to confirm or Escape to cancel: Press Enter to confirm or Escape to cancel
+Press Escape to cancel: Press Escape to cancel
+Hotkey does not work: Hotkey does not work
+Another app or the system already uses this hotkey.: Another app or the system already uses this hotkey.
+PasteBar already uses this hotkey.: PasteBar already uses this hotkey.
+This hotkey cannot be read. Please set it again.: This hotkey cannot be read. Please set it again.
+This key cannot be used.: This key cannot be used.
+Add Ctrl, Alt or Cmd/Win.: Add Ctrl, Alt or Cmd/Win.
+Other apps need this hotkey. Please use another one.: Other apps need this hotkey. Please use another one.
 Press keys: Press keys
 Press your desired key combination (e.g., Ctrl+Shift+V): Press your desired key combination (e.g., Ctrl+Shift+V)
 Press your key combination...: Press your key combination...

@@ -3,7 +3,6 @@ import { useQueryClient } from '@tanstack/react-query'
 import { invoke } from '@tauri-apps/api/core'
 import { LogicalSize } from '@tauri-apps/api/dpi'
 import { listen } from '@tauri-apps/api/event'
-import { register, unregisterAll } from '@tauri-apps/plugin-global-shortcut'
 import { type } from '@tauri-apps/plugin-os'
 import { NavBar } from '~/layout/NavBar'
 import { useAtomValue } from 'jotai'
@@ -14,6 +13,7 @@ import LanguageSelectionModal from '~/components/organisms/modals/language-selec
 import { ThemeProvider } from '~/components/theme-provider'
 
 import { useAnalyticsTracking } from '~/hooks/use-analytics'
+import { useHotkeyAlert } from '~/hooks/use-hotkey-alert'
 import useKeyPressAlt from '~/hooks/use-keypress-alt'
 import { useSignal } from '~/hooks/use-signal'
 import {
@@ -28,7 +28,7 @@ import { useToast } from './components/ui/use-toast'
 import { keepFirstClipboardHistoryPage } from './hooks/queries/use-history-items'
 import { copiedItem, pastedItem } from './hooks/use-copypaste-history-item'
 import { NavBarHistoryWindow } from './layout/NavBarHistoryWindow'
-import { appReady, splitWindows, toggleWindows } from './lib/commands'
+import { appReady, splitWindows } from './lib/commands'
 import { appWindow } from './lib/window'
 import { emitToWindows, listenToWindows } from './lib/window-events'
 import {
@@ -66,6 +66,8 @@ function App() {
   const { toast } = useToast()
   const showLanguageSelectionModal = useSignal(false)
   const permissionsTrustedSignal = useSignal<boolean | null>(null)
+
+  useHotkeyAlert(settingsStore.isAppReady)
 
   const handleLanguageSelected = useCallback(
     (languageCode: string) => {
@@ -160,9 +162,6 @@ function App() {
           appLastUpdateVersion: settings.appLastUpdateVersion?.valueText,
           appLastUpdateDate: settings.appLastUpdateDate?.valueText,
           isHideMacOSDockIcon: settings.isHideMacOSDockIcon?.valueBool,
-          hotKeysShowHideMainAppWindow: settings.hotKeysShowHideMainAppWindow?.valueText,
-          hotKeysShowHideQuickPasteWindow:
-            settings.hotKeysShowHideQuickPasteWindow?.valueText,
           isFirstRun: settings.isFirstRun?.valueBool,
           isFirstRunAfterUpdate: settings.isFirstRunAfterUpdate?.valueBool,
           isHistoryDetectLanguageEnabled:
@@ -326,35 +325,6 @@ function App() {
           isAppLocked.value = true
         }
 
-        // Only here: the history window is gone after the windows are joined
-        if (window.isMainWindow) {
-          // Clear any previously-registered global shortcuts before (re)registering,
-          // so changing a hotkey does not leave the old one grabbed until app restart.
-          await unregisterAll().catch(() => {})
-
-          const registerHotKey = (hotKey: string, onPressed: () => Promise<unknown>) =>
-            register(hotKey, ({ state }) => {
-              // It is also called when the keys are released
-              if (state === 'Pressed') {
-                onPressed().catch(e => console.error(e))
-              }
-            }).catch(e => console.error(e))
-
-          if (settings.hotKeysShowHideMainAppWindow?.valueText) {
-            registerHotKey(settings.hotKeysShowHideMainAppWindow.valueText, toggleWindows)
-          }
-
-          if (settings.hotKeysShowHideQuickPasteWindow?.valueText) {
-            registerHotKey(
-              settings.hotKeysShowHideQuickPasteWindow.valueText,
-              async () =>
-                uiStore.toggleHistoryQuickPasteWindow(
-                  t('PasteBar Quick Paste', { ns: 'settings2' })
-                )
-            )
-          }
-        }
-
         // Welcome tour logic moved to a separate useEffect
 
         if (!settings.isSkipAutoStartPrompt?.valueBool) {
@@ -510,10 +480,6 @@ function App() {
     })
 
     return () => {
-      if (window.isMainWindow) {
-        unregisterAll()
-      }
-
       listenToNavigateUnlisten.then(unlisten => {
         unlisten()
       })

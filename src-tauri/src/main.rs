@@ -31,6 +31,7 @@ mod cron_jobs;
 mod db;
 mod deep_links;
 mod helpers;
+mod hotkeys;
 mod menu;
 mod metadata;
 mod models;
@@ -345,6 +346,9 @@ fn app_ready(
   if calling_window.label() == "main" && !IS_STARTED.swap(true, Ordering::Relaxed) {
     app_windows::spawn_open_at_start(&app_handle);
   }
+  if calling_window.label() == "main" {
+    hotkeys::spawn_sync(&app_handle);
+  }
 
   debug_output(|| {
     println!("app_ready on client");
@@ -649,7 +653,15 @@ fn main() {
     .plugin(tauri_plugin_os::init())
     .plugin(tauri_plugin_process::init())
     .plugin(tauri_plugin_updater::Builder::new().build())
+    .on_page_load(|webview, payload| {
+      // The old page can have been recording a hotkey
+      if payload.event() == tauri::webview::PageLoadEvent::Started {
+        hotkeys::spawn_stop_recording(webview.app_handle(), webview.label());
+      }
+    })
     .on_window_event(|window, event| {
+      hotkeys::on_window_event(window.app_handle(), window.label(), event);
+
       // AppKit can show the window buttons again after these
       let hide_window_buttons = || {
         #[cfg(target_os = "macos")]
@@ -804,6 +816,7 @@ fn main() {
       app_windows::open_devtools_at_start(app.handle());
 
       deep_links::init(app);
+      hotkeys::init(app.handle());
 
       Ok(())
     })
@@ -931,7 +944,12 @@ fn main() {
       is_autostart_enabled,
       open_quickpaste_window,
       quickpaste_hide_paste_close,
-      tray::set_icon
+      tray::set_icon,
+      hotkeys::get_hotkeys,
+      hotkeys::start_recording_hotkey,
+      hotkeys::stop_recording_hotkey,
+      hotkeys::set_hotkey,
+      hotkeys::clear_hotkey
     ])
     .plugin(clipboard::init())
     .plugin(

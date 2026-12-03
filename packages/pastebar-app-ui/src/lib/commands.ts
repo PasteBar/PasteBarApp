@@ -14,11 +14,6 @@ export function hideWindow() {
   return invoke<null>('hide_window')
 }
 
-/** Hides all windows, or opens those that were open last. */
-export function toggleWindows() {
-  return invoke<null>('toggle_windows')
-}
-
 /** Shows the history in its own window, until the windows are joined. */
 export function splitWindows() {
   return invoke<null>('split_windows')

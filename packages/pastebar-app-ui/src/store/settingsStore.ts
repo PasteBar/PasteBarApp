@@ -68,8 +68,6 @@ type Settings = {
   copyPasteDelay: number
   copyPasteSequencePinnedDelay: number
   copyPasteSequenceIsReversOrder: boolean
-  hotKeysShowHideMainAppWindow: string
-  hotKeysShowHideQuickPasteWindow: string
   isHideMacOSDockIcon: boolean
   isAutoCloseOnCopyPaste: boolean
   isAutoPreviewLinkCardsEnabled: boolean
@@ -202,8 +200,6 @@ export interface SettingsStoreState {
   setIsAppLocked: (isLocked: boolean) => void
   setIsScreenLockPassCodeRequireOnStart: (isRequire: boolean) => void
   setIsHideMacOSDockIcon: (isHideMacOSDockIcon: boolean) => void
-  setHotKeysShowHideMainAppWindow: (hotKeysShowHideMainAppWindow: string) => void
-  setHotKeysShowHideQuickPasteWindow: (hotKeysShowHideQuickPasteWindow: string) => void
   setIsKeepMainWindowClosedOnRestartEnabled: (isEnabled: boolean) => void
   setIsHideCollectionsOnNavBar: (isEnabled: boolean) => void
   setIsShowNavBarItemsOnHoverOnly: (isEnabled: boolean) => void
@@ -288,8 +284,6 @@ const initialState: SettingsStoreState & Settings = {
   isAutoMaskWordsListEnabled: false,
   isHideMacOSDockIcon: false,
   isNotTourCompletedOrSkipped: () => false,
-  hotKeysShowHideMainAppWindow: '',
-  hotKeysShowHideQuickPasteWindow: '',
   autoMaskWordsList: '',
   isHistoryDetectLanguageEnabled: true,
   historyDetectLanguageMinLines: 3,
@@ -379,8 +373,6 @@ const initialState: SettingsStoreState & Settings = {
   setAutoClearSettingsDurationType: () => {},
   setIsHistoryDetectLanguageEnabled: () => {},
   setIsHideMacOSDockIcon: () => {},
-  setHotKeysShowHideMainAppWindow: () => {},
-  setHotKeysShowHideQuickPasteWindow: () => {},
   setHistoryExclusionList: () => {},
   setIsHistoryAutoUpdateOnCaputureEnabled: () => {},
   setIsHistoryAutoTrimOnCaputureEnabled: () => {},
@@ -792,12 +784,6 @@ export const settingsStore = createStore<SettingsStoreState & Settings>()((set, 
   setIsHideMacOSDockIcon: async (isHideMacOSDockIcon: boolean) => {
     return get().updateSetting('isHideMacOSDockIcon', isHideMacOSDockIcon)
   },
-  setHotKeysShowHideMainAppWindow: async (hotKeysShowHideMainAppWindow: string) => {
-    return get().updateSetting(
-      'hotKeysShowHideMainAppWindow',
-      hotKeysShowHideMainAppWindow
-    )
-  },
   setIsKeepMainWindowClosedOnRestartEnabled: async (isEnabled: boolean) => {
     return get().updateSetting('isKeepMainWindowClosedOnRestartEnabled', isEnabled)
   },
@@ -806,12 +792,6 @@ export const settingsStore = createStore<SettingsStoreState & Settings>()((set, 
   },
   setIsShowNavBarItemsOnHoverOnly: async (isEnabled: boolean) => {
     return get().updateSetting('isShowNavBarItemsOnHoverOnly', isEnabled)
-  },
-  setHotKeysShowHideQuickPasteWindow: async (hotKeysShowHideQuickPasteWindow: string) => {
-    return get().updateSetting(
-      'hotKeysShowHideQuickPasteWindow',
-      hotKeysShowHideQuickPasteWindow
-    )
   },
   setClipTextMinLength: async (length: number) => {
     return get().updateSetting('clipTextMinLength', length)

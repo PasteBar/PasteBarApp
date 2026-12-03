@@ -77,9 +77,6 @@ function QuickPasteApp() {
           appLastUpdateVersion: settings.appLastUpdateVersion?.valueText,
           appLastUpdateDate: settings.appLastUpdateDate?.valueText,
           isHideMacOSDockIcon: settings.isHideMacOSDockIcon?.valueBool,
-          hotKeysShowHideMainAppWindow: settings.hotKeysShowHideMainAppWindow?.valueText,
-          hotKeysShowHideQuickPasteWindow:
-            settings.hotKeysShowHideQuickPasteWindow?.valueText,
           isFirstRun: settings.isFirstRun?.valueBool,
           isFirstRunAfterUpdate: settings.isFirstRunAfterUpdate?.valueBool,
           isHistoryDetectLanguageEnabled:

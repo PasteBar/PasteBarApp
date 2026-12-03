@@ -22,7 +22,14 @@ Set system OS hotkeys to show/hide the main app window and quick paste window: A
 'How to set hotkeys:': 'Kısayol tuşları nasıl ayarlanır:'
 Click Set/Change button to start recording: Kayıt başlatmak için Ayarla/Değiştir düğmesine tıklayın
 Press your desired key combination (e.g., Ctrl+Shift+V): İstediğiniz tuş kombinasyonunu basın (örn., Ctrl+Shift+V)
-Press Enter to confirm or Escape to cancel: Onaylamak için Enter'a veya iptal etmek için Escape'e basın
+Press Escape to cancel: İptal etmek için Escape tuşuna basın
+Hotkey does not work: Kısayol tuşu çalışmıyor
+Another app or the system already uses this hotkey.: Bu kısayolu başka bir uygulama veya sistem zaten kullanıyor.
+PasteBar already uses this hotkey.: PasteBar bu kısayolu zaten kullanıyor.
+This hotkey cannot be read. Please set it again.: Bu kısayol okunamıyor. Lütfen yeniden ayarlayın.
+This key cannot be used.: Bu tuş kullanılamaz.
+Add Ctrl, Alt or Cmd/Win.: Ctrl, Alt veya Cmd/Win ekleyin.
+Other apps need this hotkey. Please use another one.: Bu kısayol diğer uygulamalar için gerekli. Lütfen başka bir tane kullanın.
 Press Backspace/Delete to clear the hotkey: Kısayol tuşunu temizlemek için Backspace/Delete'e basın
 Press your key combination...: Tuş kombinasyonunuzu basın...
 Recording...: Kaydediliyor...
