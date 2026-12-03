@@ -6,6 +6,7 @@ import { invoke } from '@tauri-apps/api/tauri'
 import { CLIPBOARD_HISTORY_SCROLL_PAGE_SIZE, clipboardHistoryStoreAtom } from '~/store'
 import { useAtomValue } from 'jotai'
 
+import { trackHistoryStarred } from '~/lib/analytics'
 import { hasEmoji } from '~/lib/utils'
 
 import { ClipboardHistoryItem, UpdatedClipboardHistoryData } from '~/types/history'
@@ -55,8 +56,11 @@ export function useUpdateClipboardHistoryById() {
     { historyId: UniqueIdentifier; updatedData: UpdatedClipboardHistoryData },
     string
   >('update_clipboard_history_by_id', {
-    onSuccess: data => {
+    onSuccess: (data, { updatedData }) => {
       if (data === 'ok') {
+        if (updatedData.isFavorite) {
+          trackHistoryStarred()
+        }
         queryClient.invalidateQueries({
           queryKey: ['get_clipboard_history'],
         })
@@ -81,8 +85,11 @@ export function useUpdateClipboardHistoryByIds() {
     { historyIds: UniqueIdentifier[]; updatedData: UpdatedClipboardHistoryData },
     string
   >('update_clipboard_history_by_ids', {
-    onSuccess: data => {
+    onSuccess: (data, { updatedData }) => {
       if (data === 'ok') {
+        if (updatedData.isFavorite) {
+          trackHistoryStarred()
+        }
         queryClient.invalidateQueries({
           queryKey: ['get_clipboard_history'],
         })

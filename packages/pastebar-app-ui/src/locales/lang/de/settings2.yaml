@@ -69,3 +69,8 @@ Preserve starred items when clearing history: Mit Stern markierte Elemente beim 
 History Item Preview Max Lines: Maximale Vorschauzeilenanzahl für Verlaufselemente
 Set the maximum number of lines to display in the preview of a history item: Maximale Anzahl der Zeilen für die Vorschau eines Verlaufselements festlegen
 Preview Max Lines: Vorschauzeilen
+Usage statistics: Nutzungsstatistiken
+? Help improve PasteBar by sharing which features you use, along with your app version, operating system and an identifier that stays the same for this device. Clipboard contents and search text are never sent. You can turn this off at any time.
+: 'Helfen Sie, PasteBar zu verbessern, indem Sie teilen, welche Funktionen Sie nutzen, zusammen mit App-Version, Betriebssystem und einer Kennung, die für dieses Gerät gleich bleibt. Inhalte der Zwischenablage und Suchtexte werden nie gesendet. Sie können dies jederzeit ausschalten.'
+Could not save this setting.: 'Diese Einstellung konnte nicht gespeichert werden.'
+Try again: 'Erneut versuchen'

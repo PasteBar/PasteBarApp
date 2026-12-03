@@ -597,9 +597,10 @@ export default function ClipboardHistoryRowContextMenu({
         </ContextMenuItem>
         <ContextMenuItem
           onClick={async () => {
+            const nextFavorite = !Boolean(isFavorite)
             await updateClipboardHistoryById({
               historyId,
-              updatedData: { isFavorite: !Boolean(isFavorite), historyId },
+              updatedData: { isFavorite: nextFavorite, historyId },
             })
             await queryClient.invalidateQueries({
               queryKey: ['find_clipboard_histories_by_value_or_filters'],
