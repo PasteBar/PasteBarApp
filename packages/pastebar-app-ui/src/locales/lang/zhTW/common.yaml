@@ -169,7 +169,7 @@ Options: 選項
 Password: 密碼
 Paste Delay: 貼上延遲
 Paste Menu: 貼上選單
-Paste in {{pastingCountDown}}...: 將在 {{pastingCountDown}} 後貼上...
+Paste in {{pastingCountDown}}...: '{{pastingCountDown}} 秒後貼上...'
 PasteBar: PasteBar
 PasteBar Application Error: PasteBar 應用程式錯誤
 PasteBar History: PasteBar 歷史
@@ -366,13 +366,13 @@ www.site: www.pastebar.app
 "Clear found results": "清除搜尋結果"
 "System Preferences -> Security & Privacy -> Accessibility": "系統偏好設定 -> 安全性與隱私權 -> 輔助使用"
 "Something goes wrong! Please try again.": "發生錯誤！請再試一次。"
-"Found Masked Words": "找到遮蔽的字詞"
-"New": "新增"
+"Found Masked Words": "找到遮蔽詞"
+"New": "新建立"
 "Starred": "已加星號"
-"Run in {{pastingCountDown}}...": "將在 {{pastingCountDown}} 後執行..."
+"Run in {{pastingCountDown}}...": "{{pastingCountDown}} 秒後執行..."
 "Provided link {{clipValue}} might be invalid!": "提供的連結 {{clipValue}} 可能無效！"
 "Provided path {{clipValue}} might be invalid!": "提供的路徑 {{clipValue}} 可能無效！"
 "Rule Type": "規則類型"
-"Found": "找到"
+"Found": "已找到"
 "Delay": "延遲"
 "None": "無"
