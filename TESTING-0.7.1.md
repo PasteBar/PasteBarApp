@@ -17,12 +17,15 @@ changes are merged to `main` through their own pull requests.
 | 8 | You can type in history search while an item is selected | The field lost focus after each letter | #285 | #343 |
 | 9 | Deleting an image also deletes its file, unless another clip uses it | The file stayed on disk | probably #331 | #343 |
 | 10 | Usage statistics can be turned off | There was no setting | | #342 |
-| 11 | Pull requests are built on Windows and macOS | No automatic build | | #340 (merged) |
+| 11 | Other Windows apps can copy while PasteBar runs | Copying in Flow Launcher and similar apps could hang for a second and fail | #323 | #345 |
+| 12 | Traditional Chinese is complete | The tray menu was English, times were in Simplified Chinese, and 77 texts were missing | | #344 |
+| 13 | Pull requests are built on Windows and macOS | No automatic build | | #340 (merged) |
 
 Already on `main` since 0.7.0: Traditional Chinese and a global hotkey fix (#333), and
 missing list keys in Quick Paste (#339).
 
-Not included: the clipboard lock problem on Windows (#323), device sync, and Tauri 2.
+Not included: device sync, Tauri 2, and the "System" color theme on Windows 11 (#319).
+The theme will be checked after the move to Tauri 2.
 
 ## Start the app
 
@@ -106,6 +109,13 @@ Mark each step `[x]` if it works. If not, write down what happened.
 - [ ] A21. Quit and start again. The setting is still off, and there are no requests.
 - [ ] A22. Turn it on and change pages. Requests appear.
 
+**Traditional Chinese (12)**
+- [ ] A22a. Open the language list in the menu and in User Preferences. 繁體中文 has a
+      square with 繁, and the other flags look the same as before.
+- [ ] A22b. Choose 繁體中文. The tray menu is in Chinese, and history times look like
+      `5 分鐘前`, not `5分钟前`.
+- [ ] A22c. Switch back to your language. The tray menu follows.
+
 **Everything else still works (2)**
 - [ ] A23. Show and hide the main window and Quick Paste with global hotkeys.
 - [ ] A24. Copy and paste from the tray menu.
@@ -113,6 +123,16 @@ Mark each step `[x]` if it works. If not, write down what happened.
 - [ ] A26. Open the separate history window.
 - [ ] A27. Add an image to a clip with the file picker, and with the drop window.
 - [ ] A28. Open a link from a clip in the browser.
+
+## Part A2: Windows only (11)
+
+- [ ] W1. In Flow Launcher, type `12*12` and press Enter. Do this ten times with different
+      numbers. There is no error or delay, and every result is in PasteBar's history.
+- [ ] W2. Copy text in a browser, an editor and a terminal. Each copy is in history once.
+- [ ] W3. Copy the same text twice, about half a second apart. It is starred, if that
+      setting is on.
+- [ ] W4. Copy an image, for example with the Snipping Tool. It is in history once.
+- [ ] W5. Add an app to the excluded apps and copy from it. Nothing is added to history.
 
 ## Part B: Mac only (1)
 
