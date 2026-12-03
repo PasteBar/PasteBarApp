@@ -91,8 +91,8 @@ fn text_before_nul(mut text: String) -> String {
 }
 
 /// The app of the window that owns the clipboard, named like the app in front. None when no
-/// window owns it, as with clip.exe, when it is PasteBar itself, or when the app cannot be
-/// opened.
+/// window owns it, as with clip.exe, when it is PasteBar itself, when the app cannot be opened,
+/// or when its name would not say which app it is.
 #[cfg(target_os = "windows")]
 fn clipboard_owner_app_name() -> Option<String> {
   use winapi::um::winuser::{GetClipboardOwner, GetWindowThreadProcessId};
@@ -108,16 +108,27 @@ fn clipboard_owner_app_name() -> Option<String> {
     return None;
   }
 
-  process_app_name(process_id)
+  let process_path = process_path(process_id)?;
+  if is_web_view(&process_path) {
+    return None;
+  }
+  app_name_of(&process_path)
+}
+
+/// Apps like WhatsApp, Teams and PasteBar show web pages with WebView2. A process of its own
+/// copies for them, and it is called "Microsoft Edge WebView2" for all of them.
+#[cfg(target_os = "windows")]
+fn is_web_view(process_path: &std::path::Path) -> bool {
+  process_path
+    .file_name()
+    .map_or(false, |name| name.eq_ignore_ascii_case("msedgewebview2.exe"))
 }
 
 /// The description of the program, or else its file name, as active-win-pos-rs names the app
 /// in front, so that the names in history and in the exclusion list stay the same.
 #[cfg(target_os = "windows")]
-fn process_app_name(process_id: u32) -> Option<String> {
-  let process_path = process_path(process_id)?;
-
-  file_description(&process_path)
+fn app_name_of(process_path: &std::path::Path) -> Option<String> {
+  file_description(process_path)
     .filter(|description| !description.is_empty())
     .or_else(|| {
       process_path
@@ -1067,6 +1078,15 @@ mod tests {
   }
 
   #[test]
+  fn does_not_name_an_app_after_its_web_view() {
+    let is_web_view = |path: &str| is_web_view(std::path::Path::new(path));
+    assert!(is_web_view(
+      r"C:\Program Files (x86)\Microsoft\EdgeWebView\Application\1.0\msedgewebview2.exe"
+    ));
+    assert!(!is_web_view(r"C:\Program Files (x86)\Microsoft\Edge\Application\msedge.exe"));
+  }
+
+  #[test]
   fn names_a_process_by_its_program() {
     let path = process_path(std::process::id()).unwrap();
     let current_exe = std::env::current_exe().unwrap();
@@ -1074,7 +1094,7 @@ mod tests {
       .file_name()
       .unwrap()
       .eq_ignore_ascii_case(current_exe.file_name().unwrap()));
-    assert!(process_app_name(std::process::id()).is_some_and(|name| !name.is_empty()));
+    assert!(app_name_of(&path).is_some_and(|name| !name.is_empty()));
 
     let explorer = std::path::Path::new("C:\\Windows\\explorer.exe");
     assert!(file_description(explorer).is_some_and(|description| !description.is_empty()));
