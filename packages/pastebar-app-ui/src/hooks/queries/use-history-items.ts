@@ -1,6 +1,6 @@
 import { useEffect } from 'react'
 import { UniqueIdentifier } from '@dnd-kit/core'
-import { useInfiniteQuery, useQueryClient } from '@tanstack/react-query'
+import { QueryClient, useInfiniteQuery, useQueryClient } from '@tanstack/react-query'
 import { emit } from '@tauri-apps/api/event'
 import { invoke } from '@tauri-apps/api/tauri'
 import { CLIPBOARD_HISTORY_SCROLL_PAGE_SIZE, clipboardHistoryStoreAtom } from '~/store'
@@ -337,6 +337,20 @@ export function useGetClipboardHistoryById() {
   }
 }
 
+/**
+ * Run the search/filter that is on screen again. Its query is disabled and only
+ * runs on demand, so invalidateQueries and refetchQueries both skip it.
+ */
+export function refetchFoundClipboardHistory(queryClient: QueryClient) {
+  queryClient
+    .getQueryCache()
+    .findAll({ queryKey: ['find_clipboard_histories_by_value_or_filters'] })
+    .filter(query => query.getObserversCount() > 0 && query.state.data !== undefined)
+    .forEach(query => {
+      query.fetch().catch(e => console.error('refetch found history error', e))
+    })
+}
+
 export function useDeleteClipboardHistoryByIds() {
   const queryClient = useQueryClient()
 
@@ -344,7 +358,7 @@ export function useDeleteClipboardHistoryByIds() {
     Record<UniqueIdentifier, unknown>,
     UniqueIdentifier
   >('delete_clipboard_history_by_ids', {
-    onSuccess: (data, { historyIds }) => {
+    onSuccess: data => {
       if (data === 'ok') {
         queryClient.invalidateQueries({
           queryKey: ['get_clipboard_history'],
@@ -353,13 +367,7 @@ export function useDeleteClipboardHistoryByIds() {
           queryKey: ['get_clipboard_history_pinned'],
         })
 
-        // The search/filter query is disabled and only runs on demand, so
-        // invalidating it does nothing. Remove the deleted items from its results.
-        const deletedIds = new Set(historyIds as UniqueIdentifier[])
-        queryClient.setQueriesData<ClipboardHistoryItem[]>(
-          { queryKey: ['find_clipboard_histories_by_value_or_filters'] },
-          found => found?.filter(({ historyId }) => !deletedIds.has(historyId))
-        )
+        refetchFoundClipboardHistory(queryClient)
 
         if (!window.isQuickPasteWindow) {
           emit('update-history-items-quickpaste')

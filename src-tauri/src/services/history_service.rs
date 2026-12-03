@@ -904,10 +904,12 @@ pub fn delete_clipboard_history_by_ids(history_ids_value: &[String]) -> String {
 
   delete_link_metadata_by_history_ids(&history_ids_value);
 
-  let _ = diesel::delete(clipboard_history.filter(history_id.eq_any(history_ids_value)))
-    .execute(connection);
-
-  "ok".to_string()
+  match diesel::delete(clipboard_history.filter(history_id.eq_any(history_ids_value)))
+    .execute(connection)
+  {
+    Ok(_) => "ok".to_string(),
+    Err(e) => format!("Error deleting clipboard history items: {}", e),
+  }
 }
 
 pub fn find_clipboard_histories_by_value_or_filter(
