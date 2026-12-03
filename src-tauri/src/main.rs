@@ -1245,14 +1245,9 @@ async fn main() {
         }
       }
 
-      if cfg!(debug_assertions) {
-        #[cfg(debug_assertions)]
-        {
-          window.open_devtools();
-        }
-      } else {
-        window.hide().unwrap();
-      }
+      // The windows open later, in app_ready, and only those that were open last. In debug
+      // builds the developer tools open there too: on macOS they show the window they belong to.
+      window.hide().unwrap();
 
       let handle = app.handle().clone();
       let w = app.get_window("main").unwrap();
