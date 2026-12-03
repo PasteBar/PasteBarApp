@@ -1,6 +1,6 @@
 import { emit, listen } from '@tauri-apps/api/event'
 
-import { appSettings } from '~/lib/commands'
+import { getBoolSetting } from '~/lib/commands'
 
 import { settingsStore } from '~/store/settingsStore'
 import { themeStore } from '~/store/themeStore'
@@ -137,12 +137,8 @@ async function post(event: AnalyticsEvent, deviceId: string): Promise<boolean> {
  */
 async function isEnabledInSavedSettings(): Promise<boolean> {
   try {
-    const response: string | null = await appSettings()
-    if (!response) return false
-    const { settings } = JSON.parse(response)
-    return (
-      settings.isAnonymousAnalyticsEnabled?.valueBool ?? getDefaultAnalyticsPreference()
-    )
+    const savedValue = await getBoolSetting('isAnonymousAnalyticsEnabled')
+    return savedValue ?? getDefaultAnalyticsPreference()
   } catch {
     return false
   }
