@@ -91,6 +91,8 @@ struct WindowStateCache(Arc<Mutex<HashMap<String, WindowState>>>);
 pub trait AppHandleExt {
   /// Saves all open windows state to disk
   fn save_window_state(&self, flags: StateFlags) -> Result<()>;
+  /// The saved inner size, also when the window does not exist yet
+  fn saved_window_size(&self, label: &str) -> Option<LogicalSize<f64>>;
 }
 
 impl<R: Runtime> AppHandleExt for tauri::AppHandle<R> {
@@ -121,6 +123,15 @@ impl<R: Runtime> AppHandleExt for tauri::AppHandle<R> {
     } else {
       Ok(())
     }
+  }
+
+  fn saved_window_size(&self, label: &str) -> Option<LogicalSize<f64>> {
+    let cache = self.state::<WindowStateCache>();
+    let state = cache.0.lock().unwrap();
+    state
+      .get(label)
+      .filter(|s| s.width > 0. && s.height > 0.)
+      .map(|s| LogicalSize::new(s.width, s.height))
   }
 }
 

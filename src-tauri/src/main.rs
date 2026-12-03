@@ -39,6 +39,7 @@ mod helpers;
 mod menu;
 mod metadata;
 mod models;
+mod quickpaste_position;
 mod schema;
 mod services;
 mod simple_cache;
@@ -68,7 +69,6 @@ use commands::translations_commands;
 use commands::user_settings_command;
 
 use db::AppConstants;
-use mouse_position::mouse_position::Mouse;
 use std::collections::HashMap;
 
 use serde::Serialize;
@@ -533,10 +533,26 @@ async fn open_quickpaste_window(app_handle: tauri::AppHandle, title: String) -> 
     return Ok(());
   }
 
-  let window_width = 310.0;
-  let window_height = 420.0;
+  let (min_width, min_height) = (310.0, 420.0);
+  let (max_width, max_height) = (500.0, 800.0);
 
   let main_window = app_handle.get_window("main").unwrap();
+
+  let target = quickpaste_position::Target::find(&main_window)
+    .map_err(|e| eprintln!("Failed to find the Quick Paste position: {}", e))
+    .ok();
+
+  // The size from the last time, but not the position: that could be on another monitor.
+  // Set before the window exists, because resizing it later does not happen at once.
+  let (mut window_width, mut window_height) = app_handle
+    .saved_window_size("quickpaste")
+    .map_or((min_width, min_height), |size| (size.width, size.height));
+  if let Some(target) = &target {
+    (window_width, window_height) = target.limit_size((window_width, window_height));
+  }
+  window_width = window_width.clamp(min_width, max_width);
+  window_height = window_height.clamp(min_height, max_height);
+
   let is_main_window_visible = main_window.is_visible().unwrap();
 
   if is_main_window_visible {
@@ -553,80 +569,19 @@ async fn open_quickpaste_window(app_handle: tauri::AppHandle, title: String) -> 
   .always_on_top(true)
   .maximizable(false)
   .resizable(true)
-  .max_inner_size(500.0, 800.0)
-  .min_inner_size(window_width, window_height)
+  .max_inner_size(max_width, max_height)
+  .min_inner_size(min_width, min_height)
   .minimizable(false)
   .inner_size(window_width, window_height)
   .visible(false);
 
   let quickpaste_window = window_builder.build().map_err(|e| e.to_string())?;
 
-  let position = Mouse::get_mouse_position();
-
-  let (cursor_x, cursor_y) = match position {
-    Mouse::Position { x, y } => (x, y),
-    Mouse::Error => {
-      println!("Failed to get mouse position, using default (100, 100)");
-      (100, 100)
+  if let Some(target) = target {
+    if let Err(e) = target.move_window(&quickpaste_window) {
+      eprintln!("Failed to move the Quick Paste window: {}", e);
     }
-  };
-
-  // Get all monitors
-  let monitors = quickpaste_window
-    .available_monitors()
-    .map_err(|e| e.to_string())?;
-
-  // Calculate global screen size
-  let mut global_width = 0;
-  let mut global_height = 0;
-  let mut scale_factor = 1.0;
-
-  for monitor in &monitors {
-    scale_factor = monitor.scale_factor(); // Use the scale factor of the primary monitor
-    println!("Monitor scale factor: {}", scale_factor);
-    let monitor_size = monitor.size();
-
-    println!(
-      "Monitor size: {}x{}",
-      monitor_size.width, monitor_size.height
-    );
-
-    let actual_width = (monitor_size.width as f64 / scale_factor).round() as i32;
-    let actual_height = (monitor_size.height as f64 / scale_factor).round() as i32;
-
-    global_width += actual_width;
-    global_height = global_height.max(actual_height);
   }
-
-  #[cfg(target_os = "macos")]
-  let cursor_x_scale = (cursor_x as f64).round() as i32;
-  #[cfg(target_os = "macos")]
-  let cursor_y_scale = (cursor_y as f64).round() as i32;
-
-  #[cfg(target_os = "windows")]
-  let cursor_x_scale = (cursor_x as f64 / scale_factor).round() as i32;
-  #[cfg(target_os = "windows")]
-  let cursor_y_scale = (cursor_y as f64 / scale_factor).round() as i32;
-
-  // Calculate the window position in logical coordinates
-  let window_x = if cursor_x_scale + window_width as i32 + 50 > global_width {
-    cursor_x_scale - window_width as i32 - 50 // Place to the left if not enough space on the right
-  } else {
-    cursor_x_scale + 50
-  };
-
-  let window_y = if cursor_y_scale + window_height as i32 > global_height {
-    cursor_y_scale - window_height as i32 - 50
-  } else {
-    cursor_y_scale - 50
-  };
-
-  quickpaste_window
-    .set_position(tauri::LogicalPosition {
-      x: window_x,
-      y: window_y,
-    })
-    .map_err(|e| e.to_string())?;
 
   {
     let app_handle_clone = app_handle.clone();
@@ -665,13 +620,6 @@ async fn open_quickpaste_window(app_handle: tauri::AppHandle, title: String) -> 
 
   quickpaste_window.show().map_err(|e| e.to_string())?;
   quickpaste_window.set_focus().map_err(|e| e.to_string())?;
-
-  // println!(
-  //   "User cursor position: {}x{}",
-  //   cursor_x_scale, cursor_y_scale
-  // );
-  // println!("Global window size: {}x{}", global_width, global_height);
-  // println!("Window position: {}x{}", window_x, window_y);
 
   Ok(())
 }
@@ -1399,7 +1347,13 @@ async fn main() {
       set_icon
     ])
     .plugin(clipboard::init())
-    .plugin(window_state::Builder::default().build())
+    .plugin(
+      window_state::Builder::default()
+        // The plugin restores windows after they were created, which could undo the position
+        // that was chosen for this one
+        .skip_initial_state("quickpaste")
+        .build(),
+    )
     .plugin(tauri_plugin_single_instance::init(|app, argv, cwd| {
       debug_output(|| {
         println!("{}, {argv:?}, {cwd}", app.package_info().name);

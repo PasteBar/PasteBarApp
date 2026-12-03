@@ -6,6 +6,7 @@ use lazy_static::lazy_static;
 use crate::db::establish_pool_db_connection;
 use crate::models::models::{LinkMetadata, UpdatedHistoryData};
 use crate::models::{ClipboardHistory, Setting};
+use crate::services::image_files_service::delete_unused_image_files;
 use crate::services::link_metadata_service::{
   delete_all_link_metadata_with_history_ids, delete_link_metadata_by_history_ids,
 };
@@ -41,7 +42,7 @@ use crate::schema::link_metadata::dsl::link_metadata as link_metadata_dsl;
 use img_hash::{HasherConfig, ImageHash};
 
 use crate::services::utils::{
-  debug_output, delete_file_and_maybe_parent, has_emoji, has_valid_tld, is_base64_image,
+  debug_output, has_emoji, has_valid_tld, is_base64_image,
   is_image_url, is_youtube_url, mask_value, remove_dir_if_exists,
 };
 
@@ -650,87 +651,13 @@ pub fn delete_clipboard_history_older_than(
   keep_pinned: bool,
   keep_starred: bool,
 ) -> Result<String, diesel::result::Error> {
-  let connection = &mut establish_pool_db_connection();
+  let threshold_timestamp = Utc::now().timestamp_millis() - age.num_milliseconds();
 
-  let now = Utc::now().timestamp_millis();
-  let threshold_timestamp = now - age.num_milliseconds();
-
-  // Build filter conditions
-  let mut filter_conditions = clipboard_history::table
-    .filter(updated_at.lt(threshold_timestamp))
-    .into_boxed();
-
-  if keep_pinned {
-    filter_conditions = filter_conditions.filter(is_pinned.ne(true).or(is_pinned.is_null()));
-  }
-
-  if keep_starred {
-    filter_conditions = filter_conditions.filter(is_favorite.ne(true).or(is_favorite.is_null()));
-  }
-
-  // Handle image files
-  let image_items_to_delete = filter_conditions
-    .filter(is_image.eq(true))
-    .load::<ClipboardHistory>(connection)?;
-
-  for item in image_items_to_delete.iter() {
-    if let Some(ref path) = item.image_path_full_res {
-      if let Err(e) = delete_file_and_maybe_parent(&Path::new(path)) {
-        eprintln!("Error deleting image file {}: {}", path, e);
-      }
-    }
-  }
-
-  // Handle link items - rebuild filter conditions for links
-  let mut link_filter_conditions = clipboard_history::table
-    .filter(updated_at.lt(threshold_timestamp))
-    .into_boxed();
-
-  if keep_pinned {
-    link_filter_conditions =
-      link_filter_conditions.filter(is_pinned.ne(true).or(is_pinned.is_null()));
-  }
-
-  if keep_starred {
-    link_filter_conditions =
-      link_filter_conditions.filter(is_favorite.ne(true).or(is_favorite.is_null()));
-  }
-
-  let links_items_to_delete = link_filter_conditions
-    .filter(is_link.eq(true))
-    .load::<ClipboardHistory>(connection)?;
-
-  let history_ids_to_delete: Vec<String> = links_items_to_delete
-    .iter()
-    .map(|item| item.history_id.clone())
-    .collect();
-
-  // Get the IDs to delete based on filters for the main deletion
-  let ids_to_delete: Vec<String> = {
-    let mut query = clipboard_history::table
-      .filter(updated_at.lt(threshold_timestamp))
-      .select(history_id)
-      .into_boxed();
-    
-    if keep_pinned {
-      query = query.filter(is_pinned.ne(true).or(is_pinned.is_null()));
-    }
-    
-    if keep_starred {
-      query = query.filter(is_favorite.ne(true).or(is_favorite.is_null()));
-    }
-    
-    query.load::<String>(connection)?
-  };
-
-  let deleted_count = if !ids_to_delete.is_empty() {
-    diesel::delete(clipboard_history.filter(history_id.eq_any(&ids_to_delete))).execute(connection)?
-  } else {
-    0
-  };
-
-  // Delete associated link metadata
-  delete_link_metadata_by_history_ids(&history_ids_to_delete);
+  let deleted_count = delete_clipboard_histories_where(
+    Box::new(updated_at.lt(threshold_timestamp)),
+    keep_pinned,
+    keep_starred,
+  )?;
 
   Ok(format!("Successfully deleted {} items", deleted_count))
 }
@@ -740,83 +667,71 @@ pub fn delete_recent_clipboard_history(
   keep_pinned: bool,
   keep_starred: bool,
 ) -> Result<String, diesel::result::Error> {
-  let connection = &mut establish_pool_db_connection();
+  let delete_threshold = Utc::now().timestamp_millis() - delete_duration.num_milliseconds();
 
-  let now = Utc::now().timestamp_millis();
-  let delete_threshold = now - delete_duration.num_milliseconds();
-
-  // Build filter conditions for recent records
-  let mut filter_conditions = clipboard_history::table
-    .filter(updated_at.gt(delete_threshold))
-    .into_boxed();
-
-  if keep_pinned {
-    filter_conditions = filter_conditions.filter(is_pinned.ne(true).or(is_pinned.is_null()));
-  }
-
-  if keep_starred {
-    filter_conditions = filter_conditions.filter(is_favorite.ne(true).or(is_favorite.is_null()));
-  }
-
-  // Find records to delete (newer than delete_threshold)
-  let records_to_delete = filter_conditions.load::<ClipboardHistory>(connection)?;
-
-  // Handle image files
-  let image_items: Vec<&ClipboardHistory> = records_to_delete
-    .iter()
-    .filter(|item| item.is_image == Some(true))
-    .collect();
-
-  for item in image_items {
-    if let Some(ref path) = item.image_path_full_res {
-      if let Err(e) = delete_file_and_maybe_parent(&Path::new(path)) {
-        eprintln!("Error deleting image file {}: {}", path, e);
-      }
-    }
-  }
-
-  // Handle link items
-  let link_items: Vec<&ClipboardHistory> = records_to_delete
-    .iter()
-    .filter(|item| item.is_link == Some(true))
-    .collect();
-
-  let history_ids_to_delete: Vec<String> = link_items
-    .iter()
-    .map(|item| item.history_id.clone())
-    .collect();
-
-  // Get the IDs to delete based on filters for recent deletion
-  let ids_to_delete_recent: Vec<String> = {
-    let mut query = clipboard_history::table
-      .filter(updated_at.gt(delete_threshold))
-      .select(history_id)
-      .into_boxed();
-    
-    if keep_pinned {
-      query = query.filter(is_pinned.ne(true).or(is_pinned.is_null()));
-    }
-    
-    if keep_starred {
-      query = query.filter(is_favorite.ne(true).or(is_favorite.is_null()));
-    }
-    
-    query.load::<String>(connection)?
-  };
-
-  let deleted_count = if !ids_to_delete_recent.is_empty() {
-    diesel::delete(clipboard_history.filter(history_id.eq_any(&ids_to_delete_recent))).execute(connection)?
-  } else {
-    0
-  };
-
-  // Delete associated link metadata
-  delete_link_metadata_by_history_ids(&history_ids_to_delete);
+  let deleted_count = delete_clipboard_histories_where(
+    Box::new(updated_at.gt(delete_threshold)),
+    keep_pinned,
+    keep_starred,
+  )?;
 
   Ok(format!(
     "Successfully deleted {} recent items",
     deleted_count
   ))
+}
+
+/// Deletes the matching history items with their image files and link metadata.
+fn delete_clipboard_histories_where(
+  condition: Box<
+    dyn BoxableExpression<clipboard_history::table, Sqlite, SqlType = diesel::sql_types::Bool>,
+  >,
+  keep_pinned: bool,
+  keep_starred: bool,
+) -> Result<usize, Error> {
+  let connection = &mut establish_pool_db_connection();
+
+  // One transaction, so that an item copied, pinned or starred in the meantime is
+  // either deleted completely or kept completely
+  let deleted_items = connection.immediate_transaction(|connection| {
+    let mut query = clipboard_history::table
+      .filter(condition)
+      .select((history_id, is_link, image_path_full_res))
+      .into_boxed();
+
+    if keep_pinned {
+      query = query.filter(is_pinned.ne(true).or(is_pinned.is_null()));
+    }
+
+    if keep_starred {
+      query = query.filter(is_favorite.ne(true).or(is_favorite.is_null()));
+    }
+
+    let found_items = query.load::<(String, Option<bool>, Option<String>)>(connection)?;
+    let ids_to_delete: Vec<&String> = found_items.iter().map(|(id, _, _)| id).collect();
+
+    if !ids_to_delete.is_empty() {
+      diesel::delete(clipboard_history.filter(history_id.eq_any(ids_to_delete)))
+        .execute(connection)?;
+    }
+
+    Ok::<_, Error>(found_items)
+  })?;
+
+  let image_paths: Vec<String> = deleted_items
+    .iter()
+    .filter_map(|(_, _, image_path)| image_path.clone())
+    .collect();
+  delete_unused_image_files(connection, &image_paths);
+
+  let link_history_ids: Vec<String> = deleted_items
+    .iter()
+    .filter(|(_, is_link_item, _)| *is_link_item == Some(true))
+    .map(|(id, _, _)| id.clone())
+    .collect();
+  delete_link_metadata_by_history_ids(&link_history_ids);
+
+  Ok(deleted_items.len())
 }
 
 pub fn delete_all_clipboard_histories(keep_pinned: bool, keep_starred: bool) -> String {
@@ -848,17 +763,6 @@ pub fn delete_all_clipboard_histories(keep_pinned: bool, keep_starred: bool) -> 
       .load::<ClipboardHistory>(connection)
       .expect("Error loading items to delete");
 
-    // Delete image files for items being deleted
-    for item in items_to_delete.iter() {
-      if item.is_image == Some(true) {
-        if let Some(ref path) = item.image_path_full_res {
-          if let Err(e) = delete_file_and_maybe_parent(&Path::new(path)) {
-            eprintln!("Error deleting image file {}: {}", path, e);
-          }
-        }
-      }
-    }
-
     // Get history IDs for link metadata cleanup
     let history_ids_to_delete: Vec<String> = items_to_delete
       .iter()
@@ -878,6 +782,12 @@ pub fn delete_all_clipboard_histories(keep_pinned: bool, keep_starred: bool) -> 
         .expect("Error deleting filtered clipboard histories");
     }
 
+    let image_paths: Vec<String> = items_to_delete
+      .iter()
+      .filter_map(|item| item.image_path_full_res.clone())
+      .collect();
+    delete_unused_image_files(connection, &image_paths);
+
     // Delete associated link metadata
     delete_link_metadata_by_history_ids(&history_ids_to_delete);
   }
@@ -893,21 +803,21 @@ pub fn delete_clipboard_history_by_ids(history_ids_value: &[String]) -> String {
     .load::<ClipboardHistory>(connection)
     .expect("Error loading clipboard history items");
 
-  for item in image_items_to_delete.iter() {
-    if let Some(ref path) = item.image_path_full_res {
-      match delete_file_and_maybe_parent(&Path::new(path)) {
-        Ok(_) => println!("Successfully deleted image file: {}", path),
-        Err(e) => eprintln!("Error deleting image file {}: {}", path, e),
-      }
+  match diesel::delete(clipboard_history.filter(history_id.eq_any(history_ids_value)))
+    .execute(connection)
+  {
+    Ok(_) => {
+      let image_paths: Vec<String> = image_items_to_delete
+        .iter()
+        .filter_map(|item| item.image_path_full_res.clone())
+        .collect();
+      delete_unused_image_files(connection, &image_paths);
+      delete_link_metadata_by_history_ids(&history_ids_value);
+
+      "ok".to_string()
     }
+    Err(e) => format!("Error deleting clipboard history items: {}", e),
   }
-
-  delete_link_metadata_by_history_ids(&history_ids_value);
-
-  let _ = diesel::delete(clipboard_history.filter(history_id.eq_any(history_ids_value)))
-    .execute(connection);
-
-  "ok".to_string()
 }
 
 pub fn find_clipboard_histories_by_value_or_filter(

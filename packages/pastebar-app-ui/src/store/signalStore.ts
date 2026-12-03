@@ -154,6 +154,9 @@ export function resetMenuCreateOrEdit() {
   }
 }
 
+/** The user moved the selection in Quick Paste, so the list has to stay where it is. */
+export const isQuickPasteSelectionMoved = signal<boolean>(false)
+
 export function resetKeyboardNavigation() {
   currentNavigationContext.value = null
   keyboardSelectedItemId.value = null

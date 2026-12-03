@@ -293,7 +293,6 @@ export const ClipboardHistoryIconMenu = ({
               if (isDeleting) {
                 await deleteClipboardHistoryByIds({ historyIds: selectedHistoryItems })
                 setTimeout(() => {
-                  onDelete()
                   setSelectedHistoryItems([])
                   setShowSelectHistoryItems(false)
                   setIsDeleting(false)
