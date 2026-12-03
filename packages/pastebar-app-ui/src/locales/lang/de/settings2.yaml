@@ -8,6 +8,9 @@ Hide Collections Navbar: Sammlungs-Navigationsleiste ausblenden
 Hide collections menu dropdown on the navigation bar: Sammlungs-Dropdown-Menü in der Navigationsleiste ausblenden
 Hide collections menu on the navbar: Sammlungsmenü in der Navigationsleiste ausblenden
 Hide the App Dock Icon: App-Dock-Symbol ausblenden
+Keep multiple clips open: Mehrere Clips geöffnet lassen
+? Keep saved clips open on any board when you open another one. When this is off, opening a clip closes the one that was open before.
+: Gespeicherte Clips bleiben auf allen Boards geöffnet, wenn Sie einen weiteren öffnen. Ist die Option aus, wird beim Öffnen eines Clips der zuvor geöffnete geschlossen.
 Keep the main application window hidden when the app restarts. You can reopen it using the menu bar or taskbar menu, or using global hotkeys.: Hauptanwendungsfenster beim Neustart verborgen halten. Sie können es über die Menüleiste oder das Taskleistenmenü oder mit globalen Tastenkombinationen wieder öffnen.
 No keys set: Keine Tasten festgelegt
 PasteBar Quick Paste: PasteBar Schnelleinfügen

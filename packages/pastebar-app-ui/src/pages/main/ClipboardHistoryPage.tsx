@@ -25,17 +25,18 @@ import {
   currentNavigationContext,
   hoveringHistoryRowId,
   isKeyAltPressed,
+  keyboardIndexSelectedPinnedClip,
   keyboardSelectedBoardId,
   keyboardSelectedClipId,
   keyboardSelectedItemId,
-  keyboardIndexSelectedPinnedClip,
+  openPinnedClipIds,
   pinnedClipsPanelAutoOpenedByKeyboard,
   resetKeyboardNavigation,
+  setBoardClipOpen,
+  setPinnedClipOpen,
   settingsStoreAtom,
   shouldKeyboardNavigationBeDisabled,
   showClipsMoveOnBoardId,
-  showDetailsClipId,
-  showDetailsPinnedClipId,
   showHistoryDeleteConfirmationId,
   showKeyboardNavContextMenuClipId,
   showKeyboardNavContextMenuHistoryId,
@@ -314,6 +315,7 @@ export default function ClipboardHistoryPage() {
     isSimplifiedLayout,
     isSavedClipsPanelVisibleOnly,
     isSingleClickToCopyPaste,
+    isMultipleClipsOpenEnabled,
     isSingleClickKeyboardFocus,
     historyPreviewLineLimit,
   } = useAtomValue(settingsStoreAtom)
@@ -889,11 +891,18 @@ export default function ClipboardHistoryPage() {
         showKeyboardNavContextMenuClipId.value = null
       }
 
+      const selectedPinnedClipId = pinnedClips[keyboardIndexSelectedPinnedClip.value]?.id
+
       if (showLargeViewHistoryId.value) {
         showLargeViewHistoryId.value = null
-      } else if (showDetailsPinnedClipId.value && currentNavigationContext.value === 'pinnedClips') {
+      } else if (
+        currentNavigationContext.value === 'pinnedClips' &&
+        (isMultipleClipsOpenEnabled
+          ? openPinnedClipIds.value.includes(selectedPinnedClipId ?? '')
+          : openPinnedClipIds.value.length > 0)
+      ) {
         // Close details view for pinned clips
-        showDetailsPinnedClipId.value = null
+        setPinnedClipOpen(selectedPinnedClipId, false)
       } else if (currentNavigationContext.value === 'pinnedClips') {
         // Exit pinned clips context
         currentNavigationContext.value = null
@@ -1219,10 +1228,13 @@ export default function ClipboardHistoryPage() {
           ) {
             showLargeViewHistoryId.value = null
           } else if (currentNavigationContext.value === 'board') {
-            showDetailsClipId.value = null
+            setBoardClipOpen(keyboardSelectedClipId.value, false)
           } else if (currentNavigationContext.value === 'pinnedClips') {
             // For pinned clips, close details view
-            showDetailsPinnedClipId.value = null
+            setPinnedClipOpen(
+              pinnedClips[keyboardIndexSelectedPinnedClip.value]?.id,
+              false
+            )
           }
         } else {
           // In regular mode, right arrow opens large view
@@ -1232,12 +1244,12 @@ export default function ClipboardHistoryPage() {
           ) {
             showLargeViewHistoryId.value = keyboardSelectedItemId.value
           } else if (currentNavigationContext.value === 'board') {
-            showDetailsClipId.value = keyboardSelectedClipId.value
+            setBoardClipOpen(keyboardSelectedClipId.value, true)
           } else if (currentNavigationContext.value === 'pinnedClips') {
             // For pinned clips, open details view
                 const selectedClip = pinnedClips[keyboardIndexSelectedPinnedClip.value]
             if (selectedClip) {
-              showDetailsPinnedClipId.value = selectedClip.id
+              setPinnedClipOpen(selectedClip.id, true)
             }
           }
         }
@@ -1263,12 +1275,12 @@ export default function ClipboardHistoryPage() {
           ) {
             showLargeViewHistoryId.value = keyboardSelectedItemId.value
           } else if (currentNavigationContext.value === 'board') {
-            showDetailsClipId.value = keyboardSelectedClipId.value
+            setBoardClipOpen(keyboardSelectedClipId.value, true)
           } else if (currentNavigationContext.value === 'pinnedClips') {
             // For pinned clips, open details view
                 const selectedClip = pinnedClips[keyboardIndexSelectedPinnedClip.value]
             if (selectedClip) {
-              showDetailsPinnedClipId.value = selectedClip.id
+              setPinnedClipOpen(selectedClip.id, true)
             }
           }
         }
@@ -1280,10 +1292,13 @@ export default function ClipboardHistoryPage() {
         ) {
           showLargeViewHistoryId.value = null
         } else if (currentNavigationContext.value === 'board') {
-          showDetailsClipId.value = null
+          setBoardClipOpen(keyboardSelectedClipId.value, false)
         } else if (currentNavigationContext.value === 'pinnedClips') {
           // For pinned clips, close details view
-          showDetailsPinnedClipId.value = null
+          setPinnedClipOpen(
+              pinnedClips[keyboardIndexSelectedPinnedClip.value]?.id,
+              false
+            )
         }
       }
     },

@@ -8,6 +8,9 @@ Hide Collections Navbar: Скрыть панель коллекций
 Hide collections menu dropdown on the navigation bar: Скрыть выпадающее меню коллекций на панели навигации
 Hide collections menu on the navbar: Скрыть меню коллекций на панели навигации
 Hide the App Dock Icon: Скрыть иконку приложения в Dock
+Keep multiple clips open: Несколько открытых клипов
+? Keep saved clips open on any board when you open another one. When this is off, opening a clip closes the one that was open before.
+: Сохранённые клипы остаются открытыми на любой доске, когда вы открываете другой. Если выключено, при открытии клипа предыдущий закрывается.
 Keep the main application window hidden when the app restarts. You can reopen it using the menu bar or taskbar menu, or using global hotkeys.: Держать главное окно приложения скрытым при перезапуске. Вы можете открыть его через меню в строке меню или панели задач, или используя глобальные горячие клавиши.
 No keys set: Клавиши не установлены
 Press keys: Нажмите клавиши

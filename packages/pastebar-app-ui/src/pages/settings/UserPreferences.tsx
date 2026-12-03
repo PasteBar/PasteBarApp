@@ -109,6 +109,8 @@ export default function UserPreferences() {
     isQuickPasteAutoClose,
     setIsQuickPasteAutoClose,
     isSingleClickToCopyPaste,
+    isMultipleClipsOpenEnabled,
+    setIsMultipleClipsOpenEnabled,
     setIsSingleClickToCopyPaste,
     isSingleClickKeyboardFocus, // New state
     setIsSingleClickKeyboardFocus, // New setter
@@ -983,6 +985,38 @@ export default function UserPreferences() {
                       <Text className="text-sm text-muted-foreground">
                         {t(
                           'Enable single-click to copy/paste clipboard history items and saved clips instead of requiring double-click.',
+                          { ns: 'settings2' }
+                        )}
+                      </Text>
+                    </CardContent>
+                  </Card>
+                </Box>
+
+                <Box className="animate-in fade-in max-w-xl mt-4">
+                  <Card
+                    className={`${
+                      !isMultipleClipsOpenEnabled &&
+                      'opacity-80 bg-gray-100 dark:bg-gray-900/80'
+                    }`}
+                  >
+                    <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-1">
+                      <CardTitle
+                        id="multiple-clips-open-title"
+                        className="animate-in fade-in text-md font-medium w-full"
+                      >
+                        {t('Keep multiple clips open', { ns: 'settings2' })}
+                      </CardTitle>
+                      <Switch
+                        checked={isMultipleClipsOpenEnabled}
+                        aria-labelledby="multiple-clips-open-title"
+                        className="ml-auto"
+                        onCheckedChange={setIsMultipleClipsOpenEnabled}
+                      />
+                    </CardHeader>
+                    <CardContent>
+                      <Text className="text-sm text-muted-foreground">
+                        {t(
+                          'Keep saved clips open on any board when you open another one. When this is off, opening a clip closes the one that was open before.',
                           { ns: 'settings2' }
                         )}
                       </Text>

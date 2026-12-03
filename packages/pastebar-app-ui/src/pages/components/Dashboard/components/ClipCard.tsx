@@ -22,6 +22,8 @@ import {
   hoveringClipIdBoardId,
   isDeletingSelectedClips,
   isKeyAltPressed,
+  openClipIds,
+  openPinnedClipIds,
   settingsStoreAtom,
   showClipFindKeyPressed,
   showClipsMoveOnBoardId,
@@ -316,7 +318,7 @@ interface ClipCardProps {
     moveUp?: boolean
     moveDown?: boolean
   }) => void
-  setShowDetailsItem?: (id: UniqueIdentifier | null) => void
+  setIsClipOpen?: (clipId: UniqueIdentifier, isOpen: boolean) => void
   setSelectedItemId?: (id: UniqueIdentifier) => void
   isDragPreview?: boolean
   isKeyboardSelected?: boolean
@@ -329,6 +331,12 @@ export interface ClipDragData {
 }
 
 // eslint-disable-next-line sonarjs/cognitive-complexity
+/** The open clips that are on the page now. Others can be open on another tab. */
+const shownOpenClips = new Set<string>()
+
+const isKeyOfClip = (key: string, clipId: UniqueIdentifier, isPinnedBoard?: boolean) =>
+  key.startsWith(`${clipId}:::`) && key.endsWith(':::pinned') === Boolean(isPinnedBoard)
+
 export function ClipCard({
   clip,
   boardColor,
@@ -358,7 +366,7 @@ export function ClipCard({
   isDark,
   closeGlobalSearch,
   onMovePinnedUpDown = ({}) => {},
-  setShowDetailsItem = () => {},
+  setIsClipOpen = () => {},
   setSelectedItemId = () => {},
   isKeyboardSelected = false,
   isSingleClickToCopyPaste = false,
@@ -545,9 +553,35 @@ export function ClipCard({
   }, [isSearch.value])
 
   useEffect(() => {
+    if (!isShowDetails || isLargeView || isDragPreview) {
+      return
+    }
+    shownOpenClips.add(hoverId)
+    return () => {
+      shownOpenClips.delete(hoverId)
+    }
+  }, [isShowDetails, isLargeView, isDragPreview, hoverId])
+
+  useEffect(() => {
     if (!isShowDetails || !showClipFindKeyPressed.value) {
       return
     }
+
+    // With several open clips on the page, search in the one under the mouse or the one
+    // opened last
+    if (!isLargeView) {
+      const shownKeys = (isPinnedBoard ? openPinnedClipIds : openClipIds).value
+        .map(id => [...shownOpenClips].find(key => isKeyOfClip(key, id, isPinnedBoard)))
+        .filter(Boolean)
+      const targetKey =
+        shownKeys.find(key => key === hoveringClipIdBoardId.value) ??
+        shownKeys[shownKeys.length - 1]
+
+      if (targetKey && targetKey !== hoverId) {
+        return
+      }
+    }
+
     if (showClipFindKeyPressed.value && isShowDetails && !isSearch.value) {
       isSearch.value = true
     } else if (showClipFindKeyPressed.value && searchTerm.value.trim() === '') {
@@ -748,11 +782,11 @@ export function ClipCard({
                     return
                   }
                   if (!isShowDetails) {
-                    setShowDetailsItem(clip.id)
+                    setIsClipOpen(clip.id, true)
                   } else if (showLargeViewClipId.value === clip.id) {
                     showLargeViewClipId.value = null
                   } else {
-                    setShowDetailsItem(null)
+                    setIsClipOpen(clip.id, false)
                   }
                 } else if (isSingleClickToCopyPaste && !copyDisabled) {
                   // Check if click is on context menu button or its children
@@ -1566,7 +1600,7 @@ export function ClipCard({
           arrLinks={arrLinks}
           isImageData={clip.isImageData}
           isShowDetails={isShowDetails}
-          setShowDetails={setShowDetailsItem}
+          setIsShowDetails={isOpen => setIsClipOpen(clip.id, isOpen)}
           setSelectedItemId={setSelectedItemId}
           icon={clip.icon}
           iconVisibility={clip.iconVisibility}

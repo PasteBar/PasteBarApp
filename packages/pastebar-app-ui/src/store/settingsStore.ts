@@ -18,6 +18,7 @@ import {
   DEFAULT_SPECIAL_PASTE_CATEGORIES,
   DEFAULT_SPECIAL_PASTE_OPERATIONS,
 } from './constants'
+import { closeAllButLastClip } from './openClips'
 import {
   availableVersionBody,
   availableVersionDate,
@@ -106,6 +107,7 @@ type Settings = {
   isSimplifiedLayout: boolean
   isMainWindowOnTop: boolean
   isSingleClickToCopyPaste: boolean
+  isMultipleClipsOpenEnabled: boolean
   isSingleClickKeyboardFocus: boolean
   isSingleClickToCopyPasteQuickWindow: boolean
   isQuickPasteCopyOnly: boolean
@@ -216,6 +218,7 @@ export interface SettingsStoreState {
   setIsQuickPasteCopyOnly: (isEnabled: boolean) => void
   setIsQuickPasteAutoClose: (isEnabled: boolean) => void
   setIsSingleClickToCopyPaste: (isEnabled: boolean) => void
+  setIsMultipleClipsOpenEnabled: (isEnabled: boolean) => void
   setIsSingleClickKeyboardFocus: (isEnabled: boolean) => void
   setIsSingleClickToCopyPasteQuickWindow: (isEnabled: boolean) => void
   setIsKeepPinnedOnClearEnabled: (isEnabled: boolean) => void
@@ -333,6 +336,7 @@ const initialState: SettingsStoreState & Settings = {
   isSimplifiedLayout: true,
   isMainWindowOnTop: false,
   isSingleClickToCopyPaste: false,
+  isMultipleClipsOpenEnabled: false,
   isSingleClickKeyboardFocus: false,
   isSingleClickToCopyPasteQuickWindow: false,
   isQuickPasteCopyOnly: false,
@@ -424,6 +428,7 @@ const initialState: SettingsStoreState & Settings = {
   setIsSimplifiedLayout: () => {},
   setIsMainWindowOnTop: () => {},
   setIsSingleClickToCopyPaste: () => {},
+  setIsMultipleClipsOpenEnabled: () => {},
   setIsSingleClickKeyboardFocus: () => {}, // New setter placeholder
   setIsSingleClickToCopyPasteQuickWindow: () => {},
   setIsQuickPasteCopyOnly: () => {},
@@ -887,6 +892,13 @@ export const settingsStore = createStore<SettingsStoreState & Settings>()((set, 
     }
     return get().updateSetting('isSingleClickToCopyPaste', isEnabled)
   },
+  setIsMultipleClipsOpenEnabled: async (isEnabled: boolean) => {
+    if (!isEnabled) {
+      closeAllButLastClip()
+    }
+    get().syncStateUpdate('isMultipleClipsOpenEnabled', isEnabled)
+    return get().updateSetting('isMultipleClipsOpenEnabled', isEnabled)
+  },
   setIsSingleClickKeyboardFocus: async (isEnabled: boolean) => {
     // New setter implementation
     get().syncStateUpdate('isSingleClickKeyboardFocus', isEnabled)
@@ -1343,6 +1355,14 @@ export const listenToSettingsStoreEvents = listen('settings-store-sync', async e
       typeof value === 'string'
     ) {
       i18n.changeLanguage(value)
+      return
+    }
+    // The boards can be in the other window
+    if (setting === 'isMultipleClipsOpenEnabled' && typeof value === 'boolean') {
+      settingsStore.setState({ isMultipleClipsOpenEnabled: value })
+      if (!value) {
+        closeAllButLastClip()
+      }
       return
     }
     if (

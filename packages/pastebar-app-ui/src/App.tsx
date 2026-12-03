@@ -230,6 +230,8 @@ function App() {
           isQuickPasteCopyOnly: settings.isQuickPasteCopyOnly?.valueBool ?? false,
           isQuickPasteAutoClose: settings.isQuickPasteAutoClose?.valueBool ?? true,
           isSingleClickToCopyPaste: settings.isSingleClickToCopyPaste?.valueBool ?? false,
+          isMultipleClipsOpenEnabled:
+            settings.isMultipleClipsOpenEnabled?.valueBool ?? false,
           isSingleClickKeyboardFocus:
             settings.isSingleClickKeyboardFocus?.valueBool ?? false,
           hasPinProtectedCollections:
