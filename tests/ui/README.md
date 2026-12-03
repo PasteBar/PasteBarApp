@@ -18,6 +18,7 @@ node run.js
 - `delete-run.cjs`: the question before deleting, with single and double clicks and held keys
 - `limit-run.cjs`: the maximum number of history items
 - `compact-run.cjs`: the six switches of the card "Compact Window"
+- `settings-file-run.cjs`: exporting and importing the settings
 - `links-run.cjs`: links in Quick Paste, and the setting for them
 - `dates-run.cjs`: `{{date}}` and `{{time}}` in clips, and their setting
 - `split-run.cjs`: history and boards in two windows

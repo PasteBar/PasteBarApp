@@ -41,7 +41,7 @@ Priority while you work: **open bugs first, then the agreed features, then optio
 |---|---------|-------|----------|----------|------|----------|----------------|--------|
 | 1 | #336 (existing) | Ignore near-simultaneous duplicate clipboard copies (Joplin) | Feature | Reporter B | 2026-09-18 | Windows (Joplin WYSIWYG) | Agreed to add it | **Done** in 0.8.0 as a setting (off), not released yet. Needs a test with the real Joplin |
 | 2 | | `${date}` variable / template in clips | Feature | Reporter B | 2026-09-24 | Windows | Agreed, worth adding | **Done** in 0.8.0 as a setting (off), not released yet. With `{{date}}` instead of `${date}` |
-| 3 | | Export only app settings | Feature | Reporter A | 2025-12-08 | Windows | — | Open |
+| 3 | | Export only app settings | Feature | Reporter A | 2025-12-08 | Windows | — | **Done** in 0.8.0, not released yet |
 | 4 | | Limit on number of clipboard history items | Feature | Reporter A | 2025-12-08 | Windows | — | **Done** in 0.8.0 as a setting (off), not released yet |
 | 5 | | Show emails/links in Quick Paste as plain text | Feature | Reporter C | 2025-12-08 | Mac | Suggested not clicking the link; use keys or the copy icon | **Done** in 0.8.0 as a setting (off), not released yet |
 | 6 | | Hide relative timestamps ("11 minutes ago") | Compact UI | Reporter A | 2025-12-08 | Windows 10 | Declined compact UI for now (use the current layout) | **Done** in 0.8.0 as a setting (off), not released yet |
@@ -124,7 +124,7 @@ Priority while you work: **open bugs first, then the agreed features, then optio
 - **Category:** Feature
 - **Reporter / date:** Reporter A, 8 December 2025
 - **Platform:** Windows
-- **Status:** Open
+- **Status:** **Done** on `feat/tauri-v2`. Not released yet. It is a new card with two buttons, and does nothing until somebody uses it.
 
 **What the user asked:** “Можно ли экспортировать только настройки приложения?” — export **only** the app settings, not the full clipboard database and images.
 
@@ -137,6 +137,8 @@ Priority while you work: **open bugs first, then the agreed features, then optio
 - User can export settings (preferences, hotkeys, exclusions, layout flags, and so on) to a file without exporting history, clips, boards, or images.
 - User can import that file on another machine or after a reinstall and get the same settings.
 - Full backup/restore remains available and unchanged.
+
+**Done in 0.8.0:** Settings > Backup and Restore > "Export and Import Settings". A JSON file with the settings, hotkeys, theme, font size and the order of the panels, without clips and history. **Not in the file:** the passcode and everything about locking, protected collections, the folder of the data, the choice about usage statistics, open windows and tours. The import asks first, and says so when the new settings delete old history items automatically. It saves all settings or none, ignores unknown ones, refuses wrong values, and restarts PasteBar. The full backup is not changed. Checks: `tests/ui/settings-file-run.cjs`, Rust tests in `settings_file_service.rs`. One of them fails when a new setting is neither exported nor left out on purpose.
 
 ---
 

@@ -17,8 +17,11 @@ const OPEN_LAYERS = ['dialog', 'alertdialog', 'menu', 'listbox']
 
 function isTyping() {
   const element = document.activeElement
-  if (element instanceof HTMLInputElement && element.type === 'search') {
-    // Escape empties it first
+  if (
+    element instanceof HTMLInputElement &&
+    element.closest('#history-find_tour, #menu-find_tour')
+  ) {
+    // These searches are always there. Escape empties them first.
     return element.value !== ''
   }
   return (
@@ -26,6 +29,13 @@ function isTyping() {
     (element.isContentEditable || element.matches('input, textarea, select'))
   )
 }
+
+const hasOpenLayer = () => document.querySelector(OPEN_LAYERS) !== null
+
+let isEscapeForLayer = false
+
+/** Whether a menu or dialog was open when Escape was pressed. It can be closed already. */
+export const wasLayerOpenAtEscape = () => isEscapeForLayer
 
 /** Something that Escape closes or ends, or that must not be lost */
 function isSomethingOpen() {
@@ -42,7 +52,7 @@ function isSomethingOpen() {
         keyboardSelectedClipId.value
     ) ||
     !(window.getSelection()?.isCollapsed ?? true) ||
-    document.querySelector(OPEN_LAYERS) !== null
+    hasOpenLayer()
   )
 }
 
@@ -63,6 +73,7 @@ export function useEscapeHidesWindow(hide: () => void) {
 
     // Before the page closes what is open
     const handleFirst = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') isEscapeForLayer = hasOpenLayer()
       canHide =
         event.key === 'Escape' &&
         !(event.ctrlKey || event.altKey || event.metaKey || event.shiftKey) &&

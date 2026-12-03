@@ -1,5 +1,5 @@
 use crate::models::models::UpdatedHistoryData;
-use crate::models::ClipboardHistory;
+use crate::models::{ClipboardHistory, Setting};
 use crate::services::history_service::{self, ClipboardHistoryWithMetaData};
 use crate::services::utils::{ensure_url_prefix, is_base64_image, pretty_print_struct};
 use chrono::{Duration, Local};
@@ -175,20 +175,34 @@ pub fn count_history_items_over_limit(
   history_service::count_items_over_limit(limit, &app_settings.all()).map_err(|e| e.to_string())
 }
 
-/// After the limit was turned on or changed. Deletes nothing when the number that the user
-/// agreed to could not be saved.
+/// Turns the limit on, or changes it, and deletes the items over it. Fails when it is not saved.
 #[tauri::command(async)]
-pub fn apply_history_limit(app_handle: tauri::AppHandle, limit: i64) -> Result<usize, String> {
-  let settings = app_handle.state::<AppSettings>().all();
-  if history_service::history_limit(&settings) != Some(limit) {
-    return Err("The limit was not saved".to_string());
+pub fn set_history_limit(app_handle: tauri::AppHandle, limit: i32) -> Result<(), String> {
+  let app_settings = app_handle.state::<AppSettings>();
+  let setting = |name: &str, value_int, value_bool| Setting {
+    name: name.to_string(),
+    value_text: None,
+    value_bool,
+    value_int,
+  };
+  // Together, because a copy in between must not delete items with an old number
+  app_settings
+    .save_all(&[
+      setting("historyLimit", Some(limit), None),
+      setting("isHistoryLimitEnabled", None, Some(true)),
+    ])
+    .map_err(|e| e.to_string())?;
+
+  match history_service::apply_history_limit(&app_settings.all()) {
+    Ok(0) => {}
+    Ok(_) => {
+      // The windows and the tray menu load the history again
+      let _ = app_handle.emit("clipboard://clipboard-monitor/update", "clipboard update");
+    }
+    // The next copy tries it again
+    Err(e) => eprintln!("Failed to apply the history limit: {}", e),
   }
-  let deleted = history_service::apply_history_limit(&settings).map_err(|e| e.to_string())?;
-  if deleted > 0 {
-    // The windows and the tray menu load the history again
-    let _ = app_handle.emit("clipboard://clipboard-monitor/update", "clipboard update");
-  }
-  Ok(deleted)
+  Ok(())
 }
 
 #[tauri::command]

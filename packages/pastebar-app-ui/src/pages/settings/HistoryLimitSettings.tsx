@@ -1,6 +1,6 @@
 import { invoke } from '@tauri-apps/api/core'
 import { confirm } from '@tauri-apps/plugin-dialog'
-import { settingsStoreAtom } from '~/store'
+import { settingsStore, settingsStoreAtom } from '~/store'
 import { useAtomValue } from 'jotai'
 import { useTranslation } from 'react-i18next'
 
@@ -20,7 +20,7 @@ const LIMITS = [100, 250, 500, 1000, 2500, 5000, 10000]
 
 export default function HistoryLimitSettings() {
   const { t, i18n } = useTranslation()
-  const { isHistoryLimitEnabled, historyLimit, setOption } =
+  const { isHistoryLimitEnabled, historyLimit, setOption, syncStateUpdate } =
     useAtomValue(settingsStoreAtom)
 
   const number = (value: number) => value.toLocaleString(i18n.language.slice(0, 2))
@@ -42,14 +42,13 @@ export default function HistoryLimitSettings() {
       return
     }
 
-    await setOption('historyLimit', limit)
-    await setOption('isHistoryLimitEnabled', true)
     try {
-      await invoke('apply_history_limit', { limit })
+      await invoke('set_history_limit', { limit })
+      syncStateUpdate('historyLimit', limit)
+      syncStateUpdate('isHistoryLimitEnabled', true)
+      settingsStore.setState({ historyLimit: limit, isHistoryLimitEnabled: true })
     } catch (error) {
-      // Nothing was deleted, and later copies must not do it either
-      console.error('Failed to apply the history limit:', error)
-      await setOption('isHistoryLimitEnabled', false)
+      console.error('Failed to save the history limit:', error)
     }
   }
 

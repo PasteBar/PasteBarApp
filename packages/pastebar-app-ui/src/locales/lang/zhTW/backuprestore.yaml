@@ -46,3 +46,15 @@ selected file: 所選檔案
 will be permanently deleted.: 將被永久刪除。
 "Could not determine backup folder location from path {{path}}": "無法從路徑 {{path}} 判斷備份資料夾位置"
 "Failed to derive a valid backup folder location.": "無法取得有效的備份資料夾位置。"
+'Export and Import Settings': '匯出和匯入設定'
+? 'A file with your settings and hotkeys for another computer, without clips and history. The passcode and protected collections are not in it.'
+: '包含您的設定和快速鍵的檔案，可用於另一台電腦，不含剪輯和歷史記錄。其中不包括密碼和受保護的集合。'
+'Anyone who has the file can read your masked words, excluded words and apps, and global templates.': '任何擁有此檔案的人都可以看到您的遮罩字詞、排除的字詞和應用程式以及全域範本。'
+'Export Settings': '匯出設定'
+'Import Settings': '匯入設定'
+'Settings exported': '設定已匯出'
+'Failed to export the settings': '匯出設定失敗'
+'Failed to import the settings': '匯入設定失敗'
+'Settings file': '設定檔案'
+'This replaces your settings with the ones in the file and restarts PasteBar.': '這會以檔案中的設定取代您的設定，並重新啟動 PasteBar。'
+'With these settings, old clipboard history items are deleted automatically.': '使用這些設定時，舊的剪貼簿歷史記錄會自動刪除。'

@@ -287,6 +287,17 @@ is different.
       PasteBar: it has the same size. Turn the switch off: it grows to 620 in height. Turn it on, make it small, and show both
       panels again: it grows to 720 × 620.
 
+**Settings file (3).** Settings > Backup and Restore > "Export and Import Settings".
+- [ ] R34. Change some settings, the theme, the font size and a hotkey, and export them. Open the file in an editor: no
+      passcode, no clips, no history.
+- [ ] R35. Change them back, or use another computer, and import the file. It asks, PasteBar restarts, and all of them are as
+      in the file. The hotkey works. Clips and history are still there. *The save dialog, the open dialog and the restart on a
+      Mac are new code there. Also take a file from Windows to a Mac, and the other way around.*
+- [ ] R36. With a passcode on the second computer: it is still the same after the import.
+- [ ] R37. Import another JSON file, or one with `"historyLimit": 1`: an error, and nothing is changed.
+- [ ] R38. Import a file with Auto-Clear or the maximum number of items turned on, while it is off: the question says that old
+      items are deleted automatically.
+
 ## Before the release
 
 These need the real keys, so only the owner can do them:

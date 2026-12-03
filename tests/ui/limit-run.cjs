@@ -9,7 +9,7 @@ async function run({ settings = {}, answer, over }) {
   await page.evaluate(({ answer, over }) => {
     window.__log = []
     window.__commands.count_history_items_over_limit = ({ limit }) => { window.__log.push(`count ${limit}`); return Math.max(0, over - limit) }
-    window.__commands.apply_history_limit = () => { window.__log.push(`apply ${window.__saved.isHistoryLimitEnabled} ${window.__saved.historyLimit}`); return 1 }
+    window.__commands.set_history_limit = ({ limit }) => { window.__log.push(`set ${limit}`); return null }
     window.__answers['plugin:dialog|message'] = answer ? 'Ok' : 'Cancel'
     history.pushState({}, '', '/app-settings/history'); dispatchEvent(new PopStateEvent('popstate', { state: {} }))
   }, { answer, over })
@@ -30,9 +30,9 @@ async function run({ settings = {}, answer, over }) {
   await t.choose('500')
   check('a number chosen while it is off deletes nothing', await t.state(), { on: false, number: '500', asked: [], log: [] })
   await t.click()
-  check('turned on: asks with the number, saves, then deletes', await t.state(), { on: true, number: '500', asked: ['3,000'], log: ['count 500', 'apply true 500'] })
+  check('turned on: asks with the number, saves, then deletes', await t.state(), { on: true, number: '500', asked: ['3,000'], log: ['count 500', 'set 500'] })
   await t.choose('5,000')
-  check('a larger number does not ask', await t.state(), { on: true, number: '5,000', asked: [], log: ['count 5000', 'apply true 5000'] })
+  check('a larger number does not ask', await t.state(), { on: true, number: '5,000', asked: [], log: ['count 5000', 'set 5000'] })
   await t.click()
   check('turned off: nothing is deleted', await t.state(), { on: false, number: '5,000', asked: [], log: [] })
   check('turned off: saved', await t.page.evaluate(() => window.__saved.isHistoryLimitEnabled), false)

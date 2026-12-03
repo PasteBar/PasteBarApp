@@ -49,6 +49,8 @@ import {
   Text,
 } from '~/components/ui'
 
+import { SettingsFileCard } from './SettingsFileCard'
+
 interface BackupInfo {
   filename: string
   full_path: string
@@ -721,6 +723,8 @@ export default function BackupRestoreSettings() {
                       </Text>
                     </CardContent>
                   </Card>
+
+                  <SettingsFileCard />
 
                   <Spacer h={6} />
                   <Link to={returnRoute} replace>

@@ -29,6 +29,7 @@ import {
   keyboardSelectedBoardId,
   keyboardSelectedClipId,
   keyboardSelectedItemId,
+  openOnBoardingTourName,
   openPinnedClipIds,
   pinnedClipsPanelAutoOpenedByKeyboard,
   resetKeyboardNavigation,
@@ -133,6 +134,7 @@ import {
 } from '~/hooks/use-copypaste-history-item'
 import { useDebounce } from '~/hooks/use-debounce'
 import useDeleteConfirmationTimer from '~/hooks/use-delete-confirmation-items'
+import { wasLayerOpenAtEscape } from '~/hooks/use-escape-hides-window'
 import useKeyboardDeleteConfirmation from '~/hooks/use-keyboard-delete-confirmation'
 import { useSignal } from '~/hooks/use-signal'
 import {
@@ -330,7 +332,8 @@ export default function ClipboardHistoryPage() {
     Boolean(activeDragId) ||
     showSelectHistoryItems ||
     selectedHistoryItems.length > 0 ||
-    isMenuDeleting
+    isMenuDeleting ||
+    Boolean(openOnBoardingTourName.value)
   // Leaves a small space below the list
   const hiddenBarHeight = isBottomBarVisible ? 0 : 40
 
@@ -886,6 +889,7 @@ export default function ClipboardHistoryPage() {
     e => {
       if (
         isEscapeHidesWindow &&
+        !wasLayerOpenAtEscape() &&
         (showSelectHistoryItems || selectedHistoryItems.length > 0)
       ) {
         // The next one hides the window

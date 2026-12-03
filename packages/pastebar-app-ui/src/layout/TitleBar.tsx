@@ -21,10 +21,11 @@ export function TitleBar({ children }: { children: ReactNode }) {
     document.documentElement.classList.toggle('title-bar-hidden', isTitleBarHidden)
     if (!isTitleBarHidden) return
 
-    let timer: ReturnType<typeof setTimeout> | undefined
-    const stop = () => {
-      clearTimeout(timer)
-      timer = undefined
+    let showTimer: ReturnType<typeof setTimeout> | undefined
+    let hideTimer: ReturnType<typeof setTimeout> | undefined
+    const stopShowing = () => {
+      clearTimeout(showTimer)
+      showTimer = undefined
     }
     const isInUse = () =>
       Boolean(
@@ -36,29 +37,29 @@ export function TitleBar({ children }: { children: ReactNode }) {
     }
 
     const handleMove = (event: PointerEvent) => {
+      clearTimeout(hideTimer)
       if (event.clientY > BAR_HEIGHT) {
-        stop()
+        stopShowing()
         hide()
       } else if (event.clientY > EDGE_HEIGHT || event.buttons) {
         // Also while something is dragged to the top
-        stop()
+        stopShowing()
       } else if (document.body.style.pointerEvents !== 'none') {
         // Not over a question or the lock screen, where it cannot be clicked
-        timer ??= setTimeout(() => setIsShown(true), SHOW_DELAY)
+        showTimer ??= setTimeout(() => setIsShown(true), SHOW_DELAY)
       }
     }
     const handleLeave = () => {
-      stop()
-      timer = setTimeout(() => {
-        timer = undefined
-        hide()
-      }, HIDE_DELAY)
+      stopShowing()
+      clearTimeout(hideTimer)
+      hideTimer = setTimeout(hide, HIDE_DELAY)
     }
 
     window.addEventListener('pointermove', handleMove)
     document.documentElement.addEventListener('pointerleave', handleLeave)
     return () => {
-      stop()
+      stopShowing()
+      clearTimeout(hideTimer)
       setIsShown(false)
       window.removeEventListener('pointermove', handleMove)
       document.documentElement.removeEventListener('pointerleave', handleLeave)
