@@ -127,9 +127,6 @@ Branch `v2/sync-client-data-db-level-encryption` (also the tag `archive/*`), las
 - A window wider than its monitor can open maximized on the next one.
 - macOS with a Retina and a normal monitor: a maximized window can open on the other one, because saved positions are in pixels of the monitor. Save points instead, and convert old files.
 
-**Lock**
-- If PasteBar locks in the same moment in which Quick Paste opens, it can stay open. Check the lock again after creating the window, before showing it.
-
 **Clipboard (Windows)**
 - Programs without a window, and those that copy through WebView2, are not recognized when they copy in the background. For WebView2, the parent process of `msedgewebview2.exe` is the app.
 

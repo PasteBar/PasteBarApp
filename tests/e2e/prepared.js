@@ -19,7 +19,11 @@ function equal(name, got, want) {
 }
 
 const toggle = (title = 'Quick Paste test') => app.invoke('open_quickpaste_window', { title })
-const isOpen = async () => (await app.windows()).quickpaste?.visible ?? false
+// Also one without a title, which a prepared window is
+const isOpen = async () =>
+  (await win.call('windows', { pid: app.pid })).some(
+    w => w.visible && w.class === 'Tauri Window' && w.title !== 'PasteBar'
+  )
 const closed = () => waitFor('closed', async () => !(await isOpen()) && !(await app.findPage('quickpaste')))
 const prepared = () => waitFor('the next window is prepared', () => app.findPage('prepared'), 15000)
 const rows = async () => {
@@ -27,6 +31,11 @@ const rows = async () => {
   await page.waitForSelector('.history-item')
   await sleep(300)
   return page
+}
+
+function noErrors(when) {
+  const errors = app.errors.filter(e => !/img-srcset|Content-Security/.test(e))
+  equal(`no errors in the pages ${when}`, errors, [])
 }
 
 async function main() {
@@ -165,6 +174,7 @@ async function main() {
   await closed()
 
   await prepared()
+  noErrors('until now')
   equal('quits with a prepared one', await app.quit(), 0)
 
   await app.start()
@@ -173,11 +183,7 @@ async function main() {
   await prepared()
   equal('with a hotkey, it is prepared at the start', await isOpen(), false)
   await app.setting('hotKeysShowHideQuickPasteWindow', '')
-  equal(
-    'no errors in the pages',
-    app.errors.filter(e => !/img-srcset|Content-Security/.test(e)),
-    []
-  )
+  noErrors('after the restart')
 
   await app.quit()
   await app.clean()

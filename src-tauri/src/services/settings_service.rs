@@ -72,12 +72,15 @@ impl AppSettings {
 
   /// Saves all of them or none.
   pub fn save_all(&self, changed: &[Setting]) -> Result<(), Error> {
+    if changed.is_empty() {
+      return Ok(());
+    }
+    let _saving = self.saving.lock().unwrap_or_else(PoisonError::into_inner);
+    // After the wait, because the data can be in another folder now
     self.save_with(&mut try_db_connection()?, changed)
   }
 
   fn save_with(&self, connection: &mut DbConnection, changed: &[Setting]) -> Result<(), Error> {
-    let _saving = self.saving.lock().unwrap_or_else(PoisonError::into_inner);
-
     connection.immediate_transaction(|connection| {
       changed
         .iter()

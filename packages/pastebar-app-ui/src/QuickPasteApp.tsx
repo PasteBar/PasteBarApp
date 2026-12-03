@@ -37,6 +37,13 @@ function QuickPasteApp() {
   const uiState = useAtomValue(uiStoreAtom)
 
   useEffect(() => {
+    // Otherwise another window is opened, see quick_paste.rs
+    if (window.isQuickPastePrepared) {
+      invoke('quickpaste_page_started')
+    }
+  }, [])
+
+  useEffect(() => {
     // StrictMode runs effects twice in development
     if (!isOpenTrackedRef.current) {
       isOpenTrackedRef.current = true

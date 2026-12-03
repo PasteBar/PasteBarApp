@@ -53,11 +53,13 @@ pub fn update_setting(app_handle: AppHandle, setting: Setting) -> Result<String,
     quick_paste::close(&app_handle);
   }
 
-  app_handle
-    .state::<AppSettings>()
-    .save(&setting)
-    .map(|_| "ok".to_string())
-    .map_err(|e| e.to_string())
+  let result = app_handle.state::<AppSettings>().save(&setting);
+
+  // Also one that was opening before the lock was saved
+  if app_lock::is_locking(&setting) {
+    quick_paste::close(&app_handle);
+  }
+  result.map(|_| "ok".to_string()).map_err(|e| e.to_string())
 }
 
 /// A test build with another name has an entry of its own.

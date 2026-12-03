@@ -4,7 +4,6 @@ import { ReactQueryDevtools } from '@tanstack/react-query-devtools'
 import { invoke } from '@tauri-apps/api/core'
 import { listen } from '@tauri-apps/api/event'
 import { MAX_RETRIES, REACTQUERY_DEVTOOLS } from '~/constants'
-import i18n from '~/locales'
 import { createRoot } from 'react-dom/client'
 import type { ErrorPayload } from 'vite'
 
@@ -54,15 +53,13 @@ function start() {
 /** A prepared window is hidden, and can wait for hours until the user opens it. */
 async function startWhenOpened() {
   let isStarted = false
-  const startOnce = async () => {
+  const startOnce = () => {
     if (isStarted) return
     isStarted = true
-    invoke('quickpaste_page_started')
 
     // They were read when the page was loaded
-    uiStore.persist.rehydrate()
-    themeStore.persist.rehydrate()
-    await i18n.changeLanguage()
+    uiStore.persist?.rehydrate()
+    themeStore.persist?.rehydrate()
     start()
   }
 

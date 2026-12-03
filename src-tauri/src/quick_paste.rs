@@ -234,15 +234,10 @@ pub fn spawn_open(app: &AppHandle) {
 }
 
 async fn open(app_handle: AppHandle, title: String) -> Result<(), String> {
-  // Quick Paste has no lock screen. The main window asks for the passcode.
-  if app_lock::is_locked(&app_handle) {
-    return app_windows::open(app_handle, OpenWindows::MAIN).await;
-  }
-
   let is_prepared = phase() == Phase::Prepared;
   show(&app_handle, &title).await?;
 
-  if is_prepared && !has_page_started().await {
+  if is_prepared && phase() == Phase::Open && !has_page_started().await {
     eprintln!("The prepared Quick Paste window does not answer");
     if let Some(window) = app_handle.get_webview_window(LABEL) {
       window.destroy().map_err(|e| e.to_string())?;
@@ -330,6 +325,11 @@ pub fn spawn_prepare(app: &AppHandle, delay: Duration) {
 }
 
 async fn show(app_handle: &AppHandle, title: &str) -> Result<(), String> {
+  // Quick Paste has no lock screen. The main window asks for the passcode.
+  if app_lock::is_locked(app_handle) {
+    return app_windows::open(app_handle.clone(), OpenWindows::MAIN).await;
+  }
+
   let main_window = app_handle.get_webview_window("main").unwrap();
 
   let target = quickpaste_position::Target::find(&main_window)
@@ -454,6 +454,12 @@ async fn show(app_handle: &AppHandle, title: &str) -> Result<(), String> {
       }
       _ => {}
     });
+  }
+
+  // It can have been locked in the meantime
+  if app_lock::is_locked(app_handle) {
+    quickpaste_window.destroy().map_err(|e| e.to_string())?;
+    return app_windows::open(app_handle.clone(), OpenWindows::MAIN).await;
   }
 
   quickpaste_window.show().map_err(|e| e.to_string())?;
