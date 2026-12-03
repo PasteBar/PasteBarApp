@@ -2079,6 +2079,12 @@ export default function ClipboardHistoryPage() {
                               autoFocus={searchTerm.length > 0}
                               key="search-history"
                               type="search"
+                              onFocus={() => {
+                                // A selected row takes focus back on every list update.
+                                // Reset the context too, or the first row gets selected.
+                                resetKeyboardNavigation()
+                                keyboardIndexSelectedPinnedItem.value = -1
+                              }}
                               onChange={e => {
                                 setSearchTerm(e.target.value)
                               }}

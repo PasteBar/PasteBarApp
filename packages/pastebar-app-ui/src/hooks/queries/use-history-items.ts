@@ -344,7 +344,7 @@ export function useDeleteClipboardHistoryByIds() {
     Record<UniqueIdentifier, unknown>,
     UniqueIdentifier
   >('delete_clipboard_history_by_ids', {
-    onSuccess: data => {
+    onSuccess: (data, { historyIds }) => {
       if (data === 'ok') {
         queryClient.invalidateQueries({
           queryKey: ['get_clipboard_history'],
@@ -352,6 +352,14 @@ export function useDeleteClipboardHistoryByIds() {
         queryClient.invalidateQueries({
           queryKey: ['get_clipboard_history_pinned'],
         })
+
+        // The search/filter query is disabled and only runs on demand, so
+        // invalidating it does nothing. Remove the deleted items from its results.
+        const deletedIds = new Set(historyIds as UniqueIdentifier[])
+        queryClient.setQueriesData<ClipboardHistoryItem[]>(
+          { queryKey: ['find_clipboard_histories_by_value_or_filters'] },
+          found => found?.filter(({ historyId }) => !deletedIds.has(historyId))
+        )
 
         if (!window.isQuickPasteWindow) {
           emit('update-history-items-quickpaste')

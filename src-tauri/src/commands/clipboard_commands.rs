@@ -695,17 +695,20 @@ pub fn run_template_fill(
 
           if is_preview.unwrap_or(false) && field.is_value_masked.unwrap_or(false) {
             replaced_template = regex
-              .replace_all(&replaced_template, mask_value(&clipboard_text))
+              .replace_all(
+                &replaced_template,
+                regex::NoExpand(&mask_value(&clipboard_text)),
+              )
               .to_string();
             continue;
           }
 
           replaced_template = regex
-            .replace_all(&replaced_template, &clipboard_text)
+            .replace_all(&replaced_template, regex::NoExpand(&clipboard_text))
             .to_string();
         } else {
           replaced_template = regex
-            .replace_all(&replaced_template, value.as_str())
+            .replace_all(&replaced_template, regex::NoExpand(value.as_str()))
             .to_string();
         }
       }
