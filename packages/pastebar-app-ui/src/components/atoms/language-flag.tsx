@@ -13,7 +13,7 @@ export function LanguageFlag({ flag, flagSrc, className }: LanguageFlagProps) {
         src={flagSrc}
         alt=""
         className={cn(
-          'inline-block h-[1em] w-[1.35em] rounded-sm object-cover align-[-0.125em]',
+          'inline-block h-[1em] w-[1.35em] scale-[0.9] rounded-sm object-cover align-[-0.125em]',
           className
         )}
       />
