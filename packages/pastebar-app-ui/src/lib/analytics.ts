@@ -55,7 +55,7 @@ function writeStorage(key: string, value: string): void {
   try {
     localStorage.setItem(key, value)
   } catch {
-    // Sent again next time
+    // Remembered in memory until PasteBar quits
   }
 }
 
@@ -93,6 +93,9 @@ function getOsLabel(): string {
 
 /** Events being sent right now, so that they are not sent twice. */
 const pendingKeys = new Set<string>()
+
+/** What was delivered, in case it cannot be written to storage. */
+const deliveredValues = new Map<string, string>()
 
 async function post(event: AnalyticsEvent, deviceId: string): Promise<boolean> {
   const controller = new AbortController()
@@ -134,11 +137,13 @@ async function send(event: AnalyticsEvent): Promise<void> {
     return
   }
 
-  if (pendingKeys.has(once.key) || readStorage(once.key) === once.value) return
+  const lastValue = deliveredValues.get(once.key) ?? readStorage(once.key)
+  if (pendingKeys.has(once.key) || lastValue === once.value) return
 
   pendingKeys.add(once.key)
   // Remembered only after delivery, so a failed send is retried the next time
   if (await post(event, deviceId)) {
+    deliveredValues.set(once.key, once.value)
     writeStorage(once.key, once.value)
   }
   pendingKeys.delete(once.key)
