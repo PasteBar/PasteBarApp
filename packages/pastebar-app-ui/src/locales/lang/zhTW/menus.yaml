@@ -28,3 +28,8 @@ Submenu: 子選單
 Toggle inactive menu items: 切換非啟用選單項目
 active: 啟用
 menu items in: 選單項目於
+"Are you sure you want to remove image from the menu?": "確定要從選單中移除圖片嗎？"
+"Clip value can't edit": "無法編輯片段內容"
+"Menu is a link to Clip. You can't edit the label directly": "此選單項目連結至片段，無法直接編輯標籤"
+"Menu label cannot be empty.": "選單標籤不可為空。"
+"Menu label is too long. Max length is": "選單標籤過長。長度上限為"

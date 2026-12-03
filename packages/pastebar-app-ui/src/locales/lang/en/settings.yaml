@@ -218,3 +218,12 @@ Words or sentences listed below will not be captured in clipboard history if fou
 none: none
 passcode reset: passcode reset
 password reset: password reset
+"Found existing \"pastebar-data\" folder. The application will use this folder to store data.": "Found existing \"pastebar-data\" folder. The application will use this folder to store data."
+"Failed to create directory. Please check permissions and try again.": "Failed to create directory. Please check permissions and try again."
+"An error occurred during directory processing.": "An error occurred during directory processing."
+"Please select a new directory different from the current one.": "Please select a new directory different from the current one."
+"Invalid directory selected.": "Invalid directory selected."
+"Failed to apply custom database location.": "Failed to apply custom database location."
+"Please select a directory first.": "Please select a directory first."
+"An error occurred during directory selection or setup.": "An error occurred during directory selection or setup."
+"Password is incorrect": "Password is incorrect"

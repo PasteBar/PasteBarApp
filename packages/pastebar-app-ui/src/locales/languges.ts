@@ -1,3 +1,5 @@
+import zhTwFlagUrl from '~/assets/images/zhtw-flag.png'
+
 export const DEFAULT_LOCALE = 'en'
 
 export const LANGUAGES: {
@@ -5,6 +7,7 @@ export const LANGUAGES: {
   name: string
   website: string
   flag: string
+  flagSrc?: string
 }[] = [
   {
     code: 'en',
@@ -25,5 +28,11 @@ export const LANGUAGES: {
   },
   { code: 'uk', name: 'Українська', flag: '🇺🇦', website: 'www.pastebar.app' },
   { code: 'zhCN', name: '简体中文', flag: '🇨🇳', website: 'www.pastebar.app' },
-  { code: 'zhTW', name: '繁體中文', flag: '🇹🇼', website: 'www.pastebar.app' },
+  {
+    code: 'zhTW',
+    name: '繁體中文',
+    website: 'www.pastebar.app',
+    flag: '繁',
+    flagSrc: zhTwFlagUrl,
+  },
 ]

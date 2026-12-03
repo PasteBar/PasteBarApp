@@ -3,6 +3,7 @@ import { LANGUAGES } from '~/locales/languges'
 import { X } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
 
+import { LanguageFlag } from '~/components/atoms/language-flag'
 import Modal from '~/components/molecules/modal'
 import { Button, Flex, Text } from '~/components/ui'
 
@@ -14,6 +15,11 @@ type Props = {
 
 const detectBrowserLanguage = (): string => {
   const browserLang = navigator.language || navigator.languages?.[0] || 'en'
+
+  // Traditional Chinese, for example zh-TW on Windows or zh-Hant-TW on macOS
+  if (/^zh-(Hant|TW|HK|MO)(-|$)/i.test(browserLang)) {
+    return 'zhTW'
+  }
 
   const langMappings: Record<string, string> = {
     en: 'en',
@@ -109,7 +115,7 @@ export default function LanguageSelectionModal({
 
             <div className="space-y-3">
               <Flex className="gap-3 flex-wrap items-start justify-evenly">
-                {sortedLanguages.map(({ code, name, flag }) => (
+                {sortedLanguages.map(({ code, name, flag, flagSrc }) => (
                   <Button
                     key={code}
                     variant="ghost"
@@ -120,7 +126,7 @@ export default function LanguageSelectionModal({
                         : ''
                     } dark:text-slate-200 px-3 !py-0.5`}
                   >
-                    <span className="flags mr-3">{flag}</span> {name}
+                    <LanguageFlag flag={flag} flagSrc={flagSrc} className="mr-3" /> {name}
                   </Button>
                 ))}
               </Flex>
