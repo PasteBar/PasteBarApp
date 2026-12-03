@@ -1,5 +1,6 @@
 en:
   quick_paste_copied_only: "PasteBar could not switch back to the previous app. The item was copied, so you can paste it with ⌘V."
+  quick_paste_failed: "PasteBar could not paste or copy the item. Please try again."
   add_first_item_here: Add First Item Here
   disable_history_capture: Disable History Capture
   enable_history_capture: Enable History Capture
@@ -12,6 +13,7 @@ en:
 
 de:
   quick_paste_copied_only: "PasteBar konnte nicht zur vorherigen App zurückkehren. Das Element wurde kopiert und kann mit ⌘V eingefügt werden."
+  quick_paste_failed: "PasteBar konnte das Element weder einfügen noch kopieren. Bitte versuchen Sie es erneut."
   add_first_item_here: Menü hier hinzufügen
   disable_history_capture: Zwischenablageerfassung deaktivieren
   enable_history_capture: Zwischenablageerfassung aktivieren
@@ -24,6 +26,7 @@ de:
 
 esES:
   quick_paste_copied_only: "PasteBar no pudo volver a la aplicación anterior. El elemento se copió y puedes pegarlo con ⌘V."
+  quick_paste_failed: "PasteBar no pudo pegar ni copiar el elemento. Inténtalo de nuevo."
   add_first_item_here: Añadir menú aquí
   disable_history_capture: Desactivar captura del portapapeles
   enable_history_capture: Activar captura del portapapeles
@@ -36,6 +39,7 @@ esES:
 
 fr:
   quick_paste_copied_only: "PasteBar n'a pas pu revenir à l'application précédente. L'élément a été copié, vous pouvez le coller avec ⌘V."
+  quick_paste_failed: "PasteBar n'a pas pu coller ni copier l'élément. Veuillez réessayer."
   add_first_item_here: Ajouter menu ici
   disable_history_capture: Désactiver capture du presse-papiers
   enable_history_capture: Activer capture du presse-papiers
@@ -48,6 +52,7 @@ fr:
 
 it:
   quick_paste_copied_only: "PasteBar non è riuscito a tornare all'app precedente. L'elemento è stato copiato e puoi incollarlo con ⌘V."
+  quick_paste_failed: "PasteBar non è riuscito a incollare né a copiare l'elemento. Riprova."
   add_first_item_here: Aggiungi primo elemento
   disable_history_capture: Disattiva cronologia
   enable_history_capture: Attiva cronologia
@@ -60,6 +65,7 @@ it:
 
 uk:
   quick_paste_copied_only: "PasteBar не зміг повернутися до попередньої програми. Елемент скопійовано, його можна вставити за допомогою ⌘V."
+  quick_paste_failed: "PasteBar не зміг вставити або скопіювати елемент. Спробуйте ще раз."
   add_first_item_here: Додати сюди меню
   disable_history_capture: Вимкнути захоплення буфера
   enable_history_capture: Увімкнути захоплення буфера
@@ -72,6 +78,7 @@ uk:
 
 ru:
   quick_paste_copied_only: "PasteBar не смог вернуться в предыдущее приложение. Элемент скопирован, его можно вставить с помощью ⌘V."
+  quick_paste_failed: "PasteBar не смог вставить или скопировать элемент. Попробуйте ещё раз."
   add_first_item_here: Добавить сюда меню
   disable_history_capture: Отключить захват буфера
   enable_history_capture: Включить захват буфера
@@ -84,6 +91,7 @@ ru:
 
 zhCN:
   quick_paste_copied_only: "PasteBar 无法切换回之前的应用。该项目已复制，您可以按 ⌘V 粘贴。"
+  quick_paste_failed: "PasteBar 无法粘贴或复制该项目，请重试。"
   add_first_item_here: 在此添加第一个项目
   disable_history_capture: 禁用历史记录捕获
   enable_history_capture: 启用历史记录捕获
@@ -96,6 +104,7 @@ zhCN:
 
 tr:
   quick_paste_copied_only: "PasteBar önceki uygulamaya dönemedi. Öğe kopyalandı, ⌘V ile yapıştırabilirsiniz."
+  quick_paste_failed: "PasteBar öğeyi yapıştıramadı veya kopyalayamadı. Lütfen tekrar deneyin."
   add_first_item_here: İlk Öğeyi Buraya Ekle
   disable_history_capture: Geçmiş Yakalamayı Devre Dışı Bırak
   enable_history_capture: Geçmiş Yakalamayı Etkinleştir
