@@ -140,7 +140,7 @@ pub struct ReadSettings {
   pub page: Value,
 }
 
-/// The text of the file
+/// The text of the file. Must run on the main thread, because of the hotkeys.
 pub fn write(current: &SettingsMap, page: Value, app_version: String) -> Result<String, String> {
   let mut settings = Map::new();
   for (name, kind) in SETTINGS {
@@ -149,11 +149,12 @@ pub fn write(current: &SettingsMap, page: Value, app_version: String) -> Result<
       Text | OneOf(_) | Templates | Hotkey => setting.value_text.clone().into(),
       Int(..) => setting.value_int.into(),
     });
-    // An old value that cannot be imported is left out, so that the file can always be read again
+    // So that the file can always be read again
     if to_setting(name, kind, &value).is_some() {
       settings.insert(name.to_string(), value);
-    } else {
-      eprintln!("The setting {} cannot be exported", name);
+    } else if !matches!(kind, Hotkey) {
+      // Not left out: a switch that deletes history would be there without its number
+      return Err(format!("Wrong value: {}", name));
     }
   }
 
@@ -172,7 +173,7 @@ pub fn write(current: &SettingsMap, page: Value, app_version: String) -> Result<
 }
 
 /// What has to be saved. Settings that are not known are left out, and one wrong value is an
-/// error for the whole file.
+/// error for the whole file. Must run on the main thread, because of the hotkeys.
 pub fn read(text: &str, current: &SettingsMap) -> Result<ReadSettings, String> {
   // Some editors put a sign at the start that JSON does not allow
   let file: SettingsFile = serde_json::from_str(text.trim_start_matches('\u{feff}'))
@@ -241,9 +242,9 @@ fn to_setting(name: &str, kind: &Kind, value: &Value) -> Option<Setting> {
     }
     Hotkey => {
       let text = value.as_str()?;
-      // A letter alone could not be typed any more
-      if keys::parse(text).is_some_and(|shortcut| keys::needs_modifier(&shortcut)) {
-        return None;
+      // Earlier versions could save some that do not work
+      if !text.trim().is_empty() {
+        keys::check(&keys::parse(text)?).ok()?;
       }
       setting.value_text = Some(text.to_string());
     }
@@ -456,6 +457,8 @@ mod tests {
       serde_json::json!({ "copyPasteDelay": 1_000 }),
       serde_json::json!({ "hotKeysShowHideMainAppWindow": "A" }),
       serde_json::json!({ "hotKeysShowHideMainAppWindow": "Shift+A" }),
+      serde_json::json!({ "hotKeysShowHideMainAppWindow": "Control+V" }),
+      serde_json::json!({ "hotKeysShowHideMainAppWindow": "Control+" }),
       serde_json::json!({ "isHistoryEnabled": true, "userSelectedLanguage": 5 }),
     ] {
       assert!(read_settings(wrong.clone()).is_err(), "{}", wrong);

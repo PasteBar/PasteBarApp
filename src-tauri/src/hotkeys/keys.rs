@@ -151,16 +151,12 @@ fn is_function_key(key: Code) -> bool {
     .is_some_and(|number| number.parse::<u8>().is_ok())
 }
 
-/// Shift alone is for typing
-pub fn needs_modifier(shortcut: &Shortcut) -> bool {
-  (shortcut.mods - Modifiers::SHIFT).is_empty() && !is_function_key(shortcut.key)
-}
-
 /// Not for hotkeys that are already saved. They stay as they are. Must run on the main thread.
 pub fn check(shortcut: &Shortcut) -> Result<(), Problem> {
   let modifiers = shortcut.mods;
 
-  if needs_modifier(shortcut) {
+  // Shift alone is for typing
+  if (modifiers - Modifiers::SHIFT).is_empty() && !is_function_key(shortcut.key) {
     return Err(Problem::NeedsModifier);
   }
 

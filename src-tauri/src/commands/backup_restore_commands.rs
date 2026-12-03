@@ -379,7 +379,15 @@ pub fn export_settings(
     return Ok(false);
   };
   let app_version = app_handle.package_info().version.to_string();
-  let text = settings_file_service::write(&app_settings.all(), page, app_version)?;
+  let settings = app_settings.all();
+  // Only this, because the dialog waits for the user
+  let (sender, receiver) = std::sync::mpsc::channel();
+  app_handle
+    .run_on_main_thread(move || {
+      let _ = sender.send(settings_file_service::write(&settings, page, app_version));
+    })
+    .map_err(|e| e.to_string())?;
+  let text = receiver.recv().map_err(|e| e.to_string())??;
   fs::write(path, text).map_err(|e| e.to_string())?;
   Ok(true)
 }
@@ -395,7 +403,8 @@ fn read_settings_file(path: &str, app_settings: &AppSettings) -> Result<ReadSett
 }
 
 /// Whether history items can be deleted with these settings. Fails when it is not a settings file.
-#[tauri::command(async)]
+/// Runs on the main thread, as `import_settings`, because of the hotkeys.
+#[tauri::command]
 pub fn check_settings_file(
   path: String,
   app_settings: tauri::State<'_, AppSettings>,
@@ -409,7 +418,7 @@ pub fn check_settings_file(
 
 /// Saves all settings in the file, or none, and returns what the page keeps itself. PasteBar has
 /// to be restarted then.
-#[tauri::command(async)]
+#[tauri::command]
 pub fn import_settings(
   path: String,
   app_settings: tauri::State<'_, AppSettings>,
