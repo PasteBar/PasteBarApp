@@ -69,8 +69,8 @@ sqlite3 local.pastebar-db.data "DROP TRIGGER IF EXISTS trg_items_sync_insert; DR
 ```
 
 This version uses the development data in the repository folder, not your real
-PasteBar history. Do not set an app lock or PIN: passwords are shared with the
-installed PasteBar.
+PasteBar history. The lock and its passcode are shared with the installed PasteBar. For V15 and V16, use the
+passcode you already have, or skip them.
 
 Mark each step `[x]` if it works. If not, write down what happened.
 
@@ -244,6 +244,9 @@ After each step, wait two seconds before you quit. Then quit from the tray menu 
 
 **Locked**
 - [ ] V15. Lock PasteBar. The tray menu has Unlock PasteBar, and not the new commands.
+- [ ] V16. While it is locked, use the Quick Paste hotkey. The lock screen opens, not the history.
+- [ ] V17. Split the view, hide the history window and choose Quit in the main window's menu.
+      PasteBar is gone from the tray.
 
 ## Part W: Windows only (11)
 
