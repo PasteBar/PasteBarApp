@@ -18,11 +18,15 @@ changes are merged to `main` through their own pull requests.
 | 9 | Deleting an image also deletes its file, unless another clip uses it | The file stayed on disk | probably #331 | #343 |
 | 10 | Usage statistics can be turned off | There was no setting | | #342 |
 | 11 | Other Windows apps can copy while PasteBar runs | Copying in Flow Launcher and similar apps could hang for a second and fail | #323 | #345 |
-| 12 | Traditional Chinese is complete | The tray menu was English, times were in Simplified Chinese, and 77 texts were missing | | #344 |
-| 13 | Pull requests are built on Windows and macOS | No automatic build | | #340 (merged) |
+| 12 | Quick Paste: the arrow keys work reliably | The selection could jump to the top or to another item, or move out of view | | #346 |
+| 13 | Quick Paste: the window opens next to the cursor, on the right monitor | It could open on another monitor or partly outside the screen | #299 | #346 |
+| 14 | History loads older items when auto-update on capture is off | Only the first 50 were shown | | #346 |
+| 15 | Traditional Chinese is complete | The tray menu was English, times were in Simplified Chinese, and 77 texts were missing | | #344 (merged) |
+| 16 | Simplified Chinese comes before Russian in the language lists | It came after Ukrainian | | #344 (merged) |
+| 17 | Pull requests are built on Windows and macOS | No automatic build | | #340 (merged) |
 
-Already on `main` since 0.7.0: Traditional Chinese and a global hotkey fix (#333), and
-missing list keys in Quick Paste (#339).
+Already on `main` since 0.7.0: the first version of Traditional Chinese and a global
+hotkey fix (#333), and missing list keys in Quick Paste (#339).
 
 Not included: device sync, Tauri 2, and the "System" color theme on Windows 11 (#319).
 The theme will be checked after the move to Tauri 2.
@@ -34,6 +38,8 @@ Quit the installed PasteBar first. Only one copy can run.
 **Windows**, in the repository folder:
 
 ```
+git checkout test/0.7.1
+git pull
 npm start
 ```
 
@@ -59,9 +65,9 @@ This version uses the development data in the repository folder, not your real
 PasteBar history. Do not set an app lock or PIN: passwords are shared with the
 installed PasteBar.
 
-## Part A: Windows and Mac
-
 Mark each step `[x]` if it works. If not, write down what happened.
+
+## Part A: Windows and Mac
 
 **Titles (3, 4)**
 - [ ] A1. Rename a clip. The whole name is selected, and typing replaces it.
@@ -84,7 +90,7 @@ Mark each step `[x]` if it works. If not, write down what happened.
       page and back. It is still unticked.
 - [ ] A12. Quit, start PasteBar again and look once more. It is still unticked.
 
-**History (7, 8, 9)**
+**History (7, 8, 9, 14)**
 - [ ] A13. Select a history item with the keyboard, then click in the search field and
       type a word. Every letter goes into the field.
 - [ ] A14. Copy two images. Filter history by images and delete one of them. It
@@ -93,54 +99,94 @@ Mark each step `[x]` if it works. If not, write down what happened.
       is gone, and the other image still opens in PasteBar.
 - [ ] A16. Add a history image to a board as a clip, then delete the image from history.
       The clip still shows its image.
-- [ ] A16b. Duplicate a clip that has an image and delete the original. The duplicate can
+- [ ] A17. Duplicate a clip that has an image and delete the original. The duplicate can
       still be copied and pasted as an image. Repeat, and delete the duplicate instead.
-- [ ] A16c. Star one image in history, then clear recent history and keep starred items.
+- [ ] A18. Star one image in history, then clear recent history and keep starred items.
       The starred image is still there and opens. The files of the others are gone.
-- [ ] A17. Search for a word and delete one result. It disappears right away.
-- [ ] A18. Search in Quick Paste, then delete one of those items in the main window. It
-      disappears from Quick Paste, and the same item stays selected.
+- [ ] A19. Search for a word and delete one result. It disappears right away.
+- [ ] A20. Turn off auto-update on capture and scroll down in history. More than 50 items
+      are loaded. Copy something: it is announced as new, and the list does not move. Turn
+      auto-update on again.
 
 **Usage statistics (10)**
-- [ ] A19. Open User Preferences and find "Usage statistics". The text is clear.
-- [ ] A20. Open the developer tools (Windows: Ctrl+Shift+I, Mac: Cmd+Option+I), go to
+- [ ] A21. Open User Preferences and find "Usage statistics". The text is clear.
+- [ ] A22. Open the developer tools (Windows: Ctrl+Shift+I, Mac: Cmd+Option+I), go to
       Network and filter by `stats.pastebar`. Turn the setting off, then copy items and
       open Quick Paste. No new requests appear.
-- [ ] A21. Quit and start again. The setting is still off, and there are no requests.
-- [ ] A22. Turn it on and change pages. Requests appear.
+- [ ] A23. Quit and start again. The setting is still off, and there are no requests.
+- [ ] A24. Turn it on and change pages. Requests appear.
 
-**Traditional Chinese (12)**
-- [ ] A22a. Open the language list in the menu and in User Preferences. 繁體中文 has a
-      square with 繁, and the other flags look the same as before.
-- [ ] A22b. Choose 繁體中文. The tray menu is in Chinese, and history times look like
+**Languages (15, 16)**
+- [ ] A25. Open the language list in the menu and in User Preferences. The order is English,
+      Español, Deutsch, Français, Italiano, Türkçe, 简体中文, Русский, Українська, 繁體中文.
+- [ ] A26. 繁體中文 has a small image with 繁, and the other flags look the same as before.
+- [ ] A27. Choose 繁體中文. The tray menu is in Chinese, and history times look like
       `5 分鐘前`, not `5分钟前`.
-- [ ] A22c. Switch back to your language. The tray menu follows.
+- [ ] A28. Switch back to your language. The tray menu follows.
 
 **Everything else still works (2)**
-- [ ] A23. Show and hide the main window and Quick Paste with global hotkeys.
-- [ ] A24. Copy and paste from the tray menu.
-- [ ] A25. Minimize, maximize, close and reopen the main window. Try "always on top".
-- [ ] A26. Open the separate history window.
-- [ ] A27. Add an image to a clip with the file picker, and with the drop window.
-- [ ] A28. Open a link from a clip in the browser.
+- [ ] A29. Show and hide the main window and Quick Paste with global hotkeys.
+- [ ] A30. Copy and paste from the tray menu.
+- [ ] A31. Minimize, maximize, close and reopen the main window. Try "always on top".
+- [ ] A32. Open the separate history window.
+- [ ] A33. Add an image to a clip with the file picker, and with the drop window.
+- [ ] A34. Open a link from a clip in the browser.
 
-## Part A2: Windows only (11)
+## Part Q: Quick Paste, Windows and Mac
+
+**Keyboard (12)**. Have at least 100 items in history.
+- [ ] Q1. Hold Down until you are far down the list, then press Up a few times. The
+      selected item moves one by one and is always visible.
+- [ ] Q2. Select an item far down the list. Copy something in another app, go back to Quick
+      Paste, wait two seconds and press Up. The same item was still selected, and the one
+      above it is selected now. The list does not jump to the top.
+- [ ] Q3. Type a word and press Down twice right away, without waiting. The third result is
+      selected.
+- [ ] Q4. Select an item, scroll away with the mouse wheel and press Down. The list goes back
+      to the selected item and moves one further.
+- [ ] Q5. Try Page Down, Page Up and Home.
+- [ ] Q6. With pinned items: press Up on the first item. The pinned items open, and Up and
+      Down move through them and back to the list.
+- [ ] Q7. Press Enter. The selected item is pasted, not another one.
+- [ ] Q8. Search in Quick Paste, then delete one of those items in the main window. It
+      disappears from Quick Paste, and the same item stays selected.
+
+**Window position (13)**
+- [ ] Q9. Open Quick Paste with the cursor in the middle of the screen, then near each edge
+      and in each corner. It opens next to the cursor and is completely visible.
+
+With two or more monitors:
+- [ ] Q10. Open it on each monitor. It always opens on the monitor with the cursor.
+- [ ] Q11. Open it on one monitor, close it, and open it on the other one. Repeat a few times.
+- [ ] Q12. Open it with the cursor close to the border between two monitors. It is completely
+      on the monitor with the cursor.
+- [ ] Q13. If your monitors have different scales, for example 100% and 150%: the window has
+      the normal size on both.
+- [ ] Q14. Place one monitor to the left of the main one, or above it, in the display
+      settings, and repeat Q10.
+- [ ] Q15. Make the window larger, close it and open it again. It has the same size.
+
+## Part W: Windows only (11)
 
 - [ ] W1. In Flow Launcher, type `12*12` and press Enter. Do this ten times with different
       numbers. There is no error or delay, and every result is in PasteBar's history.
 - [ ] W2. Copy text in a browser, an editor and a terminal. Each copy is in history once.
 - [ ] W3. Copy the same text twice, about half a second apart. It is starred, if that
       setting is on.
-- [ ] W4. Copy an image, for example with the Snipping Tool. It is in history once.
-- [ ] W5. Add an app to the excluded apps and copy from it. Nothing is added to history.
+- [ ] W4. Copy an image with the Snipping Tool, and one with the Print Screen key. Each is in
+      history once.
+- [ ] W5. Add an app to the excluded apps and copy text and an image from it. Nothing is added
+      to history. Do the same with your password manager, and switch to another window right
+      after copying.
 
-## Part B: Mac only (1)
+## Part M: Mac only (1)
 
-- [ ] B1. Use Quick Paste 20 times in at least three apps, such as Notes, a browser and
+- [ ] M1. Use Quick Paste 20 times in at least three apps, such as Notes, a browser and
       Terminal. Each item lands in the app you came from, and PasteBar does not crash.
-- [ ] B2. Repeat a few times with the main PasteBar window open before you start.
-- [ ] B3. Repeat with a large image.
-- [ ] B4. Open Quick Paste and close it with Escape. You return to the previous app.
+- [ ] M2. Repeat a few times with the main PasteBar window open before you start.
+- [ ] M3. Repeat with a large image.
+- [ ] M4. Open Quick Paste and close it with Escape. You return to the previous app.
+- [ ] M5. Copy text and a large image. Each is in history once, with the right app.
 
 Write down the macOS version. macOS 26 is the most useful.
 
