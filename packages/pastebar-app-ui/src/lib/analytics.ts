@@ -20,6 +20,8 @@ type AnalyticsEvent = {
   props?: AnalyticsProps
   /** Send only once for this value, for example once per day */
   once?: { key: string; value: string }
+  /** Send again later if it could not be delivered */
+  isRetried?: boolean
 }
 
 export type AnalyticsWindowType = 'main' | 'history' | 'quickpaste'
@@ -27,6 +29,8 @@ export type AnalyticsWindowType = 'main' | 'history' | 'quickpaste'
 /** Plausible site, also used as the origin of the page URLs we report. */
 const ANALYTICS_DOMAIN = 'app.pastebar.app'
 const ANALYTICS_ENDPOINT = 'https://stats.pastebar.app/api/event'
+
+export const QUICK_PASTE_PATH = '/quickpaste'
 
 const TRACK_EVENT = 'analytics-track'
 const ACTIVITY_EVENT = 'analytics-activity'
@@ -97,6 +101,9 @@ const pendingKeys = new Set<string>()
 /** What was delivered, in case it cannot be written to storage. */
 const deliveredValues = new Map<string, string>()
 
+/** To be sent again when PasteBar is used, for example after starting offline. */
+const undeliveredEvents: AnalyticsEvent[] = []
+
 async function post(event: AnalyticsEvent, deviceId: string): Promise<boolean> {
   const controller = new AbortController()
   const timeout = setTimeout(() => controller.abort(), REQUEST_TIMEOUT_MS)
@@ -133,7 +140,9 @@ async function send(event: AnalyticsEvent): Promise<void> {
 
   const { once } = event
   if (!once) {
-    await post(event, deviceId)
+    if (!(await post(event, deviceId)) && event.isRetried) {
+      undeliveredEvents.push(event)
+    }
     return
   }
 
@@ -150,6 +159,8 @@ async function send(event: AnalyticsEvent): Promise<void> {
 }
 
 function countActiveDevice(): void {
+  undeliveredEvents.splice(0).forEach(send)
+
   const path = '/'
   const day = utcDayKey()
   const week = utcWeekKey()
@@ -191,7 +202,9 @@ export function listenToOtherWindows(): () => void {
 // ─── Every window ────────────────────────────────────────────────────────────
 
 function track(name: string, options: Omit<AnalyticsEvent, 'name' | 'path'> = {}): void {
-  trackOnPath(name, window.location.pathname, options)
+  // The file that Quick Paste is loaded from has a different name than its page
+  const path = window.isQuickPasteWindow ? QUICK_PASTE_PATH : window.location.pathname
+  trackOnPath(name, path, options)
 }
 
 function trackOnPath(
@@ -240,7 +253,8 @@ export function watchActivity(): () => void {
     trackActivity()
   }
 
-  const eventNames = ['focus', 'pointerdown', 'keydown']
+  // Not focus: windows restored at login get it without the user doing anything
+  const eventNames = ['pointerdown', 'keydown']
   eventNames.forEach(eventName => window.addEventListener(eventName, report, true))
 
   return () => {
@@ -255,9 +269,13 @@ export function trackWindowOpened(windowType: AnalyticsWindowType): void {
     history: 'History Separate Window',
     quickpaste: 'Quick Paste Open',
   }
-  track(names[windowType], { props: { window: windowType } })
+  track(names[windowType], {
+    props: { window: windowType },
+    isRetried: windowType === 'main',
+  })
 
-  if (document.hasFocus()) {
+  // Quick Paste only opens when the user asks for it
+  if (windowType === 'quickpaste') {
     trackActivity()
   }
 }

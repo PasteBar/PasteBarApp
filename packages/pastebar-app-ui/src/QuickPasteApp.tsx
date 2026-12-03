@@ -13,7 +13,12 @@ import {
   removeFromFoundClipboardHistory,
 } from './hooks/queries/use-history-items'
 import { copiedItem, pastedItem } from './hooks/use-copypaste-history-item'
-import { trackPageview, trackWindowOpened, watchActivity } from './lib/analytics'
+import {
+  QUICK_PASTE_PATH,
+  trackPageview,
+  trackWindowOpened,
+  watchActivity,
+} from './lib/analytics'
 import { appSettings } from './lib/commands'
 import ClipboardHistoryQuickPastePage from './pages/main/ClipboardHistoryQuickPastePage'
 import { clipboardHistoryStoreAtom } from './store/clipboardHistoryStore'
@@ -35,7 +40,7 @@ function QuickPasteApp() {
     if (!isOpenTrackedRef.current) {
       isOpenTrackedRef.current = true
       trackWindowOpened('quickpaste')
-      trackPageview('/quickpaste')
+      trackPageview(QUICK_PASTE_PATH)
     }
     return watchActivity()
   }, [])
