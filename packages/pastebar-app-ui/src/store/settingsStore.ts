@@ -683,9 +683,8 @@ export const settingsStore = createStore<SettingsStoreState & Settings>()((set, 
       return false
     }
 
-    if (isEnabled) {
-      applyToAllWindows(true)
-    }
+    // Also after turning it off: a window opened during the save has the old value
+    applyToAllWindows(isEnabled)
     return true
   },
   setIsShowDisabledCollectionsOnNavBarMenu: async (isEnabled: boolean) => {
@@ -1289,8 +1288,10 @@ export const settingsStore = createStore<SettingsStoreState & Settings>()((set, 
     set(prev => ({
       ...prev,
       ...newInitSettings,
-      // Prefer loaded value; if the key was never stored, keep default true
+      // A choice received from another window is newer than the settings being loaded.
+      // If the key was never stored, keep the default.
       isAnonymousAnalyticsEnabled:
+        !prev.isAnalyticsPreferenceReady &&
         typeof newInitSettings.isAnonymousAnalyticsEnabled === 'boolean'
           ? newInitSettings.isAnonymousAnalyticsEnabled
           : prev.isAnonymousAnalyticsEnabled !== false,
@@ -1315,8 +1316,7 @@ export const listenToSettingsStoreEvents = listen('settings-store-sync', async e
     // Privacy-critical: stop product analytics immediately in every open webview
     if (
       setting === 'isAnonymousAnalyticsEnabled' &&
-      typeof value === 'boolean' &&
-      settingsStore.getState().isAnonymousAnalyticsEnabled !== value
+      typeof value === 'boolean'
     ) {
       settingsStore.setState({
         isAnonymousAnalyticsEnabled: value,

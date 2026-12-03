@@ -78,4 +78,5 @@ Preview Max Lines: Líneas de vista previa
 Usage statistics: Estadísticas de uso
 ? Help improve PasteBar by sharing which features you use, along with your app version, operating system and an identifier that stays the same for this device. Clipboard contents and search text are never sent. You can turn this off at any time.
 : 'Ayuda a mejorar PasteBar compartiendo qué funciones usas, junto con la versión de la aplicación, el sistema operativo y un identificador que no cambia en este dispositivo. El contenido del portapapeles y el texto de búsqueda nunca se envían. Puedes desactivarlo en cualquier momento.'
-Could not save this setting. Please try again.: 'No se pudo guardar esta configuración. Inténtalo de nuevo.'
+Could not save this setting.: 'No se pudo guardar esta configuración.'
+Try again: 'Reintentar'

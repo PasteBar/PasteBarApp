@@ -33,17 +33,14 @@ const STORAGE = {
   searchUsedDay: 'pb_analytics_day_search_used',
 } as const
 
-/** In-flight locks so concurrent calls don't spam while waiting for the network callback. */
-const pendingLocks = new Set<string>()
+/** Events being sent right now, so that concurrent calls do not send them twice. */
+const pendingKeys = new Set<string>()
 
 /** If a request never finishes, allow a later retry. */
-const PENDING_LOCK_TIMEOUT_MS = 15_000
+const REQUEST_TIMEOUT_MS = 15_000
 
-function armPendingTimeout(storageKey: string): void {
-  window.setTimeout(() => {
-    pendingLocks.delete(storageKey)
-  }, PENDING_LOCK_TIMEOUT_MS)
-}
+/** How often a window may report activity. */
+const ACTIVITY_INTERVAL_MS = 60_000
 
 /** UTC calendar day, e.g. 2026-03-15 */
 function utcDayKey(): string {
@@ -103,6 +100,10 @@ export function isAnonymousAnalyticsEnabled(): boolean {
     if (!isAnalyticsPreferenceReady()) {
       return false
     }
+    // The opt-out of the Plausible script that PasteBar used before
+    if (localStorage.getItem('plausible_ignore') === 'true') {
+      return false
+    }
     return settingsStore.getState().isAnonymousAnalyticsEnabled !== false
   } catch {
     return false
@@ -152,6 +153,8 @@ async function sendEvent(
       // text/plain avoids a CORS preflight request
       headers: { 'Content-Type': 'text/plain' },
       keepalive: true,
+      // Every request ends, so an event is never left marked as being sent
+      signal: AbortSignal.timeout(REQUEST_TIMEOUT_MS),
       body: JSON.stringify({
         n: name,
         u: `${APP_ANALYTICS_ORIGIN}${path}`,
@@ -205,136 +208,43 @@ export function trackPageview(path: string): boolean {
   return true
 }
 
-function commitLock(storage: Storage, storageKey: string, value: string): void {
-  try {
-    storage.setItem(storageKey, value)
-  } catch {
-    // private mode / quota — ignore
-  } finally {
-    pendingLocks.delete(storageKey)
-  }
-}
-
-function clearPending(storageKey: string): void {
-  pendingLocks.delete(storageKey)
-}
-
 /**
- * Fire an event at most once per UTC calendar day (per browser profile).
- * Storage is only written after the server confirms delivery (retry-safe offline).
+ * Send an event once per stored value, for example once per day.
+ * The value is stored only after confirmed delivery, so a failed send is retried
+ * on the next call.
  */
+function trackOnce(
+  name: string,
+  storage: Storage,
+  storageKey: string,
+  value: string,
+  props?: AnalyticsProps
+): void {
+  if (pendingKeys.has(storageKey) || storage.getItem(storageKey) === value) return
+
+  const release = () => pendingKeys.delete(storageKey)
+
+  pendingKeys.add(storageKey)
+  const isStarted = trackEvent(
+    name,
+    props,
+    () => {
+      storage.setItem(storageKey, value)
+      release()
+    },
+    release
+  )
+  if (!isStarted) release()
+}
+
+/** Send an event at most once per UTC calendar day. */
 export function trackOncePerDay(
   name: string,
   storageKey: string,
   props?: AnalyticsProps
-): boolean {
-  try {
-    const day = utcDayKey()
-    if (localStorage.getItem(storageKey) === day) return false
-    if (pendingLocks.has(storageKey)) return false
-    pendingLocks.add(storageKey)
-    armPendingTimeout(storageKey)
-
-    const queued = trackEvent(
-      name,
-      { ...props, day },
-      () => commitLock(localStorage, storageKey, day),
-      () => clearPending(storageKey)
-    )
-
-    if (!queued) {
-      pendingLocks.delete(storageKey)
-    }
-    return queued
-  } catch {
-    pendingLocks.delete(storageKey)
-    return trackEvent(name, props)
-  }
-}
-
-function trackOncePerPeriod(
-  name: string,
-  storageKey: string,
-  periodKey: string,
-  props?: AnalyticsProps
-): boolean {
-  try {
-    if (localStorage.getItem(storageKey) === periodKey) return false
-    if (pendingLocks.has(storageKey)) return false
-    pendingLocks.add(storageKey)
-    armPendingTimeout(storageKey)
-
-    const queued = trackEvent(
-      name,
-      { ...props, period: periodKey },
-      () => commitLock(localStorage, storageKey, periodKey),
-      () => clearPending(storageKey)
-    )
-
-    if (!queued) {
-      pendingLocks.delete(storageKey)
-    }
-    return queued
-  } catch {
-    pendingLocks.delete(storageKey)
-    return trackEvent(name, props)
-  }
-}
-
-export function trackOnceEver(
-  name: string,
-  storageKey: string,
-  props?: AnalyticsProps
-): boolean {
-  try {
-    if (localStorage.getItem(storageKey) === '1') return false
-    if (pendingLocks.has(storageKey)) return false
-    pendingLocks.add(storageKey)
-    armPendingTimeout(storageKey)
-
-    const queued = trackEvent(
-      name,
-      props,
-      () => commitLock(localStorage, storageKey, '1'),
-      () => clearPending(storageKey)
-    )
-
-    if (!queued) {
-      pendingLocks.delete(storageKey)
-    }
-    return queued
-  } catch {
-    pendingLocks.delete(storageKey)
-    return trackEvent(name, props)
-  }
-}
-
-function trackOncePerSession(
-  name: string,
-  sessionKey: string,
-  props?: AnalyticsProps
-): boolean {
-  try {
-    if (sessionStorage.getItem(sessionKey) === '1') return false
-    if (pendingLocks.has(sessionKey)) return false
-    pendingLocks.add(sessionKey)
-    armPendingTimeout(sessionKey)
-
-    const queued = trackEvent(
-      name,
-      props,
-      () => commitLock(sessionStorage, sessionKey, '1'),
-      () => clearPending(sessionKey)
-    )
-
-    if (!queued) {
-      pendingLocks.delete(sessionKey)
-    }
-    return queued
-  } catch {
-    pendingLocks.delete(sessionKey)
-    return trackEvent(name, props)
-  }
+): void {
+  const day = utcDayKey()
+  trackOnce(name, localStorage, storageKey, day, { ...props, day })
 }
 
 /** Sent by the other windows so that the main window counts their activity. */
@@ -355,12 +265,50 @@ export function trackActivity(): void {
   }
 
   trackOncePerDay('Daily Active', STORAGE.dailyActive)
-  trackOncePerPeriod('Weekly Active', STORAGE.weeklyActive, utcWeekKey())
-  trackOncePerPeriod('Monthly Active', STORAGE.monthlyActive, utcMonthKey())
+
+  const week = utcWeekKey()
+  trackOnce('Weekly Active', localStorage, STORAGE.weeklyActive, week, { period: week })
+
+  const month = utcMonthKey()
+  trackOnce('Monthly Active', localStorage, STORAGE.monthlyActive, month, {
+    period: month,
+  })
 
   // Existing users do not have the storage key either, so check for a real first run
   if (settingsStore.getState().isFirstRun === true) {
-    trackOnceEver('First Open', STORAGE.firstOpen)
+    trackOnce('First Open', localStorage, STORAGE.firstOpen, '1')
+  }
+}
+
+function trackSessionOpen(windowType: AnalyticsWindowType): void {
+  const storageKey = `${STORAGE.sessionOpenPrefix}${windowType}`
+  trackOnce('App Open', sessionStorage, storageKey, '1', { window: windowType })
+}
+
+/**
+ * Report activity while the user works in this window. PasteBar often runs for
+ * days, so its launch alone would miss most active days. This also retries what
+ * could not be sent at launch. Returns a function that stops listening.
+ */
+export function watchActivity(windowType: AnalyticsWindowType): () => void {
+  let lastReportedAt = 0
+
+  const report = () => {
+    const now = Date.now()
+    if (!isAnonymousAnalyticsEnabled() || now - lastReportedAt < ACTIVITY_INTERVAL_MS) {
+      return
+    }
+    lastReportedAt = now
+    trackSessionOpen(windowType)
+    trackActivity()
+  }
+
+  window.addEventListener('pointerdown', report, true)
+  window.addEventListener('keydown', report, true)
+
+  return () => {
+    window.removeEventListener('pointerdown', report, true)
+    window.removeEventListener('keydown', report, true)
   }
 }
 
@@ -382,11 +330,7 @@ export function trackSessionAndRetention(
 
   const base = { window: windowType }
 
-  trackOncePerSession(
-    'App Open',
-    `${STORAGE.sessionOpenPrefix}${windowType}`,
-    base
-  )
+  trackSessionOpen(windowType)
   trackActivity()
 
   if (windowType === 'history') {

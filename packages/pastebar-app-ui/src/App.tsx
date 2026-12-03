@@ -417,7 +417,10 @@ function App() {
 
     // Tray / system menu paste or copy (main window may be hidden)
     const listenToMenuItemUnlisten = listen('execMenuItemById', () => {
-      trackMenuPasteUsed()
+      // The separate history window gets this event too
+      if (window.isMainWindow) {
+        trackMenuPasteUsed()
+      }
     })
 
     const listenToClipsUnlisten = listen('clips://clips-monitor/update', async e => {

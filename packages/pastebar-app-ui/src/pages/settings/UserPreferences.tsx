@@ -48,6 +48,7 @@ import {
   Text,
   TextNormal,
 } from '~/components/ui'
+import { ToastAction } from '~/components/ui/toast'
 import { useToast } from '~/components/ui/use-toast'
 
 import md from '~/store/example.md?raw'
@@ -256,6 +257,24 @@ export default function UserPreferences() {
     const translatedUnit = seconds === 1 ? ' ' + t('second') : ' ' + t('seconds')
     return formattedSeconds + translatedUnit
   }
+  const saveAnalyticsPreference = async (isEnabled: boolean) => {
+    if (await setIsAnonymousAnalyticsEnabled(isEnabled)) return
+
+    const retryLabel = t('Try again', { ns: 'settings2' })
+    toast({
+      id: 'usage-statistics-error',
+      title: t('Error', { ns: 'common' }),
+      description: t('Could not save this setting.', { ns: 'settings2' }),
+      variant: 'destructive',
+      // The switch already shows the new choice, so using it again would undo it
+      action: (
+        <ToastAction altText={retryLabel} onClick={() => saveAnalyticsPreference(isEnabled)}>
+          {retryLabel}
+        </ToastAction>
+      ),
+    })
+  }
+
   return (
     <AutoSize disableWidth>
       {({ height }) => {
@@ -344,19 +363,7 @@ export default function UserPreferences() {
                         checked={isAnonymousAnalyticsEnabled}
                         aria-labelledby="usage-statistics-title"
                         className="ml-auto"
-                        onCheckedChange={async checked => {
-                          const isSaved = await setIsAnonymousAnalyticsEnabled(checked)
-                          if (!isSaved) {
-                            toast({
-                              id: 'usage-statistics-error',
-                              title: t('Error', { ns: 'common' }),
-                              description: t('Could not save this setting. Please try again.', {
-                                ns: 'settings2',
-                              }),
-                              variant: 'destructive',
-                            })
-                          }
-                        }}
+                        onCheckedChange={saveAnalyticsPreference}
                       />
                     </CardHeader>
                     <CardContent>

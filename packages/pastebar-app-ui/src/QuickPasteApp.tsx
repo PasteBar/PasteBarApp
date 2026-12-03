@@ -9,7 +9,7 @@ import { useAtomValue } from 'jotai'
 import { ThemeProvider } from '~/components/theme-provider'
 
 import { copiedItem, pastedItem } from './hooks/use-copypaste-history-item'
-import { trackPageview, trackSessionAndRetention } from './lib/analytics'
+import { trackPageview, trackSessionAndRetention, watchActivity } from './lib/analytics'
 import { appSettings } from './lib/commands'
 import ClipboardHistoryQuickPastePage from './pages/main/ClipboardHistoryQuickPastePage'
 import { clipboardHistoryStoreAtom } from './store/clipboardHistoryStore'
@@ -30,6 +30,8 @@ function QuickPasteApp() {
 
   const queryClient = useQueryClient()
   const uiState = useAtomValue(uiStoreAtom)
+
+  useEffect(() => watchActivity('quickpaste'), [])
 
   // Keep analytics preference in sync when user opts out from another window
   useEffect(() => {

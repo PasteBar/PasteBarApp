@@ -8,6 +8,7 @@ import {
   trackActivity,
   trackPageview,
   trackSessionAndRetention,
+  watchActivity,
   type AnalyticsWindowType,
 } from '~/lib/analytics'
 import { settingsStoreAtom, themeStoreAtom } from '~/store'
@@ -57,18 +58,15 @@ export function useAnalyticsTracking() {
     pathname,
   ])
 
-  // PasteBar often runs for days, so launch alone would miss most active days
   useEffect(() => {
-    window.addEventListener('focus', trackActivity)
-    window.addEventListener('online', trackActivity)
+    const stopWatching = watchActivity(resolveWindowType())
 
     const unlistenActivity = window.isMainWindow
       ? listen(ANALYTICS_ACTIVITY_EVENT, trackActivity)
       : undefined
 
     return () => {
-      window.removeEventListener('focus', trackActivity)
-      window.removeEventListener('online', trackActivity)
+      stopWatching()
       unlistenActivity?.then(unlisten => unlisten())
     }
   }, [])

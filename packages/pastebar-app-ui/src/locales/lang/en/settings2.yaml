@@ -83,4 +83,5 @@ When enabled, the Quick Paste window will automatically close after copying or p
 Usage statistics: Usage statistics
 ? Help improve PasteBar by sharing which features you use, along with your app version, operating system and an identifier that stays the same for this device. Clipboard contents and search text are never sent. You can turn this off at any time.
 : 'Help improve PasteBar by sharing which features you use, along with your app version, operating system and an identifier that stays the same for this device. Clipboard contents and search text are never sent. You can turn this off at any time.'
-Could not save this setting. Please try again.: 'Could not save this setting. Please try again.'
+Could not save this setting.: 'Could not save this setting.'
+Try again: 'Try again'
