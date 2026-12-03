@@ -873,11 +873,18 @@ async fn main() {
                 let delay = if cfg!(target_os = "windows") { 3 } else { 0 };
 
                 rt.block_on(async {
+                  let main_window = app_clone.get_window("main");
+                  let menu_item_id = item_id_string.clone();
+
                   if is_copy_only {
                     // For copy-only mode, use copy function instead of copy-paste
                     clipboard_commands::copy_clip_item(app_clone, item_id_string, true).await;
                   } else {
                     copy_paste_clip_item_from_menu(app_clone, item_id_string, delay).await;
+                  }
+
+                  if let Some(w) = main_window {
+                    let _ = w.emit("execMenuItemById", menu_item_id);
                   }
                 });
               });

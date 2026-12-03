@@ -48,6 +48,7 @@ import {
   Text,
   TextNormal,
 } from '~/components/ui'
+import { useToast } from '~/components/ui/use-toast'
 
 import md from '~/store/example.md?raw'
 
@@ -56,6 +57,7 @@ import CustomDatabaseLocationSettings from './CustomDatabaseLocationSettings'
 import GlobalTemplatesSettings from './GlobalTemplatesSettings'
 
 export default function UserPreferences() {
+  const { toast } = useToast()
   const { t } = useTranslation()
 
   const {
@@ -332,14 +334,28 @@ export default function UserPreferences() {
                     }`}
                   >
                     <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-1">
-                      <CardTitle className="animate-in fade-in text-md font-medium w-full">
+                      <CardTitle
+                        id="usage-statistics-title"
+                        className="animate-in fade-in text-md font-medium w-full"
+                      >
                         {t('Usage statistics', { ns: 'settings2' })}
                       </CardTitle>
                       <Switch
                         checked={isAnonymousAnalyticsEnabled}
+                        aria-labelledby="usage-statistics-title"
                         className="ml-auto"
-                        onCheckedChange={checked => {
-                          setIsAnonymousAnalyticsEnabled(checked)
+                        onCheckedChange={async checked => {
+                          const isSaved = await setIsAnonymousAnalyticsEnabled(checked)
+                          if (!isSaved) {
+                            toast({
+                              id: 'usage-statistics-error',
+                              title: t('Error', { ns: 'common' }),
+                              description: t('Could not save this setting. Please try again.', {
+                                ns: 'settings2',
+                              }),
+                              variant: 'destructive',
+                            })
+                          }
                         }}
                       />
                     </CardHeader>

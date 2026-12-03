@@ -1,8 +1,11 @@
 import { useEffect, useRef } from 'react'
+import { listen } from '@tauri-apps/api/event'
 import { useAtomValue } from 'jotai'
 import { useLocation } from 'react-router-dom'
 
 import {
+  ANALYTICS_ACTIVITY_EVENT,
+  trackActivity,
   trackPageview,
   trackSessionAndRetention,
   type AnalyticsWindowType,
@@ -29,7 +32,7 @@ export function useAnalyticsTracking() {
   const { deviceId } = useAtomValue(themeStoreAtom)
   const { isAnalyticsPreferenceReady, isAnonymousAnalyticsEnabled } =
     useAtomValue(settingsStoreAtom)
-  const { pathname, search } = useLocation()
+  const { pathname } = useLocation()
   const sessionTrackedRef = useRef(false)
   const lastPathRef = useRef<string | null>(null)
 
@@ -43,16 +46,30 @@ export function useAnalyticsTracking() {
       trackSessionAndRetention(resolveWindowType())
     }
 
-    const pathKey = `${pathname}${search || ''}`
-    if (lastPathRef.current === pathKey) return
-    lastPathRef.current = pathKey
-    // Pass explicit path so Plausible never reads a stale window.location
-    trackPageview(pathKey)
+    if (lastPathRef.current === pathname) return
+    lastPathRef.current = pathname
+    // Path only: query values could contain user data
+    trackPageview(pathname)
   }, [
     deviceId,
     isAnalyticsPreferenceReady,
     isAnonymousAnalyticsEnabled,
     pathname,
-    search,
   ])
+
+  // PasteBar often runs for days, so launch alone would miss most active days
+  useEffect(() => {
+    window.addEventListener('focus', trackActivity)
+    window.addEventListener('online', trackActivity)
+
+    const unlistenActivity = window.isMainWindow
+      ? listen(ANALYTICS_ACTIVITY_EVENT, trackActivity)
+      : undefined
+
+    return () => {
+      window.removeEventListener('focus', trackActivity)
+      window.removeEventListener('online', trackActivity)
+      unlistenActivity?.then(unlisten => unlisten())
+    }
+  }, [])
 }

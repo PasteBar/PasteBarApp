@@ -1,6 +1,7 @@
+import { emit } from '@tauri-apps/api/event'
+
 import { settingsStore } from '~/store/settingsStore'
 import { themeStore } from '~/store/themeStore'
-import { uiStore } from '~/store/uiStore'
 
 export type AnalyticsProps = Record<
   string,
@@ -109,10 +110,11 @@ export function isAnonymousAnalyticsEnabled(): boolean {
 }
 
 function resolveOsLabel(): string {
-  const { isWindows, isMacOSX, isLinux } = uiStore.getState()
-  if (isWindows) return 'Windows'
-  if (isMacOSX) return 'macOS'
-  if (isLinux) return 'Linux'
+  // Not uiStore: it assumes macOS until the async OS check finishes
+  const { userAgent } = navigator
+  if (/Windows/.test(userAgent)) return 'Windows'
+  if (/Macintosh/.test(userAgent)) return 'macOS'
+  if (/Linux/.test(userAgent)) return 'Linux'
   return 'unknown'
 }
 
@@ -335,8 +337,35 @@ function trackOncePerSession(
   }
 }
 
+/** Sent by the other windows so that the main window counts their activity. */
+export const ANALYTICS_ACTIVITY_EVENT = 'analytics-activity'
+
 /**
- * Core retention suite. Call once when deviceId becomes available for a window.
+ * Count this device as active for the current UTC day, week and month.
+ *
+ * Safe to call on any activity: each period is sent at most once, and a failed
+ * send is retried on the next call. Only the main window sends these, because
+ * every window has its own in-flight locks and two could otherwise report the
+ * same device at once. It always exists while PasteBar runs.
+ */
+export function trackActivity(): void {
+  if (!window.isMainWindow) {
+    emit(ANALYTICS_ACTIVITY_EVENT)
+    return
+  }
+
+  trackOncePerDay('Daily Active', STORAGE.dailyActive)
+  trackOncePerPeriod('Weekly Active', STORAGE.weeklyActive, utcWeekKey())
+  trackOncePerPeriod('Monthly Active', STORAGE.monthlyActive, utcMonthKey())
+
+  // Existing users do not have the storage key either, so check for a real first run
+  if (settingsStore.getState().isFirstRun === true) {
+    trackOnceEver('First Open', STORAGE.firstOpen)
+  }
+}
+
+/**
+ * Call once per window when deviceId becomes available.
  *
  * How to read in Plausible:
  * - Daily Active count ≈ DAU (1 event / device / UTC day)
@@ -353,18 +382,12 @@ export function trackSessionAndRetention(
 
   const base = { window: windowType }
 
-  trackOnceEver('First Open', STORAGE.firstOpen, base)
-
   trackOncePerSession(
     'App Open',
     `${STORAGE.sessionOpenPrefix}${windowType}`,
     base
   )
-
-  // Primary retention metrics (event counts ≈ unique devices for that period)
-  trackOncePerDay('Daily Active', STORAGE.dailyActive, base)
-  trackOncePerPeriod('Weekly Active', STORAGE.weeklyActive, utcWeekKey(), base)
-  trackOncePerPeriod('Monthly Active', STORAGE.monthlyActive, utcMonthKey(), base)
+  trackActivity()
 
   if (windowType === 'history') {
     // Keep legacy goal name for existing Plausible dashboards
@@ -388,8 +411,8 @@ export function trackCollectionCreated(): void {
   trackEvent('Collection Created')
 }
 
-export function trackClipCreated(itemType?: string): void {
-  trackEvent('Clip Created', { itemType: itemType || 'unknown' })
+export function trackClipCreated(): void {
+  trackEvent('Clip Created')
 }
 
 export function trackHistoryCopy(): void {
@@ -420,6 +443,7 @@ export function trackTourCompleted(tourName?: string): void {
 
 /** Tray / system menu paste or copy without opening the main UI. */
 export function trackMenuPasteUsed(): void {
+  trackActivity()
   trackOncePerDay('Menu Item Used', STORAGE.menuPasteDay)
 }
 

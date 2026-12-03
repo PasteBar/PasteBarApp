@@ -187,7 +187,7 @@ export interface SettingsStoreState {
   setIsShowCollectionNameOnNavBar: (isEnabled: boolean) => void
   setIsShowDisabledCollectionsOnNavBarMenu: (isEnabled: boolean) => void
   setIsSkipAutoStartPrompt: (isEnabled: boolean) => void
-  setIsAnonymousAnalyticsEnabled: (isEnabled: boolean) => void
+  setIsAnonymousAnalyticsEnabled: (isEnabled: boolean) => Promise<boolean>
   setUserSelectedLanguage: (language: string) => void
   setIsIdleScreenAutoLockEnabled: (isEnabled: boolean) => void
   setIdleScreenAutoLockTimeInMinutes: (time: number | null) => void
@@ -395,7 +395,7 @@ const initialState: SettingsStoreState & Settings = {
   setIsShowCollectionNameOnNavBar: () => {},
   setIsShowDisabledCollectionsOnNavBarMenu: () => {},
   setIsSkipAutoStartPrompt: () => {},
-  setIsAnonymousAnalyticsEnabled: () => {},
+  setIsAnonymousAnalyticsEnabled: async () => false,
   setIdleScreenAutoLockTimeInMinutes: () => {},
   setIsIdleScreenAutoLockEnabled: () => {},
   setIsShowHistoryCaptureOnLockedScreen: () => {},
@@ -663,12 +663,30 @@ export const settingsStore = createStore<SettingsStoreState & Settings>()((set, 
     return get().updateSetting('isSkipAutoStartPrompt', isEnabled)
   },
   setIsAnonymousAnalyticsEnabled: async (isEnabled: boolean) => {
-    const result = await get().updateSetting('isAnonymousAnalyticsEnabled', isEnabled)
+    const applyToAllWindows = (value: boolean) => {
+      set(() => ({ isAnonymousAnalyticsEnabled: value }))
+      get().syncStateUpdate('isAnonymousAnalyticsEnabled', value)
+    }
 
-    // Propagate to every live webview (main / history / quickpaste)
-    get().syncStateUpdate('isAnonymousAnalyticsEnabled', isEnabled)
+    // Turning it off takes effect at once, even if saving the choice then fails
+    if (!isEnabled) {
+      applyToAllWindows(false)
+    }
 
-    return result
+    // Not updateSetting(): it hides save errors
+    try {
+      await invoke('update_setting', {
+        setting: { name: 'isAnonymousAnalyticsEnabled', valueBool: isEnabled },
+      })
+    } catch (e) {
+      console.error('save analytics preference error', e)
+      return false
+    }
+
+    if (isEnabled) {
+      applyToAllWindows(true)
+    }
+    return true
   },
   setIsShowDisabledCollectionsOnNavBarMenu: async (isEnabled: boolean) => {
     return get().updateSetting('isShowDisabledCollectionsOnNavBarMenu', isEnabled)

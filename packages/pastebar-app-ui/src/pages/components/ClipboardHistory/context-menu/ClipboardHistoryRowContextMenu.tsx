@@ -37,7 +37,6 @@ import {
 import { useTranslation } from 'react-i18next'
 import { useNavigate } from 'react-router-dom'
 
-import { trackHistoryStarred } from '~/lib/analytics'
 import { TRANSFORM_CATEGORIES, type TransformCategory } from '~/lib/text-transforms'
 import { ensureUrlPrefix } from '~/lib/utils'
 
@@ -603,9 +602,6 @@ export default function ClipboardHistoryRowContextMenu({
               historyId,
               updatedData: { isFavorite: nextFavorite, historyId },
             })
-            if (nextFavorite) {
-              trackHistoryStarred()
-            }
             await queryClient.invalidateQueries({
               queryKey: ['find_clipboard_histories_by_value_or_filters'],
             })
