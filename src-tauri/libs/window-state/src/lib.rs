@@ -131,7 +131,7 @@ impl WindowStateCache {
 }
 
 pub trait AppHandleExt {
-  /// Saves all open windows state to disk
+  /// Saves all open windows state to disk. Without flags, writes what is already remembered.
   fn save_window_state(&self, flags: StateFlags) -> Result<()>;
   /// The saved inner size, also when the window does not exist yet
   fn saved_window_size(&self, label: &str) -> Option<LogicalSize<f64>>;
@@ -146,14 +146,8 @@ impl<R: Runtime> AppHandleExt for tauri::AppHandle<R> {
     let labels: Vec<String> = cache.states.lock().unwrap().keys().cloned().collect();
 
     for label in labels {
-      if cache.denylist.contains(&label) {
-        continue;
-      }
       if let Some(window) = self.get_window(&label) {
-        // Fails when the window is being closed. The others still have to be saved.
-        if let Ok(observation) = window.observe(flags) {
-          cache.update(&label, |state| observation.apply(state));
-        }
+        window.remember_state(flags);
       }
     }
 
@@ -176,9 +170,22 @@ impl<R: Runtime> AppHandleExt for tauri::AppHandle<R> {
 pub trait WindowExt {
   /// Restores this window state from disk
   fn restore_state(&self, flags: StateFlags) -> tauri::Result<()>;
+  /// Remembers the state as it is now. It is written to disk with the next save.
+  fn remember_state(&self, flags: StateFlags);
 }
 
 impl<R: Runtime> WindowExt for Window<R> {
+  fn remember_state(&self, flags: StateFlags) {
+    let cache = self.state::<WindowStateCache>();
+    if flags.is_empty() || cache.denylist.contains(self.label()) {
+      return;
+    }
+    // Fails when the window is being closed
+    if let Ok(observation) = self.observe(flags) {
+      cache.update(self.label(), |state| observation.apply(state));
+    }
+  }
+
   fn restore_state(&self, flags: StateFlags) -> tauri::Result<()> {
     debug_output(|| {
       println!("Restoring state for window {}", self.label());
@@ -204,10 +211,19 @@ impl<R: Runtime> WindowExt for Window<R> {
           PhysicalPosition::new(state.x, state.y)
         };
 
+        // Only the position can have been saved
+        let width = match state.usable_size() {
+          Some(size) => size.width,
+          None => {
+            let size = self.inner_size()?;
+            size.to_logical::<f64>(self.scale_factor()?).width
+          }
+        };
+
         let is_reachable = self
           .available_monitors()?
           .iter()
-          .any(|monitor| MonitorArea::from(monitor).has_title_bar(position, state.width));
+          .any(|monitor| MonitorArea::from(monitor).has_title_bar(position, width));
 
         if is_reachable {
           // Moving to a monitor with another scale factor resizes the window, which can move
@@ -437,10 +453,7 @@ impl Builder {
 
         window.on_window_event(move |e| {
           if let WindowEvent::CloseRequested { .. } = e {
-            let cache = window_clone.state::<WindowStateCache>();
-            if let Ok(observation) = window_clone.observe(flags) {
-              cache.update(window_clone.label(), |state| observation.apply(state));
-            }
+            window_clone.remember_state(flags);
           }
         });
       })

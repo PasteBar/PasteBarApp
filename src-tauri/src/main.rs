@@ -83,12 +83,14 @@ use inputbot::KeybdKey::*;
 use once_cell::sync::Lazy;
 use std::ptr;
 use std::sync::Arc;
+use std::sync::atomic::{AtomicBool, Ordering};
 use std::sync::Mutex;
 use std::time::Duration as StdDuration;
 use std::time::Instant;
 use tokio::sync::Mutex as TokioMutex;
 use window_state::AppHandleExt;
 use window_state::StateFlags;
+use window_state::WindowExt;
 
 #[cfg(target_os = "macos")]
 use objc::{msg_send, sel, sel_impl};
@@ -615,6 +617,7 @@ async fn open_quickpaste_window(app_handle: tauri::AppHandle, title: String) -> 
     let app_handle_clone = app_handle.clone();
     let window_clone = quickpaste_window.clone();
     let opened_size = tauri::LogicalSize::new(window_width, window_height);
+    let is_resized = AtomicBool::new(false);
 
     quickpaste_window.on_window_event(move |e| match e {
       tauri::WindowEvent::Resized(size) => {
@@ -628,18 +631,19 @@ async fn open_quickpaste_window(app_handle: tauri::AppHandle, title: String) -> 
               preferred
             }
           };
-          app_handle_clone.set_saved_window_size(
-            "quickpaste",
-            tauri::LogicalSize::new(
-              choose(size.width, opened_size.width, preferred_size.width),
-              choose(size.height, opened_size.height, preferred_size.height),
-            ),
+          let new_size = tauri::LogicalSize::new(
+            choose(size.width, opened_size.width, preferred_size.width),
+            choose(size.height, opened_size.height, preferred_size.height),
           );
+          is_resized.store(new_size != preferred_size, Ordering::Relaxed);
+          app_handle_clone.set_saved_window_size("quickpaste", new_size);
         }
       }
       tauri::WindowEvent::Destroyed => {
-        if let Err(e) = app_handle_clone.save_window_state(StateFlags::empty()) {
-          eprintln!("Failed to save the Quick Paste window size: {}", e);
+        if is_resized.load(Ordering::Relaxed) {
+          if let Err(e) = app_handle_clone.save_window_state(StateFlags::empty()) {
+            eprintln!("Failed to save the Quick Paste window size: {}", e);
+          }
         }
 
         #[cfg(target_os = "macos")]
@@ -1201,8 +1205,14 @@ async fn main() {
             StdDuration::from_secs(1),
           );
 
+          let window_clone = window.clone();
           window.on_window_event(move |e| match e {
-            tauri::WindowEvent::Moved(_) | tauri::WindowEvent::Resized(_) => {
+            tauri::WindowEvent::Moved(_) => {
+              debounced_save.call(());
+            }
+            tauri::WindowEvent::Resized(_) => {
+              // At once, because it can be minimized before the save
+              window_clone.remember_state(StateFlags::MAXIMIZED);
               debounced_save.call(());
             }
             _ => {}
