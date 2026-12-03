@@ -2,4 +2,4 @@
 'pastebar-app-ui': patch
 ---
 
-Security fixes for allowed tauri features
+Limited the Tauri features available to the app window to the ones PasteBar uses, and fixed clicking inside the title field when editing clips and boards
