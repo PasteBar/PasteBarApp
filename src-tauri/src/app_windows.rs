@@ -17,6 +17,7 @@ use window_state::{AppHandleExt, StateFlags, WindowExt};
 use crate::menu::{self, DbItems, DbRecentHistoryItems};
 use crate::models::Setting;
 use crate::services::settings_service::insert_or_update_setting_by_name;
+use crate::services::utils::debug_output;
 
 const MAIN: &str = "main";
 const HISTORY: &str = "history";
@@ -170,6 +171,7 @@ fn open_windows(app: &AppHandle) -> OpenWindows {
 pub fn remember_open_windows(app: &AppHandle) {
   let open = open_windows(app);
   if is_split(app) && open.any() && open != last_open_windows(app) {
+    debug_output(|| println!("Windows open last: {:?}", open));
     if let Err(e) = save_setting(app, LAST_OPEN_SETTING, None, Some(open.to_text())) {
       eprintln!("{}", e);
     }
@@ -496,9 +498,25 @@ pub fn spawn_open_at_start(app: &AppHandle, is_main_hidden: bool) {
   let app = app.clone();
   tauri::async_runtime::spawn(async move {
     let _change = CHANGE.lock().await;
-    let windows = windows_at_start(is_split(&app), last_open_windows(&app), is_main_hidden);
+    let last_open = last_open_windows(&app);
+    let windows = windows_at_start(is_split(&app), last_open, is_main_hidden);
+    debug_output(|| {
+      println!(
+        "Windows at start: {:?}, open last: {:?}, main hidden: {}",
+        windows, last_open, is_main_hidden
+      )
+    });
     if let Err(e) = show(&app, windows) {
       eprintln!("Failed to open the windows: {}", e);
+    }
+
+    // Not before: on macOS they are docked in the window, and opening them shows the window,
+    // although it was closed. On Windows they have a window of their own.
+    #[cfg(debug_assertions)]
+    if windows.main {
+      if let Some(window) = app.get_window(MAIN) {
+        window.open_devtools();
+      }
     }
   });
 }
