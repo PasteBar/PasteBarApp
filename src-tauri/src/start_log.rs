@@ -6,28 +6,24 @@ use std::fs::{create_dir_all, File, OpenOptions};
 use std::io::Write;
 use std::panic::PanicHookInfo;
 use std::path::PathBuf;
-use std::sync::atomic::{AtomicBool, Ordering};
+use std::sync::atomic::{AtomicU8, Ordering};
+use std::sync::{Mutex, PoisonError};
 
 const MAX_SIZE: u64 = 200 * 1024;
 
-static IS_STARTED: AtomicBool = AtomicBool::new(false);
+/// Until Tauri has read its configuration, which names it
+const IDENTIFIER: &str = "app.anothervision.pasteBar";
 
-pub fn init(identifier: &str, version: &str) {
-  let path = log_path(identifier);
-  if let Some(path) = &path {
-    if std::fs::metadata(path).map_or(false, |file| file.len() > MAX_SIZE) {
-      let _ = std::fs::remove_file(path);
-    }
-  }
-  write_line(
-    &path,
-    &format!(
-      "PasteBar {} starts on {} {}",
-      version,
-      std::env::consts::OS,
-      std::env::consts::ARCH
-    ),
-  );
+static PATH: Mutex<Option<PathBuf>> = Mutex::new(None);
+
+const LOADING: u8 = 0;
+const STARTING: u8 = 1;
+const DONE: u8 = 2;
+static STATE: AtomicU8 = AtomicU8::new(LOADING);
+
+/// The first thing that PasteBar does.
+pub fn init() {
+  set_path(IDENTIFIER);
 
   let previous_hook = std::panic::take_hook();
   std::panic::set_hook(Box::new(move |info| {
@@ -38,27 +34,51 @@ pub fn init(identifier: &str, version: &str) {
       .location()
       .map(|location| location.to_string())
       .unwrap_or_default();
-    write_line(
-      &path,
-      &format!(
-        "Error: {} ({})\n{}",
-        message,
-        location,
-        Backtrace::force_capture()
-      ),
-    );
+    write_line(&format!(
+      "Error: {} ({})\n{}",
+      message,
+      location,
+      Backtrace::force_capture()
+    ));
 
-    // Other threads can fail while PasteBar works
+    // Other threads can fail while PasteBar works. Only the configuration is read on one.
+    let state = STATE.load(Ordering::SeqCst);
     let is_main_thread = std::thread::current().name() == Some("main");
-    if is_main_thread && !IS_STARTED.swap(true, Ordering::SeqCst) {
-      show(&message, &path);
+    if state == LOADING || (state == STARTING && is_main_thread) {
+      STATE.store(DONE, Ordering::SeqCst);
+      show(&message);
     }
   }));
 }
 
-/// From now on, an error has a window or a tray icon where the user can see that PasteBar runs.
+pub fn set_starting(identifier: &str, version: &str) {
+  set_path(identifier);
+  STATE.store(STARTING, Ordering::SeqCst);
+  write_line(&format!(
+    "PasteBar {} starts on {} {}",
+    version,
+    std::env::consts::OS,
+    std::env::consts::ARCH
+  ));
+}
+
+/// From now on, there is a window or a tray icon.
 pub fn set_started() {
-  IS_STARTED.store(true, Ordering::SeqCst);
+  STATE.store(DONE, Ordering::SeqCst);
+}
+
+fn set_path(identifier: &str) {
+  let path = log_path(identifier);
+  if let Some(path) = &path {
+    if std::fs::metadata(path).map_or(false, |file| file.len() > MAX_SIZE) {
+      let _ = std::fs::remove_file(path);
+    }
+  }
+  *PATH.lock().unwrap_or_else(PoisonError::into_inner) = path;
+}
+
+fn get_path() -> Option<PathBuf> {
+  PATH.lock().unwrap_or_else(PoisonError::into_inner).clone()
 }
 
 fn log_path(identifier: &str) -> Option<PathBuf> {
@@ -71,9 +91,8 @@ fn log_path(identifier: &str) -> Option<PathBuf> {
   Some(dir.join("pastebar.log"))
 }
 
-fn write_line(path: &Option<PathBuf>, line: &str) {
-  let file: Option<File> = path
-    .as_ref()
+fn write_line(line: &str) {
+  let file: Option<File> = get_path()
     .and_then(|path| OpenOptions::new().create(true).append(true).open(path).ok());
   if let Some(mut file) = file {
     let time = chrono::Local::now().format("%Y-%m-%d %H:%M:%S");
@@ -90,9 +109,8 @@ fn message(info: &PanicHookInfo) -> String {
     .unwrap_or_else(|| "Unknown error".to_string())
 }
 
-fn show(message: &str, path: &Option<PathBuf>) {
-  let details = path
-    .as_ref()
+fn show(message: &str) {
+  let details = get_path()
     .map(|path| format!("\n\nMore details are in {}", path.display()))
     .unwrap_or_default();
   rfd::MessageDialog::new()

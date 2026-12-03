@@ -185,7 +185,7 @@ pub fn duplicate_item(
   collection_id: String,
   tab_id: String,
   board_id: String,
-) -> String {
+) -> Result<String, String> {
   match items_service::get_item_by_id(item_id) {
     Ok(item) => {
       let new_item_id = nanoid!().to_string();
@@ -199,7 +199,7 @@ pub fn duplicate_item(
 
       let new_item_id = match items_service::create_item(&new_item) {
         Ok(id) => id,
-        Err(e) => return format!("Failed to create the item: {}", e),
+        Err(e) => return Err(format!("Failed to create the item: {}", e)),
       };
 
       let _ = add_item_to_collection(
@@ -210,9 +210,9 @@ pub fn duplicate_item(
         0,
       );
 
-      new_item_id
+      Ok(new_item_id)
     }
-    Err(e) => format!("Item not found: {}", e),
+    Err(e) => Err(format!("Item not found: {}", e)),
   }
 }
 
@@ -223,7 +223,7 @@ pub fn duplicate_menu_item(
   parent_id: Option<String>,
   order_number: i32,
   collection_id: String,
-) -> String {
+) -> Result<String, String> {
   match items_service::get_item_by_id(item_id) {
     Ok(item) => {
       let new_item_id = nanoid!().to_string();
@@ -237,16 +237,16 @@ pub fn duplicate_menu_item(
 
       let new_item_id = match items_service::create_item(&new_item) {
         Ok(id) => id,
-        Err(e) => return format!("Failed to create the item: {}", e),
+        Err(e) => return Err(format!("Failed to create the item: {}", e)),
       };
 
       let _ = add_menu_to_collection(collection_id, new_item_id.clone(), parent_id, order_number);
 
       let _ = update_system_menu(&app_handle);
 
-      new_item_id
+      Ok(new_item_id)
     }
-    Err(e) => format!("Item not found: {}", e),
+    Err(e) => Err(format!("Item not found: {}", e)),
   }
 }
 

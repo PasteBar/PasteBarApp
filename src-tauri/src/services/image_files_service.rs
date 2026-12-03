@@ -1,5 +1,6 @@
 use std::collections::HashSet;
 use std::path::{Path, PathBuf};
+use std::time::SystemTime;
 
 use diesel::prelude::*;
 
@@ -34,6 +35,31 @@ pub fn delete_unused_image_files(connection: &mut SqliteConnection, stored_paths
     }
     if let Err(e) = delete_file_and_maybe_parent(&path) {
       eprintln!("Error deleting image file {}: {}", path.display(), e);
+    }
+  }
+}
+
+/// Deletes the files of earlier history images that nothing uses any more. Newer files stay,
+/// because an image is saved before its history item.
+pub fn delete_old_history_images(connection: &mut SqliteConnection, before: SystemTime) {
+  let mut paths = Vec::new();
+  collect_old_files(&db::get_clipboard_images_dir(), before, &mut paths);
+  delete_unused_image_files(connection, &paths);
+}
+
+fn collect_old_files(dir: &Path, before: SystemTime, paths: &mut Vec<String>) {
+  let Ok(entries) = std::fs::read_dir(dir) else {
+    return;
+  };
+  for entry in entries.flatten() {
+    // Does not follow links
+    let Ok(metadata) = entry.metadata() else {
+      continue;
+    };
+    if metadata.is_dir() {
+      collect_old_files(&entry.path(), before, paths);
+    } else if metadata.modified().map_or(false, |time| time < before) {
+      paths.push(entry.path().to_string_lossy().to_string());
     }
   }
 }
@@ -155,6 +181,24 @@ mod tests {
         dir.join("clipboard-images").join("abc").join("1.png"),
       ]
     );
+  }
+
+  #[test]
+  fn finds_old_files_in_all_folders() {
+    let dir = tempfile::tempdir().unwrap();
+    let inside = dir.path().join("abc");
+    std::fs::create_dir(&inside).unwrap();
+    std::fs::write(inside.join("1.png"), "").unwrap();
+    std::fs::write(dir.path().join("2.png"), "").unwrap();
+
+    let count = |before| {
+      let mut paths = Vec::new();
+      collect_old_files(dir.path(), before, &mut paths);
+      paths.len()
+    };
+    let minute = std::time::Duration::from_secs(60);
+    assert_eq!(count(SystemTime::now() + minute), 2);
+    assert_eq!(count(SystemTime::now() - minute), 0);
   }
 
   #[test]

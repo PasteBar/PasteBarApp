@@ -40,11 +40,12 @@ use services::settings_service::{load_all_settings, AppSettings};
 use services::translations::translations::Translations;
 
 fn main() {
+  start_log::init();
   dotenv().ok();
 
   let context = tauri::generate_context!();
   let version = context.config().version.clone().unwrap_or_default();
-  start_log::init(&context.config().identifier, &version);
+  start_log::set_starting(&context.config().identifier, &version);
 
   tauri::Builder::default()
     // Must be the first plugin

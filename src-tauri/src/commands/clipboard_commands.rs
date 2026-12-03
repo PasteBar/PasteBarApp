@@ -7,7 +7,7 @@ use crate::services::request_service::{
   run_web_request, run_web_scraping, HttpRequest, HttpScraping,
 };
 use crate::services::shell_service::{
-  run_shell_command, ExecHomeDir, OutputRegexFilter, OutputTemplate,
+  run_shell_command_async, ExecHomeDir, OutputRegexFilter, OutputTemplate,
 };
 use crate::services::utils::{
   apply_global_templates, ensure_url_or_email_prefix, ensure_url_prefix, mask_value,
@@ -21,6 +21,7 @@ use inputbot::KeybdKey::*;
 use serde::{Deserialize, Serialize};
 use std::borrow::Cow;
 use std::collections::HashMap;
+use std::sync::{Mutex, PoisonError};
 use std::{thread, time::Duration};
 use tauri::{self, AppHandle};
 use tauri::{Emitter, Manager};
@@ -82,6 +83,9 @@ pub struct TemplateOption {
   pub is_global: Option<bool>,
 }
 
+/// Held from copying to pasting. Otherwise two at once could both paste the second text.
+static PASTING: Mutex<()> = Mutex::new(());
+
 /// Another app can keep the clipboard open
 fn write_error(error: tauri_plugin_clipboard_manager::Error) -> String {
   eprintln!("Failed to write to clipboard: {}", error);
@@ -101,6 +105,7 @@ pub fn copy_text(app_handle: AppHandle, text: String) -> String {
 
 #[tauri::command(async)]
 pub fn copy_paste(app_handle: AppHandle, text: String, delay: i32) -> String {
+  let _pasting = PASTING.lock().unwrap_or_else(PoisonError::into_inner);
   let manager = app_handle.clipboard();
 
   if let Err(e) = manager.write_text(text) {
@@ -176,6 +181,8 @@ pub fn copy_history_item(app_handle: AppHandle, history_id: String) -> String {
 
 #[tauri::command(async)]
 pub fn copy_paste_history_item(app_handle: AppHandle, history_id: String, delay: i32) -> String {
+  let _pasting = PASTING.lock().unwrap_or_else(PoisonError::into_inner);
+
   // Otherwise the content from before would be pasted
   let result = copy_history_item(app_handle, history_id);
   if result != "ok" {
@@ -321,7 +328,14 @@ pub async fn copy_clip_item(
         None
       };
 
-      match run_shell_command(command, exec_home_dir, output_template, output_regex_filter) {
+      match run_shell_command_async(
+        command.clone(),
+        exec_home_dir,
+        output_template,
+        output_regex_filter,
+      )
+      .await
+      {
         Ok(response) => {
           if let Err(e) = manager.write_text(&response) {
             return write_error(e);

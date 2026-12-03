@@ -124,7 +124,7 @@ pub fn clear_clipboard_history_older_than(
   match duration_type.as_str() {
     "days" => {
       if duration_value == 0 {
-        history_service::delete_all_clipboard_histories(keep_pinned, keep_starred);
+        return history_service::delete_all_clipboard_histories(keep_pinned, keep_starred);
       } else {
         history_service::delete_clipboard_history_older_than(
           Duration::days(duration_value),

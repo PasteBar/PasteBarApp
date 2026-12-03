@@ -1,18 +1,19 @@
 use crate::services::shell_service::{self, ExecHomeDir, OutputRegexFilter, OutputTemplate};
 
-#[tauri::command(async)]
-pub fn run_shell_command(
-  exec_cmd: &str,
+#[tauri::command]
+pub async fn run_shell_command(
+  exec_cmd: String,
   exec_home_dir: Option<ExecHomeDir>,
   output_template: Option<OutputTemplate>,
   output_regex_filter: Option<OutputRegexFilter>,
 ) -> Result<String, String> {
-  shell_service::run_shell_command(
+  shell_service::run_shell_command_async(
     exec_cmd,
     exec_home_dir,
     output_template,
     output_regex_filter,
   )
+  .await
 }
 
 #[tauri::command(async)]
