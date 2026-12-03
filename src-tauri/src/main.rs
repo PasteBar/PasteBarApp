@@ -268,6 +268,8 @@ fn main() {
       app_commands::is_autostart_enabled,
       quick_paste::open_quickpaste_window,
       quick_paste::quickpaste_hide_paste_close,
+      quick_paste::is_quickpaste_open,
+      quick_paste::quickpaste_page_started,
       tray::set_icon,
       hotkeys::get_hotkeys,
       hotkeys::start_recording_hotkey,

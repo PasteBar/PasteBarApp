@@ -6,7 +6,7 @@ Written on 2026-12-03, so that the research does not have to be repeated. The st
 | | Topic | Size | Why not in 0.8.0 |
 |---|---|---|---|
 | 1 | Pasting into the right app, reliably | medium | Needs tests with the real clipboard and many apps |
-| 2 | Quick Paste opens at once | medium | Changes when windows exist and what they do while hidden |
+| 2 | Quick Paste opens at once on a Mac too | small | Done for Windows. Needs tests on a Mac |
 | 3 | Pasting from the main window | small, after 1 | Uses the same code as 1 |
 | 4 | Sync between devices | large | Unfinished, and its database changes break older versions |
 | 5 | Requests from users | small to large | New features |
@@ -59,20 +59,21 @@ A ready-made library for the keys is `enigo`. With it, always send V by its code
 - Switch apps during the wait. Close the target. Open Quick Paste from the tray menu.
 - Large images, and 20 pastes in a row.
 
-## 2. Quick Paste opens at once
+## 2. Quick Paste opens at once on a Mac too
 
-**Today** the window and its page are created every time (`create_quickpaste_window`), and destroyed when it closes. **Measure first:** the time from the hotkey to the first visible list, cold and warm, on both systems. If it is under about 150 ms, this is not worth it.
+**Done for Windows in 0.8.0** (`quick_paste.rs`): the next window is made in the background and stays hidden. Its page has only loaded its program, and starts when the window opens. Measured on a fast PC with the release build and 500 history items, from the command to the list:
 
-**Idea:** create it hidden after the start, and only show and hide it.
+| | Time |
+|---|---|
+| Before | 257 ms, of which the window was empty for about 190 ms |
+| Without the boards and the code editor in its program | 219 ms (also on a Mac) |
+| Prepared window | 59 ms, for about 29 MB of memory |
 
-What has to change with it:
-- **When it is shown:** clear the search, select the first item, scroll to the top, load the newest history, then show it. Otherwise the old list flashes.
-- **While it is hidden:** do not refresh the list after every copy. Mark it as outdated and load when shown.
-- **Position and size:** `quickpaste_position.rs` places a new window. A reused one keeps the scale of its last monitor, so place it, read the size again, place it again. The size the user chose is saved on `Resized`, but showing it smaller on a small monitor must not be saved.
-- **Lock:** it is closed when PasteBar locks. A hidden window must also drop its data, because its page still has the history in memory. Never show it while locked.
-- **Closing** becomes hiding for Escape, the hotkey, the close button and after pasting. Statistics count `Quick Paste Open` when the page loads, so count when it is shown instead.
-- **macOS:** the app is hidden to give the focus back. A shown window must not bring the main window with it.
-- Memory of one more page, about 50 to 100 MB. Maybe only create it after the first use, or make it an option.
+The first one is prepared 5 seconds after the start if Quick Paste has a hotkey, otherwise after the first use.
+
+**For the Mac,** call `spawn_prepare` there too. To check first: a hidden window must not bring PasteBar to the front, the app is hidden to give the focus back (`return_focus_to_previous_window`), and hidden pages can be put to sleep. `open` already makes another window if the page does not answer within a second.
+
+**Even smaller:** half of the 1.9 MB that Quick Paste loads are the texts of all ten languages.
 
 **Related:** #305 and #308 ask for an overlay that does not switch apps on macOS (Stage Manager). That needs a panel that does not activate the app (`NSPanel` with `nonactivatingPanel`). If it is built, the target keeps the focus, and most of topic 1 is simpler on macOS.
 

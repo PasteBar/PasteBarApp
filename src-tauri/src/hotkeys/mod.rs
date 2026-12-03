@@ -164,6 +164,13 @@ async fn on_main_thread<T: Send + 'static>(
   receiver.await.map_err(|e| e.to_string())
 }
 
+#[cfg(target_os = "windows")]
+pub fn has_quick_paste_hotkey(app: &AppHandle) -> bool {
+  read_saved(app)
+    .iter()
+    .any(|(action, text)| *action == HotkeyAction::QuickPaste && !text.trim().is_empty())
+}
+
 /// Does not wait for a page, so the hotkeys work from the start.
 pub fn init(app: &AppHandle) {
   let saved = read_saved(app);

@@ -150,9 +150,12 @@ class App {
           ? 'main'
           : window.isHistoryWindow
             ? 'history'
-            : window.isQuickPasteWindow
-              ? 'quickpaste'
-              : 'other'
+            : !window.isQuickPasteWindow
+              ? 'other'
+              : // The next one, which is hidden and has not started
+                window.isQuickPastePrepared && !document.getElementById('root')?.childElementCount
+                ? 'prepared'
+                : 'quickpaste'
       )
       .catch(() => null)
   }
@@ -176,7 +179,7 @@ class App {
 
   async labels() {
     const labels = await Promise.all(this.context.pages().map(page => this.labelOf(page)))
-    return labels.filter(Boolean).sort()
+    return labels.filter(label => label && label !== 'prepared').sort()
   }
 
   /** Calls a command of the backend. A rejected one returns { rejected }. */

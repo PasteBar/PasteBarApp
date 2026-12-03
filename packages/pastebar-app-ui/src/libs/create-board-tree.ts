@@ -1,5 +1,4 @@
 import { BOARD, CLIP } from '~/libs/board-constants'
-
 import type { Board } from '~/pages/components/Dashboard/components/Board'
 import type { Clip } from '~/pages/components/Dashboard/components/ClipCard'
 

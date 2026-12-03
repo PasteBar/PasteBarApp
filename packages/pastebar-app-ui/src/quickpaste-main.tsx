@@ -1,7 +1,10 @@
 import { StrictMode } from 'react'
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import { ReactQueryDevtools } from '@tanstack/react-query-devtools'
+import { invoke } from '@tauri-apps/api/core'
+import { listen } from '@tauri-apps/api/event'
 import { MAX_RETRIES, REACTQUERY_DEVTOOLS } from '~/constants'
+import i18n from '~/locales'
 import { createRoot } from 'react-dom/client'
 import type { ErrorPayload } from 'vite'
 
@@ -17,6 +20,8 @@ import { TooltipProvider } from '~/components/ui/tooltip'
 
 import { fallbackRender } from './error'
 import QuickPasteApp from './QuickPasteApp'
+import { themeStore } from './store/themeStore'
+import { uiStore } from './store/uiStore'
 
 const queryClient = new QueryClient({
   defaultOptions: {
@@ -32,17 +37,46 @@ const queryClient = new QueryClient({
   },
 })
 
-createRoot(document.getElementById('root') as HTMLElement).render(
-  <StrictMode>
-    <QueryClientProvider client={queryClient}>
-      <ThemeProvider attribute="class" defaultTheme="system" enableSystem>
-        <TooltipProvider>
-          <QuickPasteApp />
-        </TooltipProvider>
-      </ThemeProvider>
-    </QueryClientProvider>
-  </StrictMode>
-)
+function start() {
+  createRoot(document.getElementById('root') as HTMLElement).render(
+    <StrictMode>
+      <QueryClientProvider client={queryClient}>
+        <ThemeProvider attribute="class" defaultTheme="system" enableSystem>
+          <TooltipProvider>
+            <QuickPasteApp />
+          </TooltipProvider>
+        </ThemeProvider>
+      </QueryClientProvider>
+    </StrictMode>
+  )
+}
+
+/** A prepared window is hidden, and can wait for hours until the user opens it. */
+async function startWhenOpened() {
+  let isStarted = false
+  const startOnce = async () => {
+    if (isStarted) return
+    isStarted = true
+    invoke('quickpaste_page_started')
+
+    // They were read when the page was loaded
+    uiStore.persist.rehydrate()
+    themeStore.persist.rehydrate()
+    await i18n.changeLanguage()
+    start()
+  }
+
+  await listen('quickpaste-opened', startOnce)
+  if (await invoke<boolean>('is_quickpaste_open')) {
+    startOnce()
+  }
+}
+
+if (window.isQuickPastePrepared) {
+  startWhenOpened()
+} else {
+  start()
+}
 
 if (import.meta.env.DEV) {
   const showErrorOverlay = (err: Partial<ErrorPayload['err']>) => {

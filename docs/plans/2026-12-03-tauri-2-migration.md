@@ -50,7 +50,7 @@ plugin must have the same minor version.
 | `main.rs` | Plugins, start, and the list of commands |
 | `main_window.rs` | Creates the main window |
 | `app_windows.rs` | Opens, hides, splits and joins the main and history windows |
-| `quick_paste.rs`, `quickpaste_position.rs` | The Quick Paste window |
+| `quick_paste.rs`, `quickpaste_position.rs` | The Quick Paste window. On Windows, the next one is prepared in the background |
 | `tray.rs`, `menu.rs` | The tray icon, and what its menu shows as plain data |
 | `hotkeys/` | Global hotkeys |
 | `app_lock.rs` | Whether PasteBar is locked |

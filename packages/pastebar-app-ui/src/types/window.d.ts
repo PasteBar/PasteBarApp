@@ -7,6 +7,8 @@ declare global {
     isMainWindow: boolean
     isHistoryWindow: boolean
     isQuickPasteWindow: boolean
+    /** Hidden until the user opens it. See quick_paste.rs */
+    isQuickPastePrepared?: boolean
     highlighter: unknown
     PasteBar: {
       APP_UI_VERSION: string

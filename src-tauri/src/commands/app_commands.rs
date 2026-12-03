@@ -107,6 +107,12 @@ pub fn app_ready(
   start_log::set_started();
   if calling_window.label() == "main" && !IS_STARTED.swap(true, Ordering::Relaxed) {
     app_windows::spawn_open_at_start(&app_handle);
+
+    // After the start, and only for those who use it
+    #[cfg(target_os = "windows")]
+    if hotkeys::has_quick_paste_hotkey(&app_handle) {
+      quick_paste::spawn_prepare(&app_handle, std::time::Duration::from_secs(5));
+    }
   }
   if calling_window.label() == "main" {
     hotkeys::spawn_sync(&app_handle);

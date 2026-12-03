@@ -1,14 +1,17 @@
-//! The Quick Paste window. It is made when it opens, and gone when it closes.
+//! The Quick Paste window. Each one is opened once, and gone when it closes.
+//!
+//! On Windows, the next one is already made in the background. It is hidden, and its page has only
+//! loaded its program: it starts when the window opens. So it opens faster, and is as new as any
+//! other: it has no history before, and nothing old to show.
 
 use std::sync::atomic::{AtomicBool, Ordering};
-#[cfg(target_os = "macos")]
-use std::sync::Mutex;
+use std::sync::{Mutex, PoisonError};
 use std::time::Duration;
-#[cfg(target_os = "macos")]
 use std::time::Instant;
 
 use tauri::{
-  AppHandle, Emitter, LogicalSize, Manager, WebviewUrl, WebviewWindowBuilder, WindowEvent,
+  AppHandle, Emitter, LogicalSize, Manager, WebviewUrl, WebviewWindow, WebviewWindowBuilder,
+  WindowEvent,
 };
 #[cfg(target_os = "macos")]
 use tauri_plugin_dialog::DialogExt;
@@ -22,12 +25,56 @@ use crate::{app_lock, quickpaste_position};
 
 pub const LABEL: &str = "quickpaste";
 
+const MIN_SIZE: (f64, f64) = (310.0, 420.0);
+const MAX_SIZE: (f64, f64) = (500.0, 800.0);
+
+/// How long the page of a prepared window can take to start, before another window is made
+const START_TIMEOUT: Duration = Duration::from_millis(1000);
+
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+enum Phase {
+  Closed,
+  /// Hidden, and waiting to be opened
+  Prepared,
+  Open,
+}
+
+static PHASE: Mutex<Phase> = Mutex::new(Phase::Closed);
+static IS_PAGE_STARTED: AtomicBool = AtomicBool::new(false);
+
+/// One change at a time. Two at once could both make the window.
+static CHANGE: tokio::sync::Mutex<()> = tokio::sync::Mutex::const_new(());
+
+fn phase() -> Phase {
+  *PHASE.lock().unwrap_or_else(PoisonError::into_inner)
+}
+
+fn set_phase(phase: Phase) {
+  *PHASE.lock().unwrap_or_else(PoisonError::into_inner) = phase;
+}
+
+/// Not a prepared one, which shows nothing.
 pub fn close(app: &AppHandle) {
+  if phase() != Phase::Open {
+    return;
+  }
   if let Some(window) = app.get_webview_window(LABEL) {
     if let Err(e) = window.destroy() {
       eprintln!("Failed to close Quick Paste: {}", e);
     }
   }
+}
+
+/// The page of a prepared window asks this after it has loaded, in case the window was opened
+/// before it listened.
+#[tauri::command]
+pub fn is_quickpaste_open() -> bool {
+  phase() == Phase::Open
+}
+
+#[tauri::command]
+pub fn quickpaste_page_started() {
+  IS_PAGE_STARTED.store(true, Ordering::SeqCst);
 }
 
 #[cfg(target_os = "macos")]
@@ -156,22 +203,29 @@ pub async fn quickpaste_hide_paste_close(
 
 #[tauri::command]
 pub async fn open_quickpaste_window(app_handle: AppHandle, title: String) -> Result<(), String> {
-  if let Some(window) = app_handle.get_webview_window(LABEL) {
-    window.destroy().map_err(|e| e.to_string())?;
+  let _change = CHANGE.lock().await;
+
+  if phase() == Phase::Open {
+    if let Some(window) = app_handle.get_webview_window(LABEL) {
+      window.destroy().map_err(|e| e.to_string())?;
+    }
     return Ok(());
   }
-  create_quickpaste_window(app_handle, title).await
+  open(app_handle, title).await
 }
 
 /// From the tray menu, which never closes it.
 pub fn spawn_open(app: &AppHandle) {
   let app = app.clone();
   tauri::async_runtime::spawn(async move {
-    let result = match app.get_webview_window(LABEL) {
-      Some(window) if !app_lock::is_locked(&app) => {
-        app_windows::open_window(&window).map_err(|e| e.to_string())
-      }
-      _ => create_quickpaste_window(app, Translations::get("quick_paste_title")).await,
+    let _change = CHANGE.lock().await;
+
+    let open_window = app
+      .get_webview_window(LABEL)
+      .filter(|_| phase() == Phase::Open && !app_lock::is_locked(&app));
+    let result = match open_window {
+      Some(window) => app_windows::open_window(&window).map_err(|e| e.to_string()),
+      None => open(app, Translations::get("quick_paste_title")).await,
     };
     if let Err(e) = result {
       eprintln!("Failed to open Quick Paste: {}", e);
@@ -179,18 +233,103 @@ pub fn spawn_open(app: &AppHandle) {
   });
 }
 
-async fn create_quickpaste_window(
-  app_handle: AppHandle,
-  title: String,
-) -> Result<(), String> {
+async fn open(app_handle: AppHandle, title: String) -> Result<(), String> {
   // Quick Paste has no lock screen. The main window asks for the passcode.
   if app_lock::is_locked(&app_handle) {
     return app_windows::open(app_handle, OpenWindows::MAIN).await;
   }
 
-  let (min_width, min_height) = (310.0, 420.0);
-  let (max_width, max_height) = (500.0, 800.0);
+  let is_prepared = phase() == Phase::Prepared;
+  show(&app_handle, &title).await?;
 
+  if is_prepared && !has_page_started().await {
+    eprintln!("The prepared Quick Paste window does not answer");
+    if let Some(window) = app_handle.get_webview_window(LABEL) {
+      window.destroy().map_err(|e| e.to_string())?;
+      wait_until_gone(&app_handle).await;
+      return show(&app_handle, &title).await;
+    }
+  }
+  Ok(())
+}
+
+async fn has_page_started() -> bool {
+  let started_at = Instant::now();
+  while !IS_PAGE_STARTED.load(Ordering::SeqCst) {
+    // The user can have closed it
+    if phase() != Phase::Open {
+      return true;
+    }
+    if started_at.elapsed() > START_TIMEOUT {
+      return false;
+    }
+    sleep(Duration::from_millis(20)).await;
+  }
+  true
+}
+
+/// A destroyed window keeps its name for a moment.
+async fn wait_until_gone(app: &AppHandle) {
+  for _ in 0..50 {
+    if app.get_webview_window(LABEL).is_none() {
+      return;
+    }
+    sleep(Duration::from_millis(10)).await;
+  }
+}
+
+fn build_window(
+  app: &AppHandle,
+  size: (f64, f64),
+  is_prepared: bool,
+) -> Result<WebviewWindow, String> {
+  IS_PAGE_STARTED.store(false, Ordering::SeqCst);
+
+  let window = WebviewWindowBuilder::new(app, LABEL, WebviewUrl::App("quickpaste-index".into()))
+    .use_https_scheme(true)
+    // Set when it opens
+    .title("")
+    .initialization_script(format!("window.isQuickPastePrepared = {}", is_prepared))
+    // A prepared one must not take the focus from the app that the user works in
+    .focused(!is_prepared)
+    .always_on_top(true)
+    .maximizable(false)
+    .resizable(true)
+    .max_inner_size(MAX_SIZE.0, MAX_SIZE.1)
+    .min_inner_size(MIN_SIZE.0, MIN_SIZE.1)
+    .minimizable(false)
+    .inner_size(size.0, size.1)
+    .visible(false)
+    .build()
+    .map_err(|e| e.to_string())?;
+
+  window.on_window_event(|event| {
+    if let WindowEvent::Destroyed = event {
+      set_phase(Phase::Closed);
+    }
+  });
+  Ok(window)
+}
+
+/// Makes the next window, so that it opens faster.
+#[cfg(target_os = "windows")]
+pub fn spawn_prepare(app: &AppHandle, delay: Duration) {
+  let app = app.clone();
+  tauri::async_runtime::spawn(async move {
+    sleep(delay).await;
+    let _change = CHANGE.lock().await;
+
+    if phase() != Phase::Closed || app.get_webview_window(LABEL).is_some() {
+      return;
+    }
+    match build_window(&app, MIN_SIZE, true) {
+      Ok(_) => set_phase(Phase::Prepared),
+      Err(e) => eprintln!("Failed to prepare Quick Paste: {}", e),
+    }
+  });
+}
+
+async fn show(app_handle: &AppHandle, title: &str) -> Result<(), String> {
   let main_window = app_handle.get_webview_window("main").unwrap();
 
   let target = quickpaste_position::Target::find(&main_window)
@@ -201,13 +340,13 @@ async fn create_quickpaste_window(
   // Set before the window exists, because resizing it later does not happen at once.
   let preferred_size = app_handle
     .saved_window_size(LABEL)
-    .unwrap_or(LogicalSize::new(min_width, min_height));
+    .unwrap_or(LogicalSize::new(MIN_SIZE.0, MIN_SIZE.1));
   let (mut window_width, mut window_height) = (preferred_size.width, preferred_size.height);
   if let Some(target) = &target {
     (window_width, window_height) = target.limit_size((window_width, window_height));
   }
-  window_width = window_width.clamp(min_width, max_width);
-  window_height = window_height.clamp(min_height, max_height);
+  window_width = window_width.clamp(MIN_SIZE.0, MAX_SIZE.0);
+  window_height = window_height.clamp(MIN_SIZE.1, MAX_SIZE.1);
 
   let is_main_window_visible = main_window.is_visible().unwrap();
 
@@ -216,23 +355,30 @@ async fn create_quickpaste_window(
     main_window.hide().map_err(|e| e.to_string())?;
   }
 
-  let window_builder = WebviewWindowBuilder::new(
-    &app_handle,
-    LABEL,
-    WebviewUrl::App("quickpaste-index".into()),
-  )
-  .use_https_scheme(true)
-  .title(title)
-  .always_on_top(true)
-  .maximizable(false)
-  .resizable(true)
-  .max_inner_size(max_width, max_height)
-  .min_inner_size(min_width, min_height)
-  .minimizable(false)
-  .inner_size(window_width, window_height)
-  .visible(false);
+  let prepared_window = app_handle
+    .get_webview_window(LABEL)
+    .filter(|_| phase() == Phase::Prepared);
+  let quickpaste_window = match prepared_window {
+    Some(window) => {
+      window
+        .set_size(LogicalSize::new(window_width, window_height))
+        .map_err(|e| e.to_string())?;
+      window
+    }
+    None => {
+      wait_until_gone(app_handle).await;
+      build_window(app_handle, (window_width, window_height), false)?
+    }
+  };
+  set_phase(Phase::Open);
+  quickpaste_window
+    .set_title(title)
+    .map_err(|e| e.to_string())?;
 
-  let quickpaste_window = window_builder.build().map_err(|e| e.to_string())?;
+  // Before it is placed, because the page needs a moment to start
+  app_handle
+    .emit_to(LABEL, "quickpaste-opened", ())
+    .map_err(|e| e.to_string())?;
 
   if let Some(target) = target {
     if let Err(e) = target.move_window(&quickpaste_window) {
@@ -301,6 +447,10 @@ async fn create_quickpaste_window(
         app_handle_clone
           .emit("window-events", "quickpaste-window-closed")
           .unwrap_or_else(|e| eprintln!("Failed to emit window closed event: {}", e));
+
+        // Not at once, because the user is pasting now
+        #[cfg(target_os = "windows")]
+        spawn_prepare(&app_handle_clone, Duration::from_secs(1));
       }
       _ => {}
     });

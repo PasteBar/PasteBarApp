@@ -60,6 +60,7 @@ These are on purpose:
 | 10 | If PasteBar could not start, nothing was shown | A message, and a log |
 | 11 | Moving the data to another folder failed when there were images, and could leave the history behind | It works, and nothing is lost if it fails |
 | 12 | A click on the tray icon opened the menu, and a double click opened PasteBar (Windows) | A click shows or hides PasteBar, and a right click opens the menu. Who changed one of these settings before keeps the choice |
+| 13 | Quick Paste was empty for a moment before the list came | On Windows, the list is there at once from the second time on, or from the first time if it has a hotkey. On a Mac it is a little faster |
 
 The log is `%LOCALAPPDATA%\app.anothervision.pasteBar\logs\pastebar.log` on Windows and
 `~/Library/Logs/app.anothervision.pasteBar/pastebar.log` on a Mac. The test installer uses
@@ -98,6 +99,9 @@ The log is `%LOCALAPPDATA%\app.anothervision.pasteBar\logs\pastebar.log` on Wind
       a double click does it once, and a right click opens the menu. Then try each of the three settings,
       also with the icon behind the arrow of the taskbar. *The automatic test sends messages instead of
       clicks.*
+- [ ] **P8. Quick Paste opens at once.** Open it many times with the hotkey, also right after copying: the
+      newest item is on top, and you can type and use the arrow keys at once. Also after changing the
+      theme or language, after an hour without using it, and after the computer was asleep.
 - [ ] **P3. Tray menu:** choose a clip, a history item, a link, a file and an image. After 3 seconds it is
       pasted into the app you clicked. Meanwhile, the windows of PasteBar work.
       Choose two history items within 3 seconds: both are pasted, in that order.

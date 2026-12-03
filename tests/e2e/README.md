@@ -42,3 +42,11 @@ reason.
 - `lib/app.js`: starts, controls and ends the program
 - `lib/win.py`: windows, menus and tray clicks, as Windows sees them
 - `lib/data.js`: the made-up data
+
+## The prepared Quick Paste window
+
+`prepared.js` is a check of its own, because only the new version has it:
+
+```bash
+node prepared.js <debug program> <its identifier>
+```
