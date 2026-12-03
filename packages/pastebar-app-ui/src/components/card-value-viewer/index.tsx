@@ -81,7 +81,7 @@ const highlightSearchTermInNode = (
                     {bbCode.parse(part)}
                   </span>
                 ) : (
-                  <span>{bbCode.parse(part)}</span>
+                  <span key={index}>{bbCode.parse(part)}</span>
                 )
               })}
             </span>
