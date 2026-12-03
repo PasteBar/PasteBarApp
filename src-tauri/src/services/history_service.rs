@@ -511,7 +511,8 @@ pub fn add_clipboard_history_from_text(
 
     let _is_text = !_is_code && !_is_link && !_is_image && !_is_video;
 
-    if _is_text && !detect_options.auto_mask_words_list.is_empty() {
+    // Also code: a secret in code is masked as in text, and the item shows both labels
+    if (_is_text || _is_code) && !detect_options.auto_mask_words_list.is_empty() {
       let mut _is_masked = false;
       let mut _value = text.clone();
       let _value_lower = _value.to_lowercase();
