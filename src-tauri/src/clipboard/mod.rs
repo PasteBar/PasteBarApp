@@ -81,6 +81,135 @@ fn cached_active_app_name() -> impl Fn() -> Option<String> {
   }
 }
 
+/// Windows text ends at the first NUL
+#[cfg(target_os = "windows")]
+fn text_before_nul(mut text: String) -> String {
+  if let Some(nul) = text.find('\0') {
+    text.truncate(nul);
+  }
+  text
+}
+
+/// The app of the window that owns the clipboard, named like the app in front. None when no
+/// window owns it, as with clip.exe, when it is PasteBar itself, or when the app cannot be
+/// opened.
+#[cfg(target_os = "windows")]
+fn clipboard_owner_app_name() -> Option<String> {
+  use winapi::um::winuser::{GetClipboardOwner, GetWindowThreadProcessId};
+
+  let owner = unsafe { GetClipboardOwner() };
+  if owner.is_null() {
+    return None;
+  }
+
+  let mut process_id = 0;
+  unsafe { GetWindowThreadProcessId(owner, &mut process_id) };
+  if process_id == 0 || process_id == std::process::id() {
+    return None;
+  }
+
+  process_app_name(process_id)
+}
+
+/// The description of the program, or else its file name, as active-win-pos-rs names the app
+/// in front, so that the names in history and in the exclusion list stay the same.
+#[cfg(target_os = "windows")]
+fn process_app_name(process_id: u32) -> Option<String> {
+  let process_path = process_path(process_id)?;
+
+  file_description(&process_path)
+    .filter(|description| !description.is_empty())
+    .or_else(|| {
+      process_path
+        .file_stem()
+        .map(|file_stem| file_stem.to_string_lossy().into_owned())
+    })
+}
+
+#[cfg(target_os = "windows")]
+fn process_path(process_id: u32) -> Option<std::path::PathBuf> {
+  use std::os::windows::ffi::OsStringExt;
+  use winapi::um::{
+    handleapi::CloseHandle, processthreadsapi::OpenProcess, winbase::QueryFullProcessImageNameW,
+    winnt::PROCESS_QUERY_LIMITED_INFORMATION,
+  };
+
+  unsafe {
+    let process = OpenProcess(PROCESS_QUERY_LIMITED_INFORMATION, 0, process_id);
+    if process.is_null() {
+      return None;
+    }
+
+    let mut path = vec![0u16; 32_768];
+    let mut length = path.len() as u32;
+    let found = QueryFullProcessImageNameW(process, 0, path.as_mut_ptr(), &mut length);
+    CloseHandle(process);
+
+    if found == 0 {
+      return None;
+    }
+    Some(std::ffi::OsString::from_wide(&path[..length as usize]).into())
+  }
+}
+
+#[cfg(target_os = "windows")]
+fn file_description(path: &std::path::Path) -> Option<String> {
+  use std::ffi::OsStr;
+  use std::os::windows::ffi::OsStrExt;
+  use winapi::um::winver::{GetFileVersionInfoSizeW, GetFileVersionInfoW, VerQueryValueW};
+
+  let wide = |text: &OsStr| text.encode_wide().chain(Some(0)).collect::<Vec<u16>>();
+  let path = wide(path.as_os_str());
+
+  unsafe {
+    let size = GetFileVersionInfoSizeW(path.as_ptr(), std::ptr::null_mut());
+    if size == 0 {
+      return None;
+    }
+
+    let mut info = vec![0u8; size as usize];
+    if GetFileVersionInfoW(path.as_ptr(), 0, size, info.as_mut_ptr().cast()) == 0 {
+      return None;
+    }
+
+    // The first language and code page, as active-win-pos-rs does
+    let mut value = std::ptr::null_mut();
+    let mut length = 0;
+    let translation = wide(OsStr::new("\\VarFileInfo\\Translation"));
+    if VerQueryValueW(
+      info.as_ptr().cast(),
+      translation.as_ptr(),
+      &mut value,
+      &mut length,
+    ) == 0
+      || length < 4
+    {
+      return None;
+    }
+    let language = *(value as *const u16);
+    let code_page = *(value as *const u16).add(1);
+
+    let query = format!("\\StringFileInfo\\{language:04x}{code_page:04x}\\FileDescription");
+    let query = wide(OsStr::new(&query));
+    if VerQueryValueW(
+      info.as_ptr().cast(),
+      query.as_ptr(),
+      &mut value,
+      &mut length,
+    ) == 0
+    {
+      return None;
+    }
+
+    let description = std::slice::from_raw_parts(value as *const u16, length as usize);
+    Some(
+      String::from_utf16_lossy(description)
+        .trim_matches('\0')
+        .to_owned(),
+    )
+  }
+}
+
 /// Where the clipboard content comes from.
 struct ClipboardSource {
   /// The app to show in history
@@ -95,6 +224,17 @@ impl ClipboardSource {
     Self {
       possible_app_names: app_name.iter().cloned().collect(),
       app_name,
+    }
+  }
+
+  /// The app that owns the clipboard is the one that copied, also when another app is in
+  /// front, like a script or a password manager. It is shown in history, and the apps seen
+  /// in front stay possible sources for the exclusion list.
+  #[cfg(target_os = "windows")]
+  fn set_owner_app_name(&mut self, owner_app_name: Option<String>) {
+    if let Some(owner_app_name) = owner_app_name {
+      self.possible_app_names.push(owner_app_name.clone());
+      self.app_name = Some(owner_app_name);
     }
   }
 
@@ -269,6 +409,12 @@ where
         || std::thread::sleep(CLIPBOARD_CHECK_INTERVAL),
         || self.read_text().unwrap_or_else(|| self.read_image()),
       );
+
+      // Only while the clipboard still has the content that was read
+      let owner_app_name = clipboard_owner_app_name();
+      if clipboard_win::seq_num() == new_sequence_number {
+        source.set_owner_app_name(owner_app_name);
+      }
 
       // Compared with the number at the start: reading can change it
       if let Some((unread_sequence_number, app_names)) = self.unread_content.take() {
@@ -528,7 +674,14 @@ pub struct ClipboardManager {
 impl ClipboardManager {
   pub fn read_text(&self) -> Result<String, String> {
     let mut clipboard = Clipboard::new().unwrap();
-    clipboard.get_text().map_err(|err| err.to_string())
+    let text = clipboard.get_text().map_err(|err| err.to_string())?;
+
+    // Windows text ends at the first NUL. arboard removes only one, and some apps, like
+    // clip.exe, give a larger block, so the rest would be saved with the text.
+    #[cfg(target_os = "windows")]
+    let text = text_before_nul(text);
+
+    Ok(text)
   }
 
   pub fn write_text(&self, text: String) -> Result<(), String> {
@@ -879,5 +1032,51 @@ mod tests {
     let (sequence_number, source, content) = capture(&timeline);
     assert_eq!((sequence_number, content), (count as u32 - 1, None));
     assert!(is_excluded(&source));
+  }
+
+  #[test]
+  fn shows_the_app_that_owns_the_clipboard() {
+    let (_, mut source, _) = capture(&[(1, "Settings")]);
+    source.set_owner_app_name(Some("PowerShell".to_string()));
+    assert_eq!(source.app_name.as_deref(), Some("PowerShell"));
+    assert!(source.may_be_one_of(&["settings".to_string()]));
+  }
+
+  #[test]
+  fn keeps_the_app_in_front_without_an_owner() {
+    let (_, mut source, _) = capture(&[(1, "Editor")]);
+    source.set_owner_app_name(None);
+    assert_eq!(source.app_name.as_deref(), Some("Editor"));
+  }
+
+  #[test]
+  fn excludes_the_app_that_owns_the_clipboard_while_another_is_in_front() {
+    let (_, mut source, _) = capture(&[(1, "Editor")]);
+    source.set_owner_app_name(Some("KeePass".to_string()));
+    assert!(is_excluded(&source));
+  }
+
+  #[test]
+  fn text_ends_at_the_first_nul() {
+    assert_eq!(
+      text_before_nul("copied\r\n\0\0\0\0\0".to_string()),
+      "copied\r\n"
+    );
+    assert_eq!(text_before_nul("a\0b".to_string()), "a");
+    assert_eq!(text_before_nul("no nul".to_string()), "no nul");
+  }
+
+  #[test]
+  fn names_a_process_by_its_program() {
+    let path = process_path(std::process::id()).unwrap();
+    let current_exe = std::env::current_exe().unwrap();
+    assert!(path
+      .file_name()
+      .unwrap()
+      .eq_ignore_ascii_case(current_exe.file_name().unwrap()));
+    assert!(process_app_name(std::process::id()).is_some_and(|name| !name.is_empty()));
+
+    let explorer = std::path::Path::new("C:\\Windows\\explorer.exe");
+    assert!(file_description(explorer).is_some_and(|description| !description.is_empty()));
   }
 }
