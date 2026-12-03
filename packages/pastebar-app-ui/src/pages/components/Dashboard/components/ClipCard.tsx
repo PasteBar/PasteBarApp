@@ -738,6 +738,9 @@ export function ClipCard({
               title={titleText}
               {...(isEditing ? {} : longPressHandlers)}
               onClickCapture={e => {
+                // Clicks in the title and note fields belong to the editor
+                if (isEditing) return
+
                 if (e.shiftKey) {
                   e.preventDefault()
                   e.stopPropagation()
