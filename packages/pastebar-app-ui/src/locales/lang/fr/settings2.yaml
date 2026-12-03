@@ -78,3 +78,6 @@ Left-click toggles app visibility: Le clic gauche bascule la visibilité de l'ap
 Left-clicking the tray icon shows or hides the main application window: Cliquer gauche sur l'icône de la barre système affiche ou masque la fenêtre principale de l'application
 Prevents the context menu from appearing when left-clicking the tray icon: Empêche le menu contextuel d'apparaître lors du clic gauche sur l'icône de la barre système
 Tray Icon Behavior on Windows: Comportement de l'icône de la barre système sur Windows
+Usage statistics: 'Statistiques d''utilisation'
+? Help improve PasteBar by sharing which features you use, along with your app version, operating system and an identifier that stays the same for this device. Clipboard contents and search text are never sent. You can turn this off at any time.
+: 'Aidez à améliorer PasteBar en partageant les fonctionnalités que vous utilisez, ainsi que la version de l''application, le système d''exploitation et un identifiant qui reste le même pour cet appareil. Le contenu du presse-papiers et le texte recherché ne sont jamais envoyés. Vous pouvez désactiver cette option à tout moment.'

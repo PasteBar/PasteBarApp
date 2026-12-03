@@ -77,7 +77,7 @@ type Settings = {
   isShowCollectionNameOnNavBar: boolean
   isShowDisabledCollectionsOnNavBarMenu: boolean
   isSkipAutoStartPrompt: boolean
-  /** When false, no anonymous product analytics events are sent (except consent preference events). */
+  /** When false, no product analytics events are sent. */
   isAnonymousAnalyticsEnabled: boolean
   /**
    * True only after DB settings have been loaded into this webview.
@@ -663,24 +663,10 @@ export const settingsStore = createStore<SettingsStoreState & Settings>()((set, 
     return get().updateSetting('isSkipAutoStartPrompt', isEnabled)
   },
   setIsAnonymousAnalyticsEnabled: async (isEnabled: boolean) => {
-    const wasEnabled = get().isAnonymousAnalyticsEnabled !== false
-
-    // Opt-out: send the final preference event FIRST, then disable all product events
-    if (wasEnabled && !isEnabled) {
-      const { trackAnonymousAnalyticsOptOut } = await import('~/lib/analytics')
-      await trackAnonymousAnalyticsOptOut()
-    }
-
     const result = await get().updateSetting('isAnonymousAnalyticsEnabled', isEnabled)
 
     // Propagate to every live webview (main / history / quickpaste)
     get().syncStateUpdate('isAnonymousAnalyticsEnabled', isEnabled)
-
-    // Opt-in: re-enable first, then send the "turned analytics back on" event
-    if (!wasEnabled && isEnabled) {
-      const { trackAnonymousAnalyticsOptIn } = await import('~/lib/analytics')
-      await trackAnonymousAnalyticsOptIn()
-    }
 
     return result
   },

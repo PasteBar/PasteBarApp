@@ -333,10 +333,7 @@ export default function UserPreferences() {
                   >
                     <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-1">
                       <CardTitle className="animate-in fade-in text-md font-medium w-full">
-                        {t('Anonymous product analytics', {
-                          ns: 'settings2',
-                          defaultValue: 'Anonymous product analytics',
-                        })}
+                        {t('Usage statistics', { ns: 'settings2' })}
                       </CardTitle>
                       <Switch
                         checked={isAnonymousAnalyticsEnabled}
@@ -349,22 +346,8 @@ export default function UserPreferences() {
                     <CardContent>
                       <Text className="text-sm text-muted-foreground">
                         {t(
-                          'Help improve PasteBar by sharing anonymous usage statistics. No clipboard contents or personal data are sent—only high-level events about which features are used. You can turn this off at any time.',
-                          {
-                            ns: 'settings2',
-                            defaultValue:
-                              'Help improve PasteBar by sharing anonymous usage statistics. No clipboard contents or personal data are sent—only high-level events about which features are used. You can turn this off at any time.',
-                          }
-                        )}
-                      </Text>
-                      <Text className="text-sm text-muted-foreground mt-2">
-                        {t(
-                          'Our analytics approach is fully documented and open for transparency (docs/analytics).',
-                          {
-                            ns: 'settings2',
-                            defaultValue:
-                              'Our analytics approach is fully documented and open for transparency (docs/analytics).',
-                          }
+                          'Help improve PasteBar by sharing which features you use, along with your app version, operating system and an identifier that stays the same for this device. Clipboard contents and search text are never sent. You can turn this off at any time.',
+                          { ns: 'settings2' }
                         )}
                       </Text>
                     </CardContent>

@@ -9,12 +9,11 @@ export type AnalyticsProps = Record<
 
 export type AnalyticsWindowType = 'main' | 'history' | 'quickpaste'
 
-export type PlausibleCallbackResult = {
-  status?: number
-}
+/** Plausible site, also used as the origin of the page URLs we report. */
+const ANALYTICS_DOMAIN = 'app.pastebar.app'
+const APP_ANALYTICS_ORIGIN = `https://${ANALYTICS_DOMAIN}`
 
-/** Canonical domain used for explicit SPA pageview URLs in Plausible. */
-const APP_ANALYTICS_ORIGIN = 'https://app.pastebar.app'
+const ANALYTICS_ENDPOINT = 'https://stats.pastebar.app/api/event'
 
 const STORAGE = {
   dailyActive: 'pb_analytics_daily_active',
@@ -36,7 +35,7 @@ const STORAGE = {
 /** In-flight locks so concurrent calls don't spam while waiting for the network callback. */
 const pendingLocks = new Set<string>()
 
-/** If Plausible never invokes callback (hung request), allow a later retry. */
+/** If a request never finishes, allow a later retry. */
 const PENDING_LOCK_TIMEOUT_MS = 15_000
 
 function armPendingTimeout(storageKey: string): void {
@@ -93,8 +92,7 @@ export function isAnalyticsPreferenceReady(): boolean {
 }
 
 /**
- * User preference (default true after hydrate). When false, no events are sent
- * except explicit consent notifications that use `{ force: true }`.
+ * User preference (default true after hydrate). When false, no events are sent.
  *
  * Before settings hydrate, returns **false** (do not send) so opted-out users
  * with a persisted deviceId cannot emit startup events on launch.
@@ -132,169 +130,77 @@ function buildCommonProps(
   })
 }
 
-export type TrackEventOptions = {
-  /**
-   * Bypass the user's analytics preference (only for consent preference events
-   * so we can measure opt-out / opt-in counts).
-   */
-  force?: boolean
-}
-
 /**
- * Plausible invokes callback after the request finishes (logged, ignored, or errored).
- * Only treat 2xx as a confirmed delivery so offline/failed sends can retry later.
+ * The only place that contacts the analytics server.
+ *
+ * Posts to the Plausible events API instead of loading Plausible's script. The
+ * script sends engagement events by itself when a window is hidden or shown, so
+ * it would keep reporting after the user turned analytics off.
  */
-function isPlausibleSuccess(result?: PlausibleCallbackResult): boolean {
-  const status = result?.status
-  if (typeof status !== 'number') {
-    // Older script builds may omit status; treat bare callback as success.
-    return true
+async function sendEvent(
+  name: string,
+  path: string,
+  props: Record<string, string | number | boolean>
+): Promise<boolean> {
+  if (!isAnonymousAnalyticsEnabled()) return false
+
+  try {
+    const response = await fetch(ANALYTICS_ENDPOINT, {
+      method: 'POST',
+      // text/plain avoids a CORS preflight request
+      headers: { 'Content-Type': 'text/plain' },
+      keepalive: true,
+      body: JSON.stringify({
+        n: name,
+        u: `${APP_ANALYTICS_ORIGIN}${path}`,
+        d: ANALYTICS_DOMAIN,
+        p: props,
+      }),
+    })
+    return response.ok
+  } catch {
+    return false
   }
-  return status >= 200 && status < 300
 }
 
 /**
- * Send a Plausible event with deviceId + version always attached.
- * No-ops until deviceId is ready (avoids (none) property pollution).
- * No-ops when the user has disabled anonymous analytics (unless `force`).
- * onSuccess runs only on confirmed delivery; onFailure when the request fails
- * (so once-per-period helpers can clear in-flight locks and retry later).
+ * Send an event with deviceId, version and os attached.
+ * No-ops until deviceId is ready, and when the user turned analytics off.
+ * Returns whether a request was started. onSuccess runs only on confirmed
+ * delivery; onFailure when the request fails (so once-per-period helpers can
+ * clear in-flight locks and retry later).
  */
 export function trackEvent(
   name: string,
   props?: AnalyticsProps,
   onSuccess?: () => void,
-  onFailure?: () => void,
-  options?: TrackEventOptions
+  onFailure?: () => void
 ): boolean {
-  if (typeof window === 'undefined' || typeof window.plausible !== 'function') {
-    return false
-  }
-
-  if (!options?.force && !isAnonymousAnalyticsEnabled()) {
-    return false
-  }
+  if (!isAnonymousAnalyticsEnabled()) return false
 
   const common = buildCommonProps(props)
   if (!common) return false
 
-  try {
-    window.plausible(name, {
-      props: common,
-      callback: (result?: PlausibleCallbackResult) => {
-        try {
-          if (isPlausibleSuccess(result)) {
-            onSuccess?.()
-          } else {
-            onFailure?.()
-          }
-        } catch {
-          // ignore storage/callback errors
-        }
-      },
-    })
-    return true
-  } catch {
-    return false
-  }
+  sendEvent(name, window.location.pathname, common).then(isDelivered => {
+    if (isDelivered) {
+      onSuccess?.()
+    } else {
+      onFailure?.()
+    }
+  })
+  return true
 }
 
-/**
- * Manual pageview with deviceId and an explicit URL so React Router paths
- * are never read from a stale window.location.
- */
-export function trackPageview(path?: string, props?: AnalyticsProps): boolean {
-  if (typeof window === 'undefined' || typeof window.plausible !== 'function') {
-    return false
-  }
+/** Manual pageview with an explicit React Router path. */
+export function trackPageview(path: string): boolean {
+  if (!isAnonymousAnalyticsEnabled()) return false
 
-  if (!isAnonymousAnalyticsEnabled()) {
-    return false
-  }
-
-  const common = buildCommonProps({
-    ...props,
-    ...(path ? { path } : {}),
-  })
+  const normalized = path.startsWith('/') ? path : `/${path}`
+  const common = buildCommonProps({ path })
   if (!common) return false
 
-  try {
-    const options: {
-      props: Record<string, string | number | boolean>
-      u?: string
-    } = { props: common }
-
-    if (path) {
-      const normalized = path.startsWith('/') ? path : `/${path}`
-      options.u = `${APP_ANALYTICS_ORIGIN}${normalized}`
-    }
-
-    window.plausible('pageview', options)
-    return true
-  } catch {
-    return false
-  }
-}
-
-const CONSENT_EVENT_WAIT_MS = 4_000
-
-/**
- * Wait for Plausible callback (or timeout) so consent events are not cut off mid-flight.
- */
-function trackConsentEventAndWait(
-  name: string,
-  preference: 'disabled' | 'enabled'
-): Promise<boolean> {
-  return new Promise(resolve => {
-    let settled = false
-    const finish = (ok: boolean) => {
-      if (settled) return
-      settled = true
-      resolve(ok)
-    }
-
-    const timer = window.setTimeout(() => finish(true), CONSENT_EVENT_WAIT_MS)
-
-    const queued = trackEvent(
-      name,
-      { preference },
-      () => {
-        window.clearTimeout(timer)
-        finish(true)
-      },
-      () => {
-        window.clearTimeout(timer)
-        // Still resolve: preference change must proceed even if stats are offline
-        finish(false)
-      },
-      { force: true }
-    )
-
-    if (!queued) {
-      window.clearTimeout(timer)
-      finish(false)
-    }
-  })
-}
-
-/**
- * Final event when the user turns analytics **off**.
- * Uses `force: true` and should be awaited **before** saving enabled=false,
- * so no further product events are sent after this preference change.
- */
-export function trackAnonymousAnalyticsOptOut(): Promise<boolean> {
-  return trackConsentEventAndWait(
-    'Anonymous Analytics Opted Out',
-    'disabled'
-  )
-}
-
-/**
- * Event when the user turns analytics **back on**.
- * Uses `force: true` and should be awaited **after** saving enabled=true.
- */
-export function trackAnonymousAnalyticsOptIn(): Promise<boolean> {
-  return trackConsentEventAndWait('Anonymous Analytics Opted In', 'enabled')
+  sendEvent('pageview', normalized, common)
+  return true
 }
 
 function commitLock(storage: Storage, storageKey: string, value: string): void {
@@ -313,7 +219,7 @@ function clearPending(storageKey: string): void {
 
 /**
  * Fire an event at most once per UTC calendar day (per browser profile).
- * Storage is only written after Plausible confirms delivery (retry-safe offline).
+ * Storage is only written after the server confirms delivery (retry-safe offline).
  */
 export function trackOncePerDay(
   name: string,

@@ -75,3 +75,6 @@ Preserve starred items when clearing history: Сохранять избранн�
 History Item Preview Max Lines: Количество строк предварительного просмотра элементов истории
 Set the maximum number of lines to display in the preview of a history item: Установить максимальное количество строк для отображения в предварительном просмотре элемента истории
 Preview Max Lines: Максимум строк просмотра
+Usage statistics: Статистика использования
+? Help improve PasteBar by sharing which features you use, along with your app version, operating system and an identifier that stays the same for this device. Clipboard contents and search text are never sent. You can turn this off at any time.
+: 'Помогите улучшить PasteBar, отправляя сведения о том, какими функциями вы пользуетесь, а также версию приложения, операционную систему и идентификатор, который не меняется на этом устройстве. Содержимое буфера обмена и текст поиска никогда не отправляются. Это можно отключить в любой момент.'
