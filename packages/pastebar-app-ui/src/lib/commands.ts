@@ -11,7 +11,12 @@ export function appReady() {
 }
 
 export function appSettings() {
-  return invoke()<string | null>('get_app_settings')
+  return invoke()<null>('get_app_settings')
+}
+
+/** The saved value of an on/off setting, or null when it was never saved. */
+export function getBoolSetting(name: string) {
+  return invoke()<boolean | null>('get_bool_setting', { name })
 }
 
 export type Content = { body: string }

@@ -478,8 +478,7 @@ const initialState: SettingsStoreState & Settings = {
   toggleGlobalTemplateEnabledState: () => {},
 }
 
-/** Saves the choices in the order they were made. */
-let analyticsPreferenceSave: Promise<unknown> = Promise.resolve()
+let lastAnalyticsChange = 0
 
 export const settingsStore = createStore<SettingsStoreState & Settings>()((set, get) => ({
   ...initialState,
@@ -675,22 +674,24 @@ export const settingsStore = createStore<SettingsStoreState & Settings>()((set, 
       get().syncStateUpdate('isAnonymousAnalyticsEnabled', value)
     }
 
-    // The last choice takes effect at once, also while an earlier one is being saved
+    const change = ++lastAnalyticsChange
+
+    // Takes effect at once, before it is saved
     applyToAllWindows(isEnabled)
 
-    // Not updateSetting(): it hides save errors
-    const save = analyticsPreferenceSave.then(() =>
-      invoke('update_setting', {
+    // Not updateSetting(): it hides save errors. Choices are saved in the order they are
+    // made, in all windows, because update_setting runs on the main thread.
+    try {
+      await invoke('update_setting', {
         setting: { name: 'isAnonymousAnalyticsEnabled', valueBool: isEnabled },
       })
-    )
-    analyticsPreferenceSave = save.catch(() => {})
-
-    try {
-      await save
       return true
     } catch (e) {
       console.error('save analytics preference error', e)
+
+      // A newer choice has replaced this one
+      if (change !== lastAnalyticsChange) return true
+
       // Never stay on without a saved choice
       if (isEnabled) {
         applyToAllWindows(false)
@@ -1327,6 +1328,8 @@ export const listenToSettingsStoreEvents = listen('settings-store-sync', async e
       setting === 'isAnonymousAnalyticsEnabled' &&
       typeof value === 'boolean'
     ) {
+      // Replaces a choice of this window that is still being saved
+      lastAnalyticsChange++
       settingsStore.setState({
         isAnonymousAnalyticsEnabled: value,
         isAnalyticsPreferenceReady: true,

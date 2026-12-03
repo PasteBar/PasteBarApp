@@ -92,6 +92,7 @@ export function GlobalSearch({ isDark }: { isDark: boolean }) {
   } = useAtomValue(settingsStoreAtom)
 
   const [copiedItem, handleCopyClipItem] = useCopyClipItem({})
+  const [, handleCopyMenuItem] = useCopyClipItem({ isClip: false })
   const [pastedItem] = usePasteClipItem({})
 
   const { clipItems, tabs, setCurrentTab } = useAtomValue(collectionsStoreAtom)
@@ -347,7 +348,7 @@ export function GlobalSearch({ isDark }: { isDark: boolean }) {
       // For menus, copy the menu item value
       const menuData = selectedItem.data
       if (menuData?.value) {
-        handleCopyClipItem(selectedItem.id)
+        handleCopyMenuItem(selectedItem.id)
         setTimeout(() => {
           setShowSearchModal(false)
         }, 1000)
@@ -357,6 +358,7 @@ export function GlobalSearch({ isDark }: { isDark: boolean }) {
     selectedIndex,
     getCurrentItems,
     handleCopyClipItem,
+    handleCopyMenuItem,
     setCurrentTab,
     closeGlobalSearchNavigateHistory,
   ])

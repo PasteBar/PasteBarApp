@@ -1,6 +1,6 @@
 import { emit, listen } from '@tauri-apps/api/event'
 
-import { appSettings } from '~/lib/commands'
+import { getBoolSetting } from '~/lib/commands'
 
 import { settingsStore } from '~/store/settingsStore'
 import { themeStore } from '~/store/themeStore'
@@ -44,7 +44,12 @@ const ACTIVITY_INTERVAL_MS = 60_000
 
 /** The opt-out of the Plausible script that PasteBar used before. */
 export function getDefaultAnalyticsPreference(): boolean {
-  return readStorage('plausible_ignore') !== 'true'
+  try {
+    return localStorage.getItem('plausible_ignore') !== 'true'
+  } catch {
+    // It may be there, but it cannot be read
+    return false
+  }
 }
 
 // Storage can be unavailable or full, which must never break copy and paste
@@ -137,12 +142,8 @@ async function post(event: AnalyticsEvent, deviceId: string): Promise<boolean> {
  */
 async function isEnabledInSavedSettings(): Promise<boolean> {
   try {
-    const response: string | null = await appSettings()
-    if (!response) return false
-    const { settings } = JSON.parse(response)
-    return (
-      settings.isAnonymousAnalyticsEnabled?.valueBool ?? getDefaultAnalyticsPreference()
-    )
+    const savedValue = await getBoolSetting('isAnonymousAnalyticsEnabled')
+    return savedValue ?? getDefaultAnalyticsPreference()
   } catch {
     return false
   }
@@ -269,11 +270,14 @@ function trackActivity(): void {
  */
 export function watchActivity(): () => void {
   let lastReportedAt = 0
+  let lastReportedDay = ''
 
   const report = () => {
     const now = Date.now()
-    if (now - lastReportedAt < ACTIVITY_INTERVAL_MS) return
+    const day = utcDayKey()
+    if (now - lastReportedAt < ACTIVITY_INTERVAL_MS && day === lastReportedDay) return
     lastReportedAt = now
+    lastReportedDay = day
     trackActivity()
   }
 
