@@ -1,8 +1,9 @@
 //! PasteBar draws its own window buttons, so the red, yellow and green ones of macOS are hidden.
 //!
-//! The title bar container that holds them is hidden, not each button: AppKit makes new buttons
-//! when the style mask changes, for example when a window leaves full screen. The container
-//! stays. In full screen it is shown, because the buttons are the way out there.
+//! The title bar container that holds them is hidden, because AppKit makes new buttons when the
+//! style mask changes, for example when a window leaves full screen. The container stays. Each
+//! button is hidden too, because AppKit shows the container while a sheet is open. In full
+//! screen they are shown, because the buttons are the way out there.
 
 use cocoa::appkit::{NSWindow, NSWindowButton, NSWindowStyleMask};
 use cocoa::base::{id, nil, BOOL, NO, YES};
@@ -59,16 +60,17 @@ unsafe fn update_title_bar(ns_window: id) {
     .contains(NSWindowStyleMask::NSFullScreenWindowMask);
   let hidden: BOOL = if is_fullscreen { NO } else { YES };
 
-  match title_bar_container(ns_window) {
-    Some(container) => set_hidden(container, hidden),
-    // Another version of macOS can arrange the title bar differently
-    None => {
-      for button in BUTTONS {
-        let button = ns_window.standardWindowButton_(button);
-        if button != nil {
-          set_hidden(button, hidden);
-        }
-      }
+  // Another version of macOS can arrange the title bar differently
+  if let Some(container) = title_bar_container(ns_window) {
+    set_hidden(container, hidden);
+  }
+
+  // Also each button: while a sheet such as the folder picker is open, AppKit shows the title
+  // bar container of the window it belongs to
+  for button in BUTTONS {
+    let button = ns_window.standardWindowButton_(button);
+    if button != nil {
+      set_hidden(button, hidden);
     }
   }
 }
