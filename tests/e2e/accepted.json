@@ -50,8 +50,22 @@
     "reason": "Other text of Tauri 2"
   },
   {
+    "path": "^pages/pages//app-settings/preferences/text$",
+    "to": "Press Escape to cancel",
+    "reason": "New editor for hotkeys, which needs no Enter"
+  },
+  {
+    "path": "^sync/settings/german/main$",
+    "to": "Escape zum Abbrechen",
+    "reason": "New editor for hotkeys, which needs no Enter"
+  },
+  {
     "path": "^hotkeys/errors/\\d+$",
-    "to": "Not a key",
-    "reason": "Other text for a hotkey that cannot be read"
+    "to": "missing",
+    "reason": "The page does not register hotkeys any more. A wrong one is shown in the settings"
+  },
+  {
+    "path": "^sync/dataFolder/(copied|filesAfterCopy/\\d+)$",
+    "reason": "Copying the data to another folder failed when there were images. Now it works"
   }
 ]
