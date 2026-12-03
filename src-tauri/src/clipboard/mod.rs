@@ -27,6 +27,15 @@ use crate::models::Setting;
 use crate::services::history_service;
 use crate::services::utils::debug_output;
 
+// How long to wait before reading a changed clipboard.
+//
+// .NET and other OLE apps first offer their data on request and then store it right
+// away. Reading in between keeps the clipboard open while Windows asks that app for
+// the data, and the app cannot answer because it is waiting for the clipboard. It
+// gives up after about a second with CLIPBRD_E_CANT_OPEN.
+#[cfg(target_os = "windows")]
+const CLIPBOARD_SETTLE_DELAY: std::time::Duration = std::time::Duration::from_millis(50);
+
 #[derive(Debug)]
 pub struct LanguageDetectOptions {
   pub should_detect_language: bool,
@@ -44,6 +53,8 @@ where
   app_handle: tauri::AppHandle<R>,
   running: Arc<Mutex<bool>>,
   clipboard_manager: Arc<Mutex<ClipboardManager>>,
+  #[cfg(target_os = "windows")]
+  last_sequence_number: Option<std::num::NonZeroU32>,
 }
 
 impl<R> ClipboardMonitor<R>
@@ -59,6 +70,8 @@ where
       app_handle: app_handle,
       running,
       clipboard_manager,
+      #[cfg(target_os = "windows")]
+      last_sequence_number: None,
     }
   }
 }
@@ -68,6 +81,25 @@ where
   R: Runtime,
 {
   fn on_clipboard_change(&mut self) -> CallbackResult {
+    // Before the delay, while the app that copied is still in front
+    let copied_from_app = match get_active_window() {
+      Ok(active_window) => Some(active_window.app_name),
+      Err(()) => None,
+    };
+
+    #[cfg(target_os = "windows")]
+    {
+      std::thread::sleep(CLIPBOARD_SETTLE_DELAY);
+
+      // Offering and storing the data are two changes. The first one was handled
+      // after both, so there is nothing new for the second.
+      let sequence_number = clipboard_win::seq_num();
+      if sequence_number.is_some() && sequence_number == self.last_sequence_number {
+        return CallbackResult::Next;
+      }
+      self.last_sequence_number = sequence_number;
+    }
+
     let clipboard_manager = self.clipboard_manager.lock().unwrap();
     let app_settings = self.app_handle.state::<Mutex<HashMap<String, Setting>>>();
     let settings_map = app_settings.lock().unwrap();
@@ -98,11 +130,6 @@ where
       .get("isAutoFavoriteOnDoubleCopyEnabled")
       .and_then(|s| s.value_bool)
       .unwrap_or(true);
-
-    let copied_from_app = match get_active_window() {
-      Ok(active_window) => Some(active_window.app_name),
-      Err(()) => None,
-    };
 
     if let Ok(mut text) = clipboard_text {
       let trim_text_history = settings_map
