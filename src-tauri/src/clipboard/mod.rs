@@ -81,6 +81,7 @@ fn cached_active_app_name() -> impl Fn() -> Option<String> {
   }
 }
 
+<<<<<<< HEAD
 /// Windows text ends at the first NUL
 #[cfg(target_os = "windows")]
 fn text_before_nul(mut text: String) -> String {
@@ -93,6 +94,45 @@ fn text_before_nul(mut text: String) -> String {
 /// The app of the window that owns the clipboard, named like the app in front. None when no
 /// window owns it, as with clip.exe, when it is PasteBar itself, or when the app cannot be
 /// opened.
+=======
+/// Reads the text up to the first NUL, where Windows text ends. Some apps, like clip.exe, give
+/// a larger block. What follows can be anything, so it must not be decoded: arboard fails on it
+/// or adds it to the text.
+#[cfg(target_os = "windows")]
+fn read_windows_text() -> Result<String, String> {
+  // Another app can have the clipboard open for a moment. The same as arboard and Chromium do.
+  let mut attempts = 5;
+  let _clipboard = loop {
+    match clipboard_win::Clipboard::new() {
+      Ok(clipboard) => break clipboard,
+      Err(e) if attempts == 0 => return Err(e.to_string()),
+      Err(_) => attempts -= 1,
+    }
+    std::thread::sleep(std::time::Duration::from_millis(5));
+  };
+
+  if !clipboard_win::is_format_avail(formats::CF_UNICODETEXT) {
+    return Err("No text".to_string());
+  }
+  let bytes: Vec<u8> = clipboard_win::get(formats::RawData(formats::CF_UNICODETEXT))
+    .map_err(|e: clipboard_win::ErrorCode| e.to_string())?;
+  Ok(decode_windows_text(&bytes))
+}
+
+#[cfg(target_os = "windows")]
+fn decode_windows_text(bytes: &[u8]) -> String {
+  let text: Vec<u16> = bytes
+    .chunks_exact(2)
+    .map(|unit| u16::from_ne_bytes([unit[0], unit[1]]))
+    .take_while(|unit| *unit != 0)
+    .collect();
+  String::from_utf16_lossy(&text)
+}
+
+/// The app of the window that owns the clipboard, named like the app in front. None when no
+/// window owns it, as with clip.exe, when it is PasteBar itself, when the app cannot be opened,
+/// or when its name would not say which app it is.
+>>>>>>> fix/windows-clipboard-lock
 #[cfg(target_os = "windows")]
 fn clipboard_owner_app_name() -> Option<String> {
   use winapi::um::winuser::{GetClipboardOwner, GetWindowThreadProcessId};
@@ -108,16 +148,38 @@ fn clipboard_owner_app_name() -> Option<String> {
     return None;
   }
 
+<<<<<<< HEAD
   process_app_name(process_id)
+=======
+  let process_path = process_path(process_id)?;
+  if is_web_view(&process_path) {
+    return None;
+  }
+  app_name_of(&process_path)
+}
+
+/// Apps like WhatsApp, Teams and PasteBar show web pages with WebView2. A process of its own
+/// copies for them, and it is called "Microsoft Edge WebView2" for all of them.
+#[cfg(target_os = "windows")]
+fn is_web_view(process_path: &std::path::Path) -> bool {
+  process_path
+    .file_name()
+    .map_or(false, |name| name.eq_ignore_ascii_case("msedgewebview2.exe"))
+>>>>>>> fix/windows-clipboard-lock
 }
 
 /// The description of the program, or else its file name, as active-win-pos-rs names the app
 /// in front, so that the names in history and in the exclusion list stay the same.
 #[cfg(target_os = "windows")]
+<<<<<<< HEAD
 fn process_app_name(process_id: u32) -> Option<String> {
   let process_path = process_path(process_id)?;
 
   file_description(&process_path)
+=======
+fn app_name_of(process_path: &std::path::Path) -> Option<String> {
+  file_description(process_path)
+>>>>>>> fix/windows-clipboard-lock
     .filter(|description| !description.is_empty())
     .or_else(|| {
       process_path
@@ -227,6 +289,7 @@ impl ClipboardSource {
     }
   }
 
+<<<<<<< HEAD
   /// The app that owns the clipboard is the one that copied, also when another app is in
   /// front, like a script or a password manager. It is shown in history, and the apps seen
   /// in front stay possible sources for the exclusion list.
@@ -236,6 +299,15 @@ impl ClipboardSource {
       self.possible_app_names.push(owner_app_name.clone());
       self.app_name = Some(owner_app_name);
     }
+=======
+  /// A new copy. The app that owns the clipboard is the one that copied, also when another app
+  /// is in front, as with a script or a password manager. Both can be excluded.
+  #[cfg(target_os = "windows")]
+  fn set_copy(&mut self, app_in_front: Option<String>, owner: Option<String>) {
+    self.possible_app_names.extend(app_in_front.clone());
+    self.possible_app_names.extend(owner.clone());
+    self.app_name = owner.or(app_in_front);
+>>>>>>> fix/windows-clipboard-lock
   }
 
   fn may_be_one_of(&self, app_names: &[String]) -> bool {
@@ -256,11 +328,14 @@ impl ClipboardSource {
 fn capture_quiet_clipboard<N: PartialEq, C>(
   get_sequence_number: impl Fn() -> N,
   get_app_name: impl Fn() -> Option<String>,
+  get_owner_app_name: impl Fn() -> Option<String>,
   wait: impl Fn(),
   read: impl Fn() -> C,
 ) -> (N, ClipboardSource, Option<C>) {
   let mut sequence_number = get_sequence_number();
-  let mut source = ClipboardSource::new(get_app_name());
+  let mut source = ClipboardSource::new(None);
+  // The owner right away for every copy, because the app can be gone after the wait
+  source.set_copy(get_app_name(), get_owner_app_name());
 
   for _ in 0..CLIPBOARD_CAPTURE_ATTEMPTS {
     let mut quiet_checks = 0;
@@ -280,7 +355,7 @@ fn capture_quiet_clipboard<N: PartialEq, C>(
       } else {
         quiet_checks = 0;
         sequence_number = new_sequence_number;
-        source.app_name = app_name;
+        source.set_copy(app_name, get_owner_app_name());
       }
     }
 
@@ -293,8 +368,7 @@ fn capture_quiet_clipboard<N: PartialEq, C>(
 
     // Now, because the app of the new copy can be gone after the next wait
     sequence_number = new_sequence_number;
-    source.app_name = get_app_name();
-    source.possible_app_names.extend(source.app_name.clone());
+    source.set_copy(get_app_name(), get_owner_app_name());
   }
 
   (sequence_number, source, None)
@@ -406,6 +480,7 @@ where
       let (mut new_sequence_number, mut source, content) = capture_quiet_clipboard(
         clipboard_win::seq_num,
         cached_active_app_name(),
+        clipboard_owner_app_name,
         || std::thread::sleep(CLIPBOARD_CHECK_INTERVAL),
         || self.read_text().unwrap_or_else(|| self.read_image()),
       );
@@ -673,6 +748,7 @@ pub struct ClipboardManager {
 
 impl ClipboardManager {
   pub fn read_text(&self) -> Result<String, String> {
+<<<<<<< HEAD
     let mut clipboard = Clipboard::new().unwrap();
     let text = clipboard.get_text().map_err(|err| err.to_string())?;
 
@@ -682,6 +758,16 @@ impl ClipboardManager {
     let text = text_before_nul(text);
 
     Ok(text)
+=======
+    #[cfg(target_os = "windows")]
+    return read_windows_text();
+
+    #[cfg(not(target_os = "windows"))]
+    {
+      let mut clipboard = Clipboard::new().unwrap();
+      clipboard.get_text().map_err(|err| err.to_string())
+    }
+>>>>>>> fix/windows-clipboard-lock
   }
 
   pub fn write_text(&self, text: String) -> Result<(), String> {
@@ -926,6 +1012,17 @@ mod tests {
 
   // (sequence number, app in front) at the start and after each wait or read
   fn capture(timeline: &[(u32, &str)]) -> (u32, ClipboardSource, Option<u32>) {
+    let timeline: Vec<_> = timeline
+      .iter()
+      .map(|(sequence_number, app)| (*sequence_number, *app, None))
+      .collect();
+    capture_with_owner(&timeline)
+  }
+
+  // Also with the app that owns the clipboard
+  fn capture_with_owner(
+    timeline: &[(u32, &str, Option<&str>)],
+  ) -> (u32, ClipboardSource, Option<u32>) {
     let step = Cell::new(0);
     let now = || timeline[step.get().min(timeline.len() - 1)];
     let next = || step.set(step.get() + 1);
@@ -933,6 +1030,7 @@ mod tests {
     capture_quiet_clipboard(
       || now().0,
       || Some(now().1.to_string()),
+      || now().2.map(str::to_string),
       next,
       || {
         let content = now().0;
@@ -1036,27 +1134,44 @@ mod tests {
 
   #[test]
   fn shows_the_app_that_owns_the_clipboard() {
+<<<<<<< HEAD
     let (_, mut source, _) = capture(&[(1, "Settings")]);
     source.set_owner_app_name(Some("PowerShell".to_string()));
+=======
+    let (_, source, _) = capture_with_owner(&[(1, "Settings", Some("PowerShell"))]);
+>>>>>>> fix/windows-clipboard-lock
     assert_eq!(source.app_name.as_deref(), Some("PowerShell"));
     assert!(source.may_be_one_of(&["settings".to_string()]));
   }
 
   #[test]
   fn keeps_the_app_in_front_without_an_owner() {
+<<<<<<< HEAD
     let (_, mut source, _) = capture(&[(1, "Editor")]);
     source.set_owner_app_name(None);
+=======
+    let (_, source, _) = capture(&[(1, "Editor")]);
+>>>>>>> fix/windows-clipboard-lock
     assert_eq!(source.app_name.as_deref(), Some("Editor"));
   }
 
   #[test]
+<<<<<<< HEAD
   fn excludes_the_app_that_owns_the_clipboard_while_another_is_in_front() {
     let (_, mut source, _) = capture(&[(1, "Editor")]);
     source.set_owner_app_name(Some("KeePass".to_string()));
+=======
+  fn excludes_an_app_that_copies_in_the_background_and_ends() {
+    // Its window, and so the owner, is gone after the first wait
+    let timeline = [(1, "Editor", Some("KeePass")), (1, "Editor", None)];
+    let (_, source, _) = capture_with_owner(&timeline);
+    assert_eq!(source.app_name.as_deref(), Some("KeePass"));
+>>>>>>> fix/windows-clipboard-lock
     assert!(is_excluded(&source));
   }
 
   #[test]
+<<<<<<< HEAD
   fn text_ends_at_the_first_nul() {
     assert_eq!(
       text_before_nul("copied\r\n\0\0\0\0\0".to_string()),
@@ -1064,6 +1179,36 @@ mod tests {
     );
     assert_eq!(text_before_nul("a\0b".to_string()), "a");
     assert_eq!(text_before_nul("no nul".to_string()), "no nul");
+=======
+  fn a_newer_copy_without_an_owner_is_from_the_app_in_front() {
+    let timeline = [(1, "Editor", Some("PowerShell")), (2, "Editor", None)];
+    let (_, source, _) = capture_with_owner(&timeline);
+    assert_eq!(source.app_name.as_deref(), Some("Editor"));
+  }
+
+  #[test]
+  fn text_ends_at_the_first_nul() {
+    let decode = |units: &[u16]| {
+      let bytes: Vec<u8> = units.iter().flat_map(|unit| unit.to_ne_bytes()).collect();
+      decode_windows_text(&bytes)
+    };
+    let units = |text: &str| text.encode_utf16().collect::<Vec<_>>();
+
+    assert_eq!(decode(&units("copied\r\n\0\0\0")), "copied\r\n");
+    assert_eq!(decode(&units("no nul 繁 😀")), "no nul 繁 😀");
+    assert_eq!(decode(&[]), "");
+    // Half of a character in the unused part of the block
+    assert_eq!(decode(&[0x61, 0, 0xD800, 0x62]), "a");
+  }
+
+  #[test]
+  fn does_not_name_an_app_after_its_web_view() {
+    let is_web_view = |path: &str| is_web_view(std::path::Path::new(path));
+    assert!(is_web_view(
+      r"C:\Program Files (x86)\Microsoft\EdgeWebView\Application\1.0\msedgewebview2.exe"
+    ));
+    assert!(!is_web_view(r"C:\Program Files (x86)\Microsoft\Edge\Application\msedge.exe"));
+>>>>>>> fix/windows-clipboard-lock
   }
 
   #[test]
@@ -1074,9 +1219,16 @@ mod tests {
       .file_name()
       .unwrap()
       .eq_ignore_ascii_case(current_exe.file_name().unwrap()));
+<<<<<<< HEAD
     assert!(process_app_name(std::process::id()).is_some_and(|name| !name.is_empty()));
 
     let explorer = std::path::Path::new("C:\\Windows\\explorer.exe");
     assert!(file_description(explorer).is_some_and(|description| !description.is_empty()));
+=======
+    assert!(app_name_of(&path).is_some_and(|name| !name.is_empty()));
+
+    let explorer = std::path::PathBuf::from(std::env::var("SystemRoot").unwrap()).join("explorer.exe");
+    assert!(file_description(&explorer).is_some_and(|description| !description.is_empty()));
+>>>>>>> fix/windows-clipboard-lock
   }
 }

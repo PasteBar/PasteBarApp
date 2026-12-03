@@ -181,7 +181,7 @@ Write down the Windows build (`winver`), ARM64 or x64, and the monitors with the
 | | What | Why | Steps |
 |---|---|---|---|
 | 1 | **It runs on ARM** | Only tried on x64 until now | T1 |
-| 2 | **Copying** | The clipboard capture is new, and so is the source app | W1 to W5, W11 to W14 |
+| 2 | **Copying** | The clipboard capture is new, and so is the source app | W1 to W5, W11 to W15 |
 | 3 | **Split view and tray menu** | New, and Windows 11 has another taskbar | V1 to V17, W6 to W9 |
 | 4 | **Theme** | Known problem #319, needs facts from Windows 11 | T2 to T9 |
 | 5 | **Size and position of the main window** | Rewritten | S1 to S10, W10 |
@@ -259,8 +259,12 @@ matchMedia('(prefers-color-scheme: dark)').matches
       `powershell -STA -c "Start-Sleep 3; Add-Type -A System.Windows.Forms; [Windows.Forms.Clipboard]::SetText('PasteBar owner test')"`.
       History shows `Windows PowerShell` for it, not Notepad: the app that copied, not the app
       in front.
-- [ ] W14. Add `Windows PowerShell` to the excluded apps and repeat W13. Nothing is added to
-      history, although Notepad was in front. Remove it from the list again.
+- [ ] W14. Add `Windows PowerShell` to the excluded apps and repeat W13 with another text, for
+      example `PasteBar excluded test`. With the same text as before, nothing new would show in
+      any case. Search history for it: it is not there, although Notepad was in front. Remove
+      the app from the list again.
+- [ ] W15. Copy text in WhatsApp, the new Teams or the new Outlook, and in a PasteBar window.
+      History shows that app, not `Microsoft Edge WebView2`.
 
 **Tray icon (21, 22, 23).** The settings are in User Preferences > Tray Icon Behavior on
 Windows.
@@ -501,18 +505,19 @@ WebView2 158.0.4370.45, no contrast theme. Before changes 25 and 26.
 |---|---|
 | T1 | PasteBar runs as an ARM64 process |
 | T2 to T9 | "System" follows the app mode of Windows in all four rows. #319 did not happen on this machine |
-| W1 to W4 | Copied by a script: 10 copies 0.4 s apart without an error, each in history once, double copy starred, two images saved once each |
+| Part of W1 to W4 | Only copied by a script: 10 copies 0.4 s apart without an error, each in history once, double copy starred, two images saved once each. Flow Launcher, the browser, the Snipping Tool and Print Screen are still open |
 | C1 to C3 | Restore, and data location there and back |
 
 Checked by commands on the same machine:
 
-- `cargo test`: 38 tests pass, 5 of them for changes 25 and 26
+- `cargo test`: all tests pass
 - `cargo clippy`: no errors, no new warnings in the changed code
 - TypeScript: the same 408 errors as on `main`, none new. `npx tsc --noEmit` in
   `packages/pastebar-app-ui` stops first with TS6305, also on `main`
 - Pull request builds on Windows x64, Windows ARM64 and macOS pass
 
-Still open on Windows: W5 to W14, V, S, Q, A, and changes 25 and 26 in the real app.
+Still open on Windows: W1 to W15 with the real apps, V, S, Q and A. The owner also used the app
+with the first version of changes 25 and 26, and it worked well.
 
 **macOS:** nothing tested yet. Changes 25 and 26 only affect Windows. On a Mac, M5 checks that
 the app shown in history is still right.
@@ -547,8 +552,8 @@ the app shown in history is still right.
 | 22 | History and Boards stay in separate windows until you join them | Closing the history window joined them | | #349 |
 | 23 | The tray menu opens the history window, the boards window or both, joins them, and opens Quick Paste | It only opened PasteBar | | #349 |
 | 24 | Pull requests are built on Windows and macOS | No automatic build | | #340 (merged) |
-| 25 | Windows: copied text no longer ends with invisible characters | Text from `clip` and some other apps was saved with NUL characters and a line break at the end | | #345 (to add) |
-| 26 | Windows: history shows the app that copied | It showed the app in front, which is wrong for scripts and password managers, and the exclusion list missed those | | #345 (to add) |
+| 25 | Windows: copied text no longer ends with invisible characters | Text from `clip` and some other apps was saved with NUL characters and a line break at the end | | #345 |
+| 26 | Windows: history shows the app that copied | It showed the app in front, which is wrong for scripts and password managers, and the exclusion list missed those | | #345 |
 
 Already on `main` since 0.7.0: the first version of Traditional Chinese and a global
 hotkey fix (#333), and missing list keys in Quick Paste (#339).
