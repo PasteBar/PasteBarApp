@@ -20,6 +20,7 @@ export const LANGUAGES: {
   { code: 'fr', name: 'Français', flag: '🇫🇷', website: 'www.pastebar.app' },
   { code: 'it', name: 'Italiano', flag: '🇮🇹', website: 'www.pastebar.app' },
   { code: 'tr', name: 'Türkçe', flag: '🇹🇷', website: 'www.pastebar.app' },
+  { code: 'zhCN', name: '简体中文', flag: '🇨🇳', website: 'www.pastebar.app' },
   {
     code: 'ru',
     name: 'Русский',
@@ -27,7 +28,6 @@ export const LANGUAGES: {
     flag: '🇷🇺',
   },
   { code: 'uk', name: 'Українська', flag: '🇺🇦', website: 'www.pastebar.app' },
-  { code: 'zhCN', name: '简体中文', flag: '🇨🇳', website: 'www.pastebar.app' },
   {
     code: 'zhTW',
     name: '繁體中文',
