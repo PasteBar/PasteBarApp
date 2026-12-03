@@ -2,4 +2,4 @@
 'pastebar-app-ui': patch
 ---
 
-Deleting images from history or clips now also deletes their files from disk
+Fixed image files staying on disk after deleting images from history or clips
