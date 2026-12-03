@@ -13,6 +13,7 @@ import {
   newBoardItemId,
   newClipItemId,
   playerStoreAtom,
+  setBoardClipOpen,
   settingsStoreAtom,
   showBoardNameNotSavedError,
   showClipsMoveOnBoardId,
@@ -149,8 +150,7 @@ interface BoardProps {
   closeGlobalSearch?: () => void
   selectedItemIds: UniqueIdentifier[]
   setSelectedItemId: (id: UniqueIdentifier) => void
-  showDetailsItem?: UniqueIdentifier | null
-  setShowDetailsItem?: (id: UniqueIdentifier | null) => void
+  openClipIds?: UniqueIdentifier[]
   isDragPreview?: boolean
   keyboardSelectedClipId?: { value: UniqueIdentifier | null }
   currentSelectedBoardId?: { value: UniqueIdentifier | null }
@@ -173,9 +173,8 @@ export function BoardComponent({
   panelHeight,
   currentTabLayout,
   selectedItemIds,
-  showDetailsItem,
+  openClipIds = [],
   closeGlobalSearch,
-  setShowDetailsItem,
   setCurrentTab,
   setSelectedItemId,
   keyboardSelectedClipId,
@@ -699,8 +698,7 @@ export function BoardComponent({
                                       isSubBoard
                                       selectedItemIds={selectedItemIds}
                                       setSelectedItemId={setSelectedItemId}
-                                      showDetailsItem={showDetailsItem}
-                                      setShowDetailsItem={setShowDetailsItem}
+                                      openClipIds={openClipIds}
                                       keyboardSelectedClipId={keyboardSelectedClipId}
                                       currentSelectedBoardId={currentSelectedBoardId}
                                       keyboardNavigationMode={keyboardNavigationMode}
@@ -752,8 +750,8 @@ export function BoardComponent({
                                           showOrganizeLayoutValue
                                         }
                                         isHistoryDragActive={isHistoryDragActive}
-                                        isShowDetails={showDetailsItem === item.id}
-                                        setShowDetailsItem={setShowDetailsItem}
+                                        isShowDetails={openClipIds.includes(item.id)}
+                                        setIsClipOpen={setBoardClipOpen}
                                         setSelectedItemId={setSelectedItemId}
                                         isSelected={selectedItemIds.includes(item.id)}
                                         selectedOrder={
@@ -993,8 +991,7 @@ export function BoardWithPanel({
   panelHeight,
   currentTabLayout,
   selectedItemIds,
-  showDetailsItem,
-  setShowDetailsItem,
+  openClipIds = [],
   order,
   isLastBoard,
   setSelectedItemId,
@@ -1029,8 +1026,7 @@ export function BoardWithPanel({
         isSubBoard={isSubBoard}
         selectedItemIds={selectedItemIds}
         setSelectedItemId={setSelectedItemId}
-        showDetailsItem={showDetailsItem}
-        setShowDetailsItem={setShowDetailsItem}
+        openClipIds={openClipIds}
         isDark={isDark}
         isDragPreview={isDragPreview}
         keyboardSelectedClipId={keyboardSelectedClipId}

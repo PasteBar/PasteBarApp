@@ -8,6 +8,9 @@ Hide Collections Navbar: 隐藏收藏集导航栏
 Hide collections menu dropdown on the navigation bar: 隐藏导航栏上的收藏集菜单下拉列表
 Hide collections menu on the navbar: 在导航栏上隐藏收藏集菜单
 Hide the App Dock Icon: 隐藏应用Dock图标
+Keep multiple clips open: 同时打开多个剪辑
+? Keep saved clips open on any board when you open another one. When this is off, opening a clip closes the one that was open before.
+: 打开其他剪辑时，任何面板上已打开的剪辑都会保持打开。关闭此选项后，打开一个剪辑会关闭之前打开的剪辑。
 Keep the main application window hidden when the app restarts. You can reopen it using the menu bar or taskbar menu, or using global hotkeys.: 应用重启时保持主窗口隐藏。您可以使用菜单栏或任务栏菜单，或使用全局热键重新打开它。
 No keys set: 未设置按键
 Press keys: 按下按键

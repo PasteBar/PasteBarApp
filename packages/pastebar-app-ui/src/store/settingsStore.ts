@@ -22,6 +22,8 @@ import {
   availableVersionDate,
   availableVersionDateISO,
   availableVersionNumber,
+  openClipIds,
+  openPinnedClipIds,
   showRestartAfterUpdate,
   showUpdateAppIsLatest,
   showUpdateAvailable,
@@ -103,6 +105,7 @@ type Settings = {
   isSimplifiedLayout: boolean
   isMainWindowOnTop: boolean
   isSingleClickToCopyPaste: boolean
+  isMultipleClipsOpenEnabled: boolean
   isSingleClickKeyboardFocus: boolean
   isSingleClickToCopyPasteQuickWindow: boolean
   isQuickPasteCopyOnly: boolean
@@ -207,6 +210,7 @@ export interface SettingsStoreState {
   setIsQuickPasteCopyOnly: (isEnabled: boolean) => void
   setIsQuickPasteAutoClose: (isEnabled: boolean) => void
   setIsSingleClickToCopyPaste: (isEnabled: boolean) => void
+  setIsMultipleClipsOpenEnabled: (isEnabled: boolean) => void
   setIsSingleClickKeyboardFocus: (isEnabled: boolean) => void
   setIsSingleClickToCopyPasteQuickWindow: (isEnabled: boolean) => void
   setIsKeepPinnedOnClearEnabled: (isEnabled: boolean) => void
@@ -322,6 +326,7 @@ const initialState: SettingsStoreState & Settings = {
   isSimplifiedLayout: true,
   isMainWindowOnTop: false,
   isSingleClickToCopyPaste: false,
+  isMultipleClipsOpenEnabled: false,
   isSingleClickKeyboardFocus: false,
   isSingleClickToCopyPasteQuickWindow: false,
   isQuickPasteCopyOnly: false,
@@ -412,6 +417,7 @@ const initialState: SettingsStoreState & Settings = {
   setIsSimplifiedLayout: () => {},
   setIsMainWindowOnTop: () => {},
   setIsSingleClickToCopyPaste: () => {},
+  setIsMultipleClipsOpenEnabled: () => {},
   setIsSingleClickKeyboardFocus: () => {}, // New setter placeholder
   setIsSingleClickToCopyPasteQuickWindow: () => {},
   setIsQuickPasteCopyOnly: () => {},
@@ -837,6 +843,15 @@ export const settingsStore = createStore<SettingsStoreState & Settings>()((set, 
       get().syncStateUpdate('isSingleClickKeyboardFocus', false)
     }
     return get().updateSetting('isSingleClickToCopyPaste', isEnabled)
+  },
+  setIsMultipleClipsOpenEnabled: async (isEnabled: boolean) => {
+    if (!isEnabled) {
+      // Only the clip that was opened last stays open
+      openClipIds.value = openClipIds.value.slice(-1)
+      openPinnedClipIds.value = openPinnedClipIds.value.slice(-1)
+    }
+    get().syncStateUpdate('isMultipleClipsOpenEnabled', isEnabled)
+    return get().updateSetting('isMultipleClipsOpenEnabled', isEnabled)
   },
   setIsSingleClickKeyboardFocus: async (isEnabled: boolean) => {
     // New setter implementation

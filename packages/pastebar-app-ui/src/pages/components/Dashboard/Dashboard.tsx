@@ -37,11 +37,13 @@ import {
   keyboardIndexSelectedPinnedClip,
   keyboardSelectedBoardId,
   keyboardSelectedClipId,
+  openClipIds,
+  openPinnedClipIds,
   playerStoreAtom,
+  setBoardClipOpen,
+  setPinnedClipOpen,
   settingsStoreAtom,
   showClipsMoveOnBoardId,
-  showDetailsClipId,
-  showDetailsPinnedClipId,
   showEditClipId,
   showExpandViewBoardId,
   showLinkedClipId,
@@ -151,12 +153,10 @@ function DashboardComponent({
 
   const { t } = useTranslation()
   const { isShowPinned, setIsShowPinned, isSplitPanelView } = useAtomValue(uiStoreAtom)
-  const [showDetailsItem, setShowDetailsItem] = useState<UniqueIdentifier | null>(null)
   const [dragOverPinnedId, setDragOverPinnedId] = useState<UniqueIdentifier | null>(null)
-  const showDetailsItemPinned = showDetailsPinnedClipId.value
-  const setShowDetailsItemPinned = (id: UniqueIdentifier | null) => {
-    showDetailsPinnedClipId.value = id
-  }
+  // Read here, because changes are not noticed inside the render functions below
+  const openBoardClips = openClipIds.value
+  const openPinnedClips = openPinnedClipIds.value
 
   const { isPlaying, isSongWithIdAndTypePlaying } = useAtomValue(playerStoreAtom)
 
@@ -457,10 +457,6 @@ function DashboardComponent({
   const pinnedPanelHeight = pinnedClipsPanelRef?.current?.getSizePixels() || 0
 
   useEffect(() => {
-    setShowDetailsItem(showDetailsClipId.value)
-  }, [showDetailsClipId.value])
-
-  useEffect(() => {
     if (showLinkedClipId.value || showEditClipId.value) {
       const itemId = showEditClipId.value || showLinkedClipId.value
       const item = clipItems.find(item => item.itemId === itemId)
@@ -470,7 +466,7 @@ function DashboardComponent({
       }
 
       if (showLinkedClipId.value) {
-        setShowDetailsItem(showLinkedClipId.value)
+        setBoardClipOpen(showLinkedClipId.value, true)
       }
 
       setTimeout(() => {
@@ -609,8 +605,8 @@ function DashboardComponent({
                               onMovePinnedUpDown={move => {
                                 movePinnedClipUpDown(move)
                               }}
-                              isShowDetails={showDetailsItemPinned === clip.id}
-                              setShowDetailsItem={setShowDetailsItemPinned}
+                              isShowDetails={openPinnedClips.includes(clip.id)}
+                              setIsClipOpen={setPinnedClipOpen}
                               setSelectedItemId={setSelectedItemId}
                               isSelected={selectedItemIds.includes(clip.id)}
                               selectedOrder={selectedItemIds.indexOf(clip.id) + 1}
@@ -1021,8 +1017,7 @@ function DashboardComponent({
                                     }
                                     order={board.orderNumber}
                                     isLastBoard={index === boardGroup.length - 1}
-                                    showDetailsItem={showDetailsItem}
-                                    setShowDetailsItem={setShowDetailsItem}
+                                    openClipIds={openBoardClips}
                                     selectedItemIds={selectedItemIds}
                                     setSelectedItemId={setSelectedItemId}
                                     keyboardSelectedClipId={keyboardSelectedClipId}
@@ -1056,8 +1051,7 @@ function DashboardComponent({
                               }
                               order={expandedBoard.orderNumber}
                               isLastBoard={true}
-                              showDetailsItem={showDetailsItem}
-                              setShowDetailsItem={setShowDetailsItem}
+                              openClipIds={openBoardClips}
                               selectedItemIds={selectedItemIds}
                               setSelectedItemId={setSelectedItemId}
                               keyboardSelectedClipId={keyboardSelectedClipId}

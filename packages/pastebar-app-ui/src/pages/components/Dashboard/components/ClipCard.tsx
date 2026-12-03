@@ -22,6 +22,8 @@ import {
   hoveringClipIdBoardId,
   isDeletingSelectedClips,
   isKeyAltPressed,
+  openClipIds,
+  openPinnedClipIds,
   settingsStoreAtom,
   showClipFindKeyPressed,
   showClipsMoveOnBoardId,
@@ -316,7 +318,7 @@ interface ClipCardProps {
     moveUp?: boolean
     moveDown?: boolean
   }) => void
-  setShowDetailsItem?: (id: UniqueIdentifier | null) => void
+  setIsClipOpen?: (clipId: UniqueIdentifier, isOpen: boolean) => void
   setSelectedItemId?: (id: UniqueIdentifier) => void
   isDragPreview?: boolean
   isKeyboardSelected?: boolean
@@ -358,7 +360,7 @@ export function ClipCard({
   isDark,
   closeGlobalSearch,
   onMovePinnedUpDown = ({}) => {},
-  setShowDetailsItem = () => {},
+  setIsClipOpen = () => {},
   setSelectedItemId = () => {},
   isKeyboardSelected = false,
   isSingleClickToCopyPaste = false,
@@ -548,6 +550,18 @@ export function ClipCard({
     if (!isShowDetails || !showClipFindKeyPressed.value) {
       return
     }
+
+    // With several open clips, search in the one under the mouse or the one opened last
+    const openIds = (isPinnedBoard ? openPinnedClipIds : openClipIds).value
+    if (!isLargeView && openIds.length > 1) {
+      const hoveredId = openIds.find(
+        id => hoveringClipIdBoardId.value?.toString().startsWith(`${id}:::`)
+      )
+      if (clip.id !== (hoveredId ?? openIds[openIds.length - 1])) {
+        return
+      }
+    }
+
     if (showClipFindKeyPressed.value && isShowDetails && !isSearch.value) {
       isSearch.value = true
     } else if (showClipFindKeyPressed.value && searchTerm.value.trim() === '') {
@@ -745,11 +759,11 @@ export function ClipCard({
                     return
                   }
                   if (!isShowDetails) {
-                    setShowDetailsItem(clip.id)
+                    setIsClipOpen(clip.id, true)
                   } else if (showLargeViewClipId.value === clip.id) {
                     showLargeViewClipId.value = null
                   } else {
-                    setShowDetailsItem(null)
+                    setIsClipOpen(clip.id, false)
                   }
                 } else if (isSingleClickToCopyPaste && !copyDisabled) {
                   // Check if click is on context menu button or its children
@@ -1563,7 +1577,7 @@ export function ClipCard({
           arrLinks={arrLinks}
           isImageData={clip.isImageData}
           isShowDetails={isShowDetails}
-          setShowDetails={setShowDetailsItem}
+          setIsShowDetails={isOpen => setIsClipOpen(clip.id, isOpen)}
           setSelectedItemId={setSelectedItemId}
           icon={clip.icon}
           iconVisibility={clip.iconVisibility}

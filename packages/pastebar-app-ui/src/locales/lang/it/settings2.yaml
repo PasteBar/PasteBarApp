@@ -13,6 +13,9 @@ Hide Collections Navbar: Nascondi barra delle collezioni
 Hide collections menu dropdown on the navigation bar: Nascondi il menu a discesa delle collezioni nella barra di navigazione
 Hide collections menu on the navbar: Nascondi il menu delle collezioni nella barra di navigazione
 Hide the App Dock Icon: Nascondi l'icona dell'app nel Dock
+Keep multiple clips open: Mantieni aperte più clip
+? Keep saved clips open on any board when you open another one. When this is off, opening a clip closes the one that was open before.
+: Le clip salvate restano aperte su qualsiasi bacheca quando ne apri un'altra. Se l'opzione è disattivata, aprire una clip chiude quella aperta in precedenza.
 Keep the main application window hidden when the app restarts. You can reopen it using the menu bar or taskbar menu, or using global hotkeys.: Mantieni nascosta la finestra principale dell'applicazione al riavvio. Puoi riaprirla usando la barra dei menu o il menu della barra delle applicazioni, o usando i tasti di scelta rapida globali.
 No keys set: Nessun tasto impostato
 PasteBar Quick Paste: Incolla rapido PasteBar
