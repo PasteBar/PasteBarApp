@@ -34,6 +34,11 @@ export function joinWindows() {
   return invoke()<null>('join_windows')
 }
 
+/** Closing the main window is not enough while the history window exists. */
+export function quitApp() {
+  return invoke()<null>('quit_app')
+}
+
 export function appSettings() {
   return invoke()<null>('get_app_settings')
 }

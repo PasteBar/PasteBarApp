@@ -407,6 +407,53 @@ fn set_icon(app_handle: tauri::AppHandle, name: &str, is_dark: bool) {
   }
 }
 
+/// The tray menu exists before the page has loaded and shows the lock screen.
+fn lock_at_start(app: &tauri::AppHandle) {
+  let is_required = {
+    let settings = app.state::<Mutex<HashMap<String, Setting>>>();
+    let settings = settings.lock().unwrap();
+    settings
+      .get("isScreenLockPassCodeRequireOnStart")
+      .and_then(|setting| setting.value_bool)
+      .unwrap_or(false)
+  };
+
+  if is_required {
+    let setting = Setting {
+      name: "isAppLocked".to_string(),
+      value_bool: Some(true),
+      value_text: None,
+      value_int: None,
+    };
+    if let Err(e) = insert_or_update_setting_by_name(&setting, app.clone()) {
+      eprintln!("Failed to lock PasteBar: {}", e);
+    }
+  }
+}
+
+fn is_app_locked(app: &tauri::AppHandle) -> bool {
+  let settings = app.state::<Mutex<HashMap<String, Setting>>>();
+  let settings = settings.lock().unwrap();
+  settings
+    .get("isAppLocked")
+    .and_then(|setting| setting.value_bool)
+    .unwrap_or(false)
+}
+
+fn quit(app: &tauri::AppHandle) {
+  app_windows::remember_open_windows(app);
+  if let Err(e) = app.save_window_state(StateFlags::all()) {
+    eprintln!("Failed to save window state: {}", e);
+  }
+  app.exit(0);
+}
+
+/// Closing the main window is not enough while the history window exists.
+#[tauri::command]
+fn quit_app(app_handle: tauri::AppHandle) {
+  quit(&app_handle);
+}
+
 #[tauri::command]
 async fn open_quickpaste_window(app_handle: tauri::AppHandle, title: String) -> Result<(), String> {
   if let Some(window) = app_handle.get_window("quickpaste") {
@@ -434,6 +481,11 @@ async fn create_quickpaste_window(
   app_handle: tauri::AppHandle,
   title: String,
 ) -> Result<(), String> {
+  // Quick Paste has no lock screen. The main window asks for the passcode.
+  if is_app_locked(&app_handle) {
+    return app_windows::open(app_handle, OpenWindows::MAIN).await;
+  }
+
   let (min_width, min_height) = (310.0, 420.0);
   let (max_width, max_height) = (500.0, 800.0);
 
@@ -568,12 +620,7 @@ async fn main() {
     .manage(db_recent_history_items_state)
     .on_system_tray_event(move |app, event| match event {
       SystemTrayEvent::MenuItemClick { id, .. } => match id.as_str() {
-        "quit" => {
-          app.save_window_state(StateFlags::all()).unwrap();
-          let w = app.get_window("main").unwrap();
-          w.close().unwrap();
-          app.exit(0);
-        }
+        "quit" => quit(app),
         "open" => {
           app_windows::spawn_open(app, OpenWindows::MAIN);
         }
@@ -928,6 +975,7 @@ async fn main() {
       let window_min_inner_width = get_main_window_min_width(&app_settings.lock().unwrap());
 
       app.manage(app_settings);
+      lock_at_start(&app.handle());
 
       let menu = Menu::new().add_submenu(Submenu::new(
         "PasteBar",
@@ -1109,6 +1157,7 @@ async fn main() {
     })
     .invoke_handler(tauri::generate_handler![
       app_ready,
+      quit_app,
       app_windows::show_window,
       app_windows::hide_window,
       app_windows::toggle_windows,

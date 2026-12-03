@@ -103,16 +103,21 @@ fn get_setting(app: &AppHandle, name: &str) -> Option<Setting> {
   settings.get(name).cloned()
 }
 
-fn save_setting(app: &AppHandle, name: &str, value_bool: Option<bool>, value_text: Option<String>) {
+fn save_setting(
+  app: &AppHandle,
+  name: &str,
+  value_bool: Option<bool>,
+  value_text: Option<String>,
+) -> Result<(), String> {
   let setting = Setting {
     name: name.to_string(),
     value_text,
     value_bool,
     value_int: None,
   };
-  if let Err(e) = insert_or_update_setting_by_name(&setting, app.clone()) {
-    eprintln!("Failed to save {}: {}", name, e);
-  }
+  insert_or_update_setting_by_name(&setting, app.clone())
+    .map(|_| ())
+    .map_err(|e| format!("Failed to save {}: {}", name, e))
 }
 
 /// Also used for the tray menu, which already has the settings.
@@ -150,10 +155,12 @@ fn open_windows(app: &AppHandle) -> OpenWindows {
 }
 
 /// When the last one is closed, the one before stays remembered, so that it opens again.
-fn remember_open_windows(app: &AppHandle) {
+pub fn remember_open_windows(app: &AppHandle) {
   let open = open_windows(app);
   if is_split(app) && open.any() && open != last_open_windows(app) {
-    save_setting(app, LAST_OPEN_SETTING, None, Some(open.to_text()));
+    if let Err(e) = save_setting(app, LAST_OPEN_SETTING, None, Some(open.to_text())) {
+      eprintln!("{}", e);
+    }
   }
 }
 
@@ -297,23 +304,36 @@ pub fn spawn_open(app: &AppHandle, windows: OpenWindows) {
   });
 }
 
+#[cfg(target_os = "windows")]
+fn has_focus(app: &AppHandle, label: &str) -> bool {
+  // Not is_focused(): the focus is in the web page, which is a window of its own
+  let foreground = unsafe { winapi::um::winuser::GetForegroundWindow() } as isize;
+  app
+    .get_window(label)
+    .and_then(|window| window.hwnd().ok())
+    .map_or(false, |hwnd| hwnd.0 == foreground)
+}
+
+#[cfg(not(target_os = "windows"))]
+fn has_focus(app: &AppHandle, label: &str) -> bool {
+  app
+    .get_window(label)
+    .map_or(false, |window| window.is_focused().unwrap_or(false))
+}
+
 /// Hides all windows, or opens those that were open last. The tray icon takes the focus, so
 /// it hides every open window. The hotkey only hides them when one has the focus.
 async fn toggle(app: AppHandle, is_focus_needed: bool) -> Result<(), String> {
   let _change = CHANGE.lock().await;
 
   let open = open_windows(&app);
-  let has_focus = || {
-    [MAIN, HISTORY].iter().any(|label| {
-      app
-        .get_window(label)
-        .map_or(false, |window| window.is_focused().unwrap_or(false))
-    })
-  };
-  let is_hiding = open.any() && (!is_focus_needed || has_focus());
+  let is_hiding = open.any()
+    && (!is_focus_needed || has_focus(&app, MAIN) || has_focus(&app, HISTORY));
 
   match windows_after_toggle(is_split(&app), open, last_open_windows(&app), is_hiding) {
     OpenWindows::NONE => {
+      // Not a window that the user minimized
+      remember_open_windows(&app);
       hide_label(&app, HISTORY)?;
       hide_label(&app, MAIN)
     }
@@ -339,8 +359,8 @@ pub fn hide(window: &Window) -> Result<(), String> {
   Ok(())
 }
 
-fn set_split(app: &AppHandle, is_split: bool) {
-  save_setting(app, SPLIT_SETTING, Some(is_split), None);
+fn set_split(app: &AppHandle, is_split: bool) -> Result<(), String> {
+  save_setting(app, SPLIT_SETTING, Some(is_split), None)?;
   if let Err(e) = app.emit_all("split-view-changed", is_split) {
     eprintln!("Failed to emit the split view: {}", e);
   }
@@ -352,6 +372,7 @@ fn set_split(app: &AppHandle, is_split: bool) {
   ) {
     eprintln!("{}", e);
   }
+  Ok(())
 }
 
 fn switch_main_state(app: &AppHandle, from: &str, to: &str) {
@@ -368,7 +389,7 @@ pub async fn join(app: AppHandle) -> Result<(), String> {
     return Ok(());
   }
 
-  set_split(&app, false);
+  set_split(&app, false)?;
 
   if let Some(window) = app.get_window(HISTORY) {
     window.remember_state(StateFlags::all());
@@ -398,10 +419,15 @@ pub async fn split_windows(app_handle: AppHandle) -> Result<(), String> {
     return Ok(());
   }
 
-  set_split(&app_handle, true);
+  set_split(&app_handle, true)?;
   switch_main_state(&app_handle, JOINED_STATE, SPLIT_STATE);
 
-  show_history(&app_handle)?;
+  if let Err(e) = show_history(&app_handle) {
+    // Otherwise the history would be in no window
+    switch_main_state(&app_handle, SPLIT_STATE, JOINED_STATE);
+    set_split(&app_handle, false)?;
+    return Err(e);
+  }
   remember_open_windows(&app_handle);
   Ok(())
 }
