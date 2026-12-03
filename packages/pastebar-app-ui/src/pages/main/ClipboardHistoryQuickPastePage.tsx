@@ -337,8 +337,14 @@ export default function ClipboardHistoryQuickPastePage() {
   useEffect(() => {
     const unlistenDeleted = listen<DeletedHistoryPayload>(
       'update-history-items-quickpaste',
-      ({ payload }) => {
-        deletedIdsRef.current = payload.historyIds
+      ({ payload: { historyIds } }) => {
+        // Otherwise the list does not change, and a later change is not about this
+        const isListAffected = previousHistoryRef.current.some(({ historyId }) =>
+          historyIds.includes(historyId)
+        )
+        if (isListAffected) {
+          deletedIdsRef.current = historyIds
+        }
       }
     )
 

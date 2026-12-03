@@ -1,5 +1,5 @@
 use std::collections::HashSet;
-use std::path::{Component, Path, PathBuf};
+use std::path::{Path, PathBuf};
 
 use diesel::prelude::*;
 
@@ -7,7 +7,7 @@ use crate::db;
 use crate::schema::{clipboard_history, items};
 use crate::services::utils::delete_file_and_maybe_parent;
 
-const BASE_FOLDER_PLACEHOLDER: &str = "{{base_folder}}";
+const IMAGE_FOLDERS: [&str; 2] = ["clip-images", "clipboard-images"];
 
 /// Deletes the image files of rows that were just deleted or cleared.
 ///
@@ -29,6 +29,9 @@ pub fn delete_unused_image_files(connection: &mut SqliteConnection, stored_paths
 
   let data_dir = db::get_data_dir();
   for path in find_unused_image_files(&data_dir, stored_paths, &used_file_names) {
+    if !is_inside_image_folder(&data_dir, &path) {
+      continue;
+    }
     if let Err(e) = delete_file_and_maybe_parent(&path) {
       eprintln!("Error deleting image file {}: {}", path.display(), e);
     }
@@ -71,29 +74,51 @@ fn find_unused_image_files(
   stored_paths: &[String],
   used_file_names: &HashSet<String>,
 ) -> HashSet<PathBuf> {
-  let image_dirs = [
-    data_dir.join("clip-images"),
-    data_dir.join("clipboard-images"),
-  ];
-
   stored_paths
     .iter()
     .filter(|stored_path| !used_file_names.contains(file_name(stored_path)))
-    .map(
-      |stored_path| match stored_path.strip_prefix(BASE_FOLDER_PLACEHOLDER) {
-        Some(relative_path) => data_dir.join(relative_path.trim_start_matches(|c| c == '/' || c == '\\')),
-        None => PathBuf::from(stored_path),
-      },
-    )
-    .filter(|path| {
-      image_dirs.iter().any(|image_dir| {
-        path.strip_prefix(image_dir).map_or(false, |inside| {
-          let mut components = inside.components().peekable();
-          components.peek().is_some() && components.all(|c| matches!(c, Component::Normal(_)))
-        })
-      })
-    })
+    .filter_map(|stored_path| managed_image_path(data_dir, stored_path))
     .collect()
+}
+
+/// The file in the current data folder that a stored path stands for.
+///
+/// Stored paths start with {{base_folder}}, or are absolute for duplicated clips. An
+/// absolute path can still point to a previous data folder, so only the part from the
+/// image folder on is used. Returns None for anything that is not in an image folder.
+fn managed_image_path(data_dir: &Path, stored_path: &str) -> Option<PathBuf> {
+  let parts: Vec<&str> = stored_path.split(|c| c == '/' || c == '\\').collect();
+  let folder_index = parts
+    .iter()
+    .rposition(|part| IMAGE_FOLDERS.contains(part))?;
+
+  let (folder, inside) = (parts[folder_index], &parts[folder_index + 1..]);
+  if inside.is_empty()
+    || inside
+      .iter()
+      .any(|part| part.is_empty() || *part == "." || *part == ".." || part.contains(':'))
+  {
+    return None;
+  }
+
+  let mut path = data_dir.join(folder);
+  path.extend(inside);
+  Some(path)
+}
+
+/// Whether the file is really inside an image folder, also when a folder is a link.
+fn is_inside_image_folder(data_dir: &Path, path: &Path) -> bool {
+  let parent = match path.parent().map(|parent| parent.canonicalize()) {
+    Some(Ok(parent)) => parent,
+    _ => return false,
+  };
+
+  IMAGE_FOLDERS.iter().any(|folder| {
+    data_dir
+      .join(folder)
+      .canonicalize()
+      .map_or(false, |image_folder| parent.starts_with(image_folder))
+  })
 }
 
 #[cfg(test)]
@@ -114,14 +139,21 @@ mod tests {
   #[test]
   fn resolves_stored_paths_inside_the_image_folders() {
     let dir = Path::new("data");
-    let absolute = dir.join("clip-images").join("def").join("2.png");
     assert_eq!(
       unused(
         dir,
-        &["{{base_folder}}/clipboard-images/abc/1.png", absolute.to_str().unwrap()],
+        &[
+          "{{base_folder}}/clipboard-images\\abc\\1.png",
+          "C:\\previous data folder\\clip-images\\def\\2.png",
+          "/Users/me/data/clip-images/ghi/3.png",
+        ],
         &[]
       ),
-      [absolute.clone(), dir.join("clipboard-images/abc/1.png")]
+      [
+        dir.join("clip-images").join("def").join("2.png"),
+        dir.join("clip-images").join("ghi").join("3.png"),
+        dir.join("clipboard-images").join("abc").join("1.png"),
+      ]
     );
   }
 
@@ -133,7 +165,7 @@ mod tests {
       "{{base_folder}}/clip-images",
       "{{base_folder}}/clip-images/../pastebar-db.data",
       "{{base_folder}}/clip-images-other/1.png",
-      "{{base_folder}}/../clip-images/1.png",
+      "{{base_folder}}/clip-images/abc/C:\\1.png",
       "{{base_folder}}",
       "/home/user/photo.png",
       "C:\\Users\\user\\photo.png",
@@ -141,6 +173,34 @@ mod tests {
     ] {
       assert!(unused(dir, &[stored], &[]).is_empty(), "{stored}");
     }
+  }
+
+  #[test]
+  fn checks_where_the_folder_really_is() {
+    let dir = tempfile::tempdir().unwrap();
+    let data_dir = dir.path().join("data");
+    let inside = data_dir.join("clip-images").join("abc");
+    let outside = dir.path().join("other").join("abc");
+    std::fs::create_dir_all(&inside).unwrap();
+    std::fs::create_dir_all(&outside).unwrap();
+
+    assert!(is_inside_image_folder(&data_dir, &inside.join("1.png")));
+    assert!(!is_inside_image_folder(&data_dir, &outside.join("1.png")));
+    assert!(!is_inside_image_folder(&data_dir, &data_dir.join("pastebar-db.data")));
+
+    let link = data_dir.join("clip-images").join("link");
+    #[cfg(unix)]
+    let is_linked = std::os::unix::fs::symlink(&outside, &link).is_ok();
+    // Junctions need no special rights on Windows, unlike symbolic links
+    #[cfg(windows)]
+    let is_linked = std::process::Command::new("cmd")
+      .args(["/C", "mklink", "/J"])
+      .args([&link, &outside])
+      .output()
+      .map_or(false, |output| output.status.success());
+
+    assert!(is_linked);
+    assert!(!is_inside_image_folder(&data_dir, &link.join("1.png")));
   }
 
   #[test]
