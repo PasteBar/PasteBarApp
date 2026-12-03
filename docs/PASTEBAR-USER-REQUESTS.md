@@ -40,25 +40,25 @@ Priority while you work: **open bugs first, then the agreed features, then optio
 | # | Issue # | Title | Category | Reporter | Date | Platform | Sergey in chat | Status |
 |---|---------|-------|----------|----------|------|----------|----------------|--------|
 | 1 | #336 (existing) | Ignore near-simultaneous duplicate clipboard copies (Joplin) | Feature | Reporter B | 2026-09-18 | Windows (Joplin WYSIWYG) | Agreed to add it | **Done** in 0.8.0 as a setting (off), not released yet. Needs a test with the real Joplin |
-| 2 | | `${date}` variable / template in clips | Feature | Reporter B | 2026-09-24 | Windows | Agreed, worth adding | **Done** in 0.8.0 as a setting (off), not released yet. With `{{date}}` instead of `${date}` |
-| 3 | | Export only app settings | Feature | Reporter A | 2025-12-08 | Windows | — | **Done** in 0.8.0, not released yet |
-| 4 | | Limit on number of clipboard history items | Feature | Reporter A | 2025-12-08 | Windows | — | **Done** in 0.8.0 as a setting (off), not released yet |
-| 5 | | Show emails/links in Quick Paste as plain text | Feature | Reporter C | 2025-12-08 | Mac | Suggested not clicking the link; use keys or the copy icon | **Done** in 0.8.0 as a setting (off), not released yet |
-| 6 | | Hide relative timestamps ("11 minutes ago") | Compact UI | Reporter A | 2025-12-08 | Windows 10 | Declined compact UI for now (use the current layout) | **Done** in 0.8.0 as a setting (off), not released yet |
-| 7 | | Move "+ N lines" label to bottom-right | Compact UI | Reporter A | 2025-12-08 | Windows 10 | Declined compact UI for now | **Done** in 0.8.0 as a setting (off), not released yet |
-| 8 | | Hide bottom bar (Clipboard History / Paste Menu) | Compact UI | Reporter A | 2025-12-08 | Windows 10 | Declined compact UI for now | **Done** in 0.8.0 as a setting (off), not released yet |
-| 9 | | Hide window title bar / menu (View, Help) | Compact UI | Reporter A | 2025-12-08 | Windows 10 | Declined compact UI for now | **Done** in 0.8.0 as a setting (off), not released yet |
-| 10 | | Close the main window with Esc | Compact UI | Reporter A | 2025-12-08 | Windows 10 | Declined compact UI for now | **Done** in 0.8.0 as a setting (off), not released yet |
-| 11 | | Allow a smaller window (~300×400) | Compact UI | Reporter A | 2025-12-08 | Windows 10 | Declined compact UI for now | **Done** in 0.8.0 as a setting (off), not released yet |
-| 12 | | Option to disable delete confirmation | Compact UI | Reporter A | 2025-12-08 | Windows 10 | Declined compact UI for now | **Done** in 0.8.0 as a setting (off), not released yet. With #330 |
-| 13 | | Cursor jumping in the clip name field | Bug | Reporter D | 2026-09-18 | — (most reported bug) | — | **Fixed** in 0.8.0, not released yet |
-| 14 | | Slow drag-and-drop on boards with 40+ clips | Performance | Reporter D | 2026-09-19 to 2026-09-22 | Windows (i5-11400, 32 GB); offered to test | Planned to optimize for the next release | **Fixed** in 0.8.0, not released yet |
-| 15 | | Quick Paste pinned clips: Down arrow closes the pinned section | Bug | Reporter B | 2026-09-24 | Windows 10 (two PCs); mostly fresh installs, faded after a day | Could not reproduce on Mac; would try Windows later | **Fixed** in 0.8.0, not released yet |
-| 16 | | Hotkeys fail in the Windows portable build; Ctrl+~ shown as "CTRL + Undefined" | Bug | Reporter A | 2025-12-08 | Windows 10 portable | Suggested triple combos and trying the full install; hotkeys work on his Win10 | **Fixed** in 0.8.0, not released yet. Tested with a portable copy on Windows 10 |
-| 17 | | Mac hotkey stops after a few uses; some 3-key combos never work | Bug | Reporter C | 2025-12-08 | Mac | Some combos (e.g. Command+/) are already taken; suggested Command+Control+V / P | **Rewritten** in 0.8.0, needs the test on a Mac |
-| 18 | | Quick Paste not shown over a full-screen app on Mac | Bug (behavior dispute) | Reporter C | 2025-12-08 | Mac | Said it opens in another space and that is expected | An experiment for the Mac agent, does not hold up 0.8.0 |
+| 2 | #351 | `${date}` variable / template in clips | Feature | Reporter B | 2026-09-24 | Windows | Agreed, worth adding | **Done** in 0.8.0 as a setting (off), not released yet. With `{{date}}` instead of `${date}` |
+| 3 | #352 | Export only app settings | Feature | Reporter A | 2025-12-08 | Windows | — | **Done** in 0.8.0, not released yet |
+| 4 | #353 | Limit on number of clipboard history items | Feature | Reporter A | 2025-12-08 | Windows | — | **Done** in 0.8.0 as a setting (off), not released yet |
+| 5 | #354 | Show emails/links in Quick Paste as plain text | Feature | Reporter C | 2025-12-08 | Mac | Suggested not clicking the link; use keys or the copy icon | **Done** in 0.8.0 as a setting (off), not released yet |
+| 6 | #355 | Hide relative timestamps ("11 minutes ago") | Compact UI | Reporter A | 2025-12-08 | Windows 10 | Declined compact UI for now (use the current layout) | **Done** in 0.8.0 as a setting (off), not released yet |
+| 7 | #356 | Move "+ N lines" label to bottom-right | Compact UI | Reporter A | 2025-12-08 | Windows 10 | Declined compact UI for now | **Done** in 0.8.0 as a setting (off), not released yet |
+| 8 | #357 | Hide bottom bar (Clipboard History / Paste Menu) | Compact UI | Reporter A | 2025-12-08 | Windows 10 | Declined compact UI for now | **Done** in 0.8.0 as a setting (off), not released yet |
+| 9 | #358 | Hide window title bar / menu (View, Help) | Compact UI | Reporter A | 2025-12-08 | Windows 10 | Declined compact UI for now | **Done** in 0.8.0 as a setting (off), not released yet |
+| 10 | #359 | Close the main window with Esc | Compact UI | Reporter A | 2025-12-08 | Windows 10 | Declined compact UI for now | **Done** in 0.8.0 as a setting (off), not released yet |
+| 11 | #360 | Allow a smaller window (~300×400) | Compact UI | Reporter A | 2025-12-08 | Windows 10 | Declined compact UI for now | **Done** in 0.8.0 as a setting (off), not released yet |
+| 12 | #330 (existing) | Option to disable delete confirmation | Compact UI | Reporter A | 2025-12-08 | Windows 10 | Declined compact UI for now | **Done** in 0.8.0 as a setting (off), not released yet. With #330 |
+| 13 | #296, #287 (existing) | Cursor jumping in the clip name field | Bug | Reporter D | 2026-09-18 | — (most reported bug) | — | **Fixed** in 0.8.0, not released yet |
+| 14 | #361 | Slow drag-and-drop on boards with 40+ clips | Performance | Reporter D | 2026-09-19 to 2026-09-22 | Windows (i5-11400, 32 GB); offered to test | Planned to optimize for the next release | **Fixed** in 0.8.0, not released yet |
+| 15 | #362 | Quick Paste pinned clips: Down arrow closes the pinned section | Bug | Reporter B | 2026-09-24 | Windows 10 (two PCs); mostly fresh installs, faded after a day | Could not reproduce on Mac; would try Windows later | **Fixed** in 0.8.0, not released yet |
+| 16 | #363 | Hotkeys fail in the Windows portable build; Ctrl+~ shown as "CTRL + Undefined" | Bug | Reporter A | 2025-12-08 | Windows 10 portable | Suggested triple combos and trying the full install; hotkeys work on his Win10 | **Fixed** in 0.8.0, not released yet. Tested with a portable copy on Windows 10 |
+| 17 | #364 | Mac hotkey stops after a few uses; some 3-key combos never work | Bug | Reporter C | 2025-12-08 | Mac | Some combos (e.g. Command+/) are already taken; suggested Command+Control+V / P | **Rewritten** in 0.8.0, needs the test on a Mac |
+| 18 | #365 | Quick Paste not shown over a full-screen app on Mac | Bug (behavior dispute) | Reporter C | 2025-12-08 | Mac | Said it opens in another space and that is expected | An experiment for the Mac agent, does not hold up 0.8.0 |
 
-**On 3 December 2026:** 17 are done or fixed on `feat/tauri-v2` (1 to 17, where 17 still has to be tested on a Mac), and 18 is an experiment on a Mac. Nothing is released yet. All new features are settings that are off by default. The issue numbers are filled in when the owner has approved the texts.
+**On 3 December 2026:** 17 are done or fixed on `feat/tauri-v2` (1 to 17, where 17 still has to be tested on a Mac), and 18 is an experiment on a Mac. Nothing is released yet. All new features are settings that are off by default. All requests have an issue. Close them with the release.
 
 ---
 
