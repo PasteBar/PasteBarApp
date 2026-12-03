@@ -471,14 +471,17 @@ export default function ClipboardHistoryQuickPastePage() {
   useEffect(() => {
     if (searchHistoryInputRef?.current && isShowSearch.value) {
       searchHistoryInputRef?.current?.focus()
-      // Set cursor position to end when search is activated with initial text
+      // Set cursor position to end when search is activated with initial text. The end of what
+      // is in the field now: more letters can have come since the first one. At once, for a
+      // letter that comes before the next frame, and again after React has set a newer value.
       if (searchTerm.length > 0) {
-        requestAnimationFrame(() => {
-          searchHistoryInputRef?.current?.setSelectionRange(
-            searchTerm.length,
-            searchTerm.length
-          )
-        })
+        const moveCursorToEnd = () => {
+          const input = searchHistoryInputRef?.current
+          const end = input?.value.length ?? 0
+          input?.setSelectionRange(end, end)
+        }
+        moveCursorToEnd()
+        requestAnimationFrame(moveCursorToEnd)
       }
     }
   }, [isShowSearch.value])
@@ -624,6 +627,20 @@ export default function ClipboardHistoryQuickPastePage() {
       isShowSearch.value = true
       setSearchTerm(event.key)
       // Focus will be handled by the useEffect that watches searchHistoryInputRef
+      return
+    }
+
+    // The next letters can come before the search field has the focus. Without this they were lost
+    if (
+      isShowSearch.value &&
+      document.activeElement !== searchHistoryInputRef?.current &&
+      !event.ctrlKey &&
+      !event.metaKey &&
+      !event.altKey &&
+      event.key.length === 1
+    ) {
+      event.preventDefault()
+      setSearchTerm(term => term + event.key)
       return
     }
 
