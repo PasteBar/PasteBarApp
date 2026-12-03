@@ -222,6 +222,8 @@ export default function ClipboardHistoryQuickPastePage() {
 
   const keyboardIndexSelectedItem = useSignal<number>(0)
   const keyboardIndexSelectedPinnedItem = useSignal<number>(-1)
+  // Scrolling that follows the keyboard selection is not scrolling by the user
+  const lastKeyboardMoveRef = useRef(0)
 
   const [isPrismLoaded, setPrismLoaded] = useState(false)
 
@@ -247,9 +249,6 @@ export default function ClipboardHistoryQuickPastePage() {
   const searchHistoryInputRef = useRef<HTMLInputElement | null>(null)
 
   const debouncedSearchTerm = useDebounce(searchTerm, 300)
-
-  // Scrolling that follows the keyboard selection is not scrolling by the user
-  const lastKeyboardMoveRef = useRef(0)
 
   const onScrollCallback = throttle(
     () => {
