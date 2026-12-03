@@ -83,11 +83,11 @@ fn main() {
 
       match event {
         WindowEvent::CloseRequested { api, .. } => {
-          if let Err(e) = app_windows::hide(window.app_handle(), window.label()) {
-            eprintln!("Failed to hide the window: {}", e);
-          }
-          // Quick Paste is made again each time
+          // Quick Paste is made again each time, and is not one of the windows that are remembered
           if window.label() != quick_paste::LABEL {
+            if let Err(e) = app_windows::hide(window.app_handle(), window.label()) {
+              eprintln!("Failed to hide the window: {}", e);
+            }
             api.prevent_close();
           }
         }

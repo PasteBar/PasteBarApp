@@ -164,6 +164,10 @@ fn open_windows(app: &AppHandle) -> OpenWindows {
 
 /// When the last one is closed, the one before stays remembered, so that it opens again.
 pub fn remember_open_windows(app: &AppHandle) {
+  // On macOS Quick Paste hides the main window while it is open, and shows it again after
+  if crate::quick_paste::is_open() {
+    return;
+  }
   let open = open_windows(app);
   if is_split(app) && open.any() && open != last_open_windows(app) {
     debug_output(|| println!("Windows open last: {:?}", open));
@@ -268,7 +272,7 @@ fn create_history_window(app: &AppHandle) -> Result<WebviewWindow, String> {
   Ok(window)
 }
 
-fn show(app: &AppHandle, windows: OpenWindows) -> Result<(), String> {
+fn show_windows(app: &AppHandle, windows: OpenWindows) -> Result<(), String> {
   if windows.history {
     show_history(app)?;
   }
@@ -276,6 +280,11 @@ fn show(app: &AppHandle, windows: OpenWindows) -> Result<(), String> {
   if windows.main {
     show_main(app)?;
   }
+  Ok(())
+}
+
+fn show(app: &AppHandle, windows: OpenWindows) -> Result<(), String> {
+  show_windows(app, windows)?;
   remember_open_windows(app);
   Ok(())
 }
@@ -497,7 +506,9 @@ pub fn spawn_open_at_start(app: &AppHandle) {
     let _change = CHANGE.lock().await;
     let windows = get_windows_at_start(&app);
     debug_output(|| println!("Windows at start: {:?}", windows));
-    if let Err(e) = show(&app, windows) {
+    // Not saved: with the main window kept closed at the start, the saved windows stay as they
+    // were until the user changes them
+    if let Err(e) = show_windows(&app, windows) {
       eprintln!("Failed to open the windows: {}", e);
     }
   });

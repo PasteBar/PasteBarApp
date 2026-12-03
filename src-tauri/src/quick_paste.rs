@@ -53,6 +53,11 @@ fn set_phase(phase: Phase) {
   *PHASE.lock().unwrap_or_else(PoisonError::into_inner) = phase;
 }
 
+/// Shown, not only prepared
+pub fn is_open() -> bool {
+  phase() == Phase::Open
+}
+
 /// Not a prepared one, which shows nothing.
 pub fn close(app: &AppHandle) {
   if phase() != Phase::Open {
