@@ -51,12 +51,12 @@ Priority while you work: **open bugs first, then the agreed features, then optio
 | 10 | | Close the main window with Esc | Compact UI | Reporter A | 2025-12-08 | Windows 10 | Declined compact UI for now | **Done** in 0.8.0 as a setting (off), not released yet |
 | 11 | | Allow a smaller window (~300×400) | Compact UI | Reporter A | 2025-12-08 | Windows 10 | Declined compact UI for now | **Done** in 0.8.0 as a setting (off), not released yet |
 | 12 | | Option to disable delete confirmation | Compact UI | Reporter A | 2025-12-08 | Windows 10 | Declined compact UI for now | **Done** in 0.8.0 as a setting (off), not released yet. With #330 |
-| 13 | | Cursor jumping in the clip name field | Bug | Reporter D | 2026-09-18 | — (most reported bug) | — | **Fixed** (committed, not necessarily released) |
+| 13 | | Cursor jumping in the clip name field | Bug | Reporter D | 2026-09-18 | — (most reported bug) | — | **Fixed** in 0.8.0, not released yet |
 | 14 | | Slow drag-and-drop on boards with 40+ clips | Performance | Reporter D | 2026-09-19 to 2026-09-22 | Windows (i5-11400, 32 GB); offered to test | Planned to optimize for the next release | **Fixed** in 0.8.0, not released yet |
 | 15 | | Quick Paste pinned clips: Down arrow closes the pinned section | Bug | Reporter B | 2026-09-24 | Windows 10 (two PCs); mostly fresh installs, faded after a day | Could not reproduce on Mac; would try Windows later | **Fixed** in 0.8.0, not released yet |
 | 16 | | Hotkeys fail in the Windows portable build; Ctrl+~ shown as "CTRL + Undefined" | Bug | Reporter A | 2025-12-08 | Windows 10 portable | Suggested triple combos and trying the full install; hotkeys work on his Win10 | **Partly addressed** |
-| 17 | | Mac hotkey stops after a few uses; some 3-key combos never work | Bug | Reporter C | 2025-12-08 | Mac | Some combos (e.g. Command+/) are already taken; suggested Command+Control+V / P | **Partly addressed** |
-| 18 | | Quick Paste not shown over a full-screen app on Mac | Bug (behavior dispute) | Reporter C | 2025-12-08 | Mac | Said it opens in another space and that is expected | Open (clarify / optional) |
+| 17 | | Mac hotkey stops after a few uses; some 3-key combos never work | Bug | Reporter C | 2025-12-08 | Mac | Some combos (e.g. Command+/) are already taken; suggested Command+Control+V / P | **Rewritten** in 0.8.0, needs the test on a Mac |
+| 18 | | Quick Paste not shown over a full-screen app on Mac | Bug (behavior dispute) | Reporter C | 2025-12-08 | Mac | Said it opens in another space and that is expected | An experiment for the Mac agent, does not hold up 0.8.0 |
 
 **Counts:** 1 fixed (item 13) · 3 partly addressed (items 15, 16, 17) · 14 open (items 1–12, 14, 18). Leave the Issue # cells blank until you create or link the issues (except #336).
 
@@ -327,7 +327,7 @@ Priority while you work: **open bugs first, then the agreed features, then optio
 - **Category:** Bug
 - **Reporter / date:** Reporter D, 18 September 2026
 - **Platform:** Not specified in the chat (widely reported)
-- **Status:** **Fixed** (committed on `feat/tauri-v2`; close the issue with the commit reference **once it is in a released build**)
+- **Status:** **Fixed** on `feat/tauri-v2`. Not released yet.
 
 **What the user asked:** While typing in the clip name field, the cursor jumps around. This was described as the most reported bug at the time.
 
@@ -343,6 +343,8 @@ Priority while you work: **open bugs first, then the agreed features, then optio
 - Dragging across the name selects text and does not move the card.
 - Rename selects the whole name so typing replaces it.
 - After editing ends, drag-to-reorder still works (tests A1–A7).
+
+**Done in 0.8.0:** The commits above. The checks in `tests/ui/drag-run.cjs` also edit names, because dragging was changed for request 14. The tests A1 to A7 in `TESTING-0.7.1.md` are for a person. Close #296 and #287 after the release.
 
 ---
 
@@ -425,7 +427,7 @@ Priority while you work: **open bugs first, then the agreed features, then optio
 - **Category:** Bug
 - **Reporter / date:** Reporter C, 8 December 2025
 - **Platform:** Mac
-- **Status:** **Partly addressed**
+- **Status:** **Rewritten** on `feat/tauri-v2`. It still has to be tried many times on a Mac.
 
 **What the user asked:** Every few uses, the hotkey stops responding. Some three-key combinations never work at all. A two-key shortcut works a few times and then the app stops reacting. Command+/ was one combination he tried.
 
@@ -442,6 +444,8 @@ Priority while you work: **open bugs first, then the agreed features, then optio
 - If the keys are already taken, the user gets a clear message rather than a shortcut that appears saved but never fires.
 - LAYOUT / recording issues from `aa0ebfbf` (hotkey names on Mac layouts) stay fixed.
 
+**Done in 0.8.0:** The hotkeys are registered in Rust, on the main thread, and the old one is released when a new one is saved. The old cause was not found, because nobody could repeat the problem. So the tests R39 to R42 in `TESTING-0.8.0.md` decide whether this is done.
+
 ---
 
 ## 18. Quick Paste not shown over a full-screen app on Mac
@@ -449,7 +453,7 @@ Priority while you work: **open bugs first, then the agreed features, then optio
 - **Category:** Bug (Sergey treated this as expected window-space behavior)
 - **Reporter / date:** Reporter C, 8 December 2025
 - **Platform:** Mac
-- **Status:** Open (clarify product intent; optional if the current behavior is kept)
+- **Status:** Open. Instructions for an experiment on a Mac are in `TESTING-0.8.0.md`. The owner decides after it.
 
 **What the user asked:** The Quick Paste window does not appear if another window is in full screen. He reported it as a bug. (“окно быстрой вставки кстати не вылезает если другое окно открыто на весь экран”)
 
@@ -466,6 +470,8 @@ Priority while you work: **open bugs first, then the agreed features, then optio
 - Stage Manager and multiple desktops still work (backlog topic 2 test list).
 
 If the current behavior is kept, document it in the issue and close as “by design” rather than leaving it as an open bug.
+
+**In 0.8.0:** Not changed. Quick Paste opens in another space, as before. The branch `try/macos-quick-paste-full-screen` tries to show it over a full-screen app, with a setting that is off by default. If it does not work reliably, the issue says so, and the current behavior stays.
 
 ---
 

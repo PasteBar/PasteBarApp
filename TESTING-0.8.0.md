@@ -299,6 +299,48 @@ is different.
 - [ ] R38. Import a file with Auto-Clear or the maximum number of items turned on, while it is off: the question says that old
       items are deleted automatically.
 
+**Hotkeys on a Mac (17).** The report was: a hotkey works a few times and then stops, and some combinations of three keys
+never work. Use `npm start`, and write down the keyboard layout.
+- [ ] R39. Set Command+Control+P for the main window and Command+Control+V for Quick Paste. Press each of them 50 times, with
+      Notes in front, and count how often the window opened or closed. Both must be 50 of 50.
+- [ ] R40. Repeat 20 times each: with the windows closed with Escape, with the red button, and after pasting an item. Then
+      after 10 minutes without touching PasteBar, after the Mac slept, and after locking and unlocking the screen.
+- [ ] R41. Three keys: Command+Option+V, Command+Shift+V, Control+Option+V and Control+Shift+Space. Each one opens Quick
+      Paste 5 times, or the settings say why it cannot be used. *macOS does not say when two apps use the same hotkey. If one
+      does nothing, try it in another app, and quit apps such as Raycast, Alfred and Paste.*
+- [ ] R42. Change a hotkey: the old one does nothing in PasteBar and works in other apps again. Then press the new one 20 times.
+      Restart PasteBar, and press it 5 times.
+
+If a hotkey stops, do not restart PasteBar. Write down what was done just before, whether the other hotkey still works,
+whether it works again after opening Settings > User Preferences, and the output of the terminal.
+
+**Quick Paste over a full-screen app, only on a Mac (18).** This is an experiment and not needed for 0.8.0. Do it after
+everything else. Make a branch `try/macos-quick-paste-full-screen` from `feat/tauri-v2`.
+
+First the setting, so that nothing changes without it:
+1. Add `isQuickPasteOverFullScreen: false` to `defaultOptions` in `packages/pastebar-app-ui/src/store/options.ts`.
+2. Add it to `SETTINGS` in `src-tauri/src/services/settings_file_service.rs`, or a Rust test fails.
+3. Add an `OptionSwitchCard` for it next to the other Quick Paste options, only on a Mac, with the texts in all languages.
+4. Read it in `show()` in `src-tauri/src/quick_paste.rs`, before `quickpaste_window.show()`.
+
+Then try these in this order, and stop at the first one that passes all tests. Each one is a commit of its own:
+
+| | What | Why |
+|---|---|---|
+| A | `set_visible_on_all_workspaces(true)`, and add `NSWindowCollectionBehaviorFullScreenAuxiliary` to the collection behavior of the window (`ns_window()`, on the main thread) | The smallest change. It may only work when PasteBar has no Dock icon, so test with "Hide the App Dock Icon" on and off |
+| B | A, and a higher window level, such as `NSPopUpMenuWindowLevel` | In case the window is there but behind the full-screen app |
+| C | Make it an `NSPanel` with the style `NonactivatingPanel`, which can become the key window | PasteBar does not become the active app, so macOS has no reason to change the space. This is how other launchers do it. Closing then must not hide PasteBar, because the other app never lost the focus |
+
+- [ ] R43. Setting off: QM1 to QM8 as before.
+- [ ] R44. Setting on, Safari in full screen: the hotkey shows Quick Paste over it, and the space does not change. Typing goes
+      into the search. Escape closes it, and typing goes into Safari again.
+- [ ] R45. The same, and Enter pastes the item into a text field of the full-screen app.
+- [ ] R46. With the main window open in another space, with two monitors, with two apps in split view, and with Stage Manager:
+      there is never an empty space, a second window, or a main window that moved.
+- [ ] R47. QM1 to QM8 with the setting on, and no app in full screen.
+
+**Report** which of A, B and C worked, with the macOS version, and push the branch. Do not merge it.
+
 ## Before the release
 
 These need the real keys, so only the owner can do them:
