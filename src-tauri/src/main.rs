@@ -247,6 +247,40 @@ fn get_main_window_min_width(settings: &HashMap<String, Setting>) -> f64 {
   }
 }
 
+/// Opens a window also when it is minimized, which show() does not do.
+fn open_window<R: tauri::Runtime>(window: &tauri::Window<R>) -> tauri::Result<()> {
+  window.show()?;
+  window.unminimize()?;
+  window.set_focus()
+}
+
+/// Opens the window that calls this, or the one with the label.
+#[tauri::command]
+async fn show_window(window: tauri::Window, label: Option<String>) -> Result<(), String> {
+  let window = match label {
+    Some(label) => window.get_window(&label).ok_or("Window not found")?,
+    None => window,
+  };
+  open_window(&window).map_err(|e| e.to_string())
+}
+
+#[cfg(target_os = "windows")]
+fn toggle_main_window(app: &tauri::AppHandle) {
+  let window = app.get_window("main").unwrap();
+  // A minimized window also counts as visible
+  if window.is_visible().unwrap() && !window.is_minimized().unwrap() {
+    window.hide().unwrap();
+    window
+      .emit_all("window-events", "main-window-hide")
+      .unwrap();
+  } else {
+    open_window(&window).unwrap();
+    window
+      .emit_all("window-events", "main-window-show")
+      .unwrap();
+  }
+}
+
 #[tauri::command]
 fn app_ready(app_handle: tauri::AppHandle) -> Result<String, String> {
   let window = app_handle.get_window("main").unwrap();
@@ -410,6 +444,7 @@ fn open_history_window(app_handle: tauri::AppHandle) -> Result<(), String> {
       .ok_or_else(|| "Failed to get history window".to_string())?;
     // bring to front
     window.show().map_err(|e| e.to_string())?;
+    window.unminimize().map_err(|e| e.to_string())?;
     // window.set_focus().map_err(|e| e.to_string())?;
 
     return Ok(());
@@ -490,6 +525,7 @@ async fn open_history_window(app_handle: tauri::AppHandle) -> Result<(), String>
       .ok_or_else(|| "Failed to get history window".to_string())?;
     // bring to front
     window.show().map_err(|e| e.to_string())?;
+    window.unminimize().map_err(|e| e.to_string())?;
     // window.set_focus().map_err(|e| e.to_string())?;
 
     return Ok(());
@@ -635,7 +671,9 @@ async fn open_quickpaste_window(app_handle: tauri::AppHandle, title: String) -> 
             choose(size.width, opened_size.width, preferred_size.width),
             choose(size.height, opened_size.height, preferred_size.height),
           );
-          is_resized.store(new_size != preferred_size, Ordering::Relaxed);
+          if new_size != preferred_size {
+            is_resized.store(true, Ordering::Relaxed);
+          }
           app_handle_clone.set_saved_window_size("quickpaste", new_size);
         }
       }
@@ -703,13 +741,11 @@ async fn main() {
         "open" => {
           let w = app.get_window("main").unwrap();
           w.emit_all("window-events", "main-window-show").unwrap();
-          w.show().unwrap();
-          w.set_focus().unwrap();
+          open_window(&w).unwrap();
         }
         "add_first_menu_item" => {
           let w = app.get_window("main").unwrap();
-          w.show().unwrap();
-          w.set_focus().unwrap();
+          open_window(&w).unwrap();
           w.emit("menu:add_first_menu_item", {}).unwrap();
         }
         "disable_history_capture" => {
@@ -863,7 +899,7 @@ async fn main() {
                 if query_accessibility_permissions() {
                   VKey.press_paste();
                 } else {
-                  w.show().unwrap();
+                  open_window(&w).unwrap();
                   w.emit("macosx-permissions-modal", "show").unwrap();
                 }
               }
@@ -966,7 +1002,7 @@ async fn main() {
                 if query_accessibility_permissions() {
                   VKey.press_paste();
                 } else {
-                  w.show().unwrap();
+                  open_window(&w).unwrap();
                   w.emit("macosx-permissions-modal", "show").unwrap();
                 }
               }
@@ -990,20 +1026,7 @@ async fn main() {
           .unwrap_or(false);
 
         if enable_left_click {
-          let window = app.get_window("main").unwrap();
-          if window.is_visible().unwrap() {
-            window.hide().unwrap();
-            window
-              .emit_all("window-events", "main-window-hide")
-              .unwrap();
-          } else {
-            window.show().unwrap();
-            window.unminimize().unwrap();
-            window.set_focus().unwrap();
-            window
-              .emit_all("window-events", "main-window-show")
-              .unwrap();
-          }
+          toggle_main_window(app);
         }
       }
       #[cfg(target_os = "windows")]
@@ -1016,20 +1039,7 @@ async fn main() {
           .unwrap_or(true);
 
         if is_enabled {
-          let window = app.get_window("main").unwrap();
-          if window.is_visible().unwrap() {
-            window.hide().unwrap();
-            window
-              .emit_all("window-events", "main-window-hide")
-              .unwrap();
-          } else {
-            window.show().unwrap();
-            window.unminimize().unwrap();
-            window.set_focus().unwrap();
-            window
-              .emit_all("window-events", "main-window-show")
-              .unwrap();
-          }
+          toggle_main_window(app);
         }
       }
       _ => {}
@@ -1237,8 +1247,7 @@ async fn main() {
           println!("scheme request received: {:?}", &request);
         });
         if request.starts_with("pastebar://") {
-          w.show().unwrap();
-          w.set_focus().unwrap();
+          open_window(&w).unwrap();
           handle.emit_all("scheme-request-received", request).unwrap();
         }
       })
@@ -1252,8 +1261,7 @@ async fn main() {
         });
         if url.starts_with("pastebar://") {
           let w = app.get_window("main").unwrap();
-          w.show().unwrap();
-          w.set_focus().unwrap();
+          open_window(&w).unwrap();
           app
             .handle()
             .emit_all("scheme-request-received", url)
@@ -1267,6 +1275,7 @@ async fn main() {
     })
     .invoke_handler(tauri::generate_handler![
       app_ready,
+      show_window,
       get_app_settings,
       update_setting,
       update_left_click_tray_env,
