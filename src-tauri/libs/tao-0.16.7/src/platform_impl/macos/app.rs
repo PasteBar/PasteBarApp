@@ -6,7 +6,7 @@ use std::collections::VecDeque;
 
 use cocoa::{
   appkit::{self, NSEvent},
-  base::id,
+  base::{id, nil},
 };
 use objc::{
   declare::ClassDecl,
@@ -44,13 +44,18 @@ extern "C" fn send_event(this: &Object, _sel: Sel, event: id) {
     // but that doesn't really matter here.
     let event_type = event.eventType();
     let modifier_flags = event.modifierFlags();
-    if event_type == appkit::NSKeyUp
+    // No key window after Cmd+W hid the last one. A message to nil is a null reference in
+    // Rust, which debug builds stop at.
+    let key_window: id = if event_type == appkit::NSKeyUp
       && util::has_flag(
         modifier_flags,
         appkit::NSEventModifierFlags::NSCommandKeyMask,
-      )
-    {
-      let key_window: id = msg_send![this, keyWindow];
+      ) {
+      msg_send![this, keyWindow]
+    } else {
+      nil
+    };
+    if key_window != nil {
       let _: () = msg_send![key_window, sendEvent: event];
     } else {
       maybe_dispatch_device_event(event);
