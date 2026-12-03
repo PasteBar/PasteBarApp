@@ -112,6 +112,11 @@ async fn return_focus_to_previous_window_on_main_thread(
 
   app_handle
     .run_on_main_thread(move || {
+      // The caller gave up waiting: hiding the app now would pull away a window
+      // the user may have opened in the meantime.
+      if sender.is_closed() {
+        return;
+      }
       let _ = sender.send(return_focus_to_previous_window(&app_handle_clone));
     })
     .map_err(|e| format!("Failed to schedule application hide: {}", e))?;
