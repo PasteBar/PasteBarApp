@@ -30,7 +30,7 @@ export interface ClipboardHistoryStoreState {
     isPreviewOnly?: boolean
   ) => Promise<LinkMetadata | void>
   removeLinkMetaData: (historyId: UniqueIdentifier) => Promise<void>
-  updateClipboardHistory: () => void
+  updateClipboardHistory: (isScrollToTop?: boolean) => void
   setClipboardHistory: (
     history: ClipboardHistoryItem[],
     force?: boolean,
@@ -139,12 +139,26 @@ export const clipboardHistoryStore = createStore<ClipboardHistoryStoreState>()(
       let previousTimeAgo: string | null = null
       const now = Date.now()
 
-      const _clipboardHistory =
+      const shownHistory = get().clipboardHistory
+      const isPaused =
         !settingsStore.getState().isHistoryAutoUpdateOnCaputureEnabled &&
-        get().clipboardHistory.length > 0 &&
+        shownHistory.length > 0 &&
         !force
-          ? get().clipboardHistory
-          : clipboardHistory
+
+      // While paused, new captures are held back, but older items are still added when
+      // the user scrolls down to them
+      const lastShownId = shownHistory[shownHistory.length - 1]?.historyId
+      const lastShownIndex = isPaused
+        ? clipboardHistory.findIndex(({ historyId }) => historyId === lastShownId)
+        : -1
+      const olderHistory =
+        lastShownIndex >= 0 ? clipboardHistory.slice(lastShownIndex + 1) : []
+
+      const _clipboardHistory = !isPaused
+        ? clipboardHistory
+        : olderHistory.length > 0
+          ? [...shownHistory, ...olderHistory]
+          : shownHistory
 
       _clipboardHistory.forEach((clipboard, i) => {
         if (clipboard.links) {
@@ -189,11 +203,7 @@ export const clipboardHistoryStore = createStore<ClipboardHistoryStoreState>()(
         previousTimeAgo = cacheEntry.timeAgo
       })
 
-      if (
-        !settingsStore.getState().isHistoryAutoUpdateOnCaputureEnabled &&
-        get().clipboardHistory.length > 0 &&
-        !force
-      ) {
+      if (isPaused) {
         const firstItemId = _clipboardHistory[0].historyId
 
         const newClipboardHistoryCount = clipboardHistory.findIndex(
@@ -201,6 +211,7 @@ export const clipboardHistoryStore = createStore<ClipboardHistoryStoreState>()(
         )
 
         set(() => ({
+          clipboardHistory: _clipboardHistory,
           newClipboardHistoryCount,
           newClipboardHistory: clipboardHistory,
         }))
@@ -219,13 +230,15 @@ export const clipboardHistoryStore = createStore<ClipboardHistoryStoreState>()(
         newClipboardHistoryCount: 0,
       }))
     },
-    updateClipboardHistory: () => {
+    updateClipboardHistory: (isScrollToTop = true) => {
       const { newClipboardHistory, scrollToTopHistoryList, setClipboardHistory } = get()
       setClipboardHistory(
         newClipboardHistory.length > 0 ? newClipboardHistory : get().clipboardHistory,
         true
       )
-      scrollToTopHistoryList(true)
+      if (isScrollToTop) {
+        scrollToTopHistoryList(true)
+      }
     },
   })
 )
