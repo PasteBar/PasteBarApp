@@ -134,6 +134,11 @@ Branch `v2/sync-client-data-db-level-encryption` (also the tag `archive/*`), las
 - A search shows at most 100 results. If the last one is selected and another match is copied, the one before it is selected. Keep the selected ID.
 - With auto-update off, loading older history gets slower after thousands of new copies. Load after the last shown item (`updated_date`, ID) instead of by position.
 
+- History items that are chosen in the tray menu go through the global templates, because `tray.rs` uses the same code for clips. In the windows they do not.
+- Maximum number of history items: with auto-update off, deleted items stay visible in the list until it is loaded again, as with Auto-Clear. The number is checked after each copy by sorting the items that can be deleted, which is fast enough for 10,000.
+- "Skip a second copy of the same text": Markdown tables without `|` at the edges, code blocks with indented fences, and two copies within 50 ms are not recognized as the same text.
+- Date and time in clips: no badge for `{{date}}` in clips that have links. Copying is right.
+
 **Several open clips**
 - The find shortcut prefers a board clip to a pinned one that was opened later. Turning the option off right after deleting a clip in another collection can close one too many.
 

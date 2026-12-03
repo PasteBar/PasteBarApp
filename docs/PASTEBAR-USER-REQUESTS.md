@@ -58,14 +58,7 @@ Priority while you work: **open bugs first, then the agreed features, then optio
 | 17 | | Mac hotkey stops after a few uses; some 3-key combos never work | Bug | Reporter C | 2025-12-08 | Mac | Some combos (e.g. Command+/) are already taken; suggested Command+Control+V / P | **Rewritten** in 0.8.0, needs the test on a Mac |
 | 18 | | Quick Paste not shown over a full-screen app on Mac | Bug (behavior dispute) | Reporter C | 2025-12-08 | Mac | Said it opens in another space and that is expected | An experiment for the Mac agent, does not hold up 0.8.0 |
 
-**Counts:** 1 fixed (item 13) · 3 partly addressed (items 15, 16, 17) · 14 open (items 1–12, 14, 18). Leave the Issue # cells blank until you create or link the issues (except #336).
-
-### Suggested priority
-
-1. **Open bugs / performance:** 14 (drag-and-drop lag), then finish the gaps in 15, 16, and 17, then decide on 18.
-2. **Agreed features:** 1 (Joplin dedupe, #336) and 2 (`${date}`).
-3. **Other open features:** 3 (settings-only export), 4 (history item cap), 5 (plain-text links in Quick Paste).
-4. **Optional compact UI (declined in chat, low priority):** 6–12. If any of these are done later, prefer them as opt-in settings, not a default layout change.
+**On 3 December 2026:** 16 are done or fixed on `feat/tauri-v2` (1 to 15, and 17 as far as it can be tested without a Mac), 16 has a last test on Windows, and 18 is an experiment on a Mac. Nothing is released yet. All new features are settings that are off by default. The issue numbers are filled in when the owner has approved the texts.
 
 ---
 
