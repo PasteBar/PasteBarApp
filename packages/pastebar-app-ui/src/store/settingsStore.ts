@@ -1276,21 +1276,20 @@ export const listenToSettingsStoreEvents = listen('settings-store-sync', async e
     (window.isHistoryWindow && event.windowLabel !== 'history') ||
     (window.isMainWindow && event.windowLabel !== 'main')
   ) {
-    // The boards can be in the other window
-    if (setting === 'isMultipleClipsOpenEnabled' && typeof value === 'boolean') {
-      settingsStore.setState({ isMultipleClipsOpenEnabled: value })
-      if (!value) {
-        closeAllButLastClip()
-      }
-      return
-    }
-
     if (
       setting === 'userSelectedLanguage' &&
       settingsStore.getState().userSelectedLanguage !== value &&
       typeof value === 'string'
     ) {
       i18n.changeLanguage(value)
+      return
+    }
+    // The boards can be in the other window
+    if (setting === 'isMultipleClipsOpenEnabled' && typeof value === 'boolean') {
+      settingsStore.setState({ isMultipleClipsOpenEnabled: value })
+      if (!value) {
+        closeAllButLastClip()
+      }
       return
     }
     if (
