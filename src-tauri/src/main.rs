@@ -25,7 +25,7 @@ use tauri::MenuItem;
 use tauri::Submenu;
 
 #[cfg(target_os = "macos")]
-use window_ext::WindowToolBar;
+use window_ext::WindowButtons;
 
 #[cfg(target_os = "macos")]
 mod window_ext;
@@ -943,15 +943,11 @@ async fn main() {
       _ => {}
     })
     .on_window_event(|event| {
-      let apply_offset = || {
-        let _win = event.window();
+      // AppKit can show the window buttons again after these
+      let hide_window_buttons = || {
         #[cfg(target_os = "macos")]
-        if _win.label() == "main" {
-          _win.position_traffic_lights(-10., -10.);
-        }
-        #[cfg(target_os = "macos")]
-        if _win.label() == "history" {
-          _win.position_traffic_lights(-10., -10.);
+        if matches!(event.window().label(), "main" | "history") {
+          event.window().hide_window_buttons();
         }
       };
 
@@ -963,8 +959,10 @@ async fn main() {
           api.prevent_close();
         }
         tauri::WindowEvent::Focused(false) => {}
-        tauri::WindowEvent::ThemeChanged(..) => apply_offset(),
-        tauri::WindowEvent::Resized(..) => apply_offset(),
+        tauri::WindowEvent::ThemeChanged(..)
+        | tauri::WindowEvent::Resized(..)
+        | tauri::WindowEvent::ScaleFactorChanged { .. }
+        | tauri::WindowEvent::Focused(true) => hide_window_buttons(),
         _ => {}
       }
     })
@@ -1038,9 +1036,7 @@ async fn main() {
 
       #[cfg(target_os = "macos")]
       {
-        window.set_transparent_titlebar(true);
-        window.position_traffic_lights(-10., -10.);
-        window.set_decorations(true).unwrap();
+        window.hide_window_buttons();
       }
 
       {
