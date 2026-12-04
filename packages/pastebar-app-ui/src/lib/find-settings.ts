@@ -174,9 +174,16 @@ export function createSettingsSearch(system: Setting['system'] | undefined) {
 
 let timer: ReturnType<typeof setTimeout> | undefined
 
+function clearHighlight() {
+  for (const name of ['pulse-setting', 'scale-setting']) {
+    document.querySelector(`.${name}`)?.classList.remove(name)
+  }
+}
+
 /** Scrolls to a setting on the page that is opening, and highlights it */
 export function showSetting(targets: string[]) {
   clearTimeout(timer)
+  clearHighlight()
   const started = Date.now()
   let lastTop: number | undefined
 
@@ -196,12 +203,6 @@ export function showSetting(targets: string[]) {
       return
     }
 
-    const clear = () => {
-      for (const name of ['pulse-setting', 'scale-setting']) {
-        document.querySelector(`.${name}`)?.classList.remove(name)
-      }
-    }
-    clear()
     // Not with scrollIntoView, which also moves the sidebar and the title of the page
     const page = element.closest('.simplebar-content-wrapper')
     if (page) {
@@ -224,7 +225,7 @@ export function showSetting(targets: string[]) {
     const end = (event: Event) => {
       // Not when something in it has ended
       if (event.target !== element) return
-      clear()
+      clearHighlight()
       element.removeEventListener('animationend', end)
     }
     element.addEventListener('animationend', end)

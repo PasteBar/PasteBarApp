@@ -512,6 +512,14 @@ html[data-shows-links] .plain-links [data-opens-link] {
 .pulse-setting.scale-setting {
   animation-name: pulseSetting, scaleSetting;
 }
+@media (prefers-reduced-motion: reduce) {
+  .scale-setting {
+    animation-name: none;
+  }
+  .pulse-setting.scale-setting {
+    animation-name: pulseSetting;
+  }
+}
 
 [data-setting]:focus {
   outline: none;

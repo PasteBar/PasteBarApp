@@ -73,6 +73,11 @@ async function open(language, settings = {}, { mac = false, viewport } = {}) {
   await t.page.keyboard.press('Enter'); await t.shown()
   await t.page.waitForTimeout(2000)
   check('nothing stays highlighted', await t.page.locator('.pulse-setting, .scale-setting').count(), 0)
+  await t.page.emulateMedia({ reducedMotion: 'reduce' })
+  await t.search('application auto start'); await t.page.keyboard.press('Enter')
+  const still = await t.shown(); await t.page.waitForTimeout(2000)
+  check('with reduced motion it is only yellow', [still.id, still.scaled, await t.page.locator('.pulse-setting, .scale-setting').count()], ['Application Auto Start', false, 0])
+  await t.page.emulateMedia({ reducedMotion: null })
   await t.search('application auto start'); await t.page.keyboard.press('Enter'); await t.shown(); await picture(t.page, 'card')
   await t.search('starred items'); await t.page.keyboard.press('Enter'); await t.shown(); await picture(t.page, 'row')
 
