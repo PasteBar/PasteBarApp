@@ -267,7 +267,8 @@ export default function ClipboardHistoryPage() {
     onCopied: () => leaveSearchAfterCopy(),
   })
   const setCopiedItem: typeof copyHistoryItem = historyId => {
-    rememberSearchAtCopy()
+    // Another one is ignored until the first one is done
+    if (!copiedItem) rememberSearchAtCopy()
     copyHistoryItem(historyId)
   }
   const [, handleCopyClipItem] = useCopyClipItem({}) // Destructure to get handleCopyClipItem
@@ -485,8 +486,15 @@ export default function ClipboardHistoryPage() {
 
   const [isSearchFocused, setIsSearchFocused] = useState(false)
   const [isGoingToList, setIsGoingToList] = useState(false)
+  const searchKey =
+    debouncedSearchTerm.length > 1 ||
+    historyFilters.length > 0 ||
+    appFilters.length > 0 ||
+    codeFilters.length > 0
+      ? JSON.stringify([debouncedSearchTerm, historyFilters, codeFilters, appFilters])
+      : ''
   /** What the found items are for */
-  const [foundTerm, setFoundTerm] = useState('')
+  const [foundKey, setFoundKey] = useState('')
   const isSearchAboveList = useIsSearchAboveList(
     !isHistorySearchHidden ||
       isSearchFocused ||
@@ -780,7 +788,7 @@ export default function ClipboardHistoryPage() {
     if (
       !isGoingToList ||
       searchTerm !== debouncedSearchTerm ||
-      (debouncedSearchTerm.length > 1 && foundTerm !== debouncedSearchTerm)
+      foundKey !== searchKey
     ) {
       return
     }
@@ -790,8 +798,11 @@ export default function ClipboardHistoryPage() {
       searchHistoryInputRef.current?.blur()
       currentNavigationContext.value = 'history'
       keyboardSelectedItemId.value = firstItem.historyId
+      if (showLargeViewHistoryId.value) {
+        showLargeViewHistoryId.value = firstItem.historyId
+      }
     }
-  }, [isGoingToList, searchTerm, debouncedSearchTerm, foundTerm, clipboardHistory])
+  }, [isGoingToList, searchTerm, debouncedSearchTerm, foundKey, searchKey, clipboardHistory])
 
   // Helper function to reset to history context
   const resetToHistory = () => {
@@ -1853,7 +1864,7 @@ export default function ClipboardHistoryPage() {
       refetchFindClipboardHistory().then(({ data }) => {
         if (!isCurrent) return
         if (Array.isArray(data)) setClipboardHistory(data, true, true)
-        setFoundTerm(debouncedSearchTerm)
+        setFoundKey(searchKey)
       })
       // Reset pinned navigation when search/filter is active
       keyboardIndexSelectedPinnedItem.value = -1
@@ -1862,7 +1873,7 @@ export default function ClipboardHistoryPage() {
         isCurrent = false
       }
     }
-    setFoundTerm('')
+    setFoundKey('')
   }, [debouncedSearchTerm, historyFilters, codeFilters, appFilters])
 
   useEffect(() => {

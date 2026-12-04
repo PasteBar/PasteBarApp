@@ -45,7 +45,7 @@ import { Trans, useTranslation } from 'react-i18next'
 import { Outlet, useLocation, useNavigate } from 'react-router-dom'
 
 import { trackTourCompleted } from '~/lib/analytics'
-import { findInPage, shownOpenClips } from '~/lib/find-in-page'
+import { findInPage, listenToFindOnOtherPage, shownOpenClips } from '~/lib/find-in-page'
 import { getSelectedText } from '~/lib/utils'
 
 import { Toaster } from '~/components/ui/toaster'
@@ -217,6 +217,12 @@ const Container: React.ForwardRefRenderFunction<HTMLDivElement, MainContainerPro
   useHotkeys(['meta+a', 'ctrl+a'], e => {
     e.preventDefault()
   })
+
+  useEffect(() => {
+    if (!location.pathname.startsWith('/history')) {
+      return listenToFindOnOtherPage(() => navigate('/history', { replace: true }))
+    }
+  }, [location.pathname])
 
   useHotkeys(
     ['meta+f', 'ctrl+f'],

@@ -58,6 +58,18 @@ const HISTORY = 'Find in history...'
   await t.find(); await t.page.keyboard.type('nothing like this'); await t.wait(700); await t.press('ArrowDown', 600)
   check('nothing is found: the cursor stays', [await t.focus(), await t.selected()], [HISTORY, null])
 
+  // A filter is chosen, and the answer is not there yet
+  await t.find(); await t.page.keyboard.type('item 1'); await t.wait(700)
+  await t.page.locator('#history-find_tour button').last().click(); await t.wait(400)
+  await t.page.evaluate(() => { window.__searchDelay = 1500 })
+  await t.page.locator('[role=menu]').getByText('Text', { exact: true }).first().click(); await t.press('Escape', 300)
+  await t.page.getByPlaceholder(HISTORY).focus(); await t.press('ArrowDown', 200)
+  const early = await t.selected(); await t.wait(1800)
+  check('arrow down right after choosing a filter: waits for the answer', [early, Boolean(await t.selected())], [null, true])
+  await t.page.evaluate(() => { window.__searchDelay = 0 })
+  await t.press('Enter', 1700)
+  check('Enter: the filter is off too', [await t.term(), await t.found()], ['', 0])
+
   // With the mouse
   await t.find(); await t.page.keyboard.type('item 1'); await t.wait(700); await t.calls()
   await t.page.locator('#history-list_tour .history-item').nth(1).dblclick({ position: { x: 60, y: 12 } }); await t.wait(1700)
@@ -66,6 +78,12 @@ const HISTORY = 'Find in history...'
   await t.page.locator('#history-list_tour .history-item').nth(1).dblclick({ position: { x: 60, y: 12 } })
   await t.find(); await t.page.keyboard.type('item 2'); await t.wait(1700)
   check('somebody types the next text at once: it stays', [await t.term(), await t.found()], ['item 2', 1])
+  await t.page.locator('#side-panel_tour').getByText(/found$/i).first().click(); await t.wait(600)
+  await t.page.mouse.click(900, 860); await t.wait(200)
+
+  await t.find(); await t.page.keyboard.type('item 1'); await t.wait(700); await t.calls()
+  await t.press('ArrowDown', 100); await t.press('Enter', 50); await t.find(); await t.page.keyboard.type('item 2'); await t.press('Control+1', 1500)
+  check('a second copy that is ignored: the next text stays', [(await t.calls()).length, await t.term()], [1, 'item 2'])
   await t.page.locator('#side-panel_tour').getByText(/found$/i).first().click(); await t.wait(600)
   await t.page.mouse.click(900, 860); await t.wait(200)
 
@@ -110,6 +128,11 @@ const HISTORY = 'Find in history...'
   await t.find(); await t.page.keyboard.type('item 1'); await t.wait(700); await t.calls()
   await t.page.locator('#history-list_tour .history-item').nth(1).click({ position: { x: 60, y: 12 } }); await t.wait(1700)
   check('a click copies, and the normal history is back', [(await t.calls()).map(c => c.split(' ')[0]), await t.term(), await t.found()], [['copy_history_item'], '', 0])
+  await t.browser.close()
+
+  // On a Mac, Ctrl+F moves the cursor
+  t = await open({}, { system: 'Macintosh; Intel Mac OS X 10_15_7' })
+  check('Mac: no search of the browser with Cmd+F, and Ctrl+F is left to the text', [(await t.find('Meta+f'))[1], (await t.find('Control+f'))[1]], [true, false])
   await t.browser.close()
 
   // The history is in its own window

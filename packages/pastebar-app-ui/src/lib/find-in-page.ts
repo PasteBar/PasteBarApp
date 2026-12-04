@@ -32,6 +32,18 @@ export async function findInPage(isSplitPanelView: boolean) {
   }
 }
 
+/** Calls it when the main window wants to find something, and this window shows another page */
+export function listenToFindOnOtherPage(goToHistory: () => void) {
+  if (!window.isHistoryWindow) return
+  const unlisten = listenToWindows(EVENT, () => {
+    // The history finds out on its own then
+    if (!isVisible('#side-panel_tour #history-find_tour')) goToHistory()
+  })
+  return () => {
+    unlisten.then(stop => stop())
+  }
+}
+
 /**
  * Calls it when somebody wants to find something in the history that this window shows. It tells
  * whether the search has the cursor now.
