@@ -22,7 +22,14 @@ Set system OS hotkeys to show/hide the main app window and quick paste window. S
 'How to set hotkeys:': 'Comment définir les raccourcis clavier :'
 Click Set/Change button to start recording: Cliquez sur le bouton Définir/Modifier pour commencer l'enregistrement
 Press your desired key combination (e.g., Ctrl+Shift+V): Appuyez sur votre combinaison de touches souhaitée (ex. Ctrl+Shift+V)
-Press Enter to confirm or Escape to cancel: Appuyez sur Entrée pour confirmer ou Échap pour annuler
+Press Escape to cancel: Appuyez sur Échap pour annuler
+Hotkey does not work: Le raccourci ne fonctionne pas
+Another app or the system already uses this hotkey.: Une autre application ou le système utilise déjà ce raccourci.
+PasteBar already uses this hotkey.: PasteBar utilise déjà ce raccourci.
+This hotkey cannot be read. Please set it again.: Ce raccourci est illisible. Veuillez le définir à nouveau.
+This key cannot be used.: Cette touche ne peut pas être utilisée.
+Add Ctrl, Alt or Cmd/Win.: Ajoutez Ctrl, Alt ou Cmd/Win.
+Other apps need this hotkey. Please use another one.: D’autres applications ont besoin de ce raccourci. Veuillez en utiliser un autre.
 Press Backspace/Delete to clear the hotkey: Appuyez sur Retour arrière/Supprimer pour effacer le raccourci clavier
 Press your key combination...: Appuyez sur votre combinaison de touches...
 Recording...: Enregistrement...
@@ -86,3 +93,39 @@ Usage statistics: 'Statistiques d''utilisation'
 : 'Aidez à améliorer PasteBar en indiquant quelles fonctionnalités vous utilisez, ainsi que la version de l''application, le système d''exploitation et un identifiant qui reste le même pour cet appareil. Le contenu du presse-papiers et le texte recherché ne sont jamais envoyés. Vous pouvez désactiver cette option à tout moment.'
 Could not save this setting.: 'Impossible d''enregistrer ce paramètre.'
 Try again: 'Réessayer'
+'Question before deleting': 'Question avant la suppression'
+? 'The second click on Delete confirms it. A double click can do that by accident. Without a question, only history items are deleted. Clips, boards and menu items always ask.'
+: 'Le deuxième clic sur Supprimer confirme la suppression. Un double-clic peut le faire par accident. Sans question, seuls les éléments de l''historique sont supprimés. Pour les clips, les tableaux et les éléments de menu, la question est toujours posée.'
+'Ask, and confirm with a second click': 'Demander, et confirmer avec un deuxième clic'
+'Ask, and ignore double clicks': 'Demander, et ignorer les doubles-clics'
+'Delete history items without asking': 'Supprimer les éléments de l''historique sans demander'
+'Skip a Second Copy of the Same Text': 'Ignorer une deuxième copie du même texte'
+? 'Some apps, such as Joplin, copy a text twice: as plain text, and right after that with Markdown signs. When this is on, the second one is not added to the history.'
+: 'Certaines applications, comme Joplin, copient un texte deux fois : en texte brut, puis juste après avec des signes Markdown. Si cette option est activée, le deuxième n''est pas ajouté à l''historique.'
+'Do not open links with a click': 'Ne pas ouvrir les liens d''un clic'
+? 'When enabled, links, emails and videos look and act like plain text in the Quick Paste window. A click only selects or pastes the item. Hold Ctrl, or Command on a Mac, to open them.'
+: 'Si cette option est activée, les liens, e-mails et vidéos se comportent comme du texte brut dans la fenêtre de collage rapide. Un clic ne fait que sélectionner ou coller l''élément. Maintenez Ctrl, ou Commande sur un Mac, pour les ouvrir.'
+'Maximum Number of History Items': 'Nombre maximal d''éléments dans l''historique'
+? 'Delete the oldest items when the clipboard history has more than this number. Pinned and starred items are only kept if that is turned on below, and then they do not count.'
+: 'Supprimer les éléments les plus anciens lorsque l''historique en contient plus que ce nombre. Les éléments épinglés et favoris ne sont conservés que si l''option ci-dessous est activée, et dans ce cas ils ne comptent pas.'
+'Number of items': 'Nombre d''éléments'
+'This deletes the {{number}} oldest items from the clipboard history now. This cannot be undone.': 'Les éléments les plus anciens de l''historique vont être supprimés maintenant (nombre : {{number}}). Cette action est irréversible.'
+'Compact Window': 'Fenêtre compacte'
+'Saves space in the window': 'Gagne de la place dans la fenêtre'
+'Hide the times between history items': 'Masquer les heures entre les éléments de l''historique'
+'Show the number of hidden lines on the right': 'Afficher à droite le nombre de lignes masquées'
+'So that it does not cover the start of the last line': 'Pour ne pas cacher le début de la dernière ligne'
+'Hide the bar below the clipboard history': 'Masquer la barre sous l''historique du presse-papiers'
+'Move the mouse to the bottom of the history to show it. It also comes back while you drag or select items.': 'Déplacez la souris vers le bas de l''historique pour l''afficher. Elle revient aussi quand vous faites glisser ou sélectionnez des éléments.'
+'Hide the search above the clipboard history': 'Masquer la recherche au-dessus de l''historique du presse-papiers'
+'Move the mouse to the top of the history to show it. It stays while you search, and is hidden again when the search is empty.': 'Déplacez la souris vers le haut de l''historique pour l''afficher. Elle reste pendant que vous recherchez et se masque à nouveau quand la recherche est vide.'
+'Hide the title bar': 'Masquer la barre de titre'
+? 'Move the mouse to the top edge of the window to show it. Drag an empty place, such as between the panels, to move the window.'
+: 'Placez la souris sur le bord supérieur de la fenêtre pour l''afficher. Faites glisser un endroit vide, par exemple entre les panneaux, pour déplacer la fenêtre.'
+'Hide the window with Escape': 'Masquer la fenêtre avec Échap'
+'Open menus, searches and selections are closed first': 'Les menus, recherches et sélections ouverts sont d''abord fermés'
+'Allow a smaller window': 'Autoriser une fenêtre plus petite'
+'Down to 300 × 400, when only the clipboard history panel is shown': 'Jusqu''à 300 × 400, quand seul l''historique du presse-papiers est affiché'
+'Find settings': 'Rechercher un paramètre'
+'No settings found': 'Aucun paramètre trouvé'
+'Turn on “{{name}}” first': 'Activez d’abord « {{name}} »'

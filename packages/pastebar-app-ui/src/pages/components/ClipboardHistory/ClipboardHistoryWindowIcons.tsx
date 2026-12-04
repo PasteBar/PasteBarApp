@@ -1,5 +1,6 @@
 import { UniqueIdentifier } from '@dnd-kit/core'
-import { confirm, message } from '@tauri-apps/api/dialog'
+import { confirm, message } from '@tauri-apps/plugin-dialog'
+import { nextDeleteStep } from '~/libs/delete-question'
 import {
   clipboardHistoryStore,
   createClipHistoryItemIds,
@@ -232,7 +233,12 @@ export const ClipboardHistoryWindowIcons = ({
         <Button
           disabled={selectedHistoryItems.length === 0}
           onClick={async e => {
-            if (isDeleting) {
+            const step = nextDeleteStep({ isAsked: isDeleting, isHistory: true })
+            if (step === 'ignore') {
+              e.preventDefault()
+              return
+            }
+            if (step === 'delete') {
               await deleteClipboardHistoryByIds({ historyIds: selectedHistoryItems })
               setTimeout(() => {
                 setSelectedHistoryItems([])
@@ -287,6 +293,7 @@ export const ClipboardHistoryWindowIcons = ({
             )
             setTimeout(() => {
               setSelectedHistoryItems([])
+              setShowSelectHistoryItems(false)
             }, 400)
           }}
           className="w-10 text-slate-400 hover:text-slate-500 hover:dark:text-slate-400 dark:text-slate-500 bg-slate-100 p-1 relative hover:bg-slate-100/70 dark:bg-slate-900 dark:hover:bg-slate-700/70"

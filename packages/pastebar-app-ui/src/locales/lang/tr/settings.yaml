@@ -209,4 +209,6 @@ Disable Image Capture: Görüntü Yakalamayı Devre Dışı Bırak
 Disable capturing and storing images from clipboard: Panodan görüntü yakalama ve depolamayı devre dışı bırak
 Custom Database Location: Özel Veritabanı Konumu
 Selected new data folder: Değişiklik için seçili yeni veri klasörü
+copy: kopyalama
 none: hiçbiri
+'Password is incorrect': 'Parola yanlış'

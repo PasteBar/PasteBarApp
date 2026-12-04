@@ -8,7 +8,9 @@ use zip::write::FileOptions;
 use zip::{ZipArchive, ZipWriter};
 
 use crate::db::{get_clip_images_dir, get_clipboard_images_dir, get_data_dir, get_db_path};
-use crate::services::utils::debug_output;
+use crate::services::settings_file_service::{self, ReadSettings};
+use crate::services::settings_service::AppSettings;
+use crate::services::utils::{ask_save_path, debug_output};
 
 #[derive(Debug, Serialize, Deserialize)]
 pub struct BackupInfo {
@@ -363,4 +365,67 @@ pub async fn get_data_paths() -> Result<serde_json::Value, String> {
       "clip_images_dir": data_dir.join("clip-images").to_string_lossy(),
       "history_images_dir": data_dir.join("history-images").to_string_lossy()
   }))
+}
+
+/// Asks where to save the settings. False when the user cancels.
+#[tauri::command(async)]
+pub fn export_settings(
+  app_handle: tauri::AppHandle,
+  app_settings: tauri::State<'_, AppSettings>,
+  page: serde_json::Value,
+) -> Result<bool, String> {
+  let file_name = format!("pastebar-settings-{}.json", Local::now().format("%Y-%m-%d"));
+  let Some(path) = ask_save_path(&app_handle, &file_name) else {
+    return Ok(false);
+  };
+  let app_version = app_handle.package_info().version.to_string();
+  let settings = app_settings.all();
+  // Only this, because the dialog waits for the user
+  let (sender, receiver) = std::sync::mpsc::channel();
+  app_handle
+    .run_on_main_thread(move || {
+      let _ = sender.send(settings_file_service::write(&settings, page, app_version));
+    })
+    .map_err(|e| e.to_string())?;
+  let text = receiver.recv().map_err(|e| e.to_string())??;
+  fs::write(path, text).map_err(|e| e.to_string())?;
+  Ok(true)
+}
+
+fn read_settings_file(path: &str, app_settings: &AppSettings) -> Result<ReadSettings, String> {
+  let size = fs::metadata(path).map_err(|e| e.to_string())?.len();
+  if size > settings_file_service::MAX_SIZE as u64 {
+    return Err("Not a settings file".to_string());
+  }
+  let text = fs::read(path).map_err(|e| e.to_string())?;
+  let text = String::from_utf8(text).map_err(|_| "Not a settings file".to_string())?;
+  settings_file_service::read(&text, &app_settings.all())
+}
+
+/// Whether history items can be deleted with these settings. Fails when it is not a settings file.
+/// Runs on the main thread, as `import_settings`, because of the hotkeys.
+#[tauri::command]
+pub fn check_settings_file(
+  path: String,
+  app_settings: tauri::State<'_, AppSettings>,
+) -> Result<bool, String> {
+  let file = read_settings_file(&path, &app_settings)?;
+  Ok(settings_file_service::deletes_history(
+    &file.settings,
+    &app_settings.all(),
+  ))
+}
+
+/// Saves all settings in the file, or none, and returns what the page keeps itself. PasteBar has
+/// to be restarted then.
+#[tauri::command]
+pub fn import_settings(
+  path: String,
+  app_settings: tauri::State<'_, AppSettings>,
+) -> Result<serde_json::Value, String> {
+  let file = read_settings_file(&path, &app_settings)?;
+  app_settings
+    .save_all(&file.settings)
+    .map_err(|e| e.to_string())?;
+  Ok(file.page)
 }

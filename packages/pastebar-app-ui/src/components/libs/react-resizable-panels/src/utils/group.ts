@@ -2,7 +2,7 @@ import { PRECISION } from '../constants'
 import { CommittedValues, InitialDragState } from '../PanelGroup'
 import { PanelData, ResizeEvent, Units } from '../types'
 
-const isDevelopment = import.meta.env.TAURI_DEBUG
+const isDevelopment = import.meta.env.TAURI_ENV_DEBUG
 
 export function adjustByDelta(
   event: ResizeEvent | null,

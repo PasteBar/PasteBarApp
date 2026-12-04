@@ -1,4 +1,4 @@
-import { invoke } from '@tauri-apps/api'
+import { invoke } from '@tauri-apps/api/core'
 import { joinWindows, splitWindows } from '~/lib/commands'
 import { atomWithStore } from 'jotai-zustand'
 import { createJSONStorage, persist } from 'zustand/middleware'
@@ -171,12 +171,12 @@ export const uiStore = createStore<UIStoreState>()(
         }))
       },
       setOSType: (osType: string) => {
-        if (osType === 'Windows_NT') {
+        if (osType === 'windows') {
           isWindowsOS.value = true
         }
         set(() => ({
-          isWindows: osType === 'Windows_NT',
-          isMacOSX: osType === 'Darwin',
+          isWindows: osType === 'windows',
+          isMacOSX: osType === 'macos',
           isLinux: osType === 'Linux',
         }))
       },

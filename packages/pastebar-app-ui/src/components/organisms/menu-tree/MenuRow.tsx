@@ -1,4 +1,4 @@
-import { message } from '@tauri-apps/api/dialog'
+import { message } from '@tauri-apps/plugin-dialog'
 import { useTranslation } from 'react-i18next'
 
 import { RowRendererProps } from '~/components/libs/react-arborist'

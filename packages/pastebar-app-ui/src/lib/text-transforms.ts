@@ -338,7 +338,7 @@ const formatConverterSubcategories = [
 function convertFormat(text: string, conversionType: string): Promise<string> {
   return new Promise(async (resolve, reject) => {
     try {
-      const { invoke } = await import('@tauri-apps/api/tauri')
+      const { invoke } = await import('@tauri-apps/api/core')
       const result = await invoke('format_convert', { text, conversionType })
       resolve(result as string)
     } catch (error) {
@@ -346,7 +346,7 @@ function convertFormat(text: string, conversionType: string): Promise<string> {
 
       // Show error dialog to user
       try {
-        const { message } = await import('@tauri-apps/api/dialog')
+        const { message } = await import('@tauri-apps/plugin-dialog')
         const errorMessage = error instanceof Error ? error.message : String(error)
 
         // Clean up the error message for better user experience
@@ -356,7 +356,7 @@ function convertFormat(text: string, conversionType: string): Promise<string> {
 
         await message(`${cleanErrorMessage}`, {
           title: 'Format Conversion Error',
-          type: 'error',
+          kind: 'error',
         })
       } catch (dialogError) {
         console.error('Failed to show error dialog:', dialogError)

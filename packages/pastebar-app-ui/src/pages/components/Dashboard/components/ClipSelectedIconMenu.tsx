@@ -1,5 +1,6 @@
 import { UniqueIdentifier } from '@dnd-kit/core'
 import ClipIcon from '~/assets/icons/clip'
+import { nextDeleteStep } from '~/libs/delete-question'
 import { collectionsStoreAtom, isDeletingSelectedClips, settingsStoreAtom } from '~/store'
 import { useAtomValue } from 'jotai'
 import {
@@ -293,7 +294,12 @@ export const ClipSelectedIconMenu = ({
         <DropdownMenuItem
           disabled={selectedItemIds.length === 0}
           onClick={async e => {
-            if (isDeletingSelectedClips.value) {
+            const step = nextDeleteStep({ isAsked: isDeletingSelectedClips.value })
+            if (step === 'ignore') {
+              e.preventDefault()
+              return
+            }
+            if (step === 'delete') {
               await deleteItemsByIds({ itemIds: selectedItemIds, collectionId })
               setTimeout(() => {
                 setSelectedItemIds([])

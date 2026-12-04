@@ -1,13 +1,14 @@
 use crate::models::models::UpdatedItemData;
+use crate::services::date_placeholders::fill_dates;
 use crate::services::history_service;
 
-use crate::models::Setting;
+use crate::services::settings_service::AppSettings;
 use crate::services::items_service::update_item_by_id;
 use crate::services::request_service::{
   run_web_request, run_web_scraping, HttpRequest, HttpScraping,
 };
 use crate::services::shell_service::{
-  run_shell_command, ExecHomeDir, OutputRegexFilter, OutputTemplate,
+  run_shell_command_async, ExecHomeDir, OutputRegexFilter, OutputTemplate,
 };
 use crate::services::utils::{
   apply_global_templates, ensure_url_or_email_prefix, ensure_url_prefix, mask_value,
@@ -21,10 +22,10 @@ use inputbot::KeybdKey::*;
 use serde::{Deserialize, Serialize};
 use std::borrow::Cow;
 use std::collections::HashMap;
-use std::sync::Mutex;
 use std::{thread, time::Duration};
 use tauri::{self, AppHandle};
-use tauri::{ClipboardManager, Manager};
+use tauri::{Emitter, Manager};
+use tauri_plugin_clipboard_manager::ClipboardExt;
 
 #[derive(Debug, Serialize, Deserialize)]
 
@@ -82,24 +83,30 @@ pub struct TemplateOption {
   pub is_global: Option<bool>,
 }
 
+/// Another app can keep the clipboard open
+fn write_error(error: tauri_plugin_clipboard_manager::Error) -> String {
+  eprintln!("Failed to write to clipboard: {}", error);
+  "Failed to write to clipboard".to_string()
+}
+
 #[tauri::command]
 pub fn copy_text(app_handle: AppHandle, text: String) -> String {
-  let mut manager = app_handle.clipboard_manager();
+  let manager = app_handle.clipboard();
 
-  manager
-    .write_text(text)
-    .expect("failed to write to clipboard");
+  if let Err(e) = manager.write_text(text) {
+    return write_error(e);
+  }
 
   "ok".to_string()
 }
 
 #[tauri::command]
 pub fn copy_paste(app_handle: AppHandle, text: String, delay: i32) -> String {
-  let mut manager = app_handle.clipboard_manager();
+  let manager = app_handle.clipboard();
 
-  manager
-    .write_text(text)
-    .expect("failed to write to clipboard");
+  if let Err(e) = manager.write_text(text) {
+    return write_error(e);
+  }
 
   #[cfg(target_os = "macos")]
   fn query_accessibility_permissions() -> bool {
@@ -130,7 +137,7 @@ pub fn copy_history_item(app_handle: AppHandle, history_id: String) -> String {
     None => return "History item not found".to_string(),
   };
 
-  let mut manager = app_handle.clipboard_manager();
+  let manager = app_handle.clipboard();
 
   if let (Some(true), Some(false)) = (history_item.is_image, history_item.is_link) {
     let base64_image = match history_item.image_path_full_res {
@@ -163,17 +170,18 @@ pub fn copy_history_item(app_handle: AppHandle, history_id: String) -> String {
 
     match manager.write_text(value) {
       Ok(_) => "ok".to_string(),
-      Err(e) => {
-        eprintln!("Failed to write to clipboard: {}", e);
-        "Failed to write to clipboard".to_string()
-      }
+      Err(e) => write_error(e),
     }
   }
 }
 
 #[tauri::command]
 pub fn copy_paste_history_item(app_handle: AppHandle, history_id: String, delay: i32) -> String {
-  copy_history_item(app_handle, history_id);
+  // Otherwise the content from before would be pasted
+  let result = copy_history_item(app_handle, history_id);
+  if result != "ok" {
+    return result;
+  }
   paste_clipboard(delay)
 }
 
@@ -213,7 +221,7 @@ pub async fn copy_clip_item(
     }
   };
 
-  let mut manager = app_handle.clipboard_manager();
+  let manager = app_handle.clipboard();
 
   if let (Some(true), true) = (item.is_link, copy_from_menu) {
     match &item.value {
@@ -245,13 +253,12 @@ pub async fn copy_clip_item(
           ) {
             Ok(filled_template) => {
               // Apply global templates after local template processing
-              let app_settings = app_handle.state::<Mutex<HashMap<String, Setting>>>();
-              let settings_map = app_settings.lock().unwrap();
+              let settings_map = app_handle.state::<AppSettings>().all();
               let final_text = apply_global_templates(&filled_template, &settings_map);
 
-              manager
-                .write_text(&final_text)
-                .expect("Failed to write to clipboard");
+              if let Err(e) = manager.write_text(&final_text) {
+                return write_error(e);
+              }
 
               "ok".to_string()
             }
@@ -315,11 +322,18 @@ pub async fn copy_clip_item(
         None
       };
 
-      match run_shell_command(command, exec_home_dir, output_template, output_regex_filter) {
+      match run_shell_command_async(
+        command.clone(),
+        exec_home_dir,
+        output_template,
+        output_regex_filter,
+      )
+      .await
+      {
         Ok(response) => {
-          manager
-            .write_text(&response)
-            .expect("Failed to write to clipboard");
+          if let Err(e) = manager.write_text(&response) {
+            return write_error(e);
+          }
           handle_response(&app_handle, item_id.clone(), response);
           "ok".to_string()
         }
@@ -357,9 +371,9 @@ pub async fn copy_clip_item(
       match run_web_scraping(request).await {
         Ok(response) => {
           let content = response.scrapped_body.unwrap_or(response.body);
-          manager
-            .write_text(&content)
-            .expect("Failed to write to clipboard");
+          if let Err(e) = manager.write_text(&content) {
+            return write_error(e);
+          }
           handle_response(&app_handle, item_id.clone(), content);
           "ok".to_string()
         }
@@ -404,9 +418,9 @@ pub async fn copy_clip_item(
             return "Web request failed".to_string();
           }
 
-          manager
-            .write_text(&content)
-            .expect("Failed to write to clipboard");
+          if let Err(e) = manager.write_text(&content) {
+            return write_error(e);
+          }
           handle_response(&app_handle, item_id.clone(), content);
           "ok".to_string()
         }
@@ -454,16 +468,16 @@ pub async fn copy_clip_item(
     };
 
     // Apply global templates
-    let app_settings = app_handle.state::<Mutex<HashMap<String, Setting>>>();
-    let settings_map = app_settings.lock().unwrap();
-    let final_text = apply_global_templates(&clean_text, &settings_map);
+    let settings_map = app_handle.state::<AppSettings>().all();
+    let mut final_text = apply_global_templates(&clean_text, &settings_map);
+    // In code, {{date}} can be part of the code
+    if item.is_code != Some(true) {
+      final_text = fill_dates(&final_text, &settings_map, &[]);
+    }
 
     match manager.write_text(final_text) {
       Ok(_) => "ok".to_string(),
-      Err(e) => {
-        eprintln!("Failed to write to clipboard: {}", e);
-        "Failed to write to clipboard".to_string()
-      }
+      Err(e) => write_error(e),
     }
   } else {
     "Item is not valid".to_string()
@@ -526,7 +540,11 @@ pub async fn copy_paste_clip_item(
   delay: i32,
   is_copy_only: bool,
 ) -> String {
-  copy_clip_item(app_handle, item_id.clone(), false).await;
+  // Otherwise the content from before would be pasted
+  let result = copy_clip_item(app_handle, item_id.clone(), false).await;
+  if result != "ok" {
+    return result;
+  }
   if is_copy_only {
     return "ok".to_string();
   }
@@ -562,7 +580,7 @@ pub async fn run_form_fill(
   app_handle: AppHandle,
   form_options: FormOptions,
 ) -> Result<String, String> {
-  let mut manager = app_handle.clipboard_manager();
+  let manager = app_handle.clipboard();
 
   if let Some(open_url) = &form_options.open_url {
     if form_options.is_open_url_disabled != Some(true) {
@@ -627,7 +645,7 @@ pub fn run_template_fill(
   template_options: Vec<TemplateOption>,
   is_preview: Option<bool>,
 ) -> Result<String, String> {
-  let manager = app_handle.clipboard_manager();
+  let manager = app_handle.clipboard();
   let mut replaced_template = template_value.unwrap_or_default();
 
   if replaced_template.is_empty() || replaced_template == "null" {
@@ -635,8 +653,7 @@ pub fn run_template_fill(
   }
 
   // Get global templates from settings for use in the loop
-  let app_settings = app_handle.state::<Mutex<HashMap<String, Setting>>>();
-  let settings_map = app_settings.lock().unwrap();
+  let settings_map = app_handle.state::<AppSettings>().all();
   
   // Get global templates from settings
   let global_templates_enabled = settings_map
@@ -652,6 +669,21 @@ pub fn run_template_fill(
   
   let global_templates: Vec<serde_json::Value> = serde_json::from_str(&global_templates_json)
     .unwrap_or_else(|_| Vec::new());
+
+  // Before the values of the fields, which can have these words in them
+  let is_own_template = |name: &str| {
+    global_templates_enabled
+      && global_templates.iter().any(|template| {
+        template["isEnabled"] == true
+          && template["name"].as_str().is_some_and(|own| own.eq_ignore_ascii_case(name))
+      })
+  };
+  let own_names: Vec<&str> = template_options
+    .iter()
+    .filter_map(|field| field.label.as_deref())
+    .chain(["date", "time", "datetime"].into_iter().filter(|name| is_own_template(name)))
+    .collect();
+  replaced_template = fill_dates(&replaced_template, &settings_map, &own_names);
 
   for field in template_options
     .iter()
@@ -691,7 +723,7 @@ pub fn run_template_fill(
           .unwrap_or_default()
           .eq_ignore_ascii_case("clipboard")
         {
-          let clipboard_text = manager.read_text().unwrap_or(None).unwrap_or_default();
+          let clipboard_text = manager.read_text().unwrap_or_default();
 
           if is_preview.unwrap_or(false) && field.is_value_masked.unwrap_or(false) {
             replaced_template = regex
@@ -761,7 +793,7 @@ fn handle_response(app_handle: &AppHandle, item_id: String, content: String) {
   };
 
   update_item_by_id(item_id, updated_data);
-  let _ = app_handle.emit_all("clips://clips-monitor/update", "update".to_string());
+  let _ = app_handle.emit("clips://clips-monitor/update", "update".to_string());
 }
 
 async fn simulate_key_press(key_press: &ClipFormKeyPress) {

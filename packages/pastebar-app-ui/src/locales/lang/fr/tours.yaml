@@ -7,7 +7,7 @@ HISTORY_PANEL_TOUR:
   - element: '#history-find_tour'
     popover:
       title: Rechercher et Filtrer l'Historique
-      description: Utilisez la recherche pour trouver rapidement des éléments spécifiques. Filtrez par type (texte, images, liens) pour localiser facilement ce dont vous avez besoin. Copiez à nouveau un élément trouvé ou enregistrez-le dans le tableau.
+      description: Utilisez la recherche pour trouver rapidement des éléments spécifiques. Filtrez par type (texte, images, liens) pour localiser facilement ce dont vous avez besoin. Copiez à nouveau un élément trouvé ou enregistrez-le dans le tableau. Appuyez sur <b>Ctrl+F</b> (<b>Cmd+F</b> sur Mac) pour lancer une recherche, ou commencez à taper quand un élément est sélectionné au clavier.
       prefferedSide: bottom
       alignment: center
   - element: '#history-list_tour .history-item'
@@ -20,7 +20,7 @@ HISTORY_PANEL_TOUR:
       closeTourCssPosition: hidden
     popover:
       title: Onglets de Navigation dans l'Historique/Menu
-      description: Basculez entre les vues Historique et Menu de Collage pour une gestion facile de votre contenu.
+      description: Basculez entre les vues Historique et Menu de Collage pour une gestion facile de votre contenu. Cette barre peut rester masquée jusqu'à ce que vous placiez la souris en <b>bas de l'historique</b>. Vous pouvez changer cela dans les préférences utilisateur.
       alignment: center
       prefferedSide: top
   - element: '#history-menu-button_tour'
@@ -177,7 +177,7 @@ NAVBAR_TOUR:
   - element: '#navbar-toggle-history-split'
     popover:
       title: Basculer Fenêtre Historique Séparée
-      description: Cliquez pour ouvrir/fermer l'historique dans une fenêtre séparée. Gérez votre historique indépendamment de la fenêtre principale.
+      description: Cliquez pour ouvrir/fermer l'historique dans une fenêtre séparée. Gérez votre historique indépendamment de la fenêtre principale. Les fenêtres restent séparées jusqu'à ce que vous les réunissiez, et chacune garde sa taille et sa position.
       alignment: center
       preferredSide: bottom
   - element: '#navbar-search_tour'
@@ -205,10 +205,16 @@ NAVBAR_TOUR:
       alignment: end
       prefferedSide: bottom
 SETTINGS_TOUR:
+  - element: '#app-settings-find_tour'
+    popover:
+      title: 'Trouver un réglage'
+      description: 'Tapez un mot pour trouver un réglage, en anglais ou dans votre langue. <b>Cliquez</b> sur un résultat pour aller au réglage.'
+      alignment: start
+      prefferedSide: right
   - element: '#app-settings-history_tour'
     popover:
       title: Paramètres Historique Presse-papiers
-      description: Ajustez les paramètres de l'historique pour personnaliser la capture et la gestion du contenu copié. Activez/désactivez les fonctions comme la mise à jour auto, l'étoile auto, l'aperçu de liens, la liste de mots exclus et la détection auto de langage de programmation.
+      description: Ajustez les paramètres de l'historique pour personnaliser la capture et la gestion du contenu copié. Activez/désactivez les fonctions comme la mise à jour auto, l'étoile auto, l'aperçu de liens, la liste de mots exclus et la détection auto de langage de programmation. Vous pouvez aussi limiter le nombre d'éléments conservés dans l'historique.
       alignment: start
       prefferedSide: right
   - element: '#app-settings-collections_tour'
@@ -220,7 +226,13 @@ SETTINGS_TOUR:
   - element: '#app-settings-preferences_tour'
     popover:
       title: Préférences Utilisateur
-      description: Ajustez la taille de police, changez les thèmes de couleur, modifiez la langue de l'interface et configurez les options de démarrage auto. Inversez la disposition des panneaux, affichez les noms de collections dans la barre de navigation et gérez les popups de notes de clips.
+      description: Ajustez la taille de police, changez les thèmes de couleur, modifiez la langue de l'interface et configurez les options de démarrage auto. Inversez la disposition des panneaux, affichez les noms de collections dans la barre de navigation et gérez les popups de notes de clips. Gagnez de la place avec les options de fenêtre compacte, et insérez la date et l'heure actuelles dans vos clips.
+      alignment: start
+      prefferedSide: right
+  - element: '#app-settings-backup-restore_tour'
+    popover:
+      title: 'Sauvegarde et restauration'
+      description: 'Créez une sauvegarde de vos clips et de votre historique, et restaurez-la en cas de besoin. Vous pouvez aussi enregistrer seulement vos réglages dans un fichier et les utiliser sur un autre ordinateur.'
       alignment: start
       prefferedSide: right
   - element: '#app-settings-security_tour'
@@ -235,3 +247,90 @@ SETTINGS_TOUR:
       description: Cliquez pour revenir des paramètres à la vue principale de l'application.
       alignment: start
       prefferedSide: right
+
+WHATS_NEW_0_8_TOUR:
+  - element: '#history-find_tour'
+    popover:
+      title: 'Rechercher au clavier'
+      description: 'Appuyez sur <b>Ctrl+F</b> (<b>Cmd+F</b> sur Mac) pour chercher dans l''historique. Ou sélectionnez un élément au clavier et commencez à taper. Parcourez les résultats avec les <b>touches fléchées</b> et appuyez sur <b>Entrée</b> pour en utiliser un. La recherche est ensuite effacée.'
+      alignment: center
+      prefferedSide: bottom
+  - element: '#tabs-history_tour'
+    popover:
+      title: 'Plus de place pour l''historique'
+      description: 'Cette barre peut maintenant rester masquée jusqu''à ce que vous placiez la souris en <b>bas de l''historique</b>. Vous pouvez changer cela dans les préférences utilisateur, et aussi masquer la recherche en haut.'
+      alignment: center
+      prefferedSide: top
+  - element: '#navbar-toggle-history-split'
+    popover:
+      title: 'Fenêtres séparées'
+      description: 'Ouvrez l''historique et les tableaux dans des fenêtres séparées. Elles <b>restent maintenant séparées jusqu''à ce que vous les réunissiez</b>, et chaque fenêtre garde sa taille et sa position. Vous pouvez aussi les ouvrir depuis le menu de l''icône PasteBar.'
+      alignment: center
+      prefferedSide: bottom
+  - element: '#app-settings-find_tour'
+    meta:
+      path: /app-settings/history
+    popover:
+      title: 'Trouver un réglage'
+      description: 'Tapez un mot pour trouver un réglage, en anglais ou dans votre langue. <b>Cliquez</b> sur un résultat pour aller au réglage.'
+      alignment: start
+      prefferedSide: right
+  - element: '[data-setting="isHistoryLimitEnabled"]'
+    meta:
+      path: /app-settings/history
+    popover:
+      title: 'Limiter l''historique'
+      description: 'Choisissez combien d''éléments l''historique conserve. Au-delà, les <b>plus anciens sont supprimés</b>. Cette option est désactivée tant que vous ne l''activez pas.'
+      alignment: center
+      prefferedSide: bottom
+  - element: '[data-setting="Compact Window"]'
+    meta:
+      path: /app-settings/preferences
+    popover:
+      title: 'Fenêtre compacte'
+      description: 'Ces options font gagner de la place. Masquez la barre de titre ou les heures, fermez la fenêtre avec <b>Échap</b>, ou autorisez une fenêtre plus petite.'
+      alignment: center
+      prefferedSide: top
+  - element: '[data-setting="isDatePlaceholdersEnabled"]'
+    meta:
+      path: /app-settings/preferences
+    popover:
+      title: 'Date et heure dans les clips'
+      description: 'Ajoutez la <b>date et l''heure actuelles</b> aux clips, aux modèles et aux éléments de menu. PasteBar les remplit quand vous copiez ou collez.'
+      alignment: center
+      prefferedSide: bottom
+  - element: '[data-setting="Export and Import Settings"]'
+    meta:
+      path: /app-settings/backup-restore
+    popover:
+      title: 'Emportez vos réglages'
+      description: 'Enregistrez vos réglages dans un fichier et utilisez-les sur un autre ordinateur. Vos clips et votre historique ne sont <b>pas</b> dans ce fichier.'
+      alignment: center
+      prefferedSide: top
+
+WHATS_NEW_0_8_FIXES:
+  heading: 'Également corrigé dans cette version'
+  quickPaste:
+    title: 'Quick Paste plus rapide'
+    text: 'Il s''ouvre beaucoup plus vite, garde les lettres tapées aussitôt et s''ouvre sur le bon écran.'
+  hotkeys:
+    title: 'Raccourcis fiables'
+    text: 'Les raccourcis globaux fonctionnent avec toutes les dispositions de clavier, et PasteBar vous prévient quand une autre application en utilise déjà un.'
+  dragging:
+    title: 'Glisser-déposer fluide'
+    text: 'Les clips bougent tout de suite, même sur les tableaux qui en contiennent beaucoup.'
+  windows:
+    title: 'Les fenêtres restent comme vous les avez laissées'
+    text: 'PasteBar ne s''ouvre plus en tout petit, au mauvais endroit ou un peu plus haut à chaque fois.'
+  lock:
+    title: 'Écran de verrouillage plus sûr'
+    text: 'Quick Paste et la fenêtre d''historique ne sont plus utilisables quand PasteBar est verrouillé.'
+  data:
+    title: 'Déplacer vos données'
+    text: 'Déplacer ou copier les données de PasteBar vers un autre dossier fonctionne maintenant avec des images.'
+  copyOnWindows:
+    title: 'Copier dans d''autres applications'
+    text: 'La copie n''échoue plus parce que PasteBar lit le presse-papiers au même moment.'
+  tahoe:
+    title: 'macOS 26 Tahoe'
+    text: 'PasteBar ne plante plus après l''utilisation de Quick Paste.'

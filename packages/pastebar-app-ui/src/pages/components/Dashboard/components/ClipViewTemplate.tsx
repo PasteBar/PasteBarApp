@@ -1,9 +1,9 @@
 /* eslint-disable sonarjs/cognitive-complexity */
 import { ReactNode, useCallback, useEffect, useMemo } from 'react'
 import { UniqueIdentifier } from '@dnd-kit/core'
-import { invoke } from '@tauri-apps/api'
-import { readText } from '@tauri-apps/api/clipboard'
+import { invoke } from '@tauri-apps/api/core'
 import { listen } from '@tauri-apps/api/event'
+import { readText } from '@tauri-apps/plugin-clipboard-manager'
 import MaskIcon from '~/assets/icons/mask-square'
 import { isKeyAltPressed, settingsStoreAtom, showEditClipId } from '~/store'
 import DOMPurify from 'dompurify'
@@ -24,6 +24,7 @@ import {
 } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
 
+import { datePlaceholderTemplates, datePlaceholderValue } from '~/lib/date-placeholders'
 import { maskValue, maskValueFirstLast } from '~/lib/utils'
 
 import ToolTip from '~/components/atoms/tooltip'
@@ -81,7 +82,11 @@ const renderWithBadges = (
     )
 
     const matchedGlobalTemplate = globalTemplates.find(
-      gt => gt.isEnabled && gt.name?.toLocaleLowerCase() === part.toLocaleLowerCase()
+      gt =>
+        gt.isEnabled &&
+        (gt.isCaseSensitive
+          ? gt.name === part
+          : gt.name?.toLocaleLowerCase() === part.toLocaleLowerCase())
     )
 
     if (matchedField) {
@@ -262,7 +267,14 @@ export function ClipViewTemplate({
   formTemplateOptions: string | null | undefined
 }) {
   const { t } = useTranslation()
-  const { globalTemplates, globalTemplatesEnabled } = useAtomValue(settingsStoreAtom)
+  const settings = useAtomValue(settingsStoreAtom)
+  const {
+    globalTemplates,
+    globalTemplatesEnabled,
+    isDatePlaceholdersEnabled,
+    datePlaceholderFormat,
+    timePlaceholderFormat,
+  } = settings
   const defaultValueResetKey = useSignal<string>(Date.now().toString())
   const valueChangeKey = useSignal<string>(Date.now().toString())
   const showAllLabelsMustBeUniqueMessage = useSignal<boolean>(false)
@@ -315,15 +327,23 @@ export function ClipViewTemplate({
                 gt.name?.toLocaleLowerCase() === matches[index].toLocaleLowerCase()
             )
 
-          if (!field && !globalTemplate) {
-            templateMissingFields.value.push(matches[index])
-          } else if (field) {
+          if (field) {
             field.isFound = true
+          } else if (
+            !globalTemplate &&
+            datePlaceholderValue(matches[index], settings) === null
+          ) {
+            templateMissingFields.value.push(matches[index])
           }
         })
       }
     },
-    [localOptions.value.templateOptions, globalTemplates, globalTemplatesEnabled]
+    [
+      localOptions.value.templateOptions,
+      globalTemplates,
+      globalTemplatesEnabled,
+      isDatePlaceholdersEnabled,
+    ]
   )
 
   useEffect(() => {
@@ -438,7 +458,10 @@ export function ClipViewTemplate({
         }),
       clipboardValueSignal.value,
       templateShowFormat.value === 'values',
-      globalTemplatesEnabled ? globalTemplates : []
+      [
+        ...(globalTemplatesEnabled ? globalTemplates : []),
+        ...datePlaceholderTemplates(value, settings),
+      ]
     )
   }, [
     value,
@@ -450,6 +473,9 @@ export function ClipViewTemplate({
     templateShowFormat.value,
     globalTemplates,
     globalTemplatesEnabled,
+    isDatePlaceholdersEnabled,
+    datePlaceholderFormat,
+    timePlaceholderFormat,
   ])
 
   return (

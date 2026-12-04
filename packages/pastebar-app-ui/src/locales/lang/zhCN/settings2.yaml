@@ -20,7 +20,14 @@ Set system OS hotkeys to show/hide the main app window and quick paste window: �
 'How to set hotkeys:': '如何设置热键：'
 Click Set/Change button to start recording: 点击设置/更改按钮开始录制
 Press your desired key combination (e.g., Ctrl+Shift+V): 按下您想要的按键组合（例如，Ctrl+Shift+V）
-Press Enter to confirm or Escape to cancel: 按回车键确认或按Escape键取消
+Press Escape to cancel: 按 Escape 取消
+Hotkey does not work: 热键无效
+Another app or the system already uses this hotkey.: 其他应用或系统已在使用此热键。
+PasteBar already uses this hotkey.: PasteBar 已在使用此热键。
+This hotkey cannot be read. Please set it again.: 无法识别此热键，请重新设置。
+This key cannot be used.: 无法使用此按键。
+Add Ctrl, Alt or Cmd/Win.: 请同时按下 Ctrl、Alt 或 Cmd/Win。
+Other apps need this hotkey. Please use another one.: 其他应用需要此热键，请换一个。
 Press Backspace/Delete to clear the hotkey: 按退格键/删除键清除热键
 Press your key combination...: 按下您的按键组合...
 Recording...: 录制中...
@@ -79,3 +86,48 @@ Usage statistics: 使用情况统计
 : '分享您使用了哪些功能，以及应用版本、操作系统和此设备的固定标识符，帮助改进 PasteBar。剪贴板内容和搜索文本绝不会发送。您可以随时关闭此功能。'
 Could not save this setting.: '无法保存此设置。'
 Try again: '重试'
+'Question before deleting': '删除前询问'
+? 'The second click on Delete confirms it. A double click can do that by accident. Without a question, only history items are deleted. Clips, boards and menu items always ask.'
+: '再次点击“删除”即为确认，双击时可能会误删。不询问时只会直接删除历史记录。剪辑、面板和菜单项始终会询问。'
+'Ask, and confirm with a second click': '询问，再次点击确认'
+'Ask, and ignore double clicks': '询问，并忽略双击'
+'Delete history items without asking': '删除历史记录时不询问'
+'Skip a Second Copy of the Same Text': '跳过同一文本的第二次复制'
+? 'Some apps, such as Joplin, copy a text twice: as plain text, and right after that with Markdown signs. When this is on, the second one is not added to the history.'
+: 'Joplin 等应用会将文本复制两次：先是纯文本，紧接着是带 Markdown 符号的文本。开启后，第二次复制不会添加到历史记录。'
+'Do not open links with a click': '点击时不打开链接'
+? 'When enabled, links, emails and videos look and act like plain text in the Quick Paste window. A click only selects or pastes the item. Hold Ctrl, or Command on a Mac, to open them.'
+: '启用后，链接、邮箱和视频在快速粘贴窗口中与普通文本相同。点击只会选择或粘贴该项目。按住 Ctrl（Mac 上为 Command）可打开它们。'
+'Maximum Number of History Items': '历史记录的最大数量'
+? 'Delete the oldest items when the clipboard history has more than this number. Pinned and starred items are only kept if that is turned on below, and then they do not count.'
+: '历史记录超过此数量时，删除最旧的项目。只有在下方开启保留时，置顶和加星的项目才会保留，且不计入数量。'
+'Number of items': '项目数量'
+'This deletes the {{number}} oldest items from the clipboard history now. This cannot be undone.': '现在将从历史记录中删除最旧的 {{number}} 个项目。此操作无法撤销。'
+'Compact Window': '紧凑窗口'
+'Saves space in the window': '节省窗口空间'
+'Hide the times between history items': '隐藏历史记录之间的时间'
+'Show the number of hidden lines on the right': '在右侧显示隐藏的行数'
+'So that it does not cover the start of the last line': '这样不会遮住最后一行的开头'
+'Hide the bar below the clipboard history': '隐藏剪贴板历史记录下方的栏'
+'Move the mouse to the bottom of the history to show it. It also comes back while you drag or select items.': '将鼠标移到历史记录底部即可显示。拖动或选择项目时也会重新显示。'
+'Hide the search above the clipboard history': '隐藏剪贴板历史记录上方的搜索框'
+'Move the mouse to the top of the history to show it. It stays while you search, and is hidden again when the search is empty.': '将鼠标移到历史记录顶部即可显示。搜索时保持显示，搜索内容为空时再次隐藏。'
+'Hide the title bar': '隐藏标题栏'
+? 'Move the mouse to the top edge of the window to show it. Drag an empty place, such as between the panels, to move the window.'
+: '将鼠标移到窗口上边缘即可显示。拖动面板之间等空白处即可移动窗口。'
+'Hide the window with Escape': '按 Esc 键隐藏窗口'
+'Open menus, searches and selections are closed first': '会先关闭打开的菜单、搜索和选择'
+'Allow a smaller window': '允许更小的窗口'
+'Down to 300 × 400, when only the clipboard history panel is shown': '仅显示剪贴板历史记录时，最小可到 300 × 400'
+'Find settings': '查找设置'
+'No settings found': '未找到设置'
+'Turn on “{{name}}” first': '请先开启“{{name}}”'
+'Auto-close window after action': '操作后自动关闭窗口'
+'Configure which items to preserve when clearing clipboard history (both manual and auto-clear operations).': '配置清除剪贴板历史记录时要保留的项目（包括手动和自动清除）。'
+'Copy items only (no auto-paste)': '仅复制项目（不自动粘贴）'
+'Set system OS hotkeys to show/hide the main app window and quick paste window. Supports up to 3-key combinations.': '设置系统热键以显示/隐藏主应用窗口和快速粘贴窗口。支持最多 3 键组合。'
+'This sets the default icon type for new clips with notes. You can customize individual clips via the context menu.': '设置带有笔记的新剪辑的默认图标类型。您可以通过右键菜单自定义单个剪辑。'
+'When enabled, clicking menu items will only copy content to clipboard instead of auto-pasting. This gives you more control over when and where content is pasted.': '启用后，单击菜单项只会将内容复制到剪贴板，而不会自动粘贴。这样您可以更好地控制粘贴的时间和位置。'
+'When enabled, clicking or pressing Enter on items in Quick Paste window will only copy them to clipboard without automatically pasting.': '启用后，在快速粘贴窗口中单击项目或按 Enter 键只会将其复制到剪贴板，而不会自动粘贴。'
+'When enabled, single click will copy/paste items in Quick Paste window. If global single click is also enabled, both settings work together.': '启用后，在快速粘贴窗口中单击即可复制/粘贴项目。如果同时启用了全局单击，两项设置将共同生效。'
+'When enabled, the Quick Paste window will automatically close after copying or pasting an item.': '启用后，复制或粘贴项目后快速粘贴窗口将自动关闭。'

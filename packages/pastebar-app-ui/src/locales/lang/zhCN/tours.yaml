@@ -7,7 +7,7 @@ HISTORY_PANEL_TOUR:
   - element: '#history-find_tour'
     popover:
       title: 查找和筛选历史
-      description: 使用搜索功能快速找到剪贴板历史中的特定项目。按项目类型（如文本、图像或链接）筛选结果，轻松定位所需内容。再次复制找到的项目或将其保存到面板。
+      description: 使用搜索功能快速找到剪贴板历史中的特定项目。按项目类型（如文本、图像或链接）筛选结果，轻松定位所需内容。再次复制找到的项目或将其保存到面板。按 <b>Ctrl+F</b>（Mac 上按 <b>Cmd+F</b>）开始搜索，或在用键盘选中项目时直接输入。
       prefferedSide: bottom
       alignment: center
   - element: '#history-list_tour .history-item'
@@ -20,7 +20,7 @@ HISTORY_PANEL_TOUR:
       closeTourCssPosition: hidden
     popover:
       title: 历史/菜单导航标签
-      description: 在剪贴板历史和粘贴菜单之间切换，轻松管理和访问您的内容。
+      description: 在剪贴板历史和粘贴菜单之间切换，轻松管理和访问您的内容。此栏可以隐藏，将鼠标移到<b>历史记录底部</b>时才显示。您可以在用户偏好设置中更改。
       alignment: center
       prefferedSide: top
   - element: '#history-menu-button_tour'
@@ -180,7 +180,7 @@ NAVBAR_TOUR:
   - element: '#navbar-toggle-history-split'
     popover:
       title: 切换剪贴板历史的分割窗口
-      description: 点击此图标以在单独的窗口中打开或关闭剪贴板历史。使用此功能可以独立于主窗口管理您的剪贴板历史。
+      description: 点击此图标以在单独的窗口中打开或关闭剪贴板历史。使用此功能可以独立于主窗口管理您的剪贴板历史。窗口会保持分开，直到您将其合并，每个窗口都会记住自己的大小和位置。
       alignment: center
       preferredSide: bottom
   - element: '#navbar-search_tour'
@@ -209,10 +209,16 @@ NAVBAR_TOUR:
       prefferedSide: bottom
 
 SETTINGS_TOUR:
+  - element: '#app-settings-find_tour'
+    popover:
+      title: '查找设置'
+      description: '输入一个词即可查找任何设置，可以用英语或您的语言。<b>点击</b>结果即可前往该设置。'
+      alignment: start
+      prefferedSide: right
   - element: '#app-settings-history_tour'
     popover:
       title: 剪贴板历史记录设置
-      description: 调整剪贴板历史设置以自定义 PasteBar 如何捕获和管理您复制的内容。启用或禁用自动更新、自动星标、链接预览、停用词列表、编程语言自动检测等功能，以获得个性化体验。
+      description: 调整剪贴板历史设置以自定义 PasteBar 如何捕获和管理您复制的内容。启用或禁用自动更新、自动星标、链接预览、停用词列表、编程语言自动检测等功能，以获得个性化体验。您还可以限制历史记录保留的项目数量。
       alignment: start
       prefferedSide: right
   - element: '#app-settings-collections_tour'
@@ -224,7 +230,13 @@ SETTINGS_TOUR:
   - element: '#app-settings-preferences_tour'
     popover:
       title: 用户首选项
-      description: 调整字体大小，切换颜色主题，更改界面语言，并配置自动启动选项。交换面板布局，在导航栏上显示收藏名称，并管理剪辑注释弹出窗口。
+      description: 调整字体大小，切换颜色主题，更改界面语言，并配置自动启动选项。交换面板布局，在导航栏上显示收藏名称，并管理剪辑注释弹出窗口。使用紧凑窗口选项节省空间，并在剪辑中填入当前日期和时间。
+      alignment: start
+      prefferedSide: right
+  - element: '#app-settings-backup-restore_tour'
+    popover:
+      title: '备份和恢复'
+      description: '为您的剪辑和历史记录创建备份，并在需要时恢复。您也可以只将设置保存到文件，在另一台电脑上使用。'
       alignment: start
       prefferedSide: right
   - element: '#app-settings-security_tour'
@@ -239,3 +251,90 @@ SETTINGS_TOUR:
       description: 点击从设置返回到主应用程序视图。
       alignment: start
       prefferedSide: right
+
+WHATS_NEW_0_8_TOUR:
+  - element: '#history-find_tour'
+    popover:
+      title: '用键盘查找'
+      description: '按 <b>Ctrl+F</b>（Mac 上按 <b>Cmd+F</b>）搜索历史记录。也可以用键盘选中一个项目，然后直接输入。用<b>方向键</b>浏览找到的项目，按 <b>Enter</b> 使用其中一个，之后搜索会被清空。'
+      alignment: center
+      prefferedSide: bottom
+  - element: '#tabs-history_tour'
+    popover:
+      title: '为历史记录留出更多空间'
+      description: '现在此栏可以隐藏，将鼠标移到<b>历史记录底部</b>时才显示。您可以在用户偏好设置中更改，也可以隐藏顶部的搜索。'
+      alignment: center
+      prefferedSide: top
+  - element: '#navbar-toggle-history-split'
+    popover:
+      title: '独立窗口'
+      description: '在独立窗口中打开历史记录和面板。现在它们会<b>保持分开，直到您将其合并</b>，每个窗口都会记住自己的大小和位置。您也可以从 PasteBar 图标的菜单中打开它们。'
+      alignment: center
+      prefferedSide: bottom
+  - element: '#app-settings-find_tour'
+    meta:
+      path: /app-settings/history
+    popover:
+      title: '查找设置'
+      description: '输入一个词即可查找任何设置，可以用英语或您的语言。<b>点击</b>结果即可前往该设置。'
+      alignment: start
+      prefferedSide: right
+  - element: '[data-setting="isHistoryLimitEnabled"]'
+    meta:
+      path: /app-settings/history
+    popover:
+      title: '限制历史记录数量'
+      description: '选择历史记录保留多少个项目。超出时会<b>删除最旧的项目</b>。此功能默认关闭，由您决定是否开启。'
+      alignment: center
+      prefferedSide: bottom
+  - element: '[data-setting="Compact Window"]'
+    meta:
+      path: /app-settings/preferences
+    popover:
+      title: '紧凑窗口'
+      description: '这些选项可以节省空间：隐藏标题栏或时间、用 <b>Escape</b> 关闭窗口，或允许更小的窗口。'
+      alignment: center
+      prefferedSide: top
+  - element: '[data-setting="isDatePlaceholdersEnabled"]'
+    meta:
+      path: /app-settings/preferences
+    popover:
+      title: '剪辑中的日期和时间'
+      description: '在剪辑、模板和菜单项中加入<b>当前日期和时间</b>。PasteBar 会在您复制或粘贴时自动填入。'
+      alignment: center
+      prefferedSide: bottom
+  - element: '[data-setting="Export and Import Settings"]'
+    meta:
+      path: /app-settings/backup-restore
+    popover:
+      title: '带上您的设置'
+      description: '将设置保存到文件，在另一台电脑上使用。此文件<b>不包含</b>您的剪辑和历史记录。'
+      alignment: center
+      prefferedSide: top
+
+WHATS_NEW_0_8_FIXES:
+  heading: '此版本还修复了'
+  quickPaste:
+    title: '更快的 Quick Paste'
+    text: '打开速度快得多，会保留您立即输入的字母，并在正确的显示器上打开。'
+  hotkeys:
+    title: '可靠的热键'
+    text: '全局热键适用于所有键盘布局；如果其他应用已占用某个热键，PasteBar 会告诉您。'
+  dragging:
+    title: '流畅的拖动'
+    text: '即使面板上有很多剪辑，拖动时也会立即移动。'
+  windows:
+    title: '窗口保持原样'
+    text: 'PasteBar 不再以极小的尺寸打开、出现在错误的位置，或每次都变高一点。'
+  lock:
+    title: '更安全的锁定屏幕'
+    text: 'PasteBar 锁定时，无法再使用 Quick Paste 和历史窗口。'
+  data:
+    title: '移动您的数据'
+    text: '有图片时，现在也能将 PasteBar 的数据移动或复制到其他文件夹。'
+  copyOnWindows:
+    title: '在其他应用中复制'
+    text: '不再因为 PasteBar 同时读取剪贴板而失败。'
+  tahoe:
+    title: 'macOS 26 Tahoe'
+    text: '使用 Quick Paste 后，PasteBar 不再崩溃。'

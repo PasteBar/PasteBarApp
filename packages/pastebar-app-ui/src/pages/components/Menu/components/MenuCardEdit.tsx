@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useMemo, useRef } from 'react'
 import { UniqueIdentifier } from '@dnd-kit/core'
 import { Signal } from '@preact/signals-react'
-import { invoke } from '@tauri-apps/api'
+import { invoke } from '@tauri-apps/api/core'
 import BlankIcon from '~/assets/icons/blank-square'
 import HightlightIcon from '~/assets/icons/hightlight-square'
 import MaskIcon from '~/assets/icons/mask-square'

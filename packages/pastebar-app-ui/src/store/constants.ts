@@ -42,6 +42,19 @@ export const APP_TOURS = {
   settingsTour: 'SETTINGS_TOUR',
 } as const
 
+/**
+ * What is new in this version, for people who update. Not one of the tours for new users.
+ * Its steps are in `tours.yaml` in all languages. New ones for another version need a new name here and
+ * there: the name is saved as completed or skipped, and then it is not offered again.
+ */
+export const WHATS_NEW_TOUR = 'WHATS_NEW_0_8_TOUR'
+/** In its name in the menu and in the settings */
+export const WHATS_NEW_VERSION = '0.8.0'
+/** Its last screen, in `tours.yaml` too */
+export const WHATS_NEW_FIXES = 'WHATS_NEW_0_8_FIXES'
+/** Saved with the skipped tours by a new installation. It is in the menu there, but not offered. */
+export const WHATS_NEW_NOT_OFFERED = 'WHATS_NEW_0_8_NOT_OFFERED'
+
 export const APP_TOURS_NAMES = {
   [APP_TOURS.historyPanelTour]: 'Clipboard History Tour',
   [APP_TOURS.dashboardClipsTour]: 'Boards and Clips Tour',
@@ -91,7 +104,7 @@ export const DEFAULT_SPECIAL_PASTE_OPERATIONS = [
   'urlEncode',
   'urlDecode',
   'htmlEncode',
-  'htmlDecode',  
+  'htmlDecode',
   // Text Tools
   'reverseText',
   'addCurrentDateTime',

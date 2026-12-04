@@ -71,3 +71,4 @@ iNVERT cASE: iNVERSER cASSE
 kebab-case: kebab-case
 lower case: minuscules
 snake_case: snake_case
+'None': 'Aucun'

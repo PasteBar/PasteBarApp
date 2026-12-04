@@ -2,6 +2,7 @@ import { useCallback, useEffect, useState } from 'react'
 import { LANGUAGES } from '~/locales/languges'
 import { X } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
+import { switchLanguage } from '~/locales'
 
 import { LanguageFlag } from '~/components/atoms/language-flag'
 import Modal from '~/components/molecules/modal'
@@ -67,7 +68,7 @@ export default function LanguageSelectionModal({
       setSelectedLanguage(detected)
 
       if (detected !== i18n.language) {
-        i18n.changeLanguage(detected)
+        switchLanguage(detected)
       }
     }
   }, [open, i18n])
@@ -75,7 +76,7 @@ export default function LanguageSelectionModal({
   const handleLanguageChange = useCallback(
     (languageCode: string) => {
       setSelectedLanguage(languageCode)
-      i18n.changeLanguage(languageCode)
+      switchLanguage(languageCode)
     },
     [i18n]
   )

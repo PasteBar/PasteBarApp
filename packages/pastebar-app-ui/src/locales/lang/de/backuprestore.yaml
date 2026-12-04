@@ -44,3 +44,17 @@ Total backup space {{size}}: 'Gesamter Backup-Speicherplatz: {{size}}'
 and images: und Bilder
 selected file: ausgewählte Datei
 will be permanently deleted.: wird dauerhaft gelöscht.
+'Export and Import Settings': 'Einstellungen exportieren und importieren'
+? 'A file with your settings and hotkeys for another computer, without clips and history. The passcode and protected collections are not in it.'
+: 'Eine Datei mit Ihren Einstellungen und Tastenkürzeln für einen anderen Computer, ohne Clips und Verlauf. Der Zugangscode und geschützte Sammlungen sind nicht enthalten.'
+'Anyone who has the file can read your masked words, excluded words and apps, and global templates.': 'Wer die Datei hat, kann Ihre maskierten Wörter, ausgeschlossenen Wörter und Apps sowie globalen Vorlagen lesen.'
+'Export Settings': 'Einstellungen exportieren'
+'Import Settings': 'Einstellungen importieren'
+'Settings exported': 'Einstellungen exportiert'
+'Failed to export the settings': 'Einstellungen konnten nicht exportiert werden'
+'Failed to import the settings': 'Einstellungen konnten nicht importiert werden'
+'Settings file': 'Einstellungsdatei'
+'This replaces your settings with the ones in the file and restarts PasteBar.': 'Dies ersetzt Ihre Einstellungen durch die aus der Datei und startet PasteBar neu.'
+'With these settings, old clipboard history items are deleted automatically.': 'Mit diesen Einstellungen werden alte Einträge im Zwischenablageverlauf automatisch gelöscht.'
+'Could not determine backup folder location from path {{path}}': 'Der Speicherort des Sicherungsordners konnte aus dem Pfad {{path}} nicht ermittelt werden'
+'Failed to derive a valid backup folder location.': 'Es konnte kein gültiger Sicherungsordner ermittelt werden.'

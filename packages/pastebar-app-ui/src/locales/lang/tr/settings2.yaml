@@ -22,7 +22,14 @@ Set system OS hotkeys to show/hide the main app window and quick paste window: A
 'How to set hotkeys:': 'Kısayol tuşları nasıl ayarlanır:'
 Click Set/Change button to start recording: Kayıt başlatmak için Ayarla/Değiştir düğmesine tıklayın
 Press your desired key combination (e.g., Ctrl+Shift+V): İstediğiniz tuş kombinasyonunu basın (örn., Ctrl+Shift+V)
-Press Enter to confirm or Escape to cancel: Onaylamak için Enter'a veya iptal etmek için Escape'e basın
+Press Escape to cancel: İptal etmek için Escape tuşuna basın
+Hotkey does not work: Kısayol tuşu çalışmıyor
+Another app or the system already uses this hotkey.: Bu kısayolu başka bir uygulama veya sistem zaten kullanıyor.
+PasteBar already uses this hotkey.: PasteBar bu kısayolu zaten kullanıyor.
+This hotkey cannot be read. Please set it again.: Bu kısayol okunamıyor. Lütfen yeniden ayarlayın.
+This key cannot be used.: Bu tuş kullanılamaz.
+Add Ctrl, Alt or Cmd/Win.: Ctrl, Alt veya Cmd/Win ekleyin.
+Other apps need this hotkey. Please use another one.: Bu kısayol diğer uygulamalar için gerekli. Lütfen başka bir tane kullanın.
 Press Backspace/Delete to clear the hotkey: Kısayol tuşunu temizlemek için Backspace/Delete'e basın
 Press your key combination...: Tuş kombinasyonunuzu basın...
 Recording...: Kaydediliyor...
@@ -86,3 +93,40 @@ Usage statistics: Kullanım istatistikleri
 : 'Hangi özellikleri kullandığınızı, uygulama sürümünüzü, işletim sisteminizi ve bu cihaz için aynı kalan bir tanımlayıcıyı paylaşarak PasteBar''ın geliştirilmesine yardımcı olun. Pano içeriği ve arama metni asla gönderilmez. Bunu istediğiniz zaman kapatabilirsiniz.'
 Could not save this setting.: 'Bu ayar kaydedilemedi.'
 Try again: 'Tekrar dene'
+'Question before deleting': 'Silmeden önce sor'
+? 'The second click on Delete confirms it. A double click can do that by accident. Without a question, only history items are deleted. Clips, boards and menu items always ask.'
+: 'Sil''e ikinci tıklama silmeyi onaylar. Çift tıklamada bu yanlışlıkla olabilir. Sormadan yalnızca geçmiş öğeleri silinir. Klipler, panolar ve menü öğeleri için her zaman sorulur.'
+'Ask, and confirm with a second click': 'Sor ve ikinci tıklamayla onayla'
+'Ask, and ignore double clicks': 'Sor ve çift tıklamaları yok say'
+'Delete history items without asking': 'Geçmiş öğelerini sormadan sil'
+'Skip a Second Copy of the Same Text': 'Aynı metnin ikinci kopyasını atla'
+? 'Some apps, such as Joplin, copy a text twice: as plain text, and right after that with Markdown signs. When this is on, the second one is not added to the history.'
+: 'Joplin gibi bazı uygulamalar bir metni iki kez kopyalar: önce düz metin olarak, hemen ardından Markdown işaretleriyle. Açıkken ikincisi geçmişe eklenmez.'
+'Do not open links with a click': 'Bağlantıları tıklamayla açma'
+? 'When enabled, links, emails and videos look and act like plain text in the Quick Paste window. A click only selects or pastes the item. Hold Ctrl, or Command on a Mac, to open them.'
+: 'Etkinleştirildiğinde bağlantılar, e-postalar ve videolar Hızlı Yapıştır penceresinde düz metin gibi davranır. Tıklama öğeyi yalnızca seçer veya yapıştırır. Açmak için Ctrl''yi, Mac''te Command''ı basılı tutun.'
+'Maximum Number of History Items': 'En fazla geçmiş öğesi sayısı'
+? 'Delete the oldest items when the clipboard history has more than this number. Pinned and starred items are only kept if that is turned on below, and then they do not count.'
+: 'Geçmişte bu sayıdan fazla öğe olduğunda en eskileri sil. Sabitlenen ve yıldızlı öğeler yalnızca aşağıda açıksa korunur ve o zaman sayılmaz.'
+'Number of items': 'Öğe sayısı'
+'This deletes the {{number}} oldest items from the clipboard history now. This cannot be undone.': 'Geçmişteki en eski öğeler şimdi silinecek (sayı: {{number}}). Bu işlem geri alınamaz.'
+'Compact Window': 'Kompakt Pencere'
+'Saves space in the window': 'Pencerede yer kazandırır'
+'Hide the times between history items': 'Geçmiş öğeleri arasındaki zamanları gizle'
+'Show the number of hidden lines on the right': 'Gizli satır sayısını sağda göster'
+'So that it does not cover the start of the last line': 'Böylece son satırın başını kapatmaz'
+'Hide the bar below the clipboard history': 'Pano geçmişinin altındaki çubuğu gizle'
+'Move the mouse to the bottom of the history to show it. It also comes back while you drag or select items.': 'Göstermek için fareyi geçmişin alt kısmına götürün. Öğeleri sürüklerken veya seçerken de geri gelir.'
+'Hide the search above the clipboard history': 'Pano geçmişinin üstündeki aramayı gizle'
+'Move the mouse to the top of the history to show it. It stays while you search, and is hidden again when the search is empty.': 'Göstermek için fareyi geçmişin üst kısmına götürün. Arama yaparken kalır ve arama boş olduğunda yeniden gizlenir.'
+'Hide the title bar': 'Başlık çubuğunu gizle'
+? 'Move the mouse to the top edge of the window to show it. Drag an empty place, such as between the panels, to move the window.'
+: 'Göstermek için fareyi pencerenin üst kenarına götürün. Pencereyi taşımak için paneller arası gibi boş bir yeri sürükleyin.'
+'Hide the window with Escape': 'Pencereyi Escape ile gizle'
+'Open menus, searches and selections are closed first': 'Önce açık menüler, aramalar ve seçimler kapatılır'
+'Allow a smaller window': 'Daha küçük pencereye izin ver'
+'Down to 300 × 400, when only the clipboard history panel is shown': 'Yalnızca pano geçmişi gösterildiğinde 300 × 400 boyutuna kadar'
+'Find settings': 'Ayarlarda ara'
+'No settings found': 'Ayar bulunamadı'
+'Turn on “{{name}}” first': 'Önce “{{name}}” seçeneğini açın'
+'Set system OS hotkeys to show/hide the main app window and quick paste window. Supports up to 3-key combinations.': 'Ana uygulama penceresini ve hızlı yapıştır penceresini göstermek/gizlemek için sistem kısayol tuşlarını ayarla. 3 tuşa kadar kombinasyonları destekler.'

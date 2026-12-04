@@ -1,5 +1,6 @@
 import { Signal } from '@preact/signals-react'
 import createMenuTree from '~/libs/create-menu-tree'
+import { nextDeleteStep } from '~/libs/delete-question'
 import {
   collectionsStoreAtom,
   isCreatingMenuItem,
@@ -379,7 +380,14 @@ export default function MenuCardContextMenu({
                 : ''
             }
             onClick={e => {
-              if (showDeleteMenuConfirmationId.value === id) {
+              const step = nextDeleteStep({
+                isAsked: showDeleteMenuConfirmationId.value === id,
+              })
+              if (step === 'ignore') {
+                e.preventDefault()
+                return
+              }
+              if (step === 'delete') {
                 deleteMenuItemById({
                   itemId: id,
                   collectionId: currentCollectionId,

@@ -2,7 +2,7 @@ import { useEffect, useMemo, useRef } from 'react'
 import { UniqueIdentifier } from '@dnd-kit/core'
 import { useSortable } from '@dnd-kit/sortable'
 import { CSS } from '@dnd-kit/utilities'
-import { invoke } from '@tauri-apps/api/tauri'
+import { invoke } from '@tauri-apps/api/core'
 import createBoardTree from '~/libs/create-board-tree'
 import {
   activeOverTabId,
@@ -80,7 +80,7 @@ import { useSignal } from '~/hooks/use-signal'
 
 import { CreateDashboardItemType, Tabs as TabsType } from '~/types/menu'
 
-import { CLIP, TAB } from '../Dashboard'
+import { CLIP, TAB } from '~/libs/board-constants'
 import { ClipSelectedIconMenu } from './ClipSelectedIconMenu'
 import ColorSelector from './ColorSelector'
 import TabsContextMenu from './context-menus/TabsContextMenu'

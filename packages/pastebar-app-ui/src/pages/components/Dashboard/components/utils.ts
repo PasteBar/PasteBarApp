@@ -18,10 +18,10 @@ import {
   NotebookPen,
 } from 'lucide-react'
 
-import { BOARD, CLIP, TAB } from '../Dashboard'
-import { Board, BoardDragData } from './Board'
-import { TabDragData } from './BoardTabs'
-import { Clip, ClipDragData } from './ClipCard'
+import { BOARD, CLIP, TAB } from '~/libs/board-constants'
+import type { Board, BoardDragData } from './Board'
+import type { TabDragData } from './BoardTabs'
+import type { Clip, ClipDragData } from './ClipCard'
 
 // Note icon constants and types
 export const NOTE_ICON_TYPES = {

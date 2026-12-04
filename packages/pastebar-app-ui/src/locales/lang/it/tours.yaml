@@ -7,7 +7,7 @@ HISTORY_PANEL_TOUR:
   - element: '#history-find_tour'
     popover:
       title: Trova e Filtra Cronologia
-      description: Usa la ricerca per trovare rapidamente elementi specifici nella tua cronologia degli appunti. Filtra i risultati per tipo (testo, immagini o link) per localizzare facilmente ciò di cui hai bisogno. Copia di nuovo un elemento trovato o salvalo nella bacheca.
+      description: Usa la ricerca per trovare rapidamente elementi specifici nella tua cronologia degli appunti. Filtra i risultati per tipo (testo, immagini o link) per localizzare facilmente ciò di cui hai bisogno. Copia di nuovo un elemento trovato o salvalo nella bacheca. Premi <b>Ctrl+F</b> (<b>Cmd+F</b> su Mac) per cercare, oppure inizia a scrivere quando un elemento è selezionato con la tastiera.
       prefferedSide: bottom
       alignment: center
   - element: '#history-list_tour .history-item'
@@ -20,7 +20,7 @@ HISTORY_PANEL_TOUR:
       closeTourCssPosition: hidden
     popover:
       title: Schede di Navigazione Cronologia/Menu
-      description: Passa tra le viste Cronologia Appunti e Menu Incolla per una facile gestione e accesso ai tuoi contenuti.
+      description: Passa tra le viste Cronologia Appunti e Menu Incolla per una facile gestione e accesso ai tuoi contenuti. Questa barra può restare nascosta finché non sposti il mouse <b>in fondo alla cronologia</b>. Puoi cambiarlo nelle preferenze utente.
       alignment: center
       prefferedSide: top
   - element: '#history-menu-button_tour'
@@ -180,7 +180,7 @@ NAVBAR_TOUR:
   - element: '#navbar-toggle-history-split'
     popover:
       title: Attiva/Disattiva Finestra Cronologia Divisa
-      description: Clicca su questa icona per aprire o chiudere la cronologia degli appunti in una finestra separata. Usa questa funzione per gestire la tua cronologia degli appunti indipendentemente dalla finestra principale.
+      description: Clicca su questa icona per aprire o chiudere la cronologia degli appunti in una finestra separata. Usa questa funzione per gestire la tua cronologia degli appunti indipendentemente dalla finestra principale. Le finestre restano separate finché non le unisci, e ognuna ricorda dimensione e posizione.
       alignment: center
       preferredSide: bottom
   - element: '#navbar-search_tour'
@@ -209,10 +209,16 @@ NAVBAR_TOUR:
       prefferedSide: bottom
 
 SETTINGS_TOUR:
+  - element: '#app-settings-find_tour'
+    popover:
+      title: 'Trovare un''impostazione'
+      description: 'Scrivi una parola per trovare un''impostazione, in inglese o nella tua lingua. <b>Fai clic</b> su un risultato per andare all''impostazione.'
+      alignment: start
+      prefferedSide: right
   - element: '#app-settings-history_tour'
     popover:
       title: Impostazioni Cronologia Appunti
-      description: Regola le impostazioni della cronologia degli appunti per personalizzare il modo in cui PasteBar cattura e gestisce il contenuto copiato. Abilita o disabilita funzioni come l'aggiornamento automatico, l'aggiunta automatica ai preferiti, l'anteprima dei link, l'elenco delle parole da ignorare e il rilevamento automatico del linguaggio di programmazione per un'esperienza personalizzata.
+      description: Regola le impostazioni della cronologia degli appunti per personalizzare il modo in cui PasteBar cattura e gestisce il contenuto copiato. Abilita o disabilita funzioni come l'aggiornamento automatico, l'aggiunta automatica ai preferiti, l'anteprima dei link, l'elenco delle parole da ignorare e il rilevamento automatico del linguaggio di programmazione per un'esperienza personalizzata. Puoi anche limitare quanti elementi conserva la cronologia.
       alignment: start
       prefferedSide: right
   - element: '#app-settings-collections_tour'
@@ -224,7 +230,13 @@ SETTINGS_TOUR:
   - element: '#app-settings-preferences_tour'
     popover:
       title: Preferenze Utente
-      description: Regola la dimensione del carattere, cambia i temi colore, modifica la lingua dell'interfaccia e configura le opzioni di avvio automatico. Scambia i layout dei pannelli, mostra i nomi delle collezioni sulla barra di navigazione e gestisci i popup delle note dei clip.
+      description: Regola la dimensione del carattere, cambia i temi colore, modifica la lingua dell'interfaccia e configura le opzioni di avvio automatico. Scambia i layout dei pannelli, mostra i nomi delle collezioni sulla barra di navigazione e gestisci i popup delle note dei clip. Risparmia spazio con le opzioni della finestra compatta e inserisci la data e l'ora attuali nelle clip.
+      alignment: start
+      prefferedSide: right
+  - element: '#app-settings-backup-restore_tour'
+    popover:
+      title: 'Backup e ripristino'
+      description: 'Crea un backup delle clip e della cronologia, e ripristinalo quando ti serve. Puoi anche salvare solo le impostazioni in un file e usarle su un altro computer.'
       alignment: start
       prefferedSide: right
   - element: '#app-settings-security_tour'
@@ -239,3 +251,90 @@ SETTINGS_TOUR:
       description: Clicca per tornare dalle impostazioni alla vista principale dell'applicazione.
       alignment: start
       prefferedSide: right
+
+WHATS_NEW_0_8_TOUR:
+  - element: '#history-find_tour'
+    popover:
+      title: 'Cercare con la tastiera'
+      description: 'Premi <b>Ctrl+F</b> (<b>Cmd+F</b> su Mac) per cercare nella cronologia. Oppure seleziona un elemento con la tastiera e inizia a scrivere. Scorri i risultati con i <b>tasti freccia</b> e premi <b>Invio</b> per usarne uno. Poi la ricerca viene svuotata.'
+      alignment: center
+      prefferedSide: bottom
+  - element: '#tabs-history_tour'
+    popover:
+      title: 'Più spazio per la cronologia'
+      description: 'Questa barra ora può restare nascosta finché non sposti il mouse <b>in fondo alla cronologia</b>. Puoi cambiarlo nelle preferenze utente, e nascondere anche la ricerca in alto.'
+      alignment: center
+      prefferedSide: top
+  - element: '#navbar-toggle-history-split'
+    popover:
+      title: 'Finestre separate'
+      description: 'Apri la cronologia e le bacheche in finestre separate. Ora <b>restano separate finché non le unisci</b>, e ogni finestra ricorda dimensione e posizione. Puoi aprirle anche dal menu dell''icona di PasteBar.'
+      alignment: center
+      prefferedSide: bottom
+  - element: '#app-settings-find_tour'
+    meta:
+      path: /app-settings/history
+    popover:
+      title: 'Trovare un''impostazione'
+      description: 'Scrivi una parola per trovare un''impostazione, in inglese o nella tua lingua. <b>Fai clic</b> su un risultato per andare all''impostazione.'
+      alignment: start
+      prefferedSide: right
+  - element: '[data-setting="isHistoryLimitEnabled"]'
+    meta:
+      path: /app-settings/history
+    popover:
+      title: 'Limitare la cronologia'
+      description: 'Scegli quanti elementi conserva la cronologia. Quando sono di più, i <b>più vecchi vengono eliminati</b>. È disattivato finché non lo attivi.'
+      alignment: center
+      prefferedSide: bottom
+  - element: '[data-setting="Compact Window"]'
+    meta:
+      path: /app-settings/preferences
+    popover:
+      title: 'Finestra compatta'
+      description: 'Queste opzioni fanno risparmiare spazio. Nascondi la barra del titolo o gli orari, chiudi la finestra con <b>Esc</b> o consenti una finestra più piccola.'
+      alignment: center
+      prefferedSide: top
+  - element: '[data-setting="isDatePlaceholdersEnabled"]'
+    meta:
+      path: /app-settings/preferences
+    popover:
+      title: 'Data e ora nelle clip'
+      description: 'Inserisci la <b>data e l''ora attuali</b> in clip, modelli ed elementi del menu. PasteBar le compila quando copi o incolli.'
+      alignment: center
+      prefferedSide: bottom
+  - element: '[data-setting="Export and Import Settings"]'
+    meta:
+      path: /app-settings/backup-restore
+    popover:
+      title: 'Porta con te le impostazioni'
+      description: 'Salva le impostazioni in un file e usale su un altro computer. Le clip e la cronologia <b>non</b> sono in questo file.'
+      alignment: center
+      prefferedSide: top
+
+WHATS_NEW_0_8_FIXES:
+  heading: 'Corretto anche in questa versione'
+  quickPaste:
+    title: 'Quick Paste più veloce'
+    text: 'Si apre molto più in fretta, conserva le lettere scritte subito e si apre sul monitor giusto.'
+  hotkeys:
+    title: 'Tasti di scelta rapida affidabili'
+    text: 'I tasti di scelta rapida globali funzionano con tutti i layout di tastiera, e PasteBar ti avvisa quando un''altra app ne usa già uno.'
+  dragging:
+    title: 'Trascinamento fluido'
+    text: 'Le clip si muovono subito, anche nelle bacheche con molte clip.'
+  windows:
+    title: 'Le finestre restano come le hai lasciate'
+    text: 'PasteBar non si apre più molto piccolo, nel posto sbagliato o un po'' più alto ogni volta.'
+  lock:
+    title: 'Schermata di blocco più sicura'
+    text: 'Quick Paste e la finestra della cronologia non si possono più usare mentre PasteBar è bloccato.'
+  data:
+    title: 'Spostare i dati'
+    text: 'Spostare o copiare i dati di PasteBar in un''altra cartella ora funziona anche con le immagini.'
+  copyOnWindows:
+    title: 'Copiare in altre app'
+    text: 'La copia non fallisce più perché PasteBar legge gli appunti nello stesso momento.'
+  tahoe:
+    title: 'macOS 26 Tahoe'
+    text: 'PasteBar non si arresta più in modo anomalo dopo l''uso di Quick Paste.'

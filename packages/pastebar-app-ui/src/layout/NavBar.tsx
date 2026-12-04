@@ -1,7 +1,6 @@
 import { useEffect, useState } from 'react'
-import { invoke } from '@tauri-apps/api'
-import { onUpdaterEvent } from '@tauri-apps/api/updater'
-import { appWindow } from '@tauri-apps/api/window'
+import { invoke } from '@tauri-apps/api/core'
+import { switchLanguage } from '~/locales'
 import { LANGUAGES } from '~/locales/languges'
 import { GlobalSearch } from '~/pages/components/Dashboard/components/GlobalSearch'
 import {
@@ -34,6 +33,9 @@ import {
   showUpdateInstalling,
   themeStoreAtom,
   uiStoreAtom,
+  WHATS_NEW_NOT_OFFERED,
+  WHATS_NEW_TOUR,
+  WHATS_NEW_VERSION,
 } from '~/store'
 import dayjs from 'dayjs'
 import { useAtomValue } from 'jotai'
@@ -68,6 +70,9 @@ import { useHotkeys } from 'react-hotkeys-hook'
 import { useTranslation } from 'react-i18next'
 import { useNavigate } from 'react-router-dom'
 
+import { hideWindow, quitApp } from '~/lib/commands'
+import { appWindow } from '~/lib/window'
+
 import {
   Menubar,
   MenubarCheckboxItem,
@@ -83,7 +88,6 @@ import {
   MenubarSubTrigger,
   MenubarTrigger,
 } from '~/components/ui/menubar'
-import { hideWindow, quitApp } from '~/lib/commands'
 import { useToast } from '~/components/ui/use-toast'
 import { LanguageFlag } from '~/components/atoms/language-flag'
 import ToolTip from '~/components/atoms/tooltip'
@@ -96,6 +100,7 @@ import { Badge, Box, Button, Flex, Shortcut, Text } from '~/components/ui'
 import { useSelectCollectionById } from '~/hooks/queries/use-collections'
 import { useDeleteClipboardHistoryByIds } from '~/hooks/queries/use-history-items'
 import { useDeleteItemById } from '~/hooks/queries/use-items'
+import { useEscapeHidesWindow } from '~/hooks/use-escape-hides-window'
 import { useSignal } from '~/hooks/use-signal'
 
 import { PlayerMenu } from '../components/audio-player/PlayerMenu'
@@ -146,18 +151,6 @@ export function NavBar() {
     invoke('is_autostart_enabled').then(isEnabled => {
       setIsAutoStartEnabled(Boolean(isEnabled))
     })
-    const listenToOnUpdaterEventUnlisten = onUpdaterEvent(({ error, status }) => {
-      if (import.meta.env.TAURI_DEBUG) {
-        console.log('Updater status', status)
-        console.log('Updater error', error)
-      }
-    })
-
-    return () => {
-      listenToOnUpdaterEventUnlisten.then(unlisten => {
-        unlisten()
-      })
-    }
   }, [])
 
   useEffect(() => {
@@ -319,6 +312,8 @@ export function NavBar() {
     }
   })
 
+  useEscapeHidesWindow(closeToTray)
+
   useEffect(() => {
     if (isCreatingMenuItem.value) {
       navigate('/menu', { replace: true })
@@ -449,7 +444,11 @@ export function NavBar() {
     showUpdateErrorDownloadError.value,
   ])
 
-  const isShowNavBarItems = isShowNavBarItemsOnHoverOnly ? isNavBarHovering.value : true
+  const isShowNavBarItems =
+    !isShowNavBarItemsOnHoverOnly ||
+    isNavBarHovering.value ||
+    // A tour can point at them
+    openOnBoardingTourName.value !== null
 
   useEffect(() => {
     if (showInvalidTrackWarningAddSong.value) {
@@ -552,7 +551,7 @@ export function NavBar() {
     >
       <Menubar
         data-tauri-drag-region
-        className={`border-0 !h-full _border-b _border-gray-200/50 _dark:border-gray-500/50 rounded-b-none bg-gray-50 pl-3 hover:bg-white dark:hover:bg-gray-950 active:cursor-move active:bg-white transform duration-300 dark:bg-gray-950/60 dark:text-slate-300`}
+        className={`border-0 !h-full _border-b _border-gray-200/50 _dark:border-gray-500/50 rounded-b-none bg-gray-50 pl-3 max-[309px]:pl-1 hover:bg-white dark:hover:bg-gray-950 active:cursor-move active:bg-white transform duration-300 dark:bg-gray-950/60 dark:text-slate-300`}
       >
         <div className="inline-flex h-fit w-fit items-center text-cyan-500 relative">
           <div
@@ -564,7 +563,7 @@ export function NavBar() {
 
         <MenubarMenu>
           <MenubarTrigger
-            className="md m-0 px-2.5 text-sm font-semibold whitespace-nowrap"
+            className="md m-0 px-2.5 max-[309px]:px-1.5 text-sm font-semibold whitespace-nowrap"
             id="navbar-pastebar_tour"
           >
             <Text className="font-semibold">{t('PasteBar', { ns: 'common' })}</Text>
@@ -808,7 +807,7 @@ export function NavBar() {
 
         <MenubarMenu>
           <MenubarTrigger
-            className={`font-normal px-2.5 whitespace-nowrap ${
+            className={`font-normal px-2.5 max-[309px]:px-1.5 whitespace-nowrap ${
               isShowNavBarItems ? 'opacity-1' : 'opacity-0'
             }`}
             id="navbar-view_tour"
@@ -1223,10 +1222,11 @@ export function NavBar() {
                       checked={i18n.language === code}
                       className={`pr-6 ${i18n.language === code ? 'font-semibold' : ''}`}
                       onClick={() => {
-                        i18n.changeLanguage(code)
+                        switchLanguage(code)
                       }}
                     >
-                      <LanguageFlag flag={flag} flagSrc={flagSrc} className="mr-3" /> {name}
+                      <LanguageFlag flag={flag} flagSrc={flagSrc} className="mr-3" />{' '}
+                      {name}
                     </MenubarCheckboxItem>
                   )
                 )}
@@ -1604,7 +1604,7 @@ export function NavBar() {
               )}
               <MenubarMenu>
                 <MenubarTrigger
-                  className={`font-normal px-2.5 whitespace-nowrap ${
+                  className={`font-normal px-2.5 max-[309px]:px-1.5 whitespace-nowrap ${
                     isShowNavBarItems ? 'opacity-1' : 'opacity-0'
                   }`}
                   id="navbar-help_tour"
@@ -1617,6 +1617,35 @@ export function NavBar() {
                       {t('App Guided Tours', { ns: 'help' })}
                     </MenubarSubTrigger>
                     <MenubarSubContent className="dark:text-slate-300">
+                      <MenubarItem
+                        onClick={() => {
+                          openOnBoardingTourName.value = WHATS_NEW_TOUR
+                        }}
+                      >
+                        {t("What's New in {{version}}", { ns: 'help', version: WHATS_NEW_VERSION })}
+                        {appToursCompletedList.includes(WHATS_NEW_TOUR) ? (
+                          <Badge
+                            variant="outline"
+                            title={t('Tour completed', { ns: 'help' })}
+                            className="ml-1.5 !font-normal bg-green-50 border-green-200 text-green-600 dark:bg-green-900 dark:border-green-800 dark:text-green-200"
+                          >
+                            <Check className="w-3 h-3" />
+                          </Badge>
+                        ) : appToursSkippedList.includes(WHATS_NEW_TOUR) ? (
+                          <Badge
+                            variant="outline"
+                            title={t('Tour skipped', { ns: 'help' })}
+                            className="ml-1.5 !font-normal bg-yellow-50 border-yellow-400 text-yellow-600 dark:bg-yellow-900 dark:border-yellow-800 dark:text-yellow-200"
+                          >
+                            <X className="w-3 h-3" />
+                          </Badge>
+                        ) : (
+                          <Badge variant="outline" className="ml-1.5 !font-normal">
+                            9
+                          </Badge>
+                        )}
+                      </MenubarItem>
+                      <MenubarSeparator />
                       <MenubarItem
                         onClick={() => {
                           openOnBoardingTourName.value = APP_TOURS.historyPanelTour
@@ -1754,7 +1783,7 @@ export function NavBar() {
                           </Badge>
                         ) : (
                           <Badge variant="outline" className="ml-1.5 !font-normal">
-                            6
+                            7
                           </Badge>
                         )}
                       </MenubarItem>
@@ -1766,7 +1795,7 @@ export function NavBar() {
                         <MenubarSubContent className="dark:text-slate-300">
                           <MenubarItem
                             onClick={() => {
-                              const tours = Object.values(APP_TOURS)
+                              const tours = [...Object.values(APP_TOURS), WHATS_NEW_TOUR]
                               setAppToursCompletedList([...tours])
                             }}
                           >
@@ -1775,7 +1804,8 @@ export function NavBar() {
                           <MenubarItem
                             onClick={() => {
                               setAppToursCompletedList([])
-                              setAppToursSkippedList([])
+                              // Nothing is new any more
+                              setAppToursSkippedList([WHATS_NEW_NOT_OFFERED])
                             }}
                           >
                             {t('Reset All Tours', { ns: 'help' })}
@@ -2013,7 +2043,7 @@ export function NavBar() {
             onClick={minimizeWindow}
             title={t('Window:::Minimize Window', { ns: 'navbar' })}
             variant="ghost"
-            className={`h-8 focus:outline-none ${
+            className={`h-8 max-[309px]:px-2 focus:outline-none ${
               isShowNavBarItems ? 'opacity-1' : 'opacity-0'
             }`}
           >
@@ -2050,7 +2080,7 @@ export function NavBar() {
             onClick={closeToTray}
             id="navbar-close-window_tour"
             variant="ghost"
-            className="h-8 focus:outline-none"
+            className="h-8 max-[309px]:px-2 focus:outline-none"
             title={t('Window:::Close Window', { ns: 'navbar' })}
           >
             <X className="h-4 w-4" />

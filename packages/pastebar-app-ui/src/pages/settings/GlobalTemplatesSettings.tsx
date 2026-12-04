@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { confirm } from '@tauri-apps/api/dialog'
+import { confirm } from '@tauri-apps/plugin-dialog'
 import { CopyComponent } from '~/libs/bbcode'
 import { settingsStoreAtom } from '~/store'
 import { useAtomValue } from 'jotai'
@@ -72,7 +72,7 @@ export default function GlobalTemplatesSettings() {
 
   return (
     <Box className="animate-in fade-in max-w-xl mt-4">
-      <Card>
+      <Card data-setting="globalTemplatesTitle">
         <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-1">
           <CardTitle className="animate-in fade-in text-md font-medium w-full">
             {t('globalTemplatesTitle', { ns: 'templates' })}
@@ -186,7 +186,7 @@ export default function GlobalTemplatesSettings() {
                                   title: t('confirmDeleteTemplateTitle', {
                                     ns: 'templates',
                                   }),
-                                  type: 'warning',
+                                  kind: 'warning',
                                 }
                               )
                               if (confirmed) {

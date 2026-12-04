@@ -6,7 +6,7 @@
 //! coordinates can be negative.
 
 use mouse_position::mouse_position::Mouse;
-use tauri::{Runtime, Window};
+use tauri::{Runtime, WebviewWindow};
 
 /// Space between the cursor and the window, so that it does not cover what is being typed
 const CURSOR_DISTANCE: f64 = 50.0;
@@ -90,7 +90,7 @@ impl Target {
   }
 
   #[cfg(target_os = "windows")]
-  pub fn find<R: Runtime>(window: &Window<R>) -> Result<Self, String> {
+  pub fn find<R: Runtime>(window: &WebviewWindow<R>) -> Result<Self, String> {
     let (x, y) = get_cursor()?;
     let cursor = (x as f64, y as f64);
 
@@ -114,7 +114,7 @@ impl Target {
   }
 
   #[cfg(target_os = "macos")]
-  pub fn find<R: Runtime>(window: &Window<R>) -> Result<Self, String> {
+  pub fn find<R: Runtime>(window: &WebviewWindow<R>) -> Result<Self, String> {
     let (x, y) = get_cursor()?;
     let cursor = (x as f64, y as f64);
 
@@ -137,7 +137,7 @@ impl Target {
   }
 
   #[cfg(target_os = "windows")]
-  pub fn move_window<R: Runtime>(&self, window: &Window<R>) -> Result<(), String> {
+  pub fn move_window<R: Runtime>(&self, window: &WebviewWindow<R>) -> Result<(), String> {
     let get_size = || {
       window
         .outer_size()
@@ -167,7 +167,7 @@ impl Target {
   }
 
   #[cfg(target_os = "macos")]
-  pub fn move_window<R: Runtime>(&self, window: &Window<R>) -> Result<(), String> {
+  pub fn move_window<R: Runtime>(&self, window: &WebviewWindow<R>) -> Result<(), String> {
     let size = window
       .outer_size()
       .map_err(|e| e.to_string())?

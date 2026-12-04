@@ -7,7 +7,7 @@ HISTORY_PANEL_TOUR:
   - element: '#history-find_tour'
     popover:
       title: 尋找並篩選歷史
-      description: 使用搜尋功能快速找到剪貼簿歷史中的特定項目。依類型（文字、圖片或連結）篩選結果，輕鬆定位您需要的內容。再次複製找到的項目，或將其儲存至看板。
+      description: 使用搜尋功能快速找到剪貼簿歷史中的特定項目。依類型（文字、圖片或連結）篩選結果，輕鬆定位您需要的內容。再次複製找到的項目，或將其儲存至看板。按 <b>Ctrl+F</b>（Mac 上按 <b>Cmd+F</b>）開始搜尋，或在用鍵盤選取項目時直接輸入。
       prefferedSide: bottom
       alignment: center
   - element: '#history-list_tour .history-item'
@@ -20,7 +20,7 @@ HISTORY_PANEL_TOUR:
       closeTourCssPosition: hidden
     popover:
       title: 歷史/選單導覽分頁
-      description: 在剪貼簿歷史與貼上選單之間切換，輕鬆管理並存取您的內容。
+      description: 在剪貼簿歷史與貼上選單之間切換，輕鬆管理並存取您的內容。此列可以隱藏，將滑鼠移到<b>歷史記錄底部</b>時才顯示。您可以在使用者偏好設定中變更。
       alignment: center
       prefferedSide: top
   - element: '#history-menu-button_tour'
@@ -180,7 +180,7 @@ NAVBAR_TOUR:
   - element: '#navbar-toggle-history-split'
     popover:
       title: 切換歷史視窗
-      description: 點擊此圖示可在獨立的視窗中開啟或關閉剪貼簿歷史。使用此功能可獨立於主視窗管理您的剪貼簿歷史。
+      description: 點擊此圖示可在獨立的視窗中開啟或關閉剪貼簿歷史。使用此功能可獨立於主視窗管理您的剪貼簿歷史。視窗會保持分開，直到您將其合併，每個視窗都會記住自己的大小和位置。
       alignment: center
       preferredSide: bottom
   - element: '#navbar-search_tour'
@@ -209,10 +209,16 @@ NAVBAR_TOUR:
       prefferedSide: bottom
 
 SETTINGS_TOUR:
+  - element: '#app-settings-find_tour'
+    popover:
+      title: '尋找設定'
+      description: '輸入一個詞即可尋找任何設定，可以用英文或您的語言。<b>點擊</b>結果即可前往該設定。'
+      alignment: start
+      prefferedSide: right
   - element: '#app-settings-history_tour'
     popover:
       title: 剪貼簿歷史設定
-      description: 調整剪貼簿歷史設定，自訂 PasteBar 擷取和管理您所複製內容的方式。啟用或停用自動更新、自動加星號、連結預覽、停用詞清單，以及程式語言自動偵測等功能，以獲得個人化體驗。
+      description: 調整剪貼簿歷史設定，自訂 PasteBar 擷取和管理您所複製內容的方式。啟用或停用自動更新、自動加星號、連結預覽、停用詞清單，以及程式語言自動偵測等功能，以獲得個人化體驗。您也可以限制歷史記錄保留的項目數量。
       alignment: start
       prefferedSide: right
   - element: '#app-settings-collections_tour'
@@ -224,7 +230,13 @@ SETTINGS_TOUR:
   - element: '#app-settings-preferences_tour'
     popover:
       title: 使用者偏好設定
-      description: 調整字型大小、切換色彩主題、變更介面語言，以及設定自動啟動選項。切換面板版面配置、在導覽列上顯示收藏集名稱，以及管理片段筆記快顯視窗。
+      description: 調整字型大小、切換色彩主題、變更介面語言，以及設定自動啟動選項。切換面板版面配置、在導覽列上顯示收藏集名稱，以及管理片段筆記快顯視窗。使用精簡視窗選項節省空間，並在片段中填入目前的日期和時間。
+      alignment: start
+      prefferedSide: right
+  - element: '#app-settings-backup-restore_tour'
+    popover:
+      title: '備份與還原'
+      description: '為您的片段和歷史記錄建立備份，並在需要時還原。您也可以只將設定儲存到檔案，在另一台電腦上使用。'
       alignment: start
       prefferedSide: right
   - element: '#app-settings-security_tour'
@@ -239,3 +251,90 @@ SETTINGS_TOUR:
       description: 點擊以從設定返回主應用程式檢視。
       alignment: start
       prefferedSide: right
+
+WHATS_NEW_0_8_TOUR:
+  - element: '#history-find_tour'
+    popover:
+      title: '用鍵盤尋找'
+      description: '按 <b>Ctrl+F</b>（Mac 上按 <b>Cmd+F</b>）搜尋歷史記錄。也可以用鍵盤選取一個項目，然後直接輸入。用<b>方向鍵</b>瀏覽找到的項目，按 <b>Enter</b> 使用其中一個，之後搜尋會被清空。'
+      alignment: center
+      prefferedSide: bottom
+  - element: '#tabs-history_tour'
+    popover:
+      title: '為歷史記錄留出更多空間'
+      description: '現在此列可以隱藏，將滑鼠移到<b>歷史記錄底部</b>時才顯示。您可以在使用者偏好設定中變更，也可以隱藏頂部的搜尋。'
+      alignment: center
+      prefferedSide: top
+  - element: '#navbar-toggle-history-split'
+    popover:
+      title: '獨立視窗'
+      description: '在獨立視窗中開啟歷史記錄和看板。現在它們會<b>保持分開，直到您將其合併</b>，每個視窗都會記住自己的大小和位置。您也可以從 PasteBar 圖示的選單中開啟它們。'
+      alignment: center
+      prefferedSide: bottom
+  - element: '#app-settings-find_tour'
+    meta:
+      path: /app-settings/history
+    popover:
+      title: '尋找設定'
+      description: '輸入一個詞即可尋找任何設定，可以用英文或您的語言。<b>點擊</b>結果即可前往該設定。'
+      alignment: start
+      prefferedSide: right
+  - element: '[data-setting="isHistoryLimitEnabled"]'
+    meta:
+      path: /app-settings/history
+    popover:
+      title: '限制歷史記錄數量'
+      description: '選擇歷史記錄保留多少個項目。超出時會<b>刪除最舊的項目</b>。此功能預設關閉，由您決定是否開啟。'
+      alignment: center
+      prefferedSide: bottom
+  - element: '[data-setting="Compact Window"]'
+    meta:
+      path: /app-settings/preferences
+    popover:
+      title: '精簡視窗'
+      description: '這些選項可以節省空間：隱藏標題列或時間、用 <b>Escape</b> 關閉視窗，或允許更小的視窗。'
+      alignment: center
+      prefferedSide: top
+  - element: '[data-setting="isDatePlaceholdersEnabled"]'
+    meta:
+      path: /app-settings/preferences
+    popover:
+      title: '片段中的日期和時間'
+      description: '在片段、範本和選單項目中加入<b>目前的日期和時間</b>。PasteBar 會在您複製或貼上時自動填入。'
+      alignment: center
+      prefferedSide: bottom
+  - element: '[data-setting="Export and Import Settings"]'
+    meta:
+      path: /app-settings/backup-restore
+    popover:
+      title: '帶走您的設定'
+      description: '將設定儲存到檔案，在另一台電腦上使用。此檔案<b>不包含</b>您的片段和歷史記錄。'
+      alignment: center
+      prefferedSide: top
+
+WHATS_NEW_0_8_FIXES:
+  heading: '此版本也修正了'
+  quickPaste:
+    title: '更快的 Quick Paste'
+    text: '開啟速度快得多，會保留您立即輸入的字母，並在正確的螢幕上開啟。'
+  hotkeys:
+    title: '可靠的快捷鍵'
+    text: '全域快捷鍵適用於所有鍵盤配置；如果其他應用程式已使用某個快捷鍵，PasteBar 會告訴您。'
+  dragging:
+    title: '流暢的拖曳'
+    text: '即使看板上有很多片段，拖曳時也會立即移動。'
+  windows:
+    title: '視窗保持原樣'
+    text: 'PasteBar 不再以極小的尺寸開啟、出現在錯誤的位置，或每次都變高一點。'
+  lock:
+    title: '更安全的鎖定畫面'
+    text: 'PasteBar 鎖定時，無法再使用 Quick Paste 和歷史視窗。'
+  data:
+    title: '移動您的資料'
+    text: '有圖片時，現在也能將 PasteBar 的資料移動或複製到其他資料夾。'
+  copyOnWindows:
+    title: '在其他應用程式中複製'
+    text: '不再因為 PasteBar 同時讀取剪貼簿而失敗。'
+  tahoe:
+    title: 'macOS 26 Tahoe'
+    text: '使用 Quick Paste 後，PasteBar 不再當機。'

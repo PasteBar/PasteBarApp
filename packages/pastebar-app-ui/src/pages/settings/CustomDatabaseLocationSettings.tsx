@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
-import { dialog, invoke } from '@tauri-apps/api'
+import { invoke } from '@tauri-apps/api/core'
 import { join } from '@tauri-apps/api/path'
+import * as dialog from '@tauri-apps/plugin-dialog'
 import { settingsStore, settingsStoreAtom } from '~/store'
 import { useAtomValue } from 'jotai'
 import { useTranslation } from 'react-i18next'
@@ -529,6 +530,7 @@ export default function CustomDatabaseLocationSettings() {
   return (
     <Box className="animate-in fade-in max-w-xl mt-4">
       <Card
+        data-setting="Custom Application Data Location"
         className={`${
           !customDbPath && !isSetupSectionExpanded
             ? 'opacity-80 bg-gray-100 dark:bg-gray-900/80'

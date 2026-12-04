@@ -1,8 +1,8 @@
 import { useEffect, useState } from 'react'
-import { invoke } from '@tauri-apps/api'
-import { confirm } from '@tauri-apps/api/dialog'
+import { invoke } from '@tauri-apps/api/core'
+import { confirm } from '@tauri-apps/plugin-dialog'
 import { CopyComponent } from '~/libs/bbcode'
-import i18n from '~/locales'
+import i18n, { switchLanguage } from '~/locales'
 import { LANGUAGES } from '~/locales/languges'
 import {
   clipNotesDelays,
@@ -30,6 +30,8 @@ import { useTranslation } from 'react-i18next'
 import { Link } from 'react-router-dom'
 import AutoSize from 'react-virtualized-auto-sizer'
 
+import { ToastAction } from '~/components/ui/toast'
+import { useToast } from '~/components/ui/use-toast'
 import { LanguageFlag } from '~/components/atoms/language-flag'
 import Spacer from '~/components/atoms/spacer'
 import ToolTipNotes from '~/components/atoms/tooltip-notes'
@@ -46,18 +48,25 @@ import {
   CardTitle,
   Checkbox,
   Flex,
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
   Switch,
   Text,
   TextNormal,
 } from '~/components/ui'
-import { ToastAction } from '~/components/ui/toast'
-import { useToast } from '~/components/ui/use-toast'
 
 import md from '~/store/example.md?raw'
 
 import { NoteIconType } from '../components/Dashboard/components/utils'
+import { CompactWindowSettings } from './CompactWindowSettings'
 import CustomDatabaseLocationSettings from './CustomDatabaseLocationSettings'
+import DatePlaceholdersSettings from './DatePlaceholdersSettings'
 import GlobalTemplatesSettings from './GlobalTemplatesSettings'
+import HotkeySettings from './HotkeySettings'
+import { OptionSwitchCard } from './OptionSwitchCard'
 
 export default function UserPreferences() {
   const { toast } = useToast()
@@ -88,10 +97,6 @@ export default function UserPreferences() {
     isHideMacOSDockIcon,
     isKeepMainWindowClosedOnRestartEnabled,
     setIsKeepMainWindowClosedOnRestartEnabled,
-    hotKeysShowHideMainAppWindow,
-    hotKeysShowHideQuickPasteWindow,
-    setHotKeysShowHideMainAppWindow,
-    setHotKeysShowHideQuickPasteWindow,
     isNoteIconsEnabled,
     setIsNoteIconsEnabled,
     defaultNoteIconType,
@@ -112,6 +117,9 @@ export default function UserPreferences() {
     isSingleClickToCopyPaste,
     isMultipleClipsOpenEnabled,
     setIsMultipleClipsOpenEnabled,
+    deleteConfirmation,
+    isQuickPastePlainLinks,
+    setOption,
     setIsSingleClickToCopyPaste,
     isSingleClickKeyboardFocus, // New state
     setIsSingleClickKeyboardFocus, // New setter
@@ -155,103 +163,6 @@ export default function UserPreferences() {
   }, [])
 
   const isDark = themeDark()
-
-  const [mainAppHotkey, setMainAppHotkey] = useState('')
-  const [quickPasteHotkey, setQuickPasteHotkey] = useState('')
-  const [currentKeyPreview, setCurrentKeyPreview] = useState('')
-
-  const [isEditingMainApp, setIsEditingMainApp] = useState(false)
-  const [isEditingQuickPaste, setIsEditingQuickPaste] = useState(false)
-
-  useEffect(() => {
-    if (hotKeysShowHideMainAppWindow !== mainAppHotkey) {
-      setMainAppHotkey(hotKeysShowHideMainAppWindow)
-    }
-    if (hotKeysShowHideQuickPasteWindow !== quickPasteHotkey) {
-      setQuickPasteHotkey(hotKeysShowHideQuickPasteWindow)
-    }
-  }, [hotKeysShowHideMainAppWindow, hotKeysShowHideQuickPasteWindow])
-  // Removed mainAppHotkey, quickPasteHotkey from local state dependencies in the original thought process,
-  // as they are set inside this effect. The effect correctly depends on props.
-
-  const handleKeyDown = (
-    event: KeyboardEvent | React.KeyboardEvent<HTMLInputElement>,
-    setter: (value: string) => void
-  ) => {
-    event.preventDefault()
-    const { ctrlKey, shiftKey, altKey, metaKey, key } = event
-
-    if (key === 'Escape' || key === 'Esc' || key === 'Backspace' || key === 'Delete') {
-      setter('')
-      setCurrentKeyPreview('')
-      return
-    }
-
-    if (key === 'Enter') {
-      if (setter === setMainAppHotkey) {
-        setHotKeysShowHideMainAppWindow(mainAppHotkey)
-        setIsEditingMainApp(false)
-      } else {
-        setHotKeysShowHideQuickPasteWindow(quickPasteHotkey)
-        setIsEditingQuickPaste(false)
-      }
-      setCurrentKeyPreview('')
-      return
-    }
-
-    const pressedKeys = []
-    let modifierCount = 0
-    let hasNonModifier = false
-
-    // Collect modifier keys
-    if (ctrlKey) {
-      pressedKeys.push('Ctrl')
-      modifierCount++
-    }
-    if (shiftKey) {
-      pressedKeys.push('Shift')
-      modifierCount++
-    }
-    if (altKey) {
-      pressedKeys.push('Alt')
-      modifierCount++
-    }
-    if (metaKey) {
-      pressedKeys.push('Cmd')
-      modifierCount++
-    }
-
-    // Add non-modifier key
-    if (!['Control', 'Shift', 'Alt', 'Meta'].includes(key)) {
-      let keyName = key
-      // Handle special keys
-      if (key === ' ') {
-        keyName = 'Space'
-      } else if (key.length === 1) {
-        keyName = key.toUpperCase()
-      } else {
-        // Handle function keys, arrow keys, etc.
-        keyName = key.charAt(0).toUpperCase() + key.slice(1)
-      }
-      pressedKeys.push(keyName)
-      hasNonModifier = true
-    }
-
-    const keyCombo = pressedKeys.join('+')
-    setCurrentKeyPreview(keyCombo)
-
-    // Allow combinations with at least 1 modifier and 1 non-modifier key
-    // Support up to 3 modifier keys + 1 regular key (4 keys total)
-    // Example: Ctrl+Alt+Cmd+B (3 modifiers + 1 key)
-    if (hasNonModifier && modifierCount >= 1 && modifierCount <= 3) {
-      setter(keyCombo)
-    }
-  }
-
-  const handleKeyUp = () => {
-    // Clear preview when keys are released
-    setCurrentKeyPreview('')
-  }
 
   function convertMsToSeconds(milliseconds: number) {
     const seconds = milliseconds / 1000
@@ -308,9 +219,14 @@ export default function UserPreferences() {
               </Box>
               <Spacer h={3} />
 
-              <SimpleBar style={{ maxHeight: height - 85 }} autoHide={true}>
+              <SimpleBar
+                className="settings-cards"
+                style={{ maxHeight: height - 73 }}
+                autoHide={true}
+              >
                 <Box className="animate-in fade-in max-w-xl">
                   <Card
+                    data-setting="Application Auto Start"
                     className={`${
                       !isAutoStartEnabled && 'opacity-80 bg-gray-100 dark:bg-gray-900/80'
                     }`}
@@ -359,6 +275,7 @@ export default function UserPreferences() {
 
                 <Box className="animate-in fade-in max-w-xl mt-4">
                   <Card
+                    data-setting="Usage statistics"
                     className={`${
                       !isAnonymousAnalyticsEnabled
                         ? 'opacity-80 bg-gray-100 dark:bg-gray-900/80'
@@ -392,6 +309,7 @@ export default function UserPreferences() {
 
                 <Box className="animate-in fade-in max-w-xl mt-4">
                   <Card
+                    data-setting="Application Starts with Main Window Hidden"
                     className={`${
                       !isKeepMainWindowClosedOnRestartEnabled
                         ? 'opacity-80 bg-gray-100 dark:bg-gray-900/80'
@@ -427,7 +345,7 @@ export default function UserPreferences() {
 
                 {isWindows && (
                   <Box className="animate-in fade-in max-w-xl mt-4">
-                    <Card>
+                    <Card data-setting="Tray Icon Behavior on Windows">
                       <CardHeader className="pb-2">
                         <CardTitle className="animate-in fade-in text-md font-medium">
                           {t('Tray Icon Behavior on Windows', { ns: 'settings2' })}
@@ -444,7 +362,10 @@ export default function UserPreferences() {
                         </Text>
 
                         <div className="space-y-3">
-                          <div className="flex items-center justify-between">
+                          <div
+                            data-setting="Double-click toggles app visibility"
+                            className="flex items-center justify-between"
+                          >
                             <div>
                               <Text className="text-[15px] font-semibold">
                                 {t('Double-click toggles app visibility', {
@@ -474,7 +395,10 @@ export default function UserPreferences() {
                             />
                           </div>
 
-                          <div className="flex items-center justify-between">
+                          <div
+                            data-setting="Left-click toggles app visibility"
+                            className="flex items-center justify-between"
+                          >
                             <div>
                               <Text className="text-[15px] font-semibold">
                                 {t('Left-click toggles app visibility', {
@@ -504,7 +428,10 @@ export default function UserPreferences() {
                             />
                           </div>
 
-                          <div className="flex items-center justify-between">
+                          <div
+                            data-setting="Disable left-click context menu"
+                            className="flex items-center justify-between"
+                          >
                             <div>
                               <Text className="text-[15px] font-semibold">
                                 {t('Disable left-click context menu', {
@@ -552,7 +479,7 @@ export default function UserPreferences() {
                 <Spacer h={6} />
 
                 <Box className="animate-in fade-in max-w-xl mt-4">
-                  <Card>
+                  <Card data-setting="Application UI Fonts Scale">
                     <CardHeader className="flex flex-col items-start justify-between space-y-0 pb-1">
                       <CardTitle className="animate-in fade-in text-md font-medium w-full mb-3">
                         {t('Application UI Fonts Scale', { ns: 'settings' })}
@@ -598,7 +525,7 @@ export default function UserPreferences() {
                 </Box>
 
                 <Box className="animate-in fade-in max-w-xl mt-4">
-                  <Card>
+                  <Card data-setting="Application UI Color Theme">
                     <CardHeader className="flex flex-col items-start justify-between space-y-0 pb-1 mb-4">
                       <CardTitle className="animate-in fade-in text-md font-medium w-full mb-3">
                         {t('Application UI Color Theme', { ns: 'settings' })}
@@ -665,7 +592,7 @@ export default function UserPreferences() {
                 </Box>
 
                 <Box className="animate-in fade-in max-w-xl mt-4">
-                  <Card>
+                  <Card data-setting="Application UI Language">
                     <CardHeader className="flex flex-col items-start justify-between space-y-0 pb-1 mb-4">
                       <CardTitle className="animate-in fade-in text-md font-medium w-full mb-3">
                         {t('Application UI Language', { ns: 'settings' })}
@@ -692,7 +619,7 @@ export default function UserPreferences() {
                               key={code}
                               variant="ghost"
                               onClick={() => {
-                                i18n.changeLanguage(code)
+                                switchLanguage(code)
                               }}
                               className={`text-sm font-normal bg-slate-50 dark:bg-slate-950 ${
                                 i18n.language === code
@@ -700,7 +627,12 @@ export default function UserPreferences() {
                                   : ''
                               } dark:text-slate-200 px-3 !py-0.5`}
                             >
-                              <LanguageFlag flag={flag} flagSrc={flagSrc} className="mr-3" /> {name}
+                              <LanguageFlag
+                                flag={flag}
+                                flagSrc={flagSrc}
+                                className="mr-3"
+                              />{' '}
+                              {name}
                             </Button>
                           )
                         )}
@@ -711,6 +643,7 @@ export default function UserPreferences() {
 
                 <Box className="animate-in fade-in max-w-xl mt-4">
                   <Card
+                    data-setting="Swap Panels Layout"
                     className={`${
                       !isSwapPanels && 'opacity-80 bg-gray-100 dark:bg-gray-900/80'
                     }`}
@@ -741,6 +674,7 @@ export default function UserPreferences() {
 
                 <Box className="animate-in fade-in max-w-xl mt-4">
                   <Card
+                    data-setting="Simplified Panel Layout"
                     className={`${
                       !isSimplifiedLayout && 'opacity-80 bg-gray-100 dark:bg-gray-900/80'
                     }`}
@@ -769,7 +703,7 @@ export default function UserPreferences() {
                 </Box>
 
                 <Box className="animate-in fade-in max-w-xl mt-4">
-                  <Card>
+                  <Card data-setting="Panel Visibility">
                     <CardHeader className="pb-2">
                       <CardTitle className="animate-in fade-in text-md font-medium">
                         {t('Panel Visibility', { ns: 'settings2' })}
@@ -783,7 +717,10 @@ export default function UserPreferences() {
                       </Text>
 
                       <div className="space-y-3">
-                        <div className="flex items-center justify-between">
+                        <div
+                          data-setting="Show History Panel Only"
+                          className="flex items-center justify-between"
+                        >
                           <div>
                             <Text className="text-[15px] font-semibold">
                               {t('Show History Panel Only', { ns: 'settings2' })}
@@ -807,7 +744,10 @@ export default function UserPreferences() {
                           />
                         </div>
 
-                        <div className="flex items-center justify-between">
+                        <div
+                          data-setting="Show Boards and Clips Panel Only"
+                          className="flex items-center justify-between"
+                        >
                           <div>
                             <Text className="text-[15px] font-semibold">
                               {t('Show Boards and Clips Panel Only', { ns: 'settings2' })}
@@ -832,7 +772,10 @@ export default function UserPreferences() {
                             }}
                           />
                         </div>
-                        <div className="flex items-center justify-between">
+                        <div
+                          data-setting="Show Both Panels"
+                          className="flex items-center justify-between"
+                        >
                           <div>
                             <Text className="text-[15px] font-semibold">
                               {t('Show Both Panels', { ns: 'settings2' })}
@@ -880,8 +823,33 @@ export default function UserPreferences() {
                   </Card>
                 </Box>
 
+                <OptionSwitchCard
+                  name="isBottomBarHidden"
+                  title={t('Hide the bar below the clipboard history', {
+                    ns: 'settings2',
+                  })}
+                  description={t(
+                    'Move the mouse to the bottom of the history to show it. It also comes back while you drag or select items.',
+                    { ns: 'settings2' }
+                  )}
+                />
+
+                <OptionSwitchCard
+                  name="isHistorySearchHidden"
+                  title={t('Hide the search above the clipboard history', {
+                    ns: 'settings2',
+                  })}
+                  description={t(
+                    'Move the mouse to the top of the history to show it. It stays while you search, and is hidden again when the search is empty.',
+                    { ns: 'settings2' }
+                  )}
+                />
+
+                <CompactWindowSettings />
+
                 <Box className="animate-in fade-in max-w-xl mt-4">
                   <Card
+                    data-setting="Show navbar elements on hover only"
                     className={`${
                       !isShowNavBarItemsOnHoverOnly
                         ? 'opacity-80 bg-gray-100 dark:bg-gray-900/80'
@@ -915,6 +883,7 @@ export default function UserPreferences() {
 
                 <Box className="animate-in fade-in max-w-xl mt-4">
                   <Card
+                    data-setting="Hide collections menu on the navbar"
                     className={`${
                       !isHideCollectionsOnNavBar &&
                       'opacity-80 bg-gray-100 dark:bg-gray-900/80'
@@ -944,6 +913,7 @@ export default function UserPreferences() {
 
                 <Box className="animate-in fade-in max-w-xl mt-4">
                   <Card
+                    data-setting="Copy only from menu items"
                     className={`${
                       !isMenuItemCopyOnlyEnabled &&
                       'opacity-80 bg-gray-100 dark:bg-gray-900/80'
@@ -974,6 +944,7 @@ export default function UserPreferences() {
 
                 <Box className="animate-in fade-in max-w-xl mt-4">
                   <Card
+                    data-setting="Single Click Copy/Paste"
                     className={`${
                       !isSingleClickToCopyPaste &&
                       'opacity-80 bg-gray-100 dark:bg-gray-900/80'
@@ -1004,6 +975,7 @@ export default function UserPreferences() {
 
                 <Box className="animate-in fade-in max-w-xl mt-4">
                   <Card
+                    data-setting="Keep multiple clips open"
                     className={`${
                       !isMultipleClipsOpenEnabled &&
                       'opacity-80 bg-gray-100 dark:bg-gray-900/80'
@@ -1036,6 +1008,64 @@ export default function UserPreferences() {
 
                 <Box className="animate-in fade-in max-w-xl mt-4">
                   <Card
+                    data-setting="Question before deleting"
+                    className={`${
+                      deleteConfirmation === 'ask' &&
+                      'opacity-80 bg-gray-100 dark:bg-gray-900/80'
+                    }`}
+                  >
+                    <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-1">
+                      <CardTitle
+                        id="delete-question-title"
+                        className="animate-in fade-in text-md font-medium w-full"
+                      >
+                        {t('Question before deleting', { ns: 'settings2' })}
+                      </CardTitle>
+                    </CardHeader>
+                    <CardContent>
+                      <Text className="text-sm text-muted-foreground">
+                        {t(
+                          'The second click on Delete confirms it. A double click can do that by accident. Without a question, only history items are deleted. Clips, boards and menu items always ask.',
+                          { ns: 'settings2' }
+                        )}
+                      </Text>
+                      <Box className="mt-4">
+                        <Select
+                          value={deleteConfirmation}
+                          onValueChange={value => {
+                            setOption(
+                              'deleteConfirmation',
+                              value as typeof deleteConfirmation
+                            )
+                          }}
+                        >
+                          <SelectTrigger aria-labelledby="delete-question-title">
+                            <SelectValue />
+                          </SelectTrigger>
+                          <SelectContent>
+                            <SelectItem value="ask">
+                              {t('Ask, and confirm with a second click', {
+                                ns: 'settings2',
+                              })}
+                            </SelectItem>
+                            <SelectItem value="askSafely">
+                              {t('Ask, and ignore double clicks', { ns: 'settings2' })}
+                            </SelectItem>
+                            <SelectItem value="doNotAsk">
+                              {t('Delete history items without asking', {
+                                ns: 'settings2',
+                              })}
+                            </SelectItem>
+                          </SelectContent>
+                        </Select>
+                      </Box>
+                    </CardContent>
+                  </Card>
+                </Box>
+
+                <Box className="animate-in fade-in max-w-xl mt-4">
+                  <Card
+                    data-setting="Single-Click Keyboard Focus"
                     className={`${
                       !isSingleClickKeyboardFocus &&
                       'opacity-80 bg-gray-100 dark:bg-gray-900/80'
@@ -1066,6 +1096,7 @@ export default function UserPreferences() {
 
                 <Box className="animate-in fade-in max-w-xl mt-4">
                   <Card
+                    data-setting="Show collection name on the navbar"
                     className={`${
                       !isShowCollectionNameOnNavBar &&
                       'opacity-80 bg-gray-100 dark:bg-gray-900/80'
@@ -1096,6 +1127,7 @@ export default function UserPreferences() {
 
                 <Box className="animate-in fade-in max-w-xl mt-4">
                   <Card
+                    data-setting="Show disabled collections on the navbar list"
                     className={`${
                       !isShowDisabledCollectionsOnNavBarMenu &&
                       'opacity-80 bg-gray-100 dark:bg-gray-900/80'
@@ -1129,7 +1161,7 @@ export default function UserPreferences() {
                 </Box>
 
                 <Box className="animate-in fade-in max-w-xl mt-4">
-                  <Card>
+                  <Card data-setting="Global System OS Hotkeys">
                     <CardHeader className="flex flex-col items-start justify-between space-y-0 pb-1">
                       <CardTitle className="animate-in fade-in text-md font-medium w-full mb-3">
                         {t('Global System OS Hotkeys', { ns: 'settings2' })}
@@ -1160,12 +1192,7 @@ export default function UserPreferences() {
                               { ns: 'settings2' }
                             )}
                           </li>
-                          <li>
-                            •{' '}
-                            {t('Press Enter to confirm or Escape to cancel', {
-                              ns: 'settings2',
-                            })}
-                          </li>
+                          <li>• {t('Press Escape to cancel', { ns: 'settings2' })}</li>
                           <li>
                             •{' '}
                             {t('Press Backspace/Delete to clear the hotkey', {
@@ -1174,163 +1201,7 @@ export default function UserPreferences() {
                           </li>
                         </ul>
                       </div>
-                      <Box className="mb-4">
-                        <div className="relative">
-                          <InputField
-                            label={t('Show/Hide Main App Window', { ns: 'settings2' })}
-                            value={
-                              isEditingMainApp
-                                ? currentKeyPreview || mainAppHotkey
-                                : mainAppHotkey
-                            }
-                            autoFocus={isEditingMainApp}
-                            disabled={!isEditingMainApp}
-                            onKeyDown={e =>
-                              isEditingMainApp && handleKeyDown(e, setMainAppHotkey)
-                            }
-                            onKeyUp={handleKeyUp}
-                            readOnly={!isEditingMainApp}
-                            placeholder={
-                              isEditingMainApp
-                                ? t('Press your key combination...', { ns: 'settings2' })
-                                : mainAppHotkey || t('No keys set', { ns: 'settings2' })
-                            }
-                            className={`${
-                              isEditingMainApp
-                                ? 'border-blue-300 dark:border-blue-600'
-                                : ''
-                            }`}
-                          />
-                          {isEditingMainApp && (
-                            <div className="absolute right-3 top-8 text-xs text-blue-600 dark:text-blue-400">
-                              {currentKeyPreview && (
-                                <div className="flex items-center gap-1">
-                                  <div className="w-2 h-2 bg-blue-500 rounded-full animate-pulse"></div>
-                                  <span>{t('Recording...', { ns: 'settings2' })}</span>
-                                </div>
-                              )}
-                            </div>
-                          )}
-                        </div>
-                        <Flex className="mt-2 gap-2 justify-start">
-                          <Button
-                            variant="secondary"
-                            size="sm"
-                            onClick={() => {
-                              if (isEditingMainApp) {
-                                setHotKeysShowHideMainAppWindow(mainAppHotkey)
-                                setIsEditingMainApp(false)
-                                setTimeout(() => {
-                                  window.location.reload()
-                                }, 300)
-                              } else {
-                                if (isEditingQuickPaste) {
-                                  setQuickPasteHotkey(hotKeysShowHideQuickPasteWindow)
-                                  setIsEditingQuickPaste(false)
-                                }
-                                setIsEditingMainApp(true)
-                              }
-                            }}
-                          >
-                            {isEditingMainApp
-                              ? t('Done', { ns: 'common' })
-                              : !mainAppHotkey
-                                ? t('Set', { ns: 'settings2' })
-                                : t('Change', { ns: 'settings2' })}
-                          </Button>
-                          {isEditingMainApp && (
-                            <Button
-                              variant="ghost"
-                              size="sm"
-                              onClick={() => {
-                                setMainAppHotkey(hotKeysShowHideMainAppWindow)
-                                setIsEditingMainApp(false)
-                              }}
-                            >
-                              {t('Cancel', { ns: 'common' })}
-                            </Button>
-                          )}
-                        </Flex>
-                      </Box>
-                      <Box>
-                        <div className="relative">
-                          <InputField
-                            label={t('Show/Hide Quick Paste Window', { ns: 'settings2' })}
-                            value={
-                              isEditingQuickPaste
-                                ? currentKeyPreview || quickPasteHotkey
-                                : quickPasteHotkey
-                            }
-                            disabled={!isEditingQuickPaste}
-                            autoFocus={isEditingQuickPaste}
-                            onKeyDown={e =>
-                              isEditingQuickPaste && handleKeyDown(e, setQuickPasteHotkey)
-                            }
-                            onKeyUp={handleKeyUp}
-                            readOnly={!isEditingQuickPaste}
-                            placeholder={
-                              isEditingQuickPaste
-                                ? t('Press your key combination...', { ns: 'settings2' })
-                                : quickPasteHotkey ||
-                                  t('No keys set', { ns: 'settings2' })
-                            }
-                            className={`${
-                              isEditingQuickPaste
-                                ? 'border-blue-300 dark:border-blue-600'
-                                : ''
-                            }`}
-                          />
-                          {isEditingQuickPaste && (
-                            <div className="absolute right-3 top-8 text-xs text-blue-600 dark:text-blue-400">
-                              {currentKeyPreview && (
-                                <div className="flex items-center gap-1">
-                                  <div className="w-2 h-2 bg-blue-500 rounded-full animate-pulse"></div>
-                                  <span>{t('Recording...', { ns: 'settings2' })}</span>
-                                </div>
-                              )}
-                            </div>
-                          )}
-                        </div>
-                        <Flex className="mt-2 gap-2 justify-start">
-                          <Button
-                            variant="secondary"
-                            size="sm"
-                            onClick={() => {
-                              if (isEditingQuickPaste) {
-                                setHotKeysShowHideQuickPasteWindow(quickPasteHotkey)
-                                setIsEditingQuickPaste(false)
-                                setTimeout(() => {
-                                  window.location.reload()
-                                }, 300)
-                              } else {
-                                if (isEditingMainApp) {
-                                  setMainAppHotkey(hotKeysShowHideMainAppWindow)
-                                  setIsEditingMainApp(false)
-                                }
-                                setIsEditingQuickPaste(true)
-                              }
-                            }}
-                          >
-                            {isEditingQuickPaste
-                              ? t('Done', { ns: 'common' })
-                              : !quickPasteHotkey
-                                ? t('Set', { ns: 'settings2' })
-                                : t('Change', { ns: 'settings2' })}
-                          </Button>
-                          {isEditingQuickPaste && (
-                            <Button
-                              variant="ghost"
-                              size="sm"
-                              onClick={() => {
-                                setQuickPasteHotkey(hotKeysShowHideQuickPasteWindow)
-                                setIsEditingQuickPaste(false)
-                              }}
-                            >
-                              {t('Cancel', { ns: 'common' })}
-                            </Button>
-                          )}
-                        </Flex>
-                      </Box>
+                      <HotkeySettings />
                     </CardContent>
                   </Card>
                 </Box>
@@ -1338,6 +1209,7 @@ export default function UserPreferences() {
                 {isMacOSX && (
                   <Box className="animate-in fade-in max-w-xl mt-4">
                     <Card
+                      data-setting="Hide the App Dock Icon"
                       className={`${
                         !isHideMacOSDockIcon &&
                         'opacity-80 bg-gray-100 dark:bg-gray-900/80'
@@ -1376,6 +1248,7 @@ export default function UserPreferences() {
 
                 <Box className="animate-in fade-in max-w-xl mt-4">
                   <Card
+                    data-setting="Enable Clip Title Hover Show with Delay"
                     className={`${
                       !isClipNotesHoverCardsEnabled &&
                       'opacity-80 bg-gray-100 dark:bg-gray-900/80'
@@ -1443,7 +1316,7 @@ export default function UserPreferences() {
                 </Box>
 
                 <Box className="max-w-xl mt-4 animate-in fade-in">
-                  <Card>
+                  <Card data-setting="Clip Notes Popup Maximum Dimensions">
                     <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-1">
                       <CardTitle className="animate-in fade-in text-md font-medium w-full">
                         {t('Clip Notes Popup Maximum Dimensions', {
@@ -1610,7 +1483,7 @@ export default function UserPreferences() {
                 </Box>
 
                 <Box className="animate-in fade-in max-w-xl mt-4">
-                  <Card>
+                  <Card data-setting="Quick Paste Window Options">
                     <CardHeader className="pb-2">
                       <CardTitle className="animate-in fade-in text-md font-medium">
                         {t('Quick Paste Window Options', { ns: 'settings2' })}
@@ -1627,7 +1500,10 @@ export default function UserPreferences() {
                       </Text>
 
                       <div className="space-y-3">
-                        <div className="flex items-center justify-between">
+                        <div
+                          data-setting="Copy items only (no auto-paste)"
+                          className="flex items-center justify-between"
+                        >
                           <div>
                             <Text className="text-[15px] font-semibold">
                               {t('Copy items only (no auto-paste)', { ns: 'settings2' })}
@@ -1654,7 +1530,10 @@ export default function UserPreferences() {
                           />
                         </div>
 
-                        <div className="flex items-center justify-between">
+                        <div
+                          data-setting="Single Click Copy/Paste action"
+                          className="flex items-center justify-between"
+                        >
                           <div>
                             <Text className="text-[15px] font-semibold">
                               {t('Single Click Copy/Paste action', { ns: 'settings2' })}
@@ -1681,7 +1560,10 @@ export default function UserPreferences() {
                           />
                         </div>
 
-                        <div className="flex items-center justify-between">
+                        <div
+                          data-setting="Auto-close window after action"
+                          className="flex items-center justify-between"
+                        >
                           <div>
                             <Text className="text-[15px] font-semibold">
                               {t('Auto-close window after action', { ns: 'settings2' })}
@@ -1707,6 +1589,32 @@ export default function UserPreferences() {
                             }}
                           />
                         </div>
+
+                        <div
+                          data-setting="Do not open links with a click"
+                          className="flex items-center justify-between"
+                        >
+                          <div>
+                            <Text className="text-[15px] font-semibold">
+                              {t('Do not open links with a click', { ns: 'settings2' })}
+                            </Text>
+                            <Text className="text-xs text-muted-foreground">
+                              {t(
+                                'When enabled, links, emails and videos look and act like plain text in the Quick Paste window. A click only selects or pastes the item. Hold Ctrl, or Command on a Mac, to open them.',
+                                { ns: 'settings2' }
+                              )}
+                            </Text>
+                          </div>
+                          <Switch
+                            aria-label={t('Do not open links with a click', {
+                              ns: 'settings2',
+                            })}
+                            checked={isQuickPastePlainLinks}
+                            onCheckedChange={checked => {
+                              setOption('isQuickPastePlainLinks', checked)
+                            }}
+                          />
+                        </div>
                       </div>
                     </CardContent>
                   </Card>
@@ -1714,6 +1622,7 @@ export default function UserPreferences() {
 
                 <Box className="animate-in fade-in max-w-xl mt-4">
                   <Card
+                    data-setting="Show Note Icons on Clips"
                     className={`${
                       !isNoteIconsEnabled && 'opacity-80 bg-gray-100 dark:bg-gray-900/80'
                     }`}
@@ -1821,6 +1730,7 @@ export default function UserPreferences() {
                   </Card>
                 </Box>
                 <GlobalTemplatesSettings />
+                <DatePlaceholdersSettings />
                 <Spacer h={6} />
                 <Link to={returnRoute} replace>
                   <Button

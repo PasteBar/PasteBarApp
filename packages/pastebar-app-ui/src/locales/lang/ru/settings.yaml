@@ -197,4 +197,6 @@ Passcode verification is locked.: Проверка кода доступа за�
 Pin Window: Закрепить окно
 Selected new data folder: Выбранная новая папка данных для изменения
 UnPin Window: Открепить окно
+copy: скопировать
 none: нет
+'Password is incorrect': 'Неверный пароль'

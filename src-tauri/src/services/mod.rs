@@ -1,9 +1,12 @@
+pub mod data_folder_service;
 pub mod collections_service;
+pub mod date_placeholders;
 pub mod history_service;
 pub mod image_files_service;
 pub mod items_service;
 pub mod link_metadata_service;
 pub mod request_service;
+pub mod settings_file_service;
 pub mod settings_service;
 pub mod shell_service;
 pub mod tabs_service;

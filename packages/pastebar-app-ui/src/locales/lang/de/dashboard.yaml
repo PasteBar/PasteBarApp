@@ -82,6 +82,7 @@ Delete field: Feld löschen
 Delete tab: Tab löschen
 Detect Template Fields: Vorlagenfelder erkennen
 Detect for Template Fields: Nach Vorlagenfeldern suchen
+Disabled field {{name}}: Deaktiviertes Feld {{name}}
 Disabled field {{name}} has been found in the template: Deaktiviertes Feld {{name}} wurde in der Vorlage gefunden
 Done Create Clip: Clip-Erstellung abgeschlossen
 Done Edit: Bearbeitung abgeschlossen
@@ -127,6 +128,8 @@ Errors:
   Please verify your path for any errors, or confirm to save as is.: Bitte überprüfen Sie Ihren Pfad auf Fehler oder bestätigen Sie das Speichern.
   Your command runs with errors, confirm you want to save as is.: Ihr Befehl läuft mit Fehlern, bestätigen Sie das Speichern.
   Your request runs with errors, confirm you want to save as is.: Ihre Anfrage läuft mit Fehlern, bestätigen Sie das Speichern.
+  'Your template has errors, confirm you want to save as is.': 'Ihre Vorlage enthält Fehler. Bestätigen Sie, dass Sie sie so speichern möchten.'
+  'Your request has filters error, confirm you want to save as is.': 'Ihre Anfrage enthält Filterfehler. Bestätigen Sie, dass Sie sie so speichern möchten.'
 FILTERED_TYPES:
   Dot Path: Punkt-Pfad
   JSON Path: JSON-Pfad
@@ -182,6 +185,7 @@ Press: Drücken
 RETURN_POSITION_TYPES:
   First Only: Nur Erstes
   Last Only: Nur Letztes
+  'All': 'Alle'
 RULES_TYPES:
   CSS Selector: CSS-Selektor
   RegEx Find: RegEx Suchen
@@ -265,3 +269,40 @@ template: Vorlage
 '{{count}} fields not found in the template._other': '{{count}} Felder nicht in der Vorlage gefunden.'
 '{{type}} Field': '{{type}}-Feld'
 '{{type}} field': '{{type}}-Feld'
+'Request error': 'Anfragefehler'
+'Error': 'Fehler'
+'Filters': 'Filter'
+'{{count}} fields found in template but missing from fields definition.': '{{count}} Felder in der Vorlage gefunden, aber nicht definiert.'
+'Label Offset': 'Beschriftungsversatz'
+'Request url might not be valid': 'Die Anfrage-URL ist möglicherweise ungültig'
+'Request url is valid': 'Die Anfrage-URL ist gültig'
+'API Key''s Value': 'Wert des API-Schlüssels'
+'Remove all double quotes': 'Alle doppelten Anführungszeichen entfernen'
+'Replace Value': 'Wert ersetzen'
+'Full Body Response': 'Vollständiger Antworttext'
+'Full': 'Vollständig'
+'Filtered Response': 'Gefilterte Antwort'
+'Filtered': 'Gefiltert'
+'No body returned for response': 'Die Antwort hat keinen Inhalt'
+'Scrapping Rules': 'Scraping-Regeln'
+'Confirm to remove rules': 'Entfernen der Regeln bestätigen'
+'Remove': 'Entfernen'
+'Return Result As': 'Ergebnis zurückgeben als'
+'Return Type': 'Rückgabetyp'
+ReturnType:
+  'Array': 'Liste'
+  'Text': 'Text'
+'Return Count Limit': 'Maximale Anzahl der Ergebnisse'
+'Limit': 'Limit'
+'All (No Limit)': 'Alle (kein Limit)'
+'First Only': 'Nur das erste'
+'Last Only': 'Nur das letzte'
+'Text Separator': 'Texttrennzeichen'
+ReturnSeparator:
+  'Space': 'Leerzeichen'
+  'Pipe': 'Senkrechter Strich'
+  'Semicolon': 'Semikolon'
+  'Comma': 'Komma'
+  'Tab': 'Tabulator'
+  'New Line': 'Neue Zeile'
+'Found {{foundCount}} results': '{{foundCount}} Ergebnisse gefunden'

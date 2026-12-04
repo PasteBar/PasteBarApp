@@ -103,6 +103,10 @@ Errors:
   Error loading link: Errore nel caricamento del link
   Cant save file: Impossibile salvare il file
   Something went wrong! {{err}} Please try again.: Qualcosa è andato storto! {{err}} Per favore riprova.
+  'Failed to save file': 'Salvataggio del file non riuscito'
+  'Failed to save image file': 'Salvataggio del file immagine non riuscito'
+  'Cant save image file': 'Impossibile salvare il file immagine'
+  'Cant save to file': 'Impossibile salvare nel file'
 Expand Edit: Espandi Modifica
 Field is not found in the template: Il campo non è stato trovato nel modello
 Field {{Clipboard}} has been found in the template. This allows you to copy text to the clipboard, and it will be inserted into the template: Il campo <b>{{Clipboard}}</b> è stato trovato nel modello. Questo ti permette di copiare il testo negli appunti e sarà inserito nel modello
@@ -300,6 +304,9 @@ Type:
   Video: Video
   Web Request (HTTP): Richiesta Web (HTTP)
   Web Scraper / Parser: Web Scraper / Parser
+  'Separator': 'Separatore'
+  'Image Base64': 'Immagine Base64'
+  'Submenu': 'Sottomenu'
 TypeMenu:
   Clip Type: Tipo di Clip
   Code Snippet: Frammento di Codice
@@ -360,3 +367,15 @@ Clear History: Cancella Cronologia
 Field <b>{{Clipboard}}</b> has been found in the template. This allows you to copy text to the clipboard, and it will be inserted into the template: Il campo <b>{{Clipboard}}</b> è stato trovato nel modello. Questo ti permette di copiare il testo negli appunti e sarà inserito nel modello
 Size: Dimensione
 Update Error: Errore di Aggiornamento
+'Confirm Passcode Reset': 'Conferma reimpostazione codice'
+'Error': 'Errore'
+'Clear found results': 'Cancella risultati trovati'
+'Found Masked Words': 'Parole mascherate trovate'
+'New': 'Nuovo'
+'Starred': 'Preferito'
+'Run in {{pastingCountDown}}...': 'Esecuzione tra {{pastingCountDown}}...'
+'Provided link {{clipValue}} might be invalid!': 'Il link fornito {{clipValue}} potrebbe non essere valido!'
+'Provided path {{clipValue}} might be invalid!': 'Il percorso fornito {{clipValue}} potrebbe non essere valido!'
+'Found': 'Trovato'
+'Delay': 'Ritardo'
+'None': 'Nessuno'

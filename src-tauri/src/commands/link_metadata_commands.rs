@@ -22,10 +22,13 @@ use url::Url;
 
 use chrono::Local;
 use reqwest;
-use tauri::api::dialog::blocking::FileDialogBuilder;
+use crate::services::utils::ask_save_path;
 
 #[tauri::command(async)]
-pub async fn download_audio(url_or_path: String) -> Result<String, String> {
+pub async fn download_audio(
+  app_handle: tauri::AppHandle,
+  url_or_path: String,
+) -> Result<String, String> {
   let current_datetime = Local::now().format("%Y-%m-%d-%H%M%S");
 
   let file_name: String;
@@ -60,9 +63,7 @@ pub async fn download_audio(url_or_path: String) -> Result<String, String> {
     audio_data = response.bytes().await.map_err(|e| e.to_string())?.to_vec();
   }
 
-  let destination_path = FileDialogBuilder::new()
-    .set_file_name(&file_name)
-    .save_file();
+  let destination_path = ask_save_path(&app_handle, &file_name);
 
   if let Some(path) = destination_path {
     // Save the audio file

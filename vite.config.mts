@@ -18,12 +18,8 @@ export default defineConfig({
   },
   envPrefix: [
     'VITE_',
-    'TAURI_PLATFORM',
-    'TAURI_ARCH',
-    'TAURI_FAMILY',
-    'TAURI_PLATFORM_VERSION',
-    'TAURI_PLATFORM_TYPE',
-    'TAURI_DEBUG',
+    // Not TAURI_, which would include the key that signs the updates
+    'TAURI_ENV_',
   ],
 
   build: {
@@ -31,8 +27,8 @@ export default defineConfig({
     emptyOutDir: true,
     commonjsOptions: { defaultIsModuleExports: 'auto' },
     target: ['es2015', 'safari11'],
-    minify: !process.env.TAURI_DEBUG ? 'esbuild' : false,
-    sourcemap: !!process.env.TAURI_DEBUG,
+    minify: !process.env.TAURI_ENV_DEBUG ? 'esbuild' : false,
+    sourcemap: !!process.env.TAURI_ENV_DEBUG,
   },
   optimizeDeps: {
     esbuildOptions: {

@@ -67,7 +67,7 @@ MoveTo:
   Tab: Sekme
 Open: Aç
 Open Link in Browser: Bağlantıyı tarayıcıda aç
-Organize: Organize
+Organize: 'Düzenle'
 Organize Layout: Düzeni sağla
 Paste Delay: Yapıştırma Gecikmesi
 Paste Menu: Yapıştırma Menüsü
@@ -89,7 +89,7 @@ Show: Göster
 Show Large View: Büyük Görünümü Göster
 Show Subtitle: Altyazıyı göster
 Star: Favorile
-Start: Start
+Start: 'Başa'
 Submenu: Alt menü
 UnPin: Sabitlemeyi Kaldır
 UnPin Clip: Klipi çıkar
@@ -107,3 +107,4 @@ Note Icon Types Contact: Kişi
 Note Icon Types File: Dosya
 Note Icon Types Message: Mesaj
 Note Icon Types Notebook: Defter
+'Edit Image': 'Resmi Düzenle'

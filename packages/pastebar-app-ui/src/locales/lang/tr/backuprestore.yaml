@@ -43,3 +43,17 @@ This action cannot be undone. All current data will be replaced with the backup 
 Restoring a backup will automatically restart the application.: Bir yedeği geri yüklemek uygulamayı otomatik olarak yeniden başlatacak.
 Backup on Restore: Geri Yüklemede Yedekle
 Restoring...: Geri yükleniyor...
+'Export and Import Settings': 'Ayarları Dışa ve İçe Aktar'
+? 'A file with your settings and hotkeys for another computer, without clips and history. The passcode and protected collections are not in it.'
+: 'Başka bir bilgisayar için ayarlarınızı ve kısayol tuşlarınızı içeren, klipler ve geçmiş olmayan bir dosya. Parola ve korumalı koleksiyonlar dahil değildir.'
+'Anyone who has the file can read your masked words, excluded words and apps, and global templates.': 'Dosyaya sahip olan herkes maskelenen kelimelerinizi, hariç tutulan kelime ve uygulamaları ve genel şablonlarınızı okuyabilir.'
+'Export Settings': 'Ayarları Dışa Aktar'
+'Import Settings': 'Ayarları İçe Aktar'
+'Settings exported': 'Ayarlar dışa aktarıldı'
+'Failed to export the settings': 'Ayarlar dışa aktarılamadı'
+'Failed to import the settings': 'Ayarlar içe aktarılamadı'
+'Settings file': 'Ayar dosyası'
+'This replaces your settings with the ones in the file and restarts PasteBar.': 'Bu işlem ayarlarınızı dosyadakilerle değiştirir ve PasteBar''ı yeniden başlatır.'
+'With these settings, old clipboard history items are deleted automatically.': 'Bu ayarlarla eski pano geçmişi öğeleri otomatik olarak silinir.'
+'Could not determine backup folder location from path {{path}}': '{{path}} yolundan yedekleme klasörünün konumu belirlenemedi'
+'Failed to derive a valid backup folder location.': 'Geçerli bir yedekleme klasörü konumu elde edilemedi.'

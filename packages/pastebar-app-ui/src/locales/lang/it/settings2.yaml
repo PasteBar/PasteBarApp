@@ -27,7 +27,14 @@ Set system OS hotkeys to show/hide the main app window and quick paste window: I
 'How to set hotkeys:': 'Come impostare i tasti di scelta rapida:'
 Click Set/Change button to start recording: Fai clic sul pulsante Imposta/Modifica per iniziare la registrazione
 Press your desired key combination (e.g., Ctrl+Shift+V): Premi la combinazione di tasti desiderata (ad esempio, Ctrl+Shift+V)
-Press Enter to confirm or Escape to cancel: Premi Invio per confermare o Esc per annullare
+Press Escape to cancel: Premi Esc per annullare
+Hotkey does not work: Il tasto di scelta rapida non funziona
+Another app or the system already uses this hotkey.: Un’altra app o il sistema usa già questa combinazione.
+PasteBar already uses this hotkey.: PasteBar usa già questa combinazione.
+This hotkey cannot be read. Please set it again.: Questa combinazione non è leggibile. Impostala di nuovo.
+This key cannot be used.: Questo tasto non può essere usato.
+Add Ctrl, Alt or Cmd/Win.: Aggiungi Ctrl, Alt o Cmd/Win.
+Other apps need this hotkey. Please use another one.: Altre app hanno bisogno di questa combinazione. Usane un’altra.
 Press Backspace/Delete to clear the hotkey: Premi Backspace/Canc per cancellare il tasto di scelta rapida
 Press your key combination...: Premi la tua combinazione di tasti...
 Recording...: Registrazione...
@@ -82,3 +89,44 @@ Usage statistics: Statistiche di utilizzo
 : 'Aiuta a migliorare PasteBar condividendo le funzioni che usi, insieme alla versione dell''app, al sistema operativo e a un identificatore che resta lo stesso per questo dispositivo. Il contenuto degli appunti e il testo cercato non vengono mai inviati. Puoi disattivare questa opzione in qualsiasi momento.'
 Could not save this setting.: 'Impossibile salvare questa impostazione.'
 Try again: 'Riprova'
+'Question before deleting': 'Domanda prima di eliminare'
+? 'The second click on Delete confirms it. A double click can do that by accident. Without a question, only history items are deleted. Clips, boards and menu items always ask.'
+: 'Il secondo clic su Elimina conferma l''eliminazione. Con un doppio clic può succedere per sbaglio. Senza domanda vengono eliminati solo gli elementi della cronologia. Per clip, bacheche e voci di menu viene sempre chiesto.'
+'Ask, and confirm with a second click': 'Chiedi e conferma con un secondo clic'
+'Ask, and ignore double clicks': 'Chiedi e ignora i doppi clic'
+'Delete history items without asking': 'Elimina gli elementi della cronologia senza chiedere'
+'Skip a Second Copy of the Same Text': 'Ignora una seconda copia dello stesso testo'
+? 'Some apps, such as Joplin, copy a text twice: as plain text, and right after that with Markdown signs. When this is on, the second one is not added to the history.'
+: 'Alcune app, come Joplin, copiano un testo due volte: come testo semplice e subito dopo con i segni Markdown. Se l''opzione è attiva, il secondo non viene aggiunto alla cronologia.'
+'Do not open links with a click': 'Non aprire i link con un clic'
+? 'When enabled, links, emails and videos look and act like plain text in the Quick Paste window. A click only selects or pastes the item. Hold Ctrl, or Command on a Mac, to open them.'
+: 'Se attivo, link, email e video si comportano come testo semplice nella finestra Incolla rapido. Un clic seleziona o incolla soltanto l''elemento. Tieni premuto Ctrl, o Comando su un Mac, per aprirli.'
+'Maximum Number of History Items': 'Numero massimo di elementi della cronologia'
+? 'Delete the oldest items when the clipboard history has more than this number. Pinned and starred items are only kept if that is turned on below, and then they do not count.'
+: 'Elimina gli elementi più vecchi quando la cronologia supera questo numero. Gli elementi fissati e preferiti restano solo se l''opzione qui sotto è attiva, e in quel caso non vengono contati.'
+'Number of items': 'Numero di elementi'
+'This deletes the {{number}} oldest items from the clipboard history now. This cannot be undone.': 'Ora verranno eliminati gli elementi più vecchi della cronologia (numero: {{number}}). L''operazione non può essere annullata.'
+'Compact Window': 'Finestra compatta'
+'Saves space in the window': 'Risparmia spazio nella finestra'
+'Hide the times between history items': 'Nascondi gli orari tra gli elementi della cronologia'
+'Show the number of hidden lines on the right': 'Mostra a destra il numero di righe nascoste'
+'So that it does not cover the start of the last line': 'Così non copre l''inizio dell''ultima riga'
+'Hide the bar below the clipboard history': 'Nascondi la barra sotto la cronologia degli appunti'
+'Move the mouse to the bottom of the history to show it. It also comes back while you drag or select items.': 'Sposta il mouse in fondo alla cronologia per mostrarla. Ritorna anche mentre trascini o selezioni elementi.'
+'Hide the search above the clipboard history': 'Nascondi la ricerca sopra la cronologia degli appunti'
+'Move the mouse to the top of the history to show it. It stays while you search, and is hidden again when the search is empty.': 'Sposta il mouse in cima alla cronologia per mostrarla. Resta mentre cerchi e si nasconde di nuovo quando la ricerca è vuota.'
+'Hide the title bar': 'Nascondi la barra del titolo'
+? 'Move the mouse to the top edge of the window to show it. Drag an empty place, such as between the panels, to move the window.'
+: 'Sposta il mouse sul bordo superiore della finestra per mostrarla. Trascina uno spazio vuoto, ad esempio tra i pannelli, per spostare la finestra.'
+'Hide the window with Escape': 'Nascondi la finestra con Esc'
+'Open menus, searches and selections are closed first': 'Prima vengono chiusi menu, ricerche e selezioni aperti'
+'Allow a smaller window': 'Consenti una finestra più piccola'
+'Down to 300 × 400, when only the clipboard history panel is shown': 'Fino a 300 × 400, quando è visibile solo la cronologia degli appunti'
+'Find settings': 'Cerca impostazioni'
+'No settings found': 'Nessuna impostazione trovata'
+'Turn on “{{name}}” first': 'Attiva prima «{{name}}»'
+'Left-click toggles app visibility': 'Il clic sinistro mostra o nasconde l''app'
+'Left-clicking the tray icon shows or hides the main application window': 'Fare clic con il tasto sinistro sull''icona della barra di sistema mostra o nasconde la finestra principale dell''applicazione'
+'Prevents the context menu from appearing when left-clicking the tray icon': 'Impedisce la visualizzazione del menu contestuale quando si fa clic con il tasto sinistro sull''icona della barra di sistema'
+'Set system OS hotkeys to show/hide the main app window and quick paste window. Supports up to 3-key combinations.': 'Imposta i tasti di scelta rapida del sistema per mostrare/nascondere la finestra principale e la finestra incolla rapido. Supporta combinazioni fino a 3 tasti.'
+'Tray Icon Behavior on Windows': 'Comportamento dell''icona nella barra di sistema su Windows'

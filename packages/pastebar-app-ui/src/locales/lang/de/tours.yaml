@@ -7,7 +7,7 @@ HISTORY_PANEL_TOUR:
   - element: '#history-find_tour'
     popover:
       title: Verlauf suchen und filtern
-      description: Verwenden Sie die Suche, um schnell bestimmte Elemente in Ihrem Zwischenablage-Verlauf zu finden. Filtern Sie Ergebnisse nach Typ (Text, Bilder oder Links), um das Gesuchte leicht zu finden. Kopieren Sie ein gefundenes Element erneut oder speichern Sie es auf dem Board.
+      description: Verwenden Sie die Suche, um schnell bestimmte Elemente in Ihrem Zwischenablage-Verlauf zu finden. Filtern Sie Ergebnisse nach Typ (Text, Bilder oder Links), um das Gesuchte leicht zu finden. Kopieren Sie ein gefundenes Element erneut oder speichern Sie es auf dem Board. Drücken Sie <b>Strg+F</b> (<b>Cmd+F</b> auf dem Mac), um zu suchen, oder tippen Sie einfach los, wenn ein Eintrag mit der Tastatur ausgewählt ist.
       prefferedSide: bottom
       alignment: center
   - element: '#history-list_tour .history-item'
@@ -20,7 +20,7 @@ HISTORY_PANEL_TOUR:
       closeTourCssPosition: hidden
     popover:
       title: Verlauf/Menü-Navigationsregisterkarten
-      description: Wechseln Sie zwischen Zwischenablage-Verlauf und Einfügemenü-Ansichten für einfache Verwaltung und Zugriff auf Ihre Inhalte.
+      description: Wechseln Sie zwischen Zwischenablage-Verlauf und Einfügemenü-Ansichten für einfache Verwaltung und Zugriff auf Ihre Inhalte. Diese Leiste kann ausgeblendet bleiben, bis Sie die Maus an das <b>untere Ende des Verlaufs</b> bewegen. Das können Sie in den Benutzereinstellungen ändern.
       alignment: center
       prefferedSide: top
   - element: '#history-menu-button_tour'
@@ -180,7 +180,7 @@ NAVBAR_TOUR:
   - element: '#navbar-toggle-history-split'
     popover:
       title: Geteiltes Verlaufsfenster umschalten
-      description: Klicken Sie auf dieses Symbol, um den Zwischenablage-Verlauf in einem separaten Fenster zu öffnen oder zu schließen. Verwenden Sie diese Funktion, um Ihren Zwischenablage-Verlauf unabhängig vom Hauptfenster zu verwalten.
+      description: Klicken Sie auf dieses Symbol, um den Zwischenablage-Verlauf in einem separaten Fenster zu öffnen oder zu schließen. Verwenden Sie diese Funktion, um Ihren Zwischenablage-Verlauf unabhängig vom Hauptfenster zu verwalten. Die Fenster bleiben getrennt, bis Sie sie zusammenführen, und jedes merkt sich seine Größe und Position.
       alignment: center
       preferredSide: bottom
   - element: '#navbar-search_tour'
@@ -209,10 +209,16 @@ NAVBAR_TOUR:
       prefferedSide: bottom
 
 SETTINGS_TOUR:
+  - element: '#app-settings-find_tour'
+    popover:
+      title: 'Einstellung finden'
+      description: 'Geben Sie ein Wort ein, um eine Einstellung zu finden, auf Englisch oder in Ihrer Sprache. <b>Klicken</b> Sie auf einen Treffer, um zur Einstellung zu gehen.'
+      alignment: start
+      prefferedSide: right
   - element: '#app-settings-history_tour'
     popover:
       title: Zwischenablage-Verlauf-Einstellungen
-      description: Passen Sie Ihre Zwischenablage-Verlauf-Einstellungen an, um anzupassen, wie PasteBar Ihre kopierten Inhalte erfasst und verwaltet. Aktivieren oder deaktivieren Sie Funktionen wie Auto-Update, Auto-Stern, Link-Vorschau, Stoppwortliste und automatische Programmiersprachen-Erkennung für eine personalisierte Erfahrung.
+      description: Passen Sie Ihre Zwischenablage-Verlauf-Einstellungen an, um anzupassen, wie PasteBar Ihre kopierten Inhalte erfasst und verwaltet. Aktivieren oder deaktivieren Sie Funktionen wie Auto-Update, Auto-Stern, Link-Vorschau, Stoppwortliste und automatische Programmiersprachen-Erkennung für eine personalisierte Erfahrung. Sie können auch begrenzen, wie viele Einträge der Verlauf behält.
       alignment: start
       prefferedSide: right
   - element: '#app-settings-collections_tour'
@@ -224,7 +230,13 @@ SETTINGS_TOUR:
   - element: '#app-settings-preferences_tour'
     popover:
       title: Benutzereinstellungen
-      description: Passen Sie die Schriftgröße an, wechseln Sie Farbthemen, ändern Sie die Oberflächensprache und konfigurieren Sie Autostart-Optionen. Tauschen Sie Panel-Layouts, zeigen Sie Sammlungsnamen in der Navigationsleiste an und verwalten Sie Clip-Notiz-Popups.
+      description: Passen Sie die Schriftgröße an, wechseln Sie Farbthemen, ändern Sie die Oberflächensprache und konfigurieren Sie Autostart-Optionen. Tauschen Sie Panel-Layouts, zeigen Sie Sammlungsnamen in der Navigationsleiste an und verwalten Sie Clip-Notiz-Popups. Sparen Sie Platz mit den Optionen für ein kompaktes Fenster, und setzen Sie das aktuelle Datum und die Uhrzeit in Ihre Clips ein.
+      alignment: start
+      prefferedSide: right
+  - element: '#app-settings-backup-restore_tour'
+    popover:
+      title: 'Sichern und Wiederherstellen'
+      description: 'Erstellen Sie eine Sicherung Ihrer Clips und Ihres Verlaufs, und stellen Sie sie bei Bedarf wieder her. Sie können auch nur Ihre Einstellungen in einer Datei speichern und auf einem anderen Computer verwenden.'
       alignment: start
       prefferedSide: right
   - element: '#app-settings-security_tour'
@@ -239,3 +251,90 @@ SETTINGS_TOUR:
       description: Klicken Sie, um von den Einstellungen zur Hauptanwendungsansicht zurückzukehren.
       alignment: start
       prefferedSide: right
+
+WHATS_NEW_0_8_TOUR:
+  - element: '#history-find_tour'
+    popover:
+      title: 'Suchen mit der Tastatur'
+      description: 'Drücken Sie <b>Strg+F</b> (<b>Cmd+F</b> auf dem Mac), um Ihren Verlauf zu durchsuchen. Oder wählen Sie einen Eintrag mit der Tastatur aus und tippen Sie einfach los. Gehen Sie mit den <b>Pfeiltasten</b> durch die Treffer und drücken Sie <b>Enter</b>, um einen zu verwenden. Danach wird die Suche geleert.'
+      alignment: center
+      prefferedSide: bottom
+  - element: '#tabs-history_tour'
+    popover:
+      title: 'Mehr Platz für Ihren Verlauf'
+      description: 'Diese Leiste kann jetzt ausgeblendet bleiben, bis Sie die Maus an das <b>untere Ende des Verlaufs</b> bewegen. Das können Sie in den Benutzereinstellungen ändern und dort auch die Suche oben ausblenden.'
+      alignment: center
+      prefferedSide: top
+  - element: '#navbar-toggle-history-split'
+    popover:
+      title: 'Getrennte Fenster'
+      description: 'Öffnen Sie Ihren Verlauf und Ihre Boards in getrennten Fenstern. Sie <b>bleiben jetzt getrennt, bis Sie sie zusammenführen</b>, und jedes Fenster merkt sich seine Größe und Position. Sie können sie auch über das Menü des PasteBar-Symbols öffnen.'
+      alignment: center
+      prefferedSide: bottom
+  - element: '#app-settings-find_tour'
+    meta:
+      path: /app-settings/history
+    popover:
+      title: 'Einstellung finden'
+      description: 'Geben Sie ein Wort ein, um eine Einstellung zu finden, auf Englisch oder in Ihrer Sprache. <b>Klicken</b> Sie auf einen Treffer, um zur Einstellung zu gehen.'
+      alignment: start
+      prefferedSide: right
+  - element: '[data-setting="isHistoryLimitEnabled"]'
+    meta:
+      path: /app-settings/history
+    popover:
+      title: 'Verlauf begrenzen'
+      description: 'Legen Sie fest, wie viele Einträge Ihr Verlauf behält. Sind es mehr, werden die <b>ältesten Einträge gelöscht</b>. Das ist aus, bis Sie es einschalten.'
+      alignment: center
+      prefferedSide: bottom
+  - element: '[data-setting="Compact Window"]'
+    meta:
+      path: /app-settings/preferences
+    popover:
+      title: 'Kompaktes Fenster'
+      description: 'Diese Optionen sparen Platz. Blenden Sie die Titelleiste oder die Zeiten aus, schließen Sie das Fenster mit <b>Escape</b>, oder erlauben Sie ein kleineres Fenster.'
+      alignment: center
+      prefferedSide: top
+  - element: '[data-setting="isDatePlaceholdersEnabled"]'
+    meta:
+      path: /app-settings/preferences
+    popover:
+      title: 'Datum und Uhrzeit in Clips'
+      description: 'Fügen Sie <b>das aktuelle Datum und die Uhrzeit</b> in Clips, Vorlagen und Menüeinträge ein. PasteBar setzt sie beim Kopieren oder Einfügen ein.'
+      alignment: center
+      prefferedSide: bottom
+  - element: '[data-setting="Export and Import Settings"]'
+    meta:
+      path: /app-settings/backup-restore
+    popover:
+      title: 'Einstellungen mitnehmen'
+      description: 'Speichern Sie Ihre Einstellungen in einer Datei und verwenden Sie sie auf einem anderen Computer. Ihre Clips und Ihr Verlauf sind <b>nicht</b> in dieser Datei.'
+      alignment: center
+      prefferedSide: top
+
+WHATS_NEW_0_8_FIXES:
+  heading: 'In dieser Version auch behoben'
+  quickPaste:
+    title: 'Schnelleres Quick Paste'
+    text: 'Es öffnet sich viel schneller, behält sofort getippte Buchstaben und erscheint auf dem richtigen Monitor.'
+  hotkeys:
+    title: 'Zuverlässige Tastenkombinationen'
+    text: 'Globale Tastenkombinationen funktionieren mit allen Tastaturlayouts, und PasteBar sagt Ihnen, wenn eine andere App eine davon schon verwendet.'
+  dragging:
+    title: 'Flüssiges Ziehen'
+    text: 'Clips bewegen sich sofort, auch auf Boards mit vielen Clips.'
+  windows:
+    title: 'Fenster bleiben, wie sie waren'
+    text: 'PasteBar öffnet sich nicht mehr sehr klein, an der falschen Stelle oder jedes Mal etwas höher.'
+  lock:
+    title: 'Sicherer Sperrbildschirm'
+    text: 'Quick Paste und das Verlaufsfenster lassen sich nicht mehr verwenden, während PasteBar gesperrt ist.'
+  data:
+    title: 'Daten verschieben'
+    text: 'Das Verschieben oder Kopieren der PasteBar-Daten in einen anderen Ordner funktioniert jetzt auch mit Bildern.'
+  copyOnWindows:
+    title: 'Kopieren in anderen Apps'
+    text: 'Es schlägt nicht mehr fehl, weil PasteBar gleichzeitig die Zwischenablage liest.'
+  tahoe:
+    title: 'macOS 26 Tahoe'
+    text: 'PasteBar stürzt nach der Verwendung von Quick Paste nicht mehr ab.'

@@ -2,7 +2,7 @@ import { useEffect } from 'react'
 import { UniqueIdentifier } from '@dnd-kit/core'
 import { QueryClient, useInfiniteQuery, useQueryClient } from '@tanstack/react-query'
 import { emit } from '@tauri-apps/api/event'
-import { invoke } from '@tauri-apps/api/tauri'
+import { invoke } from '@tauri-apps/api/core'
 import {
   CLIPBOARD_HISTORY_SCROLL_PAGE_SIZE,
   clipboardHistoryStore,
@@ -277,6 +277,7 @@ export function useFindClipboardHistory({
     refetch: refetchFindClipboardHistory,
     isLoading: isFoundClipboardHistoryLoading,
     isFetched: isFlundClipboardHistoryFetched,
+    isFetching: isFoundClipboardHistoryFetching,
     error: isFoundClipboardHistoryError,
   } = useInvokeQuery<Record<string, unknown>, ClipboardHistoryItem[]>(
     'find_clipboard_histories_by_value_or_filters',
@@ -302,6 +303,7 @@ export function useFindClipboardHistory({
 
   return {
     foundClipboardHistory,
+    isFoundClipboardHistoryFetching,
     invalidateFindClipboardHistoryQuery: () => {
       queryClient.invalidateQueries({
         queryKey: ['find_clipboard_histories_by_value_or_filters'],

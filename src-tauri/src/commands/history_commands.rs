@@ -3,38 +3,21 @@ use crate::models::{ClipboardHistory, Setting};
 use crate::services::history_service::{self, ClipboardHistoryWithMetaData};
 use crate::services::utils::{ensure_url_prefix, is_base64_image, pretty_print_struct};
 use chrono::{Duration, Local};
+use tauri::{Emitter, Manager};
 use url::Url;
 
-use std::collections::HashMap;
 use std::fs::File;
 use std::io::Write;
-use std::sync::Mutex;
-use tauri::api::dialog::blocking::FileDialogBuilder;
+use crate::services::settings_service::{auto_mask_words, AppSettings};
+use crate::services::utils::ask_save_path;
 
-#[tauri::command]
+#[tauri::command(async)]
 pub fn get_clipboard_history(
-  app_settings: tauri::State<Mutex<HashMap<String, Setting>>>,
+  app_settings: tauri::State<AppSettings>,
   limit: Option<i64>,
   offset: Option<i64>,
 ) -> Vec<ClipboardHistoryWithMetaData> {
-  let mut auto_mask_words_list = Vec::new();
-
-  {
-    let settings_map = app_settings.lock().unwrap();
-
-    if let Some(setting) = settings_map.get("isAutoMaskWordsListEnabled") {
-      if let Some(value_bool) = setting.value_bool {
-        if value_bool {
-          auto_mask_words_list = settings_map
-            .get("autoMaskWordsList")
-            .and_then(|s| s.value_text.as_ref())
-            .map_or(Vec::new(), |exclusion_list_text| {
-              exclusion_list_text.lines().map(String::from).collect()
-            });
-        }
-      }
-    }
-  }
+  let auto_mask_words_list = auto_mask_words(&app_settings.all());
 
   history_service::get_clipboard_histories(limit, offset, auto_mask_words_list)
     .unwrap_or_else(|_| Vec::new())
@@ -50,13 +33,13 @@ pub fn delete_clipboard_history_by_ids(history_ids: Vec<String>) -> String {
   history_service::delete_clipboard_history_by_ids(&history_ids)
 }
 
-#[tauri::command]
+#[tauri::command(async)]
 pub fn find_clipboard_histories_by_value_or_filters(
   query: String,
   filters: Vec<String>,
   code_filters: Vec<String>,
   app_filters: Vec<String>,
-  app_settings: tauri::State<Mutex<HashMap<String, Setting>>>,
+  app_settings: tauri::State<AppSettings>,
 ) -> Vec<ClipboardHistoryWithMetaData> {
   history_service::find_clipboard_histories_by_value_or_filter(
     &query,
@@ -64,7 +47,7 @@ pub fn find_clipboard_histories_by_value_or_filters(
     &code_filters,
     &app_filters,
     100,
-    app_settings,
+    &app_settings.all(),
   )
   .unwrap_or_else(|_| Vec::new())
 }
@@ -77,11 +60,11 @@ pub async fn get_history_items_source_apps() -> Result<Vec<Option<String>>, Stri
   }
 }
 
-#[tauri::command]
+#[tauri::command(async)]
 pub fn search_clipboard_histories_by_value_or_filters(
   query: String,
   filters: Vec<String>,
-  app_settings: tauri::State<Mutex<HashMap<String, Setting>>>,
+  app_settings: tauri::State<AppSettings>,
 ) -> Vec<ClipboardHistoryWithMetaData> {
   let code_filters = Vec::new();
   let app_filters = Vec::new();
@@ -92,7 +75,7 @@ pub fn search_clipboard_histories_by_value_or_filters(
     &code_filters,
     &app_filters,
     300,
-    app_settings,
+    &app_settings.all(),
   )
   .unwrap_or_else(|_| Vec::new())
 }
@@ -102,34 +85,17 @@ pub fn get_recent_clipboard_histories(limit: i64) -> Vec<ClipboardHistory> {
   history_service::get_recent_clipboard_histories(limit).unwrap_or_else(|_| Vec::new())
 }
 
-#[tauri::command]
+#[tauri::command(async)]
 pub fn get_clipboard_history_pinned(
-  app_settings: tauri::State<Mutex<HashMap<String, Setting>>>,
+  app_settings: tauri::State<AppSettings>,
 ) -> Vec<ClipboardHistoryWithMetaData> {
-  let mut auto_mask_words_list = Vec::new();
-
-  {
-    let settings_map = app_settings.lock().unwrap();
-
-    if let Some(setting) = settings_map.get("isAutoMaskWordsListEnabled") {
-      if let Some(value_bool) = setting.value_bool {
-        if value_bool {
-          auto_mask_words_list = settings_map
-            .get("autoMaskWordsList")
-            .and_then(|s| s.value_text.as_ref())
-            .map_or(Vec::new(), |exclusion_list_text| {
-              exclusion_list_text.lines().map(String::from).collect()
-            });
-        }
-      }
-    }
-  }
+  let auto_mask_words_list = auto_mask_words(&app_settings.all());
 
   history_service::get_pinned_clipboard_histories(auto_mask_words_list)
     .unwrap_or_else(|_| Vec::new())
 }
 
-#[tauri::command]
+#[tauri::command(async)]
 pub fn get_clipboard_histories_within_date_range(
   start_date: chrono::NaiveDateTime,
   end_date: chrono::NaiveDateTime,
@@ -159,7 +125,7 @@ pub fn clear_clipboard_history_older_than(
   match duration_type.as_str() {
     "days" => {
       if duration_value == 0 {
-        history_service::delete_all_clipboard_histories(keep_pinned, keep_starred);
+        return history_service::delete_all_clipboard_histories(keep_pinned, keep_starred);
       } else {
         history_service::delete_clipboard_history_older_than(
           Duration::days(duration_value),
@@ -198,6 +164,45 @@ pub fn clear_clipboard_history_older_than(
   }
 
   "ok".to_string()
+}
+
+/// How many items would be deleted with this limit
+#[tauri::command(async)]
+pub fn count_history_items_over_limit(
+  limit: i64,
+  app_settings: tauri::State<'_, AppSettings>,
+) -> Result<usize, String> {
+  history_service::count_items_over_limit(limit, &app_settings.all()).map_err(|e| e.to_string())
+}
+
+/// Turns the limit on, or changes it, and deletes the items over it. Fails when it is not saved.
+#[tauri::command(async)]
+pub fn set_history_limit(app_handle: tauri::AppHandle, limit: i32) -> Result<(), String> {
+  let app_settings = app_handle.state::<AppSettings>();
+  let setting = |name: &str, value_int, value_bool| Setting {
+    name: name.to_string(),
+    value_text: None,
+    value_bool,
+    value_int,
+  };
+  // Together, because a copy in between must not delete items with an old number
+  app_settings
+    .save_all(&[
+      setting("historyLimit", Some(limit), None),
+      setting("isHistoryLimitEnabled", None, Some(true)),
+    ])
+    .map_err(|e| e.to_string())?;
+
+  match history_service::apply_history_limit(&app_settings.all()) {
+    Ok(0) => {}
+    Ok(_) => {
+      // The windows and the tray menu load the history again
+      let _ = app_handle.emit("clipboard://clipboard-monitor/update", "clipboard update");
+    }
+    // The next copy tries it again
+    Err(e) => eprintln!("Failed to apply the history limit: {}", e),
+  }
+  Ok(())
 }
 
 #[tauri::command]
@@ -263,6 +268,7 @@ pub fn clear_recent_clipboard_history(
 
 #[tauri::command(async)]
 pub async fn save_to_file_history_item(
+  app_handle: tauri::AppHandle,
   history_id: String,
   as_image: Option<bool>,
   as_mp3: Option<bool>,
@@ -290,9 +296,7 @@ pub async fn save_to_file_history_item(
         })
         .unwrap_or_else(|| format!("audio_{}.mp3", current_datetime));
 
-      let destination_path = FileDialogBuilder::new()
-        .set_file_name(&file_name)
-        .save_file();
+      let destination_path = ask_save_path(&app_handle, &file_name);
 
       if let Some(path) = destination_path {
         let response = reqwest::get(url).await.map_err(|e| e.to_string())?;
@@ -341,9 +345,7 @@ pub async fn save_to_file_history_item(
       }
     }
     if let Some(data) = img_data {
-      let destination_path = FileDialogBuilder::new()
-        .set_file_name(&file_name)
-        .save_file();
+      let destination_path = ask_save_path(&app_handle, &file_name);
 
       if let Some(path) = destination_path {
         std::fs::write(&path, data).map_err(|e| e.to_string())?;
@@ -361,9 +363,7 @@ pub async fn save_to_file_history_item(
     };
 
     let file_name = format!("saved_clipboard_{}.txt", current_datetime);
-    let destination_path = FileDialogBuilder::new()
-      .set_file_name(&file_name)
-      .save_file();
+    let destination_path = ask_save_path(&app_handle, &file_name);
 
     if let Some(path) = destination_path {
       let mut file = File::create(&path).map_err(|e| e.to_string())?;

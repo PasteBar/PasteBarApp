@@ -71,3 +71,4 @@ iNVERT cASE: iNVERTI cASO
 kebab-case: kebab-case
 lower case: minuscolo
 snake_case: snake_case
+'None': 'Nessuno'

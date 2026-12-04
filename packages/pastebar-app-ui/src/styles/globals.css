@@ -330,6 +330,52 @@ div.note-content.release-notes {
   }
 }
 
+/* An announcement, see src/announcement */
+.announcement-body {
+  /* Not with overflow-y-auto, which does not scroll while a dialog is open */
+  overflow-y: auto;
+}
+.announcement-text {
+  font-size: 1.0625rem;
+  line-height: 1.6;
+
+  > * + * {
+    margin-top: 1rem;
+  }
+  h1,
+  h2,
+  h3 {
+    font-size: 1.25rem;
+    font-weight: 700;
+  }
+  strong {
+    font-weight: 600;
+  }
+  ul,
+  ol {
+    padding-left: 1.5rem;
+  }
+  ul {
+    list-style: disc;
+  }
+  ol {
+    list-style: decimal;
+  }
+  li + li {
+    margin-top: 0.375rem;
+  }
+  a {
+    color: #2563eb;
+    text-decoration: underline;
+  }
+  img {
+    max-width: 100%;
+  }
+}
+.dark .announcement-text a {
+  color: #60a5fa;
+}
+
 .esc-key {
   background-image: url("data:image/svg+xml,%3Csvg width='16' height='7' fill='none' xmlns='http://www.w3.org/2000/svg'%3E%3Cpath d='M.506 6h3.931V4.986H1.736v-1.39h2.488V2.583H1.736V1.196h2.69V.182H.506V6ZM8.56 1.855h1.18C9.721.818 8.87.102 7.574.102c-1.276 0-2.21.705-2.205 1.762-.003.858.602 1.35 1.585 1.585l.634.159c.633.153.986.335.988.727-.002.426-.406.716-1.03.716-.64 0-1.1-.295-1.14-.878h-1.19c.03 1.259.931 1.91 2.343 1.91 1.42 0 2.256-.68 2.259-1.745-.003-.969-.733-1.483-1.744-1.71l-.523-.125c-.506-.117-.93-.304-.92-.722 0-.375.332-.65.934-.65.588 0 .949.267.994.724ZM15.78 2.219C15.618.875 14.6.102 13.254.102c-1.537 0-2.71 1.086-2.71 2.989 0 1.898 1.153 2.989 2.71 2.989 1.492 0 2.392-.992 2.526-2.063l-1.244-.006c-.117.623-.606.98-1.262.98-.883 0-1.483-.656-1.483-1.9 0-1.21.591-1.9 1.492-1.9.673 0 1.159.389 1.253 1.028h1.244Z' fill='%235b697d'/%3E%3C/svg%3E");
   background-position: 50%;
@@ -485,6 +531,84 @@ body .simplified-layout .history-box {
   animation: pulseClipDark 1s 1;
 }
 
+/* Links that only open with Ctrl or Command look like text, until that key is held */
+html:not([data-shows-links]) .plain-links [data-opens-link] {
+  text-decoration: none !important;
+}
+
+html:not([data-shows-links]) .plain-links span[data-opens-link] {
+  color: inherit !important;
+}
+
+html[data-shows-links] .plain-links [data-opens-link] {
+  @apply underline text-blue-700 dark:text-blue-400;
+}
+
+/* Room at the top and left, so that a card that grows is not cut off there */
+.settings-cards {
+  margin: -12px 0 0 -20px;
+  padding: 12px 0 0 20px;
+}
+
+/* A found setting is shown like a found clip. For a row in a card, the card grows and the row is yellow. */
+.pulse-setting {
+  animation: pulseSetting 1s 1;
+}
+.scale-setting {
+  animation: scaleSetting 1s 1;
+}
+.pulse-setting.scale-setting {
+  animation: pulseClip 1s 1;
+}
+.dark .pulse-setting.scale-setting {
+  animation: pulseClipDark 1s 1;
+}
+@media (prefers-reduced-motion: reduce) {
+  .scale-setting {
+    animation: none;
+  }
+  .pulse-setting.scale-setting,
+  .dark .pulse-setting.scale-setting {
+    animation: pulseSetting 1s 1;
+  }
+}
+
+[data-setting]:focus {
+  outline: none;
+}
+
+.pulse-setting {
+  --pulse: theme('colors.yellow.200');
+}
+.dark .pulse-setting {
+  --pulse: theme('colors.yellow.600');
+}
+
+/* A row in a card */
+.pulse-setting:not(.border, .border-2) {
+  --pulse-edge: 6px;
+  border-radius: 0.375rem;
+}
+
+@keyframes pulseSetting {
+  60% {
+    background-color: var(--pulse);
+    box-shadow: 0 0 0 var(--pulse-edge, 0px) var(--pulse);
+  }
+}
+
+@keyframes scaleSetting {
+  50% {
+    transform: scale(1);
+  }
+  60% {
+    transform: scale(1.05);
+  }
+  90% {
+    transform: scale(1);
+  }
+}
+
 @keyframes fadeInOpacity {
   0% {
     opacity: 0;
@@ -534,8 +658,27 @@ body .simplified-layout .history-box {
   animation: pulsePlay 2s cubic-bezier(0.4, 0, 0.6, 1) infinite;
 }
 
+/* Set by TitleBar.tsx */
+:root.title-bar-hidden {
+  --title-bar: 0px;
+}
+:root.title-bar-hidden .below-title-bar {
+  top: 0;
+}
+
+/* The window is moved by the space between the panels, and only its grip resizes them */
+:root.title-bar-hidden [data-split-view-resize-handle] {
+  cursor: move;
+}
+:root.title-bar-hidden [data-split-view-resize-handle] > svg {
+  top: calc(50% - 48px);
+  height: 96px;
+  cursor: ew-resize;
+}
+
 @layer base {
   :root {
+    --title-bar: 40px;
     --player-progress-width: 0;
     --buffered-width: 0;
     --buffered-left: 0;

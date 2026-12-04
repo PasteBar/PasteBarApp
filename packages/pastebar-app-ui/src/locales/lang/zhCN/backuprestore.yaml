@@ -44,3 +44,17 @@ Restoring a backup will automatically restart the application.: 恢复备份将�
 Backup on Restore: 恢复时备份
 Restore from {{filename}}? This will replace all current data.: 从 {{filename}} 恢复？这将替换所有当前数据。
 Restoring...: 恢复中...
+'Export and Import Settings': '导出和导入设置'
+? 'A file with your settings and hotkeys for another computer, without clips and history. The passcode and protected collections are not in it.'
+: '包含您的设置和快捷键的文件，可用于另一台电脑，不含剪辑和历史记录。其中不包括密码和受保护的集合。'
+'Anyone who has the file can read your masked words, excluded words and apps, and global templates.': '任何拥有此文件的人都可以看到您的屏蔽词、排除的词和应用以及全局模板。'
+'Export Settings': '导出设置'
+'Import Settings': '导入设置'
+'Settings exported': '设置已导出'
+'Failed to export the settings': '导出设置失败'
+'Failed to import the settings': '导入设置失败'
+'Settings file': '设置文件'
+'This replaces your settings with the ones in the file and restarts PasteBar.': '这会用文件中的设置替换您的设置，并重新启动 PasteBar。'
+'With these settings, old clipboard history items are deleted automatically.': '使用这些设置时，旧的剪贴板历史记录会自动删除。'
+'Could not determine backup folder location from path {{path}}': '无法根据路径 {{path}} 确定备份文件夹的位置'
+'Failed to derive a valid backup folder location.': '无法获取有效的备份文件夹位置。'

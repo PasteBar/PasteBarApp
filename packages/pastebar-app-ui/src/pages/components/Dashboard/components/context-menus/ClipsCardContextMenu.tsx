@@ -2,9 +2,11 @@ import { memo, useCallback, useEffect } from 'react'
 import { UniqueIdentifier } from '@dnd-kit/core'
 import { arrayMove } from '@dnd-kit/sortable'
 import { useSignals } from '@preact/signals-react/runtime'
-import { invoke } from '@tauri-apps/api'
-import { message } from '@tauri-apps/api/dialog'
+import { invoke } from '@tauri-apps/api/core'
+import { message } from '@tauri-apps/plugin-dialog'
+import { BOARD } from '~/libs/board-constants'
 import createBoardTree from '~/libs/create-board-tree'
+import { nextDeleteStep } from '~/libs/delete-question'
 import {
   collectionsStoreAtom,
   createMenuItemFromClipId,
@@ -80,7 +82,6 @@ import {
 } from '~/hooks/queries/use-items'
 import { useSignal } from '~/hooks/use-signal'
 
-import { BOARD } from '../../Dashboard'
 import { Board } from '../Board'
 import { Clip } from '../ClipCard'
 import { getNoteOptions, parseItemOptions, shouldShowNoteIcon } from '../utils'
@@ -1415,7 +1416,11 @@ export default function ClipsCardContextMenuComponent({
           <ContextMenuItem
             key="delete-clip-confirmation"
             className="!bg-red-100 dark:!bg-red-900"
-            onClick={() => {
+            onClick={e => {
+              if (nextDeleteStep({ isAsked: true }) === 'ignore') {
+                e.preventDefault()
+                return
+              }
               deleteItemById({
                 itemId,
                 collectionId: currentCollectionId,
@@ -1441,7 +1446,9 @@ export default function ClipsCardContextMenuComponent({
             key="delete-clip"
             onClick={e => {
               e.preventDefault()
-              showDeleteThisClipConfirmation.value = true
+              if (nextDeleteStep({ isAsked: false }) === 'ask') {
+                showDeleteThisClipConfirmation.value = true
+              }
             }}
           >
             <Flex>

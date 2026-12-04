@@ -1,7 +1,10 @@
 import { StrictMode } from 'react'
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import { ReactQueryDevtools } from '@tanstack/react-query-devtools'
+import { invoke } from '@tauri-apps/api/core'
+import { listen } from '@tauri-apps/api/event'
 import { MAX_RETRIES, REACTQUERY_DEVTOOLS } from '~/constants'
+import i18n, { i18nReady, switchLanguage } from '~/locales'
 import { createRoot } from 'react-dom/client'
 import type { ErrorPayload } from 'vite'
 
@@ -16,8 +19,12 @@ import { ErrorBoundary } from 'react-error-boundary'
 import { TooltipProvider } from '~/components/ui/tooltip'
 
 import { fallbackRender } from './error'
-import main from './pages'
 import QuickPasteApp from './QuickPasteApp'
+
+import '~/lib/no-browser-keys'
+
+import { themeStore } from './store/themeStore'
+import { uiStore } from './store/uiStore'
 
 const queryClient = new QueryClient({
   defaultOptions: {
@@ -33,17 +40,52 @@ const queryClient = new QueryClient({
   },
 })
 
-createRoot(document.getElementById('root') as HTMLElement).render(
-  <StrictMode>
-    <QueryClientProvider client={queryClient}>
-      <ThemeProvider attribute="class" defaultTheme="system" enableSystem>
-        <TooltipProvider>
-          <QuickPasteApp />
-        </TooltipProvider>
-      </ThemeProvider>
-    </QueryClientProvider>
-  </StrictMode>
-)
+function start() {
+  createRoot(document.getElementById('root') as HTMLElement).render(
+    <StrictMode>
+      <QueryClientProvider client={queryClient}>
+        <ThemeProvider attribute="class" defaultTheme="system" enableSystem>
+          <TooltipProvider>
+            <QuickPasteApp />
+          </TooltipProvider>
+        </ThemeProvider>
+      </QueryClientProvider>
+    </StrictMode>
+  )
+}
+
+/** A prepared window is hidden, and can wait for hours until the user opens it. */
+async function startWhenOpened() {
+  let isStarted = false
+  const startOnce = async () => {
+    if (isStarted) return
+    isStarted = true
+
+    // The texts of the language that the page started with
+    await i18nReady.catch(() => {})
+    // They were read when the page was loaded
+    uiStore.persist?.rehydrate()
+    themeStore.persist?.rehydrate()
+    // Only when it was changed, because that also saves it
+    const language = localStorage.getItem('i18nextLng')
+    if (language && language !== i18n.language) {
+      await switchLanguage(language)
+    }
+    start()
+  }
+
+  await listen('quickpaste-opened', startOnce)
+  if (await invoke<boolean>('is_quickpaste_open')) {
+    startOnce()
+  }
+}
+
+if (window.isQuickPastePrepared) {
+  startWhenOpened()
+} else {
+  // After the texts of the language are loaded. Also if that fails: then in English
+  i18nReady.finally(start)
+}
 
 if (import.meta.env.DEV) {
   const showErrorOverlay = (err: Partial<ErrorPayload['err']>) => {

@@ -7,9 +7,8 @@ import React, {
   useState,
 } from 'react'
 import { UniqueIdentifier } from '@dnd-kit/core'
+import { invoke } from '@tauri-apps/api/core'
 import { listen } from '@tauri-apps/api/event'
-import { invoke } from '@tauri-apps/api/tauri'
-import { appWindow } from '@tauri-apps/api/window'
 import { isKeyAltPressed, isKeyCtrlPressed, settingsStoreAtom } from '~/store'
 import { useAtomValue } from 'jotai'
 import { throttle } from 'lodash-es'
@@ -23,6 +22,7 @@ import InfiniteLoader from 'react-window-infinite-loader'
 import useResizeObserver from 'use-resize-observer'
 
 import { trackSearchUsed } from '~/lib/analytics'
+import { appWindow } from '~/lib/window'
 
 import mergeRefs from '~/components/atoms/merge-refs'
 import ToolTip from '~/components/atoms/tooltip'
@@ -44,6 +44,7 @@ import {
   usePasteHistoryItem,
 } from '~/hooks/use-copypaste-history-item'
 import { useDebounce } from '~/hooks/use-debounce'
+import { useShowLinksWithKey } from '~/hooks/use-show-links-with-key'
 import { useSignal } from '~/hooks/use-signal'
 
 import { ClipboardHistoryQuickPasteRow } from '../components/ClipboardHistory/ClipboardHistoryQuickPasteRow'
@@ -55,6 +56,7 @@ const keyPageUp = ['PageUp']
 const keyPageDown = ['PageDown']
 const keyDown = ['ArrowDown', 'Down']
 const keyEnter = ['Enter']
+const MAX_ENTER_WAIT_MS = 3000
 const keyEscape = ['Escape']
 const keyHome = ['Home']
 const navigationKeys = [...keyUp, ...keyDown, ...keyPageUp, ...keyPageDown, ...keyHome]
@@ -136,9 +138,13 @@ export default function ClipboardHistoryQuickPastePage() {
     isQuickPasteAutoClose,
     isSingleClickToCopyPaste,
     isSingleClickKeyboardFocus,
+    isQuickPastePlainLinks,
+    isHistoryTimeHidden,
+    isMoreLinesOnRight,
     isSingleClickToCopyPasteQuickWindow,
     historyPreviewLineLimit,
   } = useAtomValue(settingsStoreAtom)
+  useShowLinksWithKey(isQuickPastePlainLinks)
 
   const [historyFilters, setHistoryFilters] = useState<string[]>([])
   const [codeFilters, setCodeFilters] = useState<string[]>([])
@@ -160,7 +166,13 @@ export default function ClipboardHistoryQuickPastePage() {
   const { ref: pinnedPanelRef, height: pinnedPanelHeight } = useResizeObserver()
   const { ref: historyPanelRef, height: historyPanelHeight } = useResizeObserver()
 
-  const { pinnedClipboardHistory } = useGetPinnedClipboardHistories()
+  const { pinnedClipboardHistory: storedPinnedHistory } = useGetPinnedClipboardHistories()
+  // The keyboard uses the order on the screen, also while the items are hidden
+  const pinnedClipboardHistory = useMemo(
+    () =>
+      [...storedPinnedHistory].sort((a, b) => a.pinnedOrderNumber - b.pinnedOrderNumber),
+    [storedPinnedHistory]
+  )
 
   const isDark = themeDark()
 
@@ -169,7 +181,7 @@ export default function ClipboardHistoryQuickPastePage() {
     delay: 100,
     onCopied: () => {
       if (isQuickPasteAutoClose) {
-        appWindow?.close()
+        appWindow.destroy()
       }
     },
   })
@@ -179,7 +191,7 @@ export default function ClipboardHistoryQuickPastePage() {
       delay: 100,
       onPasted: () => {
         if (isQuickPasteAutoClose) {
-          appWindow?.close()
+          appWindow.destroy()
         }
       },
     })
@@ -249,6 +261,10 @@ export default function ClipboardHistoryQuickPastePage() {
   const listRef = useRef(null)
   const rowHeights = useRef<{ [key: string]: number }>({})
   const searchHistoryInputRef = useRef<HTMLInputElement | null>(null)
+  // From the letter that opens the search until its field has the focus
+  const isSearchOpeningRef = useRef(false)
+  // Enter was pressed before the results of the typed text were there
+  const waitingEnterRef = useRef<{ searchTerm: string; pressedAt: number } | null>(null)
 
   const debouncedSearchTerm = useDebounce(searchTerm, 300)
 
@@ -282,6 +298,7 @@ export default function ClipboardHistoryQuickPastePage() {
   const {
     refetchFindClipboardHistory,
     foundClipboardHistory: currentSearchResults,
+    isFoundClipboardHistoryFetching: isSearching,
   } = useFindClipboardHistory({
     query: debouncedSearchTerm,
     filters: historyFilters,
@@ -336,6 +353,11 @@ export default function ClipboardHistoryQuickPastePage() {
     : ''
   // Until the results of a new search arrive, the list still has the previous ones
   const isListCurrent = !hasSearchOrFilter || clipboardHistory === currentSearchResults
+  // One letter does not search
+  const isSearchCurrent =
+    isListCurrent &&
+    (searchTerm === debouncedSearchTerm ||
+      (searchTerm.length < 2 && debouncedSearchTerm.length < 2))
   const previousListRef = useRef({ searchKey, history: clipboardHistory })
 
   useEffect(() => {
@@ -373,7 +395,9 @@ export default function ClipboardHistoryQuickPastePage() {
     )
     // If the selected item is gone, select the one that took its place
     const nearest =
-      previous.history.slice(selectedIndex).find(item => newIndexById.has(item.historyId)) ??
+      previous.history
+        .slice(selectedIndex)
+        .find(item => newIndexById.has(item.historyId)) ??
       previous.history
         .slice(0, selectedIndex)
         .reverse()
@@ -459,31 +483,59 @@ export default function ClipboardHistoryQuickPastePage() {
     }
   )
 
-  const toggleSearch = (e: KeyboardEvent) => {
-    e.preventDefault()
-    if (keyboardIndexSelectedPinnedItem.value > 0) {
+  // The pinned items are hidden while searching, so none of them can stay selected
+  const leavePinnedItems = () => {
+    if (keyboardIndexSelectedPinnedItem.value > -1) {
       keyboardIndexSelectedPinnedItem.value = -1
       keyboardIndexSelectedItem.value = 0
+      scrollToTopHistoryList()
     }
+  }
+
+  const toggleSearch = (e: KeyboardEvent) => {
+    e.preventDefault()
+    leavePinnedItems()
     isShowSearch.value = !isShowSearch.value
   }
 
   useEffect(() => {
+    if (!isShowSearch.value) {
+      isSearchOpeningRef.current = false
+    }
     if (searchHistoryInputRef?.current && isShowSearch.value) {
       searchHistoryInputRef?.current?.focus()
-      // Set cursor position to end when search is activated with initial text
+      isSearchOpeningRef.current = false
+      // Set cursor position to end when search is activated with initial text. The end of what
+      // is in the field now: more letters can have come since the first one. At once, for a
+      // letter that comes before the next frame, and again after React has set a newer value.
       if (searchTerm.length > 0) {
-        requestAnimationFrame(() => {
-          searchHistoryInputRef?.current?.setSelectionRange(
-            searchTerm.length,
-            searchTerm.length
-          )
-        })
+        const moveCursorToEnd = () => {
+          const input = searchHistoryInputRef?.current
+          const end = input?.value.length ?? 0
+          input?.setSelectionRange(end, end)
+        }
+        moveCursorToEnd()
+        requestAnimationFrame(moveCursorToEnd)
       }
     }
   }, [isShowSearch.value])
 
   useHotkeys(['ctrl+f', 'meta+f', 'ctrl+k', 'meta+k', '/'], toggleSearch)
+
+  // The main window opens it with these
+  const closeWithKey = (e: KeyboardEvent) => {
+    // On a Mac, Ctrl+P moves the cursor in a text
+    if (!isWindows && e.ctrlKey && e.target instanceof HTMLInputElement) {
+      return
+    }
+    e.preventDefault()
+    // Still held from opening it
+    if (!e.repeat) {
+      appWindow.destroy()
+    }
+  }
+  useHotkeys(['ctrl+p', 'meta+p'], closeWithKey, { enableOnFormTags: ['input'] })
+  useHotkeys('alt+p', closeWithKey)
 
   useEffect(() => {
     const listenToClipboardUnlisten = listen(
@@ -603,6 +655,45 @@ export default function ClipboardHistoryQuickPastePage() {
     }
   }
 
+  // Only uses the ref, so the listeners below can keep the first one
+  function forgetWaitingEnter() {
+    waitingEnterRef.current = null
+  }
+
+  function pasteSelectedItem() {
+    const selectedItemId =
+      keyboardIndexSelectedPinnedItem.value > -1
+        ? pinnedClipboardHistory[keyboardIndexSelectedPinnedItem.value]?.historyId
+        : clipboardHistory[keyboardIndexSelectedItem.value]?.historyId
+
+    if (selectedItemId) {
+      invokeCopyPasteHistoryItem(
+        selectedItemId,
+        isQuickPasteCopyOnly,
+        isQuickPasteAutoClose,
+        handleCopyHistoryItem,
+        handlePasteHistoryItem
+      )
+    }
+  }
+
+  // After the effect that corrects the selection for a new list
+  useEffect(() => {
+    const enter = waitingEnterRef.current
+    if (!enter) return
+
+    // Later, for example after a search that failed, nobody expects it any more
+    const isValid =
+      enter.searchTerm === searchTerm && Date.now() - enter.pressedAt < MAX_ENTER_WAIT_MS
+    // While it is searching again, the list can have the results from the last time
+    if (isValid && (!isSearchCurrent || isSearching)) return
+
+    waitingEnterRef.current = null
+    if (isValid) {
+      pasteSelectedItem()
+    }
+  }, [isSearchCurrent, isSearching, clipboardHistory, searchTerm])
+
   function handleKeyDown(event: KeyboardEvent) {
     if (hasAltKey(event)) {
       isKeyAltPressed.value = true
@@ -611,9 +702,13 @@ export default function ClipboardHistoryQuickPastePage() {
       isKeyCtrlPressed.value = true
     }
 
+    // Text that an input method is still composing is not a typed letter
+    const isComposing = event.isComposing || event.keyCode === 229
+
     // Auto-activate search when typing letters or numbers
     if (
       !isShowSearch.value &&
+      !isComposing &&
       !event.ctrlKey &&
       !event.metaKey &&
       !event.altKey &&
@@ -621,9 +716,29 @@ export default function ClipboardHistoryQuickPastePage() {
       /^[\p{L}\p{N}]$/u.test(event.key)
     ) {
       event.preventDefault()
+      leavePinnedItems()
       isShowSearch.value = true
+      isSearchOpeningRef.current = true
       setSearchTerm(event.key)
       // Focus will be handled by the useEffect that watches searchHistoryInputRef
+      return
+    }
+
+    // The next letters can come before the search field has the focus. Without this they were lost.
+    // Only then: later the user can have moved the focus away on purpose.
+    if (
+      isSearchOpeningRef.current &&
+      isShowSearch.value &&
+      !isComposing &&
+      !event.defaultPrevented &&
+      document.activeElement !== searchHistoryInputRef?.current &&
+      !event.ctrlKey &&
+      !event.metaKey &&
+      !event.altKey &&
+      event.key.length === 1
+    ) {
+      event.preventDefault()
+      setSearchTerm(term => term + event.key)
       return
     }
 
@@ -635,7 +750,7 @@ export default function ClipboardHistoryQuickPastePage() {
       } else if (isShowSearch.value && searchTerm.length === 0) {
         isShowSearch.value = false
       } else if (!isShowSearch.value) {
-        appWindow?.close()
+        appWindow.destroy()
       }
       return
     }
@@ -690,7 +805,11 @@ export default function ClipboardHistoryQuickPastePage() {
       if (prevSelectedItem) {
         keyboardIndexSelectedItem.value -= 1
       } else {
-        if (pinnedClipboardHistory.length > 0 && !isShowSearch.value) {
+        if (
+          pinnedClipboardHistory.length > 0 &&
+          !isShowSearch.value &&
+          !hasSearchOrFilter
+        ) {
           if (!isShowHistoryPinned) {
             setIsShowHistoryPinned(true)
           }
@@ -760,21 +879,13 @@ export default function ClipboardHistoryQuickPastePage() {
       return
     }
 
-    if (keyEnter.includes(event.key)) {
+    if (keyEnter.includes(event.key) && !isComposing) {
       event.preventDefault()
-      const selectedItemId =
-        keyboardIndexSelectedPinnedItem.value > -1
-          ? pinnedClipboardHistory[keyboardIndexSelectedPinnedItem.value]?.historyId
-          : clipboardHistory[keyboardIndexSelectedItem.value]?.historyId
-
-      if (selectedItemId) {
-        invokeCopyPasteHistoryItem(
-          selectedItemId,
-          isQuickPasteCopyOnly,
-          isQuickPasteAutoClose,
-          handleCopyHistoryItem,
-          handlePasteHistoryItem
-        )
+      // The list still has the items from before: they are not what was searched for
+      if (isSearchCurrent) {
+        pasteSelectedItem()
+      } else {
+        waitingEnterRef.current = { searchTerm, pressedAt: Date.now() }
       }
     }
     return
@@ -804,14 +915,27 @@ export default function ClipboardHistoryQuickPastePage() {
     const onKeyDown = (event: KeyboardEvent) => keyHandlersRef.current.downHandler(event)
     const onKeyUp = (event: KeyboardEvent) => keyHandlersRef.current.upHandler(event)
 
+    // Any other key takes a waiting Enter back, also one that the search field keeps to itself
+    const onAnyKeyDown = (event: KeyboardEvent) => {
+      if (!keyEnter.includes(event.key)) {
+        forgetWaitingEnter()
+      }
+    }
+
+    window.addEventListener('keydown', onAnyKeyDown, true)
     window.addEventListener('keydown', onKeyDown)
     window.addEventListener('keyup', onKeyUp)
     window.addEventListener('focus', focusHandler)
+    window.addEventListener('blur', forgetWaitingEnter)
+    window.addEventListener('pointerdown', forgetWaitingEnter, true)
 
     return () => {
+      window.removeEventListener('keydown', onAnyKeyDown, true)
       window.removeEventListener('keydown', onKeyDown)
       window.removeEventListener('keyup', onKeyUp)
       window.removeEventListener('focus', focusHandler)
+      window.removeEventListener('blur', forgetWaitingEnter)
+      window.removeEventListener('pointerdown', forgetWaitingEnter, true)
     }
   }, [])
 
@@ -891,90 +1015,90 @@ export default function ClipboardHistoryQuickPastePage() {
                 >
                   <Box className={`flex flex-col gap-1 relative`}>
                     {isShowHistoryPinned &&
-                      pinnedClipboardHistory
-                        .sort((a, b) => a.pinnedOrderNumber - b.pinnedOrderNumber)
-                        .map((item, index) => {
-                          const historyId = item.historyId
-                          return (
-                            <ClipboardHistoryQuickPasteRow
-                              key={historyId}
-                              isPinnedTop
-                              isScrolling={isScrolling}
-                              setKeyboardSelected={id => {
-                                const index = pinnedClipboardHistory.findIndex(
-                                  item => item.historyId === id
-                                )
-                                if (index > -1) {
-                                  keyboardIndexSelectedPinnedItem.value = index
-                                  keyboardIndexSelectedItem.value = -1
-                                }
-                              }}
-                              isKeyboardSelected={
-                                keyboardSelectedPinnedItemId === historyId
+                      pinnedClipboardHistory.map((item, index) => {
+                        const historyId = item.historyId
+                        return (
+                          <ClipboardHistoryQuickPasteRow
+                            key={historyId}
+                            isPinnedTop
+                            isPlainLinks={isQuickPastePlainLinks}
+                            isScrolling={isScrolling}
+                            setKeyboardSelected={id => {
+                              const index = pinnedClipboardHistory.findIndex(
+                                item => item.historyId === id
+                              )
+                              if (index > -1) {
+                                keyboardIndexSelectedPinnedItem.value = index
+                                keyboardIndexSelectedItem.value = -1
                               }
-                              hasClipboardHistoryURLErrors={clipboardHistoryIdsURLErrors.includes(
-                                historyId
-                              )}
-                              showSelectHistoryItems={false}
-                              setHistoryFilters={setHistoryFilters}
-                              setAppFilters={setAppFilters}
-                              addToClipboardHistoryIdsURLErrors={
-                                addToClipboardHistoryIdsURLErrors
-                              }
-                              isLinkCardPreviewEnabled={isAutoPreviewLinkCardsEnabled}
-                              isAutoGenerateLinkCardsEnabled={
-                                isAutoGenerateLinkCardsEnabled
-                              }
-                              addToGenerateLinkMetaDataInProgress={
-                                addToGenerateLinkMetaDataInProgress
-                              }
-                              removeToGenerateLinkMetaDataInProgress={
-                                removeToGenerateLinkMetaDataInProgress
-                              }
-                              hasGenerateLinkMetaDataInProgress={clipboardHistoryGenerateLinkMetaDataInProgress.includes(
-                                historyId
-                              )}
-                              isPinnedTopFirst={index === 0}
-                              isDisabledPinnedMoveUp={index === 0}
-                              isDisabledPinnedMoveDown={
-                                index === pinnedClipboardHistory.length - 1
-                              }
-                              onMovePinnedUpDown={move => {
-                                movePinnedClipboardHistoryUpDown(move)
-                              }}
-                              setSelectHistoryItem={() => {}}
-                              onCopy={onCopyHistoryItem}
-                              onCopyPaste={onCopyPasteHistoryItem}
-                              isSaved={historyId === savingItem}
-                              setSavingItem={setSavingItem}
-                              isDeleting={false}
-                              isSelected={false}
-                              isWindows={isWindows}
-                              setBrokenImageItem={setBrokenImageItem}
-                              isBrokenImage={brokenImageItems.includes(historyId)}
-                              showTimeAgo={false}
-                              isExpanded={expandedItems.includes(historyId)}
-                              isWrapText={wrappedTextItems.includes(historyId)}
-                              searchTerm={hasSearchOrFilter ? debouncedSearchTerm : ''}
-                              invalidateClipboardHistoryQuery={() => {
-                                invalidateClipboardHistoryQuery()
-                                doRefetchFindClipboardHistory()
-                              }}
-                              setExpanded={setExpanded}
-                              setWrapText={setWrapText}
-                              isDark={isDark}
-                              setRowHeight={setRowHeight}
-                              clipboard={item}
-                              removeLinkMetaData={removeLinkMetaData}
-                              generateLinkMetaData={generateLinkMetaData}
-                              isSingleClickToCopyPaste={
-                                isSingleClickToCopyPaste ||
-                                isSingleClickToCopyPasteQuickWindow
-                              }
-                              historyPreviewLineLimit={historyPreviewLineLimit}
-                            />
-                          )
-                        })}
+                            }}
+                            isKeyboardSelected={
+                              keyboardSelectedPinnedItemId === historyId
+                            }
+                            hasClipboardHistoryURLErrors={clipboardHistoryIdsURLErrors.includes(
+                              historyId
+                            )}
+                            showSelectHistoryItems={false}
+                            setHistoryFilters={setHistoryFilters}
+                            setAppFilters={setAppFilters}
+                            addToClipboardHistoryIdsURLErrors={
+                              addToClipboardHistoryIdsURLErrors
+                            }
+                            isLinkCardPreviewEnabled={isAutoPreviewLinkCardsEnabled}
+                            isAutoGenerateLinkCardsEnabled={
+                              isAutoGenerateLinkCardsEnabled
+                            }
+                            addToGenerateLinkMetaDataInProgress={
+                              addToGenerateLinkMetaDataInProgress
+                            }
+                            removeToGenerateLinkMetaDataInProgress={
+                              removeToGenerateLinkMetaDataInProgress
+                            }
+                            hasGenerateLinkMetaDataInProgress={clipboardHistoryGenerateLinkMetaDataInProgress.includes(
+                              historyId
+                            )}
+                            isPinnedTopFirst={index === 0}
+                            isDisabledPinnedMoveUp={index === 0}
+                            isDisabledPinnedMoveDown={
+                              index === pinnedClipboardHistory.length - 1
+                            }
+                            onMovePinnedUpDown={move => {
+                              movePinnedClipboardHistoryUpDown(move)
+                            }}
+                            setSelectHistoryItem={() => {}}
+                            onCopy={onCopyHistoryItem}
+                            onCopyPaste={onCopyPasteHistoryItem}
+                            isSaved={historyId === savingItem}
+                            setSavingItem={setSavingItem}
+                            isDeleting={false}
+                            isSelected={false}
+                            isWindows={isWindows}
+                            setBrokenImageItem={setBrokenImageItem}
+                            isBrokenImage={brokenImageItems.includes(historyId)}
+                            showTimeAgo={false}
+                            isMoreLinesOnRight={isMoreLinesOnRight}
+                            isExpanded={expandedItems.includes(historyId)}
+                            isWrapText={wrappedTextItems.includes(historyId)}
+                            searchTerm={hasSearchOrFilter ? debouncedSearchTerm : ''}
+                            invalidateClipboardHistoryQuery={() => {
+                              invalidateClipboardHistoryQuery()
+                              doRefetchFindClipboardHistory()
+                            }}
+                            setExpanded={setExpanded}
+                            setWrapText={setWrapText}
+                            isDark={isDark}
+                            setRowHeight={setRowHeight}
+                            clipboard={item}
+                            removeLinkMetaData={removeLinkMetaData}
+                            generateLinkMetaData={generateLinkMetaData}
+                            isSingleClickToCopyPaste={
+                              isSingleClickToCopyPaste ||
+                              isSingleClickToCopyPasteQuickWindow
+                            }
+                            historyPreviewLineLimit={historyPreviewLineLimit}
+                          />
+                        )
+                      })}
                   </Box>
                 </OverlayScrollbarsComponent>
                 {!isShowHistoryPinned ? (
@@ -991,7 +1115,9 @@ export default function ClipboardHistoryQuickPastePage() {
                           : t('View pinned history', { ns: 'history' })
                       }
                       onClick={() => {
-                        setIsShowHistoryPinned(!isShowHistoryPinned)
+                        setIsShowHistoryPinned(true)
+                        keyboardIndexSelectedItem.value = -1
+                        keyboardIndexSelectedPinnedItem.value = 0
                       }}
                     >
                       <Text className="!font-medium text-xs !text-orange-500/80 dark:!text-orange-400/80 hover:!text-orange-400 mr-1">
@@ -1156,8 +1282,9 @@ export default function ClipboardHistoryQuickPastePage() {
                               isSelected={false}
                               setBrokenImageItem={setBrokenImageItem}
                               isBrokenImage={brokenImageItems.includes(historyId)}
-                              showTimeAgo={showTimeAgo}
+                              showTimeAgo={showTimeAgo && !isHistoryTimeHidden}
                               timeAgo={timeAgo}
+                              isMoreLinesOnRight={isMoreLinesOnRight}
                               isExpanded={expandedItems.includes(historyId)}
                               isWrapText={wrappedTextItems.includes(historyId)}
                               searchTerm={hasSearchOrFilter ? debouncedSearchTerm : ''}
@@ -1178,6 +1305,7 @@ export default function ClipboardHistoryQuickPastePage() {
                                 isSingleClickToCopyPasteQuickWindow
                               }
                               isSingleClickKeyboardFocus={isSingleClickKeyboardFocus}
+                              isPlainLinks={isQuickPastePlainLinks}
                               historyPreviewLineLimit={historyPreviewLineLimit}
                               index={index}
                               style={style}
@@ -1236,8 +1364,9 @@ const SearchInput = React.memo(
         classNameInput="w-full pr-0"
         className="text-md ring-offset-0 bg-slate-100 dark:bg-slate-700 border-r-0 border-t-0 border-b-0"
         onKeyDown={e => {
-          // Allow navigation keys and Escape to bubble up
+          // Allow navigation keys, Escape and Ctrl+P to bubble up
           if (
+            !((e.ctrlKey || e.metaKey) && (e.code === 'KeyP' || e.key.toLowerCase() === 'p')) &&
             !keyEscape.includes(e.key) &&
             !keyUp.includes(e.key) &&
             !keyDown.includes(e.key) &&

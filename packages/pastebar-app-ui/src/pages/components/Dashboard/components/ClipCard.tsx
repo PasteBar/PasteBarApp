@@ -1,9 +1,9 @@
 import { memo, useEffect, useMemo, useRef } from 'react'
 import type { UniqueIdentifier } from '@dnd-kit/core'
 import { useSortable } from '@dnd-kit/sortable'
-import { message } from '@tauri-apps/api/dialog'
-import { open } from '@tauri-apps/api/shell'
-import { invoke } from '@tauri-apps/api/tauri'
+import { invoke } from '@tauri-apps/api/core'
+import { message } from '@tauri-apps/plugin-dialog'
+import { openUrl } from '@tauri-apps/plugin-opener'
 import ClipboardRun from '~/assets/icons/clipboard-run'
 import ExternalOpenIcon from '~/assets/icons/external-open'
 import FindIcon from '~/assets/icons/find'
@@ -63,6 +63,7 @@ import {
 } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
 
+import { shownOpenClips } from '~/lib/find-in-page'
 import { ensureUrlPrefix } from '~/lib/utils'
 
 import mergeRefs from '~/components/atoms/merge-refs'
@@ -331,9 +332,6 @@ export interface ClipDragData {
 }
 
 // eslint-disable-next-line sonarjs/cognitive-complexity
-/** The open clips with text that are on the page now. Others can be open on another tab. */
-const shownOpenClips = new Set<string>()
-
 export function ClipCard({
   clip,
   boardColor,
@@ -377,7 +375,7 @@ export function ClipCard({
   const { updateItemById } = useUpdateItemById()
   const longPressHandlers = useLongPress(
     () => {
-      if (isClipEdit || isShowDetails || isPinnedBoard) {
+      if (isClipEdit || isShowDetails || isPinnedBoard || isShowOrganizeLayoutValue) {
         return
       }
       showClipsMoveOnBoardId.value = clip.parentId
@@ -509,11 +507,8 @@ export function ClipCard({
     [clip.id, isPinnedBoard, clip.parentId]
   )
 
-  const isHover =
-    hoveringClipIdBoardId.value === hoverId ||
-    isShowOrganizeLayoutValue ||
-    canReorangeItems ||
-    isCopyInProgress
+  const isMouseOver = hoveringClipIdBoardId.value === hoverId || isCopyInProgress
+  const isHover = isMouseOver || isShowOrganizeLayoutValue || canReorangeItems
 
   const titleText =
     !isClipEdit && !isExpanded && (isNewlyCreated || clip.isPinned || clip.isFavorite)
@@ -553,12 +548,13 @@ export function ClipCard({
   const canSearch = Boolean(clip.value?.trim()) && !isClipEdit
 
   useEffect(() => {
-    if (!isShowDetails || !canSearch || isLargeView || isDragPreview) {
+    if (!isShowDetails || !canSearch || isDragPreview) {
       return
     }
-    shownOpenClips.add(hoverId)
+    const key = isLargeView ? `large:::${hoverId}` : hoverId
+    shownOpenClips.add(key)
     return () => {
-      shownOpenClips.delete(hoverId)
+      shownOpenClips.delete(key)
     }
   }, [isShowDetails, canSearch, isLargeView, isDragPreview, hoverId])
 
@@ -747,6 +743,7 @@ export function ClipCard({
             )
           )}
           <Card
+            data-keeps-mouse
             ref={mergeRefs(
               canReorangeClips || isClipEdit ? setNodeRef : null,
               clipCardRef
@@ -912,7 +909,7 @@ export function ClipCard({
                                   e.preventDefault()
                                   return
                                 }
-                                open(ensureUrlPrefix(arrLinks[0]))
+                                openUrl(ensureUrlPrefix(arrLinks[0]))
                               }}
                               title={arrLinks[0]}
                               className="underline decoration-slate-400 hover:decoration-blue-700 hover:text-blue-700 dark:hover:decoration-blue-400 dark:hover:text-blue-400 cursor-pointer"
@@ -929,7 +926,7 @@ export function ClipCard({
                                 const linkify = linkifyIt()
                                 const matches = linkify.match(clip.value ?? '')
                                 if (matches && matches.length === 1) {
-                                  open(ensureUrlPrefix(matches[0].raw))
+                                  openUrl(ensureUrlPrefix(matches[0].raw))
                                 } else {
                                   message(
                                     t('Provided link {{clipValue}} might be invalid!', {
@@ -1595,7 +1592,8 @@ export function ClipCard({
           </Card>
         </Box>
       </ContextMenuTrigger>
-      {(isHover || contextMenuOpen.value) && (
+      {/* Not for all clips while organizing: each menu builds the tree of all boards */}
+      {(isMouseOver || contextMenuOpen.value) && (
         <ClipsCardContextMenu
           itemId={clip.id}
           isSelected={isSelected}

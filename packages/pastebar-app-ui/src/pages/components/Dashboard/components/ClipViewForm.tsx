@@ -1,6 +1,6 @@
 import { useEffect } from 'react'
 import { UniqueIdentifier } from '@dnd-kit/core'
-import { open } from '@tauri-apps/api/shell'
+import { openUrl } from '@tauri-apps/plugin-opener'
 import { isKeyAltPressed } from '~/store'
 import { CheckSquare2, Clipboard, ClipboardPaste, Square } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
@@ -143,7 +143,7 @@ export function ClipViewForm({
                       localOptions.value.formOptions.openUrl
                     }`}
                     onClick={() => {
-                      open(ensureUrlPrefix(localOptions.value.formOptions.openUrl))
+                      openUrl(ensureUrlPrefix(localOptions.value.formOptions.openUrl))
                     }}
                   >
                     {ensureUrlPrefix(localOptions.value.formOptions.openUrl)}

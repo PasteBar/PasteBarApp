@@ -194,7 +194,11 @@ export default function ManageCollectionsSection({
                 </Link>
               </Box>
               <Spacer h={3} />
-              <SimpleBar style={{ maxHeight: height - 85 }} autoHide={true}>
+              <SimpleBar
+                className="settings-cards"
+                style={{ maxHeight: height - 73 }}
+                autoHide={true}
+              >
                 <Box className="grid gap-4 md:grid-cols-1 lg:grid-cols-2 animate-in fade-in">
                   <NewCollectionCard showAddNewCollection={showAddNewCollection} />
                   {collections.map(({ collectionId, title, description, isEnabled }) => {
@@ -500,6 +504,7 @@ export default function ManageCollectionsSection({
                 </Text>
                 <Box className="grid gap-4 md:grid-cols-1 lg:grid-cols-2 animate-in fade-in mt-4">
                   <Card
+                    data-setting="Show collection name on the navbar"
                     className={`${
                       !isShowCollectionNameOnNavBar &&
                       'opacity-80 bg-gray-100 dark:bg-gray-900/80'
@@ -528,6 +533,7 @@ export default function ManageCollectionsSection({
                   </Card>
 
                   <Card
+                    data-setting="Protect Collections with PIN"
                     className={`${
                       (!hasPinProtectedCollections || !screenLockPassCode) &&
                       'opacity-80 bg-gray-100 dark:bg-gray-900/80'

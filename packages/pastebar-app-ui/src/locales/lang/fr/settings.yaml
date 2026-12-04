@@ -45,7 +45,6 @@ Decrease UI Font Size: Réduire taille police de l'interface
 Display clipboard history capture toggle on the locked application screen. This allows you to control history capture settings directly from the lock screen.: Afficher le bouton de capture d'historique sur l'écran verrouillé. Permet de contrôler les paramètres de capture directement depuis l'écran de verrouillage.
 Display disabled collections name on the navigation bar collections menu: Afficher le nom des collections désactivées dans le menu des collections de la barre de navigation
 Display disabled collections name on the navigation bar under collections menu: Afficher le nom des collections désactivées dans la barre de navigation sous le menu des collections
-Display full name of selected collection on the navigation bar:
 Drag and drop to prioritize languages for detection. The higher a language is in the list, the higher its detection priority.: Glissez-déposez pour classer les langues par ordre de priorité. Plus une langue est haut placée dans la liste, plus sa priorité de détection est élevée.
 Email: Email
 Email is not valid: Email non valide
@@ -64,7 +63,7 @@ Enable screen unlock requirement on app launch for enhanced security, safeguardi
 Enhance security by automatically locking the application screen after a set period of user inactivity.: Renforcez la sécurité en verrouillant automatiquement l'écran de l'application après une période déterminée d'inactivité de l'utilisateur.
 Enter Passcode length: Saisir la longueur du code d'accès
 Enter recovery password to reset passcode.: Saisir le mot de passe de récupération pour réinitialiser le code d'accès.
-Enter your <strong>{{screenLockPassCodeLength}} digits</strong> passcode: Entrez votre code à <strong>{{screenLockPassCodeLength}} chiffres</strong>
+Enter your <strong>{{screenLockPassCodeLength}} digits</strong> passcode: Entrez votre code à <strong>{{screenLockPassCodeLength}} chiffres</strong>
 Entered Passcode is invalid: Code saisi non valide
 Excluded Apps List: Liste applicationss exclues
 Execute Web Requests: Exécuter requêtes web
@@ -209,4 +208,7 @@ Disable Image Capture: Désactiver la Capture d'Images
 Disable capturing and storing images from clipboard: Désactiver la capture et le stockage d'images depuis le presse-papiers
 Custom Database Location: Emplacement personnalisé de la base de données
 Selected new data folder: Nouveau dossier de données sélectionné pour modification
+copy: copier
 none: aucun
+'Display full name of selected collection on the navigation bar': 'Afficher le nom complet de la collection sélectionnée dans la barre de navigation'
+'Password is incorrect': 'Le mot de passe est incorrect'

@@ -27,6 +27,7 @@ import {
   resetPassCodeNumberOfTried,
   resetTimeModalInterval,
   settingsStoreAtom,
+  shouldKeyboardNavigationBeDisabled,
   showClipFindKeyPressed,
   showLargeViewHistoryId,
   showUpdateAppIsLatest,
@@ -34,6 +35,7 @@ import {
   uiStore,
   uiStoreAtom,
   visibilityCopyPopup,
+  WHATS_NEW_TOUR,
 } from '~/store'
 import { clsx } from 'clsx'
 import { useAtomValue } from 'jotai'
@@ -45,6 +47,7 @@ import { Trans, useTranslation } from 'react-i18next'
 import { Outlet, useLocation, useNavigate } from 'react-router-dom'
 
 import { trackTourCompleted } from '~/lib/analytics'
+import { findInPage, listenToFindOnOtherPage, shownOpenClips } from '~/lib/find-in-page'
 import { getSelectedText } from '~/lib/utils'
 
 import { Toaster } from '~/components/ui/toaster'
@@ -87,8 +90,13 @@ const Container: React.ForwardRefRenderFunction<HTMLDivElement, MainContainerPro
   } | null>(null)
   const location = useLocation()
   const shareButtonRef = useRef<HTMLButtonElement>(null)
-  const { isScrolling, isSwapPanels, isSplitPanelView, toggleIsSplitPanelView } =
-    useAtomValue(uiStoreAtom)
+  const {
+    isMacOSX,
+    isScrolling,
+    isSwapPanels,
+    isSplitPanelView,
+    toggleIsSplitPanelView,
+  } = useAtomValue(uiStoreAtom)
   const { historyListSimpleBar, clipboardHistory } = useAtomValue(
     clipboardHistoryStoreAtom
   )
@@ -212,9 +220,37 @@ const Container: React.ForwardRefRenderFunction<HTMLDivElement, MainContainerPro
     e.preventDefault()
   })
 
+  useEffect(() => {
+    if (!location.pathname.startsWith('/history')) {
+      return listenToFindOnOtherPage(() => {
+        // What is being edited would be lost, in the menu or in the settings
+        if (
+          !location.pathname.startsWith('/menu') ||
+          shouldKeyboardNavigationBeDisabled.value
+        ) {
+          return false
+        }
+        navigate('/history-index', { replace: true })
+        return true
+      })
+    }
+  }, [location.pathname])
+
   useHotkeys(
     ['meta+f', 'ctrl+f'],
     e => {
+      const isMouseOnHistory = document.querySelector('#side-panel_tour:hover')
+      if (shownOpenClips.size === 0 || isMouseOnHistory) {
+        // Not behind a question or the lock screen. On a Mac, Ctrl+F moves the cursor in a text.
+        if (
+          !isAppLocked.value &&
+          document.body.style.pointerEvents !== 'none' &&
+          (e.metaKey || !isMacOSX)
+        ) {
+          findInPage(isSplitPanelView)
+        }
+        return
+      }
       showClipFindKeyPressed.value = e.type === 'keydown'
       setTimeout(() => {
         if (showClipFindKeyPressed.value) {
@@ -401,6 +437,15 @@ const Container: React.ForwardRefRenderFunction<HTMLDivElement, MainContainerPro
       toatTourRef.current?.dismiss()
     }
   }, [location.pathname])
+
+  // A tour was started from elsewhere, so the question about another one goes
+  useEffect(() => {
+    if (openOnBoardingTourName.value) toatTourRef.current?.dismiss()
+  }, [openOnBoardingTourName.value])
+
+  // The other one goes through several pages, and is in App
+  const pageTourName =
+    openOnBoardingTourName.value === WHATS_NEW_TOUR ? null : openOnBoardingTourName.value
 
   return (
     <div
@@ -598,9 +643,9 @@ const Container: React.ForwardRefRenderFunction<HTMLDivElement, MainContainerPro
           }}
         />
       )}
-      {openOnBoardingTourName.value && (
+      {pageTourName && (
         <Tour
-          tourName={openOnBoardingTourName.value}
+          tourName={pageTourName}
           isSplitPanelView={isSplitPanelView}
           toggleIsSplitPanelView={toggleIsSplitPanelView}
           onCompleted={tourName => {
@@ -670,7 +715,7 @@ export const Component = () => {
         isSimplifiedLayout ? 'dark:bg-gray-900' : 'dark:bg-gray-700'
       } overflow-hidden ${
         !hasSplitViewLayout && !isSimplifiedLayout ? 'rounded-b-md' : ''
-      } mt-[40px] ${isSimplifiedLayout ? 'simplified-layout' : ''} ${
+      } mt-[var(--title-bar)] ${isSimplifiedLayout ? 'simplified-layout' : ''} ${
         isSwapPanels ? 'swaped-panels' : ''
       } ${
         isHistoryPanelVisibleOnly
@@ -695,7 +740,7 @@ export const Component = () => {
             : ''
         } ${
           isWindows
-            ? `h-[calc(100vh-50px)] ${
+            ? `h-[calc(100vh-var(--title-bar)-10px)] ${
                 !hasSplitViewLayout && !isSimplifiedLayout ? 'px-[12px] pt-[10px]' : ''
               }`
             : ''

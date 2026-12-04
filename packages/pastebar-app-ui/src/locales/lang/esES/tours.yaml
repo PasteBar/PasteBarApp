@@ -7,7 +7,7 @@ HISTORY_PANEL_TOUR:
   - element: '#history-find_tour'
     popover:
       title: Buscar y Filtrar Historial
-      description: Usa la búsqueda para encontrar elementos específicos en tu historial. Filtra por tipo (texto, imágenes o enlaces) para localizar fácilmente lo que necesitas. Copia de nuevo un elemento encontrado o guárdalo en el tablero.
+      description: Usa la búsqueda para encontrar elementos específicos en tu historial. Filtra por tipo (texto, imágenes o enlaces) para localizar fácilmente lo que necesitas. Copia de nuevo un elemento encontrado o guárdalo en el tablero. Pulsa <b>Ctrl+F</b> (<b>Cmd+F</b> en Mac) para buscar, o empieza a escribir cuando haya un elemento seleccionado con el teclado.
       prefferedSide: bottom
       alignment: center
   - element: '#history-list_tour .history-item'
@@ -20,7 +20,7 @@ HISTORY_PANEL_TOUR:
       closeTourCssPosition: hidden
     popover:
       title: Pestañas de Navegación
-      description: Alterna entre vistas de Historial y Menú de Pegado para fácil gestión y acceso a tu contenido.
+      description: Alterna entre vistas de Historial y Menú de Pegado para fácil gestión y acceso a tu contenido. Esta barra puede ocultarse hasta que muevas el ratón a la <b>parte inferior del historial</b>. Puedes cambiarlo en las preferencias de usuario.
       alignment: center
       prefferedSide: top
   - element: '#history-menu-button_tour'
@@ -180,7 +180,7 @@ NAVBAR_TOUR:
   - element: '#navbar-toggle-history-split'
     popover:
       title: Alternar Ventana de Historial Dividida
-      description: Clic para abrir o cerrar el historial en una ventana separada. Usa esta función para gestionar tu historial independientemente de la ventana principal.
+      description: Clic para abrir o cerrar el historial en una ventana separada. Usa esta función para gestionar tu historial independientemente de la ventana principal. Las ventanas siguen separadas hasta que las unas, y cada una recuerda su tamaño y posición.
       alignment: center
       preferredSide: bottom
   - element: '#navbar-search_tour'
@@ -209,10 +209,16 @@ NAVBAR_TOUR:
       prefferedSide: bottom
 
 SETTINGS_TOUR:
+  - element: '#app-settings-find_tour'
+    popover:
+      title: 'Buscar un ajuste'
+      description: 'Escribe una palabra para encontrar cualquier ajuste, en inglés o en tu idioma. <b>Haz clic</b> en un resultado para ir al ajuste.'
+      alignment: start
+      prefferedSide: right
   - element: '#app-settings-history_tour'
     popover:
       title: Ajustes del Historial
-      description: Ajusta la configuración del historial para personalizar cómo PasteBar captura y gestiona tu contenido copiado. Activa o desactiva funciones como actualización automática, auto-estrella, vista previa de enlaces y detección de lenguaje para una experiencia personalizada.
+      description: Ajusta la configuración del historial para personalizar cómo PasteBar captura y gestiona tu contenido copiado. Activa o desactiva funciones como actualización automática, auto-estrella, vista previa de enlaces y detección de lenguaje para una experiencia personalizada. También puedes limitar cuántos elementos guarda el historial.
       alignment: start
       prefferedSide: right
   - element: '#app-settings-collections_tour'
@@ -224,7 +230,13 @@ SETTINGS_TOUR:
   - element: '#app-settings-preferences_tour'
     popover:
       title: Preferencias de Usuario
-      description: Ajusta tamaño de fuente, cambia temas de color, modifica el idioma de la interfaz y configura opciones de inicio automático. Cambia diseños de paneles, muestra nombres de colecciones en la barra y gestiona ventanas emergentes de notas de clips.
+      description: Ajusta tamaño de fuente, cambia temas de color, modifica el idioma de la interfaz y configura opciones de inicio automático. Cambia diseños de paneles, muestra nombres de colecciones en la barra y gestiona ventanas emergentes de notas de clips. Ahorra espacio con las opciones de ventana compacta e incluye la fecha y la hora actuales en tus clips.
+      alignment: start
+      prefferedSide: right
+  - element: '#app-settings-backup-restore_tour'
+    popover:
+      title: 'Copia de seguridad y restauración'
+      description: 'Crea una copia de seguridad de tus clips y tu historial, y restáurala cuando la necesites. También puedes guardar solo tus ajustes en un archivo y usarlos en otro ordenador.'
       alignment: start
       prefferedSide: right
   - element: '#app-settings-security_tour'
@@ -239,3 +251,90 @@ SETTINGS_TOUR:
       description: Haz clic para volver de los ajustes a la vista principal de la aplicación.
       alignment: start
       prefferedSide: right
+
+WHATS_NEW_0_8_TOUR:
+  - element: '#history-find_tour'
+    popover:
+      title: 'Buscar con el teclado'
+      description: 'Pulsa <b>Ctrl+F</b> (<b>Cmd+F</b> en Mac) para buscar en el historial. O selecciona un elemento con el teclado y empieza a escribir. Recorre los resultados con las <b>teclas de flecha</b> y pulsa <b>Intro</b> para usar uno. Después, la búsqueda se borra.'
+      alignment: center
+      prefferedSide: bottom
+  - element: '#tabs-history_tour'
+    popover:
+      title: 'Más espacio para el historial'
+      description: 'Esta barra ahora puede ocultarse hasta que muevas el ratón a la <b>parte inferior del historial</b>. Puedes cambiarlo en las preferencias de usuario, y también ocultar la búsqueda de arriba.'
+      alignment: center
+      prefferedSide: top
+  - element: '#navbar-toggle-history-split'
+    popover:
+      title: 'Ventanas separadas'
+      description: 'Abre el historial y los tableros en ventanas separadas. Ahora <b>siguen separadas hasta que las unas</b>, y cada ventana recuerda su tamaño y posición. También puedes abrirlas desde el menú del icono de PasteBar.'
+      alignment: center
+      prefferedSide: bottom
+  - element: '#app-settings-find_tour'
+    meta:
+      path: /app-settings/history
+    popover:
+      title: 'Buscar un ajuste'
+      description: 'Escribe una palabra para encontrar cualquier ajuste, en inglés o en tu idioma. <b>Haz clic</b> en un resultado para ir al ajuste.'
+      alignment: start
+      prefferedSide: right
+  - element: '[data-setting="isHistoryLimitEnabled"]'
+    meta:
+      path: /app-settings/history
+    popover:
+      title: 'Limitar el historial'
+      description: 'Elige cuántos elementos guarda el historial. Cuando hay más, se <b>eliminan los más antiguos</b>. Está desactivado hasta que lo actives.'
+      alignment: center
+      prefferedSide: bottom
+  - element: '[data-setting="Compact Window"]'
+    meta:
+      path: /app-settings/preferences
+    popover:
+      title: 'Ventana compacta'
+      description: 'Estas opciones ahorran espacio. Oculta la barra de título o las horas, cierra la ventana con <b>Escape</b> o permite una ventana más pequeña.'
+      alignment: center
+      prefferedSide: top
+  - element: '[data-setting="isDatePlaceholdersEnabled"]'
+    meta:
+      path: /app-settings/preferences
+    popover:
+      title: 'Fecha y hora en los clips'
+      description: 'Añade la <b>fecha y la hora actuales</b> a clips, plantillas y elementos del menú. PasteBar las rellena al copiar o pegar.'
+      alignment: center
+      prefferedSide: bottom
+  - element: '[data-setting="Export and Import Settings"]'
+    meta:
+      path: /app-settings/backup-restore
+    popover:
+      title: 'Llévate tus ajustes'
+      description: 'Guarda tus ajustes en un archivo y úsalos en otro ordenador. Tus clips y tu historial <b>no</b> están en este archivo.'
+      alignment: center
+      prefferedSide: top
+
+WHATS_NEW_0_8_FIXES:
+  heading: 'También corregido en esta versión'
+  quickPaste:
+    title: 'Quick Paste más rápido'
+    text: 'Se abre mucho más rápido, conserva las letras que escribes enseguida y se abre en el monitor correcto.'
+  hotkeys:
+    title: 'Atajos de teclado fiables'
+    text: 'Los atajos globales funcionan con todas las distribuciones de teclado, y PasteBar te avisa si otra aplicación ya usa uno.'
+  dragging:
+    title: 'Arrastre fluido'
+    text: 'Los clips se mueven al instante, incluso en tableros con muchos clips.'
+  windows:
+    title: 'Las ventanas siguen como las dejaste'
+    text: 'PasteBar ya no se abre muy pequeño, en el lugar equivocado ni un poco más alto cada vez.'
+  lock:
+    title: 'Pantalla de bloqueo más segura'
+    text: 'Quick Paste y la ventana del historial ya no se pueden usar mientras PasteBar está bloqueado.'
+  data:
+    title: 'Mover tus datos'
+    text: 'Mover o copiar los datos de PasteBar a otra carpeta ahora funciona cuando hay imágenes.'
+  copyOnWindows:
+    title: 'Copiar en otras aplicaciones'
+    text: 'Ya no falla porque PasteBar esté leyendo el portapapeles al mismo tiempo.'
+  tahoe:
+    title: 'macOS 26 Tahoe'
+    text: 'PasteBar ya no se cierra inesperadamente después de usar Quick Paste.'

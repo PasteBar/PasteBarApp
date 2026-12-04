@@ -27,7 +27,26 @@ pub struct ExecHomeDir {
   pub is_enable: bool,
 }
 
-pub fn run_shell_command(
+/// A command can run for a long time. This waits for it on a thread that nothing else needs.
+pub async fn run_shell_command_async(
+  exec_cmd: String,
+  exec_home_dir: Option<ExecHomeDir>,
+  output_template: Option<OutputTemplate>,
+  output_regex_filter: Option<OutputRegexFilter>,
+) -> Result<String, String> {
+  tauri::async_runtime::spawn_blocking(move || {
+    run_shell_command(
+      &exec_cmd,
+      exec_home_dir,
+      output_template,
+      output_regex_filter,
+    )
+  })
+  .await
+  .map_err(|e| e.to_string())?
+}
+
+fn run_shell_command(
   exec_cmd: &str,
   exec_home_dir: Option<ExecHomeDir>,
   output_template: Option<OutputTemplate>,

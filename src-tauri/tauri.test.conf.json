@@ -1,0 +1,22 @@
+{
+  "$schema": "https://schema.tauri.app/config/2",
+  "productName": "PasteBarTest",
+  "mainBinaryName": "PasteBarTest",
+  "version": "0.8.0",
+  "identifier": "app.anothervision.pasteBar.test",
+  "bundle": {
+    "macOS": {
+      "signingIdentity": "-"
+    }
+  },
+  "plugins": {
+    "updater": {
+      "endpoints": []
+    },
+    "deep-link": {
+      "desktop": {
+        "schemes": ["pastebar-test"]
+      }
+    }
+  }
+}

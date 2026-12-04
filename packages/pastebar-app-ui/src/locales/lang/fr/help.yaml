@@ -86,3 +86,9 @@ WelcomeTour: Commençons par explorer le panneau de l'historique du presse-papie
 WelcomeTourCanSkip: Ou vous pouvez <i>Passer la visite</i> si vous préférez l'explorer par vous-même. Vous pouvez toujours accéder à toutes les visites depuis le menu <strong>Aide > Visites guidées de l'application</strong> dans la barre de navigation.
 WelcomeTourDescription: Faites une visite de cette section de l'application pour découvrir ses fonctionnalités et son fonctionnement.
 You have completed the tour: Vous avez terminé la visite
+What's New in PasteBar: 'Nouveautés de PasteBar'
+What's New in {{version}}: 'Nouveautés de {{version}}'
+WhatsNewTourDescription: 'PasteBar a été mis à jour. Voulez-vous suivre une courte visite des nouvelles fonctionnalités ?'
+WhatsNewTourEnded: 'Vous pouvez relancer cette visite depuis le menu Aide > Visites guidées de l''application.'
+Find a Setting: 'Trouver un réglage'
+Backup and Restore Settings: 'Sauvegarde et restauration'

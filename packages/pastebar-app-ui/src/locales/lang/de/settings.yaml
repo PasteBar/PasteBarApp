@@ -215,6 +215,16 @@ Use new location: Neuen Standort verwenden
 User Preferences: Benutzereinstellungen
 Web Scraping and Parsing: Web-Scraping und -Parsing
 Words or sentences listed below will not be captured in clipboard history if found in the copied text. Case insensitive.: Wörter oder Sätze unten werden nicht im Zwischenablage-Verlauf erfasst, wenn sie im kopierten Text gefunden werden. Groß-/Kleinschreibung wird ignoriert.
+copy: kopieren
 none: keine
 passcode reset: Passcode zurücksetzen
 password reset: Passwort zurücksetzen
+'Found existing "pastebar-data" folder. The application will use this folder to store data.': 'Vorhandener Ordner „pastebar-data“ gefunden. Die Anwendung wird diesen Ordner zum Speichern der Daten verwenden.'
+'Failed to create directory. Please check permissions and try again.': 'Verzeichnis konnte nicht erstellt werden. Bitte überprüfen Sie die Berechtigungen und versuchen Sie es erneut.'
+'An error occurred during directory processing.': 'Bei der Verarbeitung des Verzeichnisses ist ein Fehler aufgetreten.'
+'Please select a new directory different from the current one.': 'Bitte wählen Sie ein neues Verzeichnis, das sich vom aktuellen unterscheidet.'
+'Invalid directory selected.': 'Ungültiges Verzeichnis ausgewählt.'
+'Failed to apply custom database location.': 'Der benutzerdefinierte Datenbank-Speicherort konnte nicht übernommen werden.'
+'Please select a directory first.': 'Bitte wählen Sie zuerst ein Verzeichnis aus.'
+'An error occurred during directory selection or setup.': 'Bei der Auswahl oder Einrichtung des Verzeichnisses ist ein Fehler aufgetreten.'
+'Password is incorrect': 'Das Passwort ist falsch'

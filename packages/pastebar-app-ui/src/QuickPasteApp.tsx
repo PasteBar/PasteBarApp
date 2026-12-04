@@ -1,9 +1,9 @@
 import { useEffect, useRef } from 'react'
 import { useQueryClient } from '@tanstack/react-query'
+import { invoke } from '@tauri-apps/api/core'
 import { listen } from '@tauri-apps/api/event'
-import { type } from '@tauri-apps/api/os'
-import { invoke } from '@tauri-apps/api/tauri'
-import i18n from '~/locales'
+import { type } from '@tauri-apps/plugin-os'
+import i18n, { switchLanguage } from '~/locales'
 import { useAtomValue } from 'jotai'
 
 import { ThemeProvider } from '~/components/theme-provider'
@@ -23,6 +23,7 @@ import {
 import { appSettings } from './lib/commands'
 import ClipboardHistoryQuickPastePage from './pages/main/ClipboardHistoryQuickPastePage'
 import { clipboardHistoryStoreAtom } from './store/clipboardHistoryStore'
+import { readOptions } from './store/options'
 import { settingsStoreAtom } from './store/settingsStore'
 import { isAppLocked, isQuickPasteSelectionMoved } from './store/signalStore'
 import { uiStoreAtom } from './store/uiStore'
@@ -35,6 +36,13 @@ function QuickPasteApp() {
   const queryClient = useQueryClient()
   const isOpenTrackedRef = useRef(false)
   const uiState = useAtomValue(uiStoreAtom)
+
+  useEffect(() => {
+    // Otherwise another window is opened, see quick_paste.rs
+    if (window.isQuickPastePrepared) {
+      invoke('quickpaste_page_started')
+    }
+  }, [])
 
   useEffect(() => {
     // StrictMode runs effects twice in development
@@ -57,18 +65,19 @@ function QuickPasteApp() {
           settings.userSelectedLanguage?.valueText !== '' &&
           i18n.language !== settings.userSelectedLanguage?.valueText
         ) {
-          i18n.changeLanguage(settings.userSelectedLanguage.valueText)
+          switchLanguage(settings.userSelectedLanguage.valueText)
         }
 
         if (
           settings.userSelectedLanguage?.valueText === '' &&
           i18n.resolvedLanguage !== 'en'
         ) {
-          i18n.changeLanguage(i18n.resolvedLanguage)
+          switchLanguage(i18n.resolvedLanguage)
         }
 
         // @ts-expect-error
         settingsStore.initSettings({
+          ...readOptions(settings),
           appDataDir: '',
           isSingleClickToCopyPaste: settings.isSingleClickToCopyPaste?.valueBool,
           isSingleClickKeyboardFocus:
@@ -77,9 +86,6 @@ function QuickPasteApp() {
           appLastUpdateVersion: settings.appLastUpdateVersion?.valueText,
           appLastUpdateDate: settings.appLastUpdateDate?.valueText,
           isHideMacOSDockIcon: settings.isHideMacOSDockIcon?.valueBool,
-          hotKeysShowHideMainAppWindow: settings.hotKeysShowHideMainAppWindow?.valueText,
-          hotKeysShowHideQuickPasteWindow:
-            settings.hotKeysShowHideQuickPasteWindow?.valueText,
           isFirstRun: settings.isFirstRun?.valueBool,
           isFirstRunAfterUpdate: settings.isFirstRunAfterUpdate?.valueBool,
           isHistoryDetectLanguageEnabled:
@@ -156,11 +162,9 @@ function QuickPasteApp() {
           isAppReady: true,
         })
 
-        type().then(osType => {
-          if (osType === 'Windows_NT' && settings.copyPasteDelay?.valueInt === 0) {
-            settingsStore.updateSetting('copyPasteDelay', 2)
-          }
-        })
+        if (type() === 'windows' && settings.copyPasteDelay?.valueInt === 0) {
+          settingsStore.updateSetting('copyPasteDelay', 2)
+        }
 
         if (
           settings.isAppLocked?.valueBool ||
@@ -170,9 +174,7 @@ function QuickPasteApp() {
         }
 
         // Set OS type
-        type().then(osType => {
-          uiState.setOSType(osType)
-        })
+        uiState.setOSType(type())
       } catch (error) {
         console.error('Error parsing app settings', error)
       }
@@ -236,7 +238,7 @@ function QuickPasteApp() {
     })
 
     window.addEventListener('contextmenu', e => {
-      if (!import.meta.env.TAURI_DEBUG) {
+      if (!import.meta.env.TAURI_ENV_DEBUG) {
         e.preventDefault()
       }
     })

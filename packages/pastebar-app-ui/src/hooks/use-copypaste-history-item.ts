@@ -1,7 +1,7 @@
 import { useCallback, useRef } from 'react'
 import { UniqueIdentifier } from '@dnd-kit/core/dist/types'
 import { signal } from '@preact/signals-react'
-import { invoke } from '@tauri-apps/api/tauri'
+import { invoke } from '@tauri-apps/api/core'
 import { trackHistoryCopy } from '~/lib/analytics'
 import { settingsStoreAtom } from '~/store'
 import { useAtomValue } from 'jotai'
@@ -85,7 +85,7 @@ export const usePasteHistoryItem = ({
 ] => {
   const { copyPasteDelay, copyPasteSequencePinnedDelay, copyPasteSequenceIsReversOrder } =
     useAtomValue(settingsStoreAtom)
-  const countdownRef = useRef<NodeJS.Timeout>()
+  const countdownRef = useRef<NodeJS.Timeout | undefined>(undefined)
 
   const executePasteAction = (historyId: UniqueIdentifier, delay = 0): Promise<void> => {
     return new Promise((resolve, reject) => {

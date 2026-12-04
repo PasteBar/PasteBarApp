@@ -1,19 +1,23 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { useQueryClient } from '@tanstack/react-query'
-import { emit, listen } from '@tauri-apps/api/event'
-import { register, unregisterAll } from '@tauri-apps/api/globalShortcut'
-import { type } from '@tauri-apps/api/os'
-import { invoke } from '@tauri-apps/api/tauri'
-import { appWindow, LogicalSize } from '@tauri-apps/api/window'
+import { invoke } from '@tauri-apps/api/core'
+import { LogicalSize } from '@tauri-apps/api/dpi'
+import { listen } from '@tauri-apps/api/event'
+import { type } from '@tauri-apps/plugin-os'
 import { NavBar } from '~/layout/NavBar'
 import { useAtomValue } from 'jotai'
 import { useTranslation } from 'react-i18next'
+import { switchLanguage } from '~/locales'
 import { Outlet, useLocation, useNavigate } from 'react-router-dom'
 
+import { AnnouncementOverlay } from '~/components/organisms/announcement-overlay'
 import LanguageSelectionModal from '~/components/organisms/modals/language-selection-modal'
 import { ThemeProvider } from '~/components/theme-provider'
 
 import { useAnalyticsTracking } from '~/hooks/use-analytics'
+import { useAnnouncement } from '~/hooks/use-announcement'
+import { useWhatsNewTour } from '~/hooks/use-whats-new-tour'
+import { useHotkeyAlert } from '~/hooks/use-hotkey-alert'
 import useKeyPressAlt from '~/hooks/use-keypress-alt'
 import { useSignal } from '~/hooks/use-signal'
 import {
@@ -28,7 +32,11 @@ import { useToast } from './components/ui/use-toast'
 import { keepFirstClipboardHistoryPage } from './hooks/queries/use-history-items'
 import { copiedItem, pastedItem } from './hooks/use-copypaste-history-item'
 import { NavBarHistoryWindow } from './layout/NavBarHistoryWindow'
-import { appReady, splitWindows, toggleWindows } from './lib/commands'
+import { TitleBar } from './layout/TitleBar'
+import WhatsNewTour from './layout/WhatsNewTour'
+import { appReady, splitWindows } from './lib/commands'
+import { appWindow } from './lib/window'
+import { emitToWindows, listenToWindows } from './lib/window-events'
 import {
   APP_TOURS,
   clipboardHistoryStoreAtom,
@@ -40,9 +48,12 @@ import {
   listenToSignalStoreEvents,
   openOnBoardingTourName,
   openOSXSystemPermissionsModal,
+  readOptions,
   settingsStoreAtom,
   themeStoreAtom,
   uiStoreAtom,
+  WHATS_NEW_NOT_OFFERED,
+  WHATS_NEW_TOUR,
 } from './store'
 
 const appIdleEvents = ['mousemove', 'keydown', 'scroll', 'keypress', 'mousedown']
@@ -59,16 +70,48 @@ function App() {
   const settingsStore = useAtomValue(settingsStoreAtom)
   const themeStore = useAtomValue(themeStoreAtom)
   const clipboardHistoryStore = useAtomValue(clipboardHistoryStoreAtom)
-  const idleTimerRef = useRef<ReturnType<typeof setTimeout>>()
+  const idleTimerRef = useRef<ReturnType<typeof setTimeout> | undefined>(undefined)
   const { i18n, t } = useTranslation()
   const { toast } = useToast()
   const showLanguageSelectionModal = useSignal(false)
   const permissionsTrustedSignal = useSignal<boolean | null>(null)
 
+  useHotkeyAlert(settingsStore.isAppReady)
+
+  // After the language and the permissions, and before the welcome tour
+  const {
+    announcement,
+    isWaiting: isAnnouncementWaiting,
+    close: closeAnnouncement,
+  } = useAnnouncement(
+    !settingsStore.isFirstRun &&
+      permissionsTrustedSignal.value === true &&
+      !openOSXSystemPermissionsModal.value &&
+      openOnBoardingTourName.value === null &&
+      !isAppLocked.value
+  )
+
+  const isWhatsNewOffered = useWhatsNewTour(
+    permissionsTrustedSignal.value === true &&
+      !openOSXSystemPermissionsModal.value &&
+      openOnBoardingTourName.value === null &&
+      !isAnnouncementWaiting &&
+      !isAppLocked.value
+  )
+
+  // The tour of the new features is only for people who update
+  const endFirstRun = async () => {
+    await settingsStore.setAppToursSkippedList([
+      ...settingsStore.appToursSkippedList,
+      WHATS_NEW_NOT_OFFERED,
+    ])
+    settingsStore.updateSetting('isFirstRun', false)
+  }
+
   const handleLanguageSelected = useCallback(
     (languageCode: string) => {
       settingsStore.updateSetting('userSelectedLanguage', languageCode)
-      settingsStore.updateSetting('isFirstRun', false)
+      endFirstRun()
       showLanguageSelectionModal.value = false
       trackOnboardingCompleted(languageCode)
     },
@@ -91,13 +134,13 @@ function App() {
     debounce(() => {
       restartIdleTimer()
       // Each window has its own timer, and one of them can be hidden
-      emit('user-activity')
+      emitToWindows('user-activity')
     }, 1000),
     [restartIdleTimer]
   )
 
   useEffect(() => {
-    const unlisten = listen('user-activity', event => {
+    const unlisten = listenToWindows('user-activity', event => {
       if (event.windowLabel !== appWindow.label) {
         restartIdleTimer()
       }
@@ -137,18 +180,19 @@ function App() {
           settings.userSelectedLanguage?.valueText !== '' &&
           i18n.language !== settings.userSelectedLanguage?.valueText
         ) {
-          i18n.changeLanguage(settings.userSelectedLanguage.valueText)
+          switchLanguage(settings.userSelectedLanguage.valueText)
         }
 
         if (
           settings.userSelectedLanguage?.valueText === '' &&
           i18n.resolvedLanguage !== 'en'
         ) {
-          i18n.changeLanguage(i18n.resolvedLanguage)
+          switchLanguage(i18n.resolvedLanguage)
         }
 
         settingsStore.initSettings({
-          appDataDir: import.meta.env.TAURI_DEBUG ? appDevDataDir : appDataDir,
+          ...readOptions(settings),
+          appDataDir: import.meta.env.TAURI_ENV_DEBUG ? appDevDataDir : appDataDir,
           // Initialize new DB path settings for type conformity; actual value loaded by loadInitialCustomDbPath
           customDbPath: null,
           isCustomDbPathValid: null,
@@ -158,9 +202,6 @@ function App() {
           appLastUpdateVersion: settings.appLastUpdateVersion?.valueText,
           appLastUpdateDate: settings.appLastUpdateDate?.valueText,
           isHideMacOSDockIcon: settings.isHideMacOSDockIcon?.valueBool,
-          hotKeysShowHideMainAppWindow: settings.hotKeysShowHideMainAppWindow?.valueText,
-          hotKeysShowHideQuickPasteWindow:
-            settings.hotKeysShowHideQuickPasteWindow?.valueText,
           isFirstRun: settings.isFirstRun?.valueBool,
           isFirstRunAfterUpdate: settings.isFirstRunAfterUpdate?.valueBool,
           isHistoryDetectLanguageEnabled:
@@ -284,7 +325,7 @@ function App() {
         if (typeof isSplitView === 'boolean') {
           uiStore.setIsSplitPanelView(isSplitView)
         } else if (window.isMainWindow && uiStore.isSplitPanelView) {
-          // Versions before 0.7.1 only saved it in this window
+          // Versions before 0.8.0 only saved it in this window
           if (
             settings.isHistoryPanelVisibleOnly?.valueBool ||
             settings.isSavedClipsPanelVisibleOnly?.valueBool
@@ -299,11 +340,9 @@ function App() {
         })
         // Load the actual custom DB path after basic settings are initialized
         settingsStore.loadInitialCustomDbPath()
-        type().then(osType => {
-          if (osType === 'Windows_NT' && settings.copyPasteDelay?.valueInt === 0) {
-            settingsStore.updateSetting('copyPasteDelay', 2)
-          }
-        })
+        if (type() === 'windows' && settings.copyPasteDelay?.valueInt === 0) {
+          settingsStore.updateSetting('copyPasteDelay', 2)
+        }
 
         if (settings.isFirstRun?.valueBool) {
           appWindow.setSize(new LogicalSize(1105, 710))
@@ -324,38 +363,6 @@ function App() {
           settings.isScreenLockPassCodeRequireOnStart?.valueBool
         ) {
           isAppLocked.value = true
-        }
-
-        // Clear any previously-registered global shortcuts before (re)registering,
-        // so changing a hotkey does not leave the old one grabbed until app restart.
-        if (window.isMainWindow) {
-          await unregisterAll().catch(() => {})
-        }
-
-        if (settings.hotKeysShowHideMainAppWindow?.valueText) {
-          try {
-            register(settings.hotKeysShowHideMainAppWindow?.valueText, async () => {
-              await toggleWindows()
-            }).catch(e => {
-              console.error(e)
-            })
-          } catch (e) {
-            console.error(e)
-          }
-        }
-
-        if (settings.hotKeysShowHideQuickPasteWindow?.valueText) {
-          try {
-            register(settings.hotKeysShowHideQuickPasteWindow?.valueText, async () => {
-              await uiStore.toggleHistoryQuickPasteWindow(
-                t('PasteBar Quick Paste', { ns: 'settings2' })
-              )
-            }).catch(e => {
-              console.error(e)
-            })
-          } catch (e) {
-            console.error(e)
-          }
         }
 
         // Welcome tour logic moved to a separate useEffect
@@ -379,9 +386,7 @@ function App() {
     })
 
     // Set OS type
-    type().then(osType => {
-      uiStore.setOSType(osType)
-    })
+    uiStore.setOSType(type())
 
     // Set Hardware Id
     if (themeStore.deviceId === '') {
@@ -391,7 +396,7 @@ function App() {
       })
     }
 
-    if (!import.meta.env.TAURI_DEBUG || import.meta.env.VITE_ENABLE_DEV_AUTO_UPDATER) {
+    if (!import.meta.env.TAURI_ENV_DEBUG || import.meta.env.VITE_ENABLE_DEV_AUTO_UPDATER) {
       // check for app update on app start
       settingsStore.checkForUpdate()
     }
@@ -509,34 +514,30 @@ function App() {
     })
 
     window.addEventListener('contextmenu', e => {
-      if (!import.meta.env.TAURI_DEBUG) {
+      if (!import.meta.env.TAURI_ENV_DEBUG) {
         e.preventDefault()
       }
     })
 
     return () => {
-      if (window.isMainWindow) {
-        unregisterAll()
-      }
-
       listenToNavigateUnlisten.then(unlisten => {
         unlisten()
       })
 
       listenToSignalStoreEvents.then(unlisten => {
-        if (!import.meta.env.TAURI_DEBUG) {
+        if (!import.meta.env.TAURI_ENV_DEBUG) {
           unlisten()
         }
       })
 
       listenToSettingsStoreEvents.then(unlisten => {
-        if (!import.meta.env.TAURI_DEBUG) {
+        if (!import.meta.env.TAURI_ENV_DEBUG) {
           unlisten()
         }
       })
 
       listenToAudioPlayerEvents.then(unlisten => {
-        if (!import.meta.env.TAURI_DEBUG) {
+        if (!import.meta.env.TAURI_ENV_DEBUG) {
           unlisten()
         }
       })
@@ -634,7 +635,9 @@ function App() {
       !settingsStore.isAppReady ||
       permissionsTrustedSignal.value === null ||
       (settingsStore.isFirstRun && showLanguageSelectionModal.value) ||
-      openOSXSystemPermissionsModal.value === true
+      openOSXSystemPermissionsModal.value === true ||
+      isAnnouncementWaiting ||
+      isWhatsNewOffered
     ) {
       return () => {
         welcomeTourToast?.dismiss()
@@ -685,7 +688,7 @@ function App() {
                     className="text-gray-800 px-4 mt-3"
                     onClick={() => {
                       welcomeTourToast?.dismiss()
-                      const tours = Object.values(APP_TOURS)
+                      const tours = [...Object.values(APP_TOURS), WHATS_NEW_TOUR]
                       settingsStore.setAppToursSkippedList([...tours])
                     }}
                   >
@@ -708,6 +711,8 @@ function App() {
     settingsStore.isFirstRun,
     permissionsTrustedSignal.value,
     openOSXSystemPermissionsModal.value, // Added dependency
+    isAnnouncementWaiting,
+    isWhatsNewOffered,
     settingsStore.appToursCompletedList,
     settingsStore.appToursSkippedList,
     settingsStore, // For setAppToursSkippedList and accessing properties
@@ -733,7 +738,9 @@ function App() {
                 : 'rounded-md _shadow-window _border-gray-300 _dark:border-gray-800 '
             } relative`}
           >
-            {window.isHistoryWindow ? <NavBarHistoryWindow /> : <NavBar />}
+            <TitleBar>
+              {window.isHistoryWindow ? <NavBarHistoryWindow /> : <NavBar />}
+            </TitleBar>
             <Outlet />
           </div>
         </div>
@@ -742,10 +749,17 @@ function App() {
             open={showLanguageSelectionModal.value}
             onClose={() => {
               showLanguageSelectionModal.value = false
-              settingsStore.updateSetting('isFirstRun', false)
+              endFirstRun()
             }}
             onLanguageSelected={handleLanguageSelected}
           />
+        )}
+        {/* It starts again after the unlocking */}
+        {openOnBoardingTourName.value === WHATS_NEW_TOUR && !isAppLocked.value && (
+          <WhatsNewTour />
+        )}
+        {announcement && (
+          <AnnouncementOverlay announcement={announcement} onClose={closeAnnouncement} />
         )}
       </ThemeProvider>
     </>

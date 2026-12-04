@@ -1,6 +1,7 @@
 import { useEffect, useRef } from 'react'
-import { Event, listen, TauriEvent } from '@tauri-apps/api/event'
-import { LogicalSize, WebviewWindow } from '@tauri-apps/api/window'
+import { LogicalSize } from '@tauri-apps/api/dpi'
+import { listen, TauriEvent } from '@tauri-apps/api/event'
+import { WebviewWindow } from '@tauri-apps/api/webviewWindow'
 import AddPathPopup from '~/assets/icons/add-path-popup'
 import i18n from '~/locales'
 import { useTranslation } from 'react-i18next'
@@ -26,13 +27,14 @@ export function ClipAddPath({ onCallBack }: { onCallBack: (path: string) => void
   const webviewRef = useRef<WebviewWindow | null>(null)
 
   useEffect(() => {
-    const listenToFileDropUnlisten = listen(
-      'tauri://file-drop',
-      (event: Event<string[]>) => {
-        if (event.payload?.length > 0) {
-          onCallBack(event.payload[0])
+    const listenToFileDropUnlisten = listen<{ paths: string[] }>(
+      TauriEvent.DRAG_DROP,
+      event => {
+        const [path] = event.payload.paths
+        if (path) {
+          onCallBack(path)
           showAddConfirmation.value = false
-          webviewRef.current?.close()
+          webviewRef.current?.destroy()
         }
       }
     )
@@ -45,7 +47,7 @@ export function ClipAddPath({ onCallBack }: { onCallBack: (path: string) => void
 
   const cancelAdd = () => {
     showAddConfirmation.value = false
-    webviewRef.current?.close()
+    webviewRef.current?.destroy()
   }
 
   return (
@@ -55,7 +57,7 @@ export function ClipAddPath({ onCallBack }: { onCallBack: (path: string) => void
       modal
       onOpenChange={isOpen => {
         if (!isOpen) {
-          webviewRef.current?.close()
+          webviewRef.current?.destroy()
         }
       }}
     >
@@ -133,19 +135,20 @@ export function ClipAddPath({ onCallBack }: { onCallBack: (path: string) => void
                     skipTaskbar: true,
                     title: t('Drop Zone', { ns: 'common' }),
                     alwaysOnTop: true,
-                    fileDropEnabled: true,
+                    dragDropEnabled: true,
                     decorations: true,
                     resizable: false,
                     minimizable: false,
                     visible: false,
                     center: true,
                     titleBarStyle: 'visible',
+                    useHttpsScheme: true,
                     url: 'drop-path.html?' + i18n.language,
                   })
 
                   webview.once(TauriEvent.WINDOW_CLOSE_REQUESTED, function () {
                     showAddConfirmation.value = false
-                    webviewRef?.current?.close()
+                    webviewRef?.current?.destroy()
                   })
 
                   webview.once('tauri://created', function () {
@@ -156,7 +159,7 @@ export function ClipAddPath({ onCallBack }: { onCallBack: (path: string) => void
                     webview.show()
                   })
                   webview.once('tauri://error', function () {
-                    webviewRef?.current?.close()
+                    webviewRef?.current?.destroy()
                   })
 
                   webviewRef.current = webview

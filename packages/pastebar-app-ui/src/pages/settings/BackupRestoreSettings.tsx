@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react'
-import { invoke } from '@tauri-apps/api'
-import { open } from '@tauri-apps/api/dialog'
-import { type as getOsType } from '@tauri-apps/api/os'
+import { invoke } from '@tauri-apps/api/core'
+import { open } from '@tauri-apps/plugin-dialog'
+import { type as getOsType } from '@tauri-apps/plugin-os'
 import { settingsStoreAtom, uiStoreAtom } from '~/store'
 import { useAtomValue } from 'jotai'
 import {
@@ -48,6 +48,8 @@ import {
   Flex,
   Text,
 } from '~/components/ui'
+
+import { SettingsFileCard } from './SettingsFileCard'
 
 interface BackupInfo {
   filename: string
@@ -150,8 +152,7 @@ export default function BackupRestoreSettings() {
       })
 
       // Normalize path for Windows display
-      const osType = await getOsType()
-      if (osType === 'Windows_NT' && backupPath.startsWith('\\\\?\\')) {
+      if (getOsType() === 'windows' && backupPath.startsWith('\\\\?\\')) {
         backupPath = backupPath.substring(4)
       }
 
@@ -345,8 +346,7 @@ export default function BackupRestoreSettings() {
         return
       }
 
-      const osType = await getOsType()
-      if (osType === 'Windows_NT' && dirPath.startsWith('\\\\?\\')) {
+      if (getOsType() === 'windows' && dirPath.startsWith('\\\\?\\')) {
         dirPath = dirPath.substring(4)
       }
 
@@ -406,10 +406,14 @@ export default function BackupRestoreSettings() {
                 </Link>
               </Box>
               <Spacer h={3} />
-              <SimpleBar style={{ maxHeight: height - 85 }} autoHide={true}>
+              <SimpleBar
+                className="settings-cards"
+                style={{ maxHeight: height - 73 }}
+                autoHide={true}
+              >
                 <Box className="animate-in fade-in max-w-xl mt-4">
                   {/* Create Backup Section */}
-                  <Card>
+                  <Card data-setting="Create Backup">
                     <CardHeader>
                       <CardTitle className="flex items-center justify-between">
                         <Flex className="items-center gap-2">
@@ -485,7 +489,7 @@ export default function BackupRestoreSettings() {
 
                 <Box className="animate-in fade-in max-w-xl mt-4">
                   {/* Restore Section */}
-                  <Card>
+                  <Card data-setting="Restore Data">
                     <CardHeader>
                       <CardTitle className="flex items-center justify-between">
                         <Flex className="items-center gap-2">
@@ -723,6 +727,10 @@ export default function BackupRestoreSettings() {
                       </Text>
                     </CardContent>
                   </Card>
+
+                  <SettingsFileCard
+                    isDisabled={isCreatingBackup || isRestoring || restoringFromFile}
+                  />
 
                   <Spacer h={6} />
                   <Link to={returnRoute} replace>

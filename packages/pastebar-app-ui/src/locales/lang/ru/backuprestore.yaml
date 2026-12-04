@@ -44,3 +44,17 @@ Restoring a backup will automatically restart the application.: Восстано
 Backup on Restore: Резервное копирование при восстановлении
 Restore from {{filename}}? This will replace all current data.: Восстановить из файла {{filename}}? Это заменит все текущие данные.
 Restoring...: Восстановление...
+'Export and Import Settings': 'Экспорт и импорт настроек'
+? 'A file with your settings and hotkeys for another computer, without clips and history. The passcode and protected collections are not in it.'
+: 'Файл с вашими настройками и горячими клавишами для другого компьютера, без клипов и истории. Код доступа и защищённые коллекции в него не входят.'
+'Anyone who has the file can read your masked words, excluded words and apps, and global templates.': 'Любой, у кого есть этот файл, может прочитать ваши скрываемые слова, исключённые слова и приложения, а также глобальные шаблоны.'
+'Export Settings': 'Экспорт настроек'
+'Import Settings': 'Импорт настроек'
+'Settings exported': 'Настройки экспортированы'
+'Failed to export the settings': 'Не удалось экспортировать настройки'
+'Failed to import the settings': 'Не удалось импортировать настройки'
+'Settings file': 'Файл настроек'
+'This replaces your settings with the ones in the file and restarts PasteBar.': 'Ваши настройки будут заменены настройками из файла, и PasteBar перезапустится.'
+'With these settings, old clipboard history items are deleted automatically.': 'С этими настройками старые записи истории буфера обмена удаляются автоматически.'
+'Could not determine backup folder location from path {{path}}': 'Не удалось определить папку резервных копий по пути {{path}}'
+'Failed to derive a valid backup folder location.': 'Не удалось получить допустимое расположение папки резервных копий.'

@@ -104,6 +104,10 @@ Errors:
   Error loading link: Fehler beim Laden des Links
   Cant save to file: Kann nicht in Datei speichern
   Something went wrong! {{err}} Please try again.: Etwas ist schiefgelaufen! {{err}} Bitte erneut versuchen.
+  'Failed to save file': 'Datei konnte nicht gespeichert werden'
+  'Cant save file': 'Datei kann nicht gespeichert werden'
+  'Failed to save image file': 'Bilddatei konnte nicht gespeichert werden'
+  'Cant save image file': 'Bilddatei kann nicht gespeichert werden'
 Expand Edit: Bearbeitung erweitern
 Expires on {{proExpiresOn}}: Läuft ab am {{proExpiresOn}}
 Field <b>{{Clipboard}}</b> has been found in the template. This allows you to copy text to the clipboard, and it will be inserted into the template: Feld <b>{{Clipboard}}</b> wurde in der Vorlage gefunden. Damit können Sie Text in die Zwischenablage kopieren, der dann in die Vorlage eingefügt wird
@@ -297,6 +301,8 @@ Type:
   Video: Video
   Web Request (HTTP): Web-Anfrage (HTTP)
   Web Scraper / Parser: Web-Scraper / Parser
+  'Separator': 'Trennlinie'
+  'Image Base64': 'Base64-Bild'
 TypeMenu:
   Clip Type: Clip-Typ
   Code Snippet: Code-Snippet
@@ -356,3 +362,16 @@ Confirm Add To Protected Collections: Hinzufügen zu geschützten Sammlungen bes
 Confirm Disable PIN Protection: Deaktivierung des PIN-Schutzes bestätigen
 Confirm Remove From Protected Collections: Entfernen aus geschützten Sammlungen bestätigen
 Confirm Enable PIN Protection: PIN-Schutz aktivieren bestätigen
+'Clear found results': 'Suchergebnisse löschen'
+'System Preferences -> Security & Privacy -> Accessibility': 'Systemeinstellungen -> Sicherheit & Datenschutz -> Bedienungshilfen'
+'Something goes wrong! Please try again.': 'Etwas ist schiefgelaufen! Bitte versuchen Sie es erneut.'
+'Found Masked Words': 'Maskierte Wörter gefunden'
+'New': 'Neu'
+'Starred': 'Mit Stern'
+'Run in {{pastingCountDown}}...': 'Ausführung in {{pastingCountDown}}...'
+'Provided link {{clipValue}} might be invalid!': 'Der angegebene Link {{clipValue}} ist möglicherweise ungültig!'
+'Provided path {{clipValue}} might be invalid!': 'Der angegebene Pfad {{clipValue}} ist möglicherweise ungültig!'
+'Rule Type': 'Regeltyp'
+'Found': 'Gefunden'
+'Delay': 'Verzögerung'
+'None': 'Keine'

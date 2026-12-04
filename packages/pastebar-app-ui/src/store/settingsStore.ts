@@ -1,10 +1,9 @@
-import { invoke } from '@tauri-apps/api'
-import { emit, listen } from '@tauri-apps/api/event'
-import { relaunch } from '@tauri-apps/api/process'
-import { checkUpdate, installUpdate } from '@tauri-apps/api/updater'
+import { invoke } from '@tauri-apps/api/core'
+import { relaunch } from '@tauri-apps/plugin-process'
+import { check } from '@tauri-apps/plugin-updater'
 import { rememberAnalyticsChoice, trackUpdateAvailable } from '~/lib/analytics'
 import { semverCompare } from '~/libs/utils'
-import i18n from '~/locales'
+import i18n, { getWantedLanguage, switchLanguage } from '~/locales'
 import {
   NOTE_ICON_TYPES,
   NoteIconType,
@@ -12,6 +11,8 @@ import {
 import dayjs from 'dayjs'
 import { atomWithStore } from 'jotai-zustand'
 import { createStore } from 'zustand/vanilla'
+
+import { emitToWindows, listenToWindows } from '~/lib/window-events'
 
 import DOMPurify from '../components/libs/dompurify'
 import {
@@ -32,8 +33,9 @@ import {
   showUpdateErrorPermissionDenied,
   showUpdateInstalling,
 } from './signalStore'
+import { defaultOptions, isOptionName, OptionName, Options } from './options'
 
-type Settings = {
+type Settings = Options & {
   appLastUpdateVersion: string
   appLastUpdateDate: string
   appDataDir: string // This might be the old customDbPath or a general app data dir. We'll add a specific one.
@@ -67,8 +69,6 @@ type Settings = {
   copyPasteDelay: number
   copyPasteSequencePinnedDelay: number
   copyPasteSequenceIsReversOrder: boolean
-  hotKeysShowHideMainAppWindow: string
-  hotKeysShowHideQuickPasteWindow: string
   isHideMacOSDockIcon: boolean
   isAutoCloseOnCopyPaste: boolean
   isAutoPreviewLinkCardsEnabled: boolean
@@ -131,6 +131,7 @@ type Constants = {
 }
 
 export interface SettingsStoreState {
+  setOption: <Name extends OptionName>(name: Name, value: Options[Name]) => Promise<void>
   /**
    * True only after DB settings have been loaded into this webview.
    * Until then, analytics must not treat the default "enabled" as a real preference.
@@ -201,8 +202,6 @@ export interface SettingsStoreState {
   setIsAppLocked: (isLocked: boolean) => void
   setIsScreenLockPassCodeRequireOnStart: (isRequire: boolean) => void
   setIsHideMacOSDockIcon: (isHideMacOSDockIcon: boolean) => void
-  setHotKeysShowHideMainAppWindow: (hotKeysShowHideMainAppWindow: string) => void
-  setHotKeysShowHideQuickPasteWindow: (hotKeysShowHideQuickPasteWindow: string) => void
   setIsKeepMainWindowClosedOnRestartEnabled: (isEnabled: boolean) => void
   setIsHideCollectionsOnNavBar: (isEnabled: boolean) => void
   setIsShowNavBarItemsOnHoverOnly: (isEnabled: boolean) => void
@@ -262,6 +261,8 @@ export interface SettingsStoreState {
 }
 
 const initialState: SettingsStoreState & Settings = {
+  ...defaultOptions,
+  setOption: () => Promise.resolve(),
   appLastUpdateVersion: '0.0.1',
   appLastUpdateDate: '',
   isAppReady: false,
@@ -287,8 +288,6 @@ const initialState: SettingsStoreState & Settings = {
   isAutoMaskWordsListEnabled: false,
   isHideMacOSDockIcon: false,
   isNotTourCompletedOrSkipped: () => false,
-  hotKeysShowHideMainAppWindow: '',
-  hotKeysShowHideQuickPasteWindow: '',
   autoMaskWordsList: '',
   isHistoryDetectLanguageEnabled: true,
   historyDetectLanguageMinLines: 3,
@@ -378,8 +377,6 @@ const initialState: SettingsStoreState & Settings = {
   setAutoClearSettingsDurationType: () => {},
   setIsHistoryDetectLanguageEnabled: () => {},
   setIsHideMacOSDockIcon: () => {},
-  setHotKeysShowHideMainAppWindow: () => {},
-  setHotKeysShowHideQuickPasteWindow: () => {},
   setHistoryExclusionList: () => {},
   setIsHistoryAutoUpdateOnCaputureEnabled: () => {},
   setIsHistoryAutoTrimOnCaputureEnabled: () => {},
@@ -490,8 +487,12 @@ export const getLastAnalyticsChange = () => lastAnalyticsChange
 
 export const settingsStore = createStore<SettingsStoreState & Settings>()((set, get) => ({
   ...initialState,
+  setOption: async (name, value) => {
+    get().syncStateUpdate(name, value)
+    await get().updateSetting(name, value)
+  },
   syncStateUpdate: (setting: string, value: string | boolean | number | null) => {
-    emit('settings-store-sync', { setting, value })
+    emitToWindows('settings-store-sync', { setting, value })
   },
 
   updateSetting: async (name: string, value: string | boolean | number | null) => {
@@ -791,12 +792,6 @@ export const settingsStore = createStore<SettingsStoreState & Settings>()((set, 
   setIsHideMacOSDockIcon: async (isHideMacOSDockIcon: boolean) => {
     return get().updateSetting('isHideMacOSDockIcon', isHideMacOSDockIcon)
   },
-  setHotKeysShowHideMainAppWindow: async (hotKeysShowHideMainAppWindow: string) => {
-    return get().updateSetting(
-      'hotKeysShowHideMainAppWindow',
-      hotKeysShowHideMainAppWindow
-    )
-  },
   setIsKeepMainWindowClosedOnRestartEnabled: async (isEnabled: boolean) => {
     return get().updateSetting('isKeepMainWindowClosedOnRestartEnabled', isEnabled)
   },
@@ -805,12 +800,6 @@ export const settingsStore = createStore<SettingsStoreState & Settings>()((set, 
   },
   setIsShowNavBarItemsOnHoverOnly: async (isEnabled: boolean) => {
     return get().updateSetting('isShowNavBarItemsOnHoverOnly', isEnabled)
-  },
-  setHotKeysShowHideQuickPasteWindow: async (hotKeysShowHideQuickPasteWindow: string) => {
-    return get().updateSetting(
-      'hotKeysShowHideQuickPasteWindow',
-      hotKeysShowHideQuickPasteWindow
-    )
   },
   setClipTextMinLength: async (length: number) => {
     return get().updateSetting('clipTextMinLength', length)
@@ -1066,8 +1055,12 @@ export const settingsStore = createStore<SettingsStoreState & Settings>()((set, 
     showUpdateErrorPermissionDenied.value = false
 
     try {
-      await checkUpdate()
-      await installUpdate()
+      const update = await check()
+      if (!update) {
+        throw new Error('No update found')
+      }
+      // On Windows, PasteBar is closed here and the installer starts it again
+      await update.downloadAndInstall()
       showUpdateInstalling.value = false
       showRestartAfterUpdate.value = true
       get().setIsFirstRunAfterUpdate(true)
@@ -1083,10 +1076,11 @@ export const settingsStore = createStore<SettingsStoreState & Settings>()((set, 
       }, 600)
     } catch (e) {
       console.error('Install Update Error:', e)
-      const { message } = e as Error
+      // The updater fails with a text
+      const message = (e instanceof Error ? e.message : String(e)).toLowerCase()
       if (
-        message?.toLocaleLowerCase().includes('permission') ||
-        message?.toLocaleLowerCase().includes('denied')
+        message.includes('permission') ||
+        message.includes('denied')
       ) {
         showUpdateErrorPermissionDenied.value = true
       }
@@ -1097,25 +1091,26 @@ export const settingsStore = createStore<SettingsStoreState & Settings>()((set, 
   checkForUpdate: async (isManualCheck?: boolean) => {
     showUpdateChecking.value = true
     try {
-      const { shouldUpdate, manifest } = await checkUpdate()
+      const update = await check()
+      // Checked again before it is installed
+      await update?.close().catch(() => {})
       await new Promise(resolve => setTimeout(resolve, 1000))
 
       if (
-        shouldUpdate &&
-        manifest?.version &&
-        !get().shouldSkipVersionCheck(manifest?.version, isManualCheck)
+        update?.version &&
+        !get().shouldSkipVersionCheck(update.version, isManualCheck)
       ) {
-        availableVersionNumber.value = manifest?.version ?? null
-        if (manifest?.body && window['markdown']) {
+        availableVersionNumber.value = update.version
+        if (update.body && window['markdown']) {
           // @ts-expect-error
           window['markdown'].ready.then(markdown => {
             try {
-              const html = markdown.parse(manifest?.body)
+              const html = markdown.parse(update.body)
               availableVersionBody.value = DOMPurify.sanitize(html as string, {
                 USE_PROFILES: { html: true },
               })
             } catch (e) {
-              if (import.meta.env.TAURI_DEBUG) {
+              if (import.meta.env.TAURI_ENV_DEBUG) {
                 console.error('Markdown Parse Error:', e)
               }
               availableVersionBody.value = null
@@ -1125,14 +1120,15 @@ export const settingsStore = createStore<SettingsStoreState & Settings>()((set, 
           availableVersionBody.value = null
         }
 
-        if (manifest?.date) {
-          const versionDate = manifest?.date.split(' ')[0] ?? null
+        if (update.date) {
+          // Without the time, which would move it to the day before in some time zones
+          const versionDate = update.date.slice(0, 10)
           availableVersionDate.value = dayjs(versionDate).format('DD MMMM, YYYY')
           availableVersionDateISO.value = dayjs(versionDate).format('YYYY-MM-DD')
         }
         showUpdateAvailable.value = true
         showUpdateChecking.value = false
-        trackUpdateAvailable(manifest?.version)
+        trackUpdateAvailable(update.version)
       } else {
         if (isManualCheck) {
           showUpdateAppIsLatest.value = true
@@ -1336,7 +1332,7 @@ export const settingsStore = createStore<SettingsStoreState & Settings>()((set, 
   },
 }))
 
-export const listenToSettingsStoreEvents = listen('settings-store-sync', async event => {
+export const listenToSettingsStoreEvents = listenToWindows('settings-store-sync', async event => {
   const { payload } = event
   const { setting, value } = payload as {
     setting: string
@@ -1362,10 +1358,14 @@ export const listenToSettingsStoreEvents = listen('settings-store-sync', async e
 
     if (
       setting === 'userSelectedLanguage' &&
-      settingsStore.getState().userSelectedLanguage !== value &&
+      getWantedLanguage() !== value &&
       typeof value === 'string'
     ) {
-      i18n.changeLanguage(value)
+      switchLanguage(value, true)
+      return
+    }
+    if (isOptionName(setting)) {
+      settingsStore.setState({ [setting]: value } as Partial<Options>)
       return
     }
     // The boards can be in the other window
@@ -1439,7 +1439,7 @@ export const settingsStoreAtom = atomWithStore(settingsStore)
 
 export { showUpdateAppIsLatest, showUpdateChecking }
 
-if (import.meta.env.TAURI_DEBUG) {
+if (import.meta.env.TAURI_ENV_DEBUG) {
   // @ts-expect-error
   window.settingsStore = settingsStore
 }

@@ -208,4 +208,6 @@ Disable Image Capture: Disabilita Cattura Immagini
 Disable capturing and storing images from clipboard: Disabilita la cattura e memorizzazione di immagini dagli appunti
 Custom Database Location: Posizione Database Personalizzata
 Selected new data folder: Nuova cartella dati selezionata per il cambio
+copy: copiare
 none: nessuno
+'Password is incorrect': 'La password non è corretta'

@@ -21,7 +21,14 @@ Set system OS hotkeys to show/hide the main app window and quick paste window. S
 'How to set hotkeys:': 'Cómo establecer atajos de teclado:'
 Click Set/Change button to start recording: Haz clic en el botón Establecer/Cambiar para comenzar a grabar
 Press your desired key combination (e.g., Ctrl+Shift+V): Presiona tu combinación de teclas deseada (ej. Ctrl+Shift+V)
-Press Enter to confirm or Escape to cancel: Presiona Enter para confirmar o Escape para cancelar
+Press Escape to cancel: Presiona Escape para cancelar
+Hotkey does not work: El atajo de teclado no funciona
+Another app or the system already uses this hotkey.: Otra aplicación o el sistema ya usa este atajo.
+PasteBar already uses this hotkey.: PasteBar ya usa este atajo.
+This hotkey cannot be read. Please set it again.: No se puede leer este atajo. Vuelve a establecerlo.
+This key cannot be used.: Esta tecla no se puede usar.
+Add Ctrl, Alt or Cmd/Win.: Añade Ctrl, Alt o Cmd/Win.
+Other apps need this hotkey. Please use another one.: Otras aplicaciones necesitan este atajo. Usa otro.
 Press Backspace/Delete to clear the hotkey: Presiona Backspace/Delete para borrar el atajo de teclado
 Press your key combination...: Presiona tu combinación de teclas...
 Recording...: Grabando...
@@ -83,3 +90,42 @@ Usage statistics: Estadísticas de uso
 : 'Ayuda a mejorar PasteBar compartiendo qué funciones usas, junto con la versión de la aplicación, el sistema operativo y un identificador que no cambia en este dispositivo. El contenido del portapapeles y el texto de búsqueda nunca se envían. Puedes desactivarlo en cualquier momento.'
 Could not save this setting.: 'No se pudo guardar este ajuste.'
 Try again: 'Reintentar'
+'Question before deleting': 'Pregunta antes de eliminar'
+? 'The second click on Delete confirms it. A double click can do that by accident. Without a question, only history items are deleted. Clips, boards and menu items always ask.'
+: 'El segundo clic en Eliminar lo confirma. Con un doble clic puede ocurrir sin querer. Sin pregunta solo se eliminan elementos del historial. Con los clips, tableros y elementos del menú siempre se pregunta.'
+'Ask, and confirm with a second click': 'Preguntar y confirmar con un segundo clic'
+'Ask, and ignore double clicks': 'Preguntar e ignorar los dobles clics'
+'Delete history items without asking': 'Eliminar elementos del historial sin preguntar'
+'Skip a Second Copy of the Same Text': 'Omitir una segunda copia del mismo texto'
+? 'Some apps, such as Joplin, copy a text twice: as plain text, and right after that with Markdown signs. When this is on, the second one is not added to the history.'
+: 'Algunas aplicaciones, como Joplin, copian un texto dos veces: como texto sin formato y, justo después, con signos de Markdown. Si está activado, el segundo no se añade al historial.'
+'Do not open links with a click': 'No abrir enlaces con un clic'
+? 'When enabled, links, emails and videos look and act like plain text in the Quick Paste window. A click only selects or pastes the item. Hold Ctrl, or Command on a Mac, to open them.'
+: 'Si está activado, los enlaces, correos y vídeos se comportan como texto normal en la ventana de Pegado Rápido. Un clic solo selecciona o pega el elemento. Mantenga pulsado Ctrl, o Comando en un Mac, para abrirlos.'
+'Maximum Number of History Items': 'Número máximo de elementos del historial'
+? 'Delete the oldest items when the clipboard history has more than this number. Pinned and starred items are only kept if that is turned on below, and then they do not count.'
+: 'Eliminar los elementos más antiguos cuando el historial tenga más de este número. Los elementos fijados y con estrella solo se conservan si está activado abajo, y entonces no cuentan.'
+'Number of items': 'Número de elementos'
+'This deletes the {{number}} oldest items from the clipboard history now. This cannot be undone.': 'Ahora se eliminarán los elementos más antiguos del historial (número: {{number}}). Esto no se puede deshacer.'
+'Compact Window': 'Ventana compacta'
+'Saves space in the window': 'Ahorra espacio en la ventana'
+'Hide the times between history items': 'Ocultar las horas entre los elementos del historial'
+'Show the number of hidden lines on the right': 'Mostrar a la derecha el número de líneas ocultas'
+'So that it does not cover the start of the last line': 'Para que no tape el comienzo de la última línea'
+'Hide the bar below the clipboard history': 'Ocultar la barra bajo el historial del portapapeles'
+'Move the mouse to the bottom of the history to show it. It also comes back while you drag or select items.': 'Mueva el ratón a la parte inferior del historial para mostrarla. También vuelve mientras arrastra o selecciona elementos.'
+'Hide the search above the clipboard history': 'Ocultar la búsqueda sobre el historial del portapapeles'
+'Move the mouse to the top of the history to show it. It stays while you search, and is hidden again when the search is empty.': 'Mueva el ratón a la parte superior del historial para mostrarla. Permanece mientras busca y se oculta de nuevo cuando la búsqueda está vacía.'
+'Hide the title bar': 'Ocultar la barra de título'
+? 'Move the mouse to the top edge of the window to show it. Drag an empty place, such as between the panels, to move the window.'
+: 'Mueva el ratón al borde superior de la ventana para mostrarla. Arrastre un espacio vacío, por ejemplo entre los paneles, para mover la ventana.'
+'Hide the window with Escape': 'Ocultar la ventana con Escape'
+'Open menus, searches and selections are closed first': 'Primero se cierran los menús, las búsquedas y las selecciones abiertas'
+'Allow a smaller window': 'Permitir una ventana más pequeña'
+'Down to 300 × 400, when only the clipboard history panel is shown': 'Hasta 300 × 400, cuando solo se muestra el historial del portapapeles'
+'Find settings': 'Buscar ajustes'
+'No settings found': 'No se encontraron ajustes'
+'Turn on “{{name}}” first': 'Primero activa «{{name}}»'
+'Auto-close window after action': 'Cerrar la ventana automáticamente después de la acción'
+'Copy items only (no auto-paste)': 'Solo copiar elementos (sin pegado automático)'
+'When enabled, the Quick Paste window will automatically close after copying or pasting an item.': 'Si está activado, la ventana de pegado rápido se cerrará automáticamente después de copiar o pegar un elemento.'

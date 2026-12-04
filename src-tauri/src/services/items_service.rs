@@ -573,14 +573,14 @@ pub fn delete_menu_items_by_ids(
   Ok("ok".to_string())
 }
 
-pub fn create_item(new_item: &Item) -> String {
+pub fn create_item(new_item: &Item) -> Result<String, Error> {
   let connection = &mut establish_pool_db_connection();
 
-  let _ = diesel::insert_into(items)
+  diesel::insert_into(items)
     .values(new_item)
-    .execute(connection);
+    .execute(connection)?;
 
-  new_item.item_id.clone()
+  Ok(new_item.item_id.clone())
 }
 
 pub fn update_pinned_items_by_ids(item_ids: &[String], pinned: bool) -> String {

@@ -30,7 +30,7 @@ import { MAX_ITEM_NAME_LENGTH, MINIMAL_ITEM_NAME_LENGTH } from '~/store/constant
 import { useUpdateItemById } from '~/hooks/queries/use-items'
 import { useSignal } from '~/hooks/use-signal'
 
-import { CLIP } from '../Dashboard'
+import { CLIP } from '~/libs/board-constants'
 import ColorSelector from './ColorSelector'
 
 export function ClipEditName({

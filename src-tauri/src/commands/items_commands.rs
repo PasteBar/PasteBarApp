@@ -1,10 +1,8 @@
-use std::collections::HashMap;
 use std::path::Path;
-use std::sync::Mutex;
 
-use crate::menu::{self, update_system_menu};
+use crate::menu::update_system_menu;
 use crate::models::models::UpdatedItemData;
-use crate::models::{Item, Setting};
+use crate::models::Item;
 
 use crate::services::collections_service::{add_item_to_collection, add_menu_to_collection};
 use crate::services::history_service;
@@ -15,7 +13,7 @@ use crate::services::utils::{
 use base64::{engine::general_purpose, Engine as _};
 use chrono::Local;
 use nanoid::nanoid;
-use tauri::api::dialog::blocking::FileDialogBuilder;
+use crate::services::utils::ask_save_path;
 use url::Url;
 
 use std::fs::File;
@@ -35,21 +33,13 @@ pub fn update_item_by_id(updated_item: UpdatedItemData) -> String {
 #[tauri::command]
 pub fn update_items_by_ids(
   app_handle: tauri::AppHandle,
-  db_items_state: tauri::State<menu::DbItems>,
-  db_recent_history_items_state: tauri::State<menu::DbRecentHistoryItems>,
-  app_settings: tauri::State<Mutex<HashMap<String, Setting>>>,
   item_ids: Vec<String>,
   updated_data: UpdatedItemData,
 ) -> String {
   let update_results = items_service::update_items_by_ids(&item_ids, updated_data);
 
   if update_results == "ok".to_string() {
-    let _ = update_system_menu(
-      &app_handle,
-      db_items_state,
-      db_recent_history_items_state,
-      app_settings,
-    );
+    let _ = update_system_menu(&app_handle);
   }
 
   update_results
@@ -58,9 +48,6 @@ pub fn update_items_by_ids(
 #[tauri::command]
 pub fn update_menu_item_by_id(
   app_handle: tauri::AppHandle,
-  db_items_state: tauri::State<menu::DbItems>,
-  db_recent_history_items_state: tauri::State<menu::DbRecentHistoryItems>,
-  app_settings: tauri::State<Mutex<HashMap<String, Setting>>>,
   updated_item: UpdatedItemData,
 ) -> String {
   if updated_item.item_id.is_none() {
@@ -72,12 +59,7 @@ pub fn update_menu_item_by_id(
   let update_result = items_service::update_item_by_id(_item_id_value, updated_item);
 
   if update_result == "ok".to_string() {
-    let _ = update_system_menu(
-      &app_handle,
-      db_items_state,
-      db_recent_history_items_state,
-      app_settings,
-    );
+    let _ = update_system_menu(&app_handle);
   }
 
   update_result
@@ -86,21 +68,13 @@ pub fn update_menu_item_by_id(
 #[tauri::command]
 pub fn update_menu_items_by_ids(
   app_handle: tauri::AppHandle,
-  db_items_state: tauri::State<menu::DbItems>,
-  db_recent_history_items_state: tauri::State<menu::DbRecentHistoryItems>,
-  app_settings: tauri::State<Mutex<HashMap<String, Setting>>>,
   item_ids: Vec<String>,
   updated_data: UpdatedItemData,
 ) -> String {
   let update_results = items_service::update_items_by_ids(&item_ids, updated_data);
 
   if update_results == "ok".to_string() {
-    let _ = update_system_menu(
-      &app_handle,
-      db_items_state,
-      db_recent_history_items_state,
-      app_settings,
-    );
+    let _ = update_system_menu(&app_handle);
   }
 
   update_results
@@ -174,9 +148,6 @@ pub fn delete_image_by_item_by_id(item_id: String) -> String {
 #[tauri::command]
 pub fn delete_menu_item_by_id(
   app_handle: tauri::AppHandle,
-  db_items_state: tauri::State<menu::DbItems>,
-  db_recent_history_items_state: tauri::State<menu::DbRecentHistoryItems>,
-  app_settings: tauri::State<Mutex<HashMap<String, Setting>>>,
   item_id: String,
   collection_id: String,
 ) -> String {
@@ -184,12 +155,7 @@ pub fn delete_menu_item_by_id(
 
   match delete_result {
     Ok(_) => {
-      let _ = update_system_menu(
-        &app_handle,
-        db_items_state,
-        db_recent_history_items_state,
-        app_settings,
-      );
+      let _ = update_system_menu(&app_handle);
       "ok".to_string()
     }
     Err(e) => format!("Error delete menu items by ids: {}", e),
@@ -199,9 +165,6 @@ pub fn delete_menu_item_by_id(
 #[tauri::command]
 pub fn delete_menu_items_by_ids(
   app_handle: tauri::AppHandle,
-  db_items_state: tauri::State<menu::DbItems>,
-  db_recent_history_items_state: tauri::State<menu::DbRecentHistoryItems>,
-  app_settings: tauri::State<Mutex<HashMap<String, Setting>>>,
   item_ids: Vec<String>,
   collection_id: String,
 ) -> String {
@@ -209,12 +172,7 @@ pub fn delete_menu_items_by_ids(
 
   match delete_results {
     Ok(_) => {
-      let _ = update_system_menu(
-        &app_handle,
-        db_items_state,
-        db_recent_history_items_state,
-        app_settings,
-      );
+      let _ = update_system_menu(&app_handle);
       "ok".to_string()
     }
     Err(e) => format!("Error delete menu items by ids: {}", e),
@@ -227,7 +185,7 @@ pub fn duplicate_item(
   collection_id: String,
   tab_id: String,
   board_id: String,
-) -> String {
+) -> Result<String, String> {
   match items_service::get_item_by_id(item_id) {
     Ok(item) => {
       let new_item_id = nanoid!().to_string();
@@ -239,7 +197,10 @@ pub fn duplicate_item(
       new_item.created_date = chrono::Utc::now().naive_utc();
       new_item.updated_date = chrono::Utc::now().naive_utc();
 
-      let new_item_id = items_service::create_item(&new_item);
+      let new_item_id = match items_service::create_item(&new_item) {
+        Ok(id) => id,
+        Err(e) => return Err(format!("Failed to create the item: {}", e)),
+      };
 
       let _ = add_item_to_collection(
         collection_id,
@@ -249,23 +210,20 @@ pub fn duplicate_item(
         0,
       );
 
-      new_item_id
+      Ok(new_item_id)
     }
-    Err(e) => format!("Item not found: {}", e),
+    Err(e) => Err(format!("Item not found: {}", e)),
   }
 }
 
 #[tauri::command]
 pub fn duplicate_menu_item(
   app_handle: tauri::AppHandle,
-  db_items_state: tauri::State<menu::DbItems>,
-  db_recent_history_items_state: tauri::State<menu::DbRecentHistoryItems>,
-  app_settings: tauri::State<Mutex<HashMap<String, Setting>>>,
   item_id: String,
   parent_id: Option<String>,
   order_number: i32,
   collection_id: String,
-) -> String {
+) -> Result<String, String> {
   match items_service::get_item_by_id(item_id) {
     Ok(item) => {
       let new_item_id = nanoid!().to_string();
@@ -277,20 +235,18 @@ pub fn duplicate_menu_item(
       new_item.created_date = chrono::Utc::now().naive_utc();
       new_item.updated_date = chrono::Utc::now().naive_utc();
 
-      let new_item_id = items_service::create_item(&new_item);
+      let new_item_id = match items_service::create_item(&new_item) {
+        Ok(id) => id,
+        Err(e) => return Err(format!("Failed to create the item: {}", e)),
+      };
 
       let _ = add_menu_to_collection(collection_id, new_item_id.clone(), parent_id, order_number);
 
-      let _ = update_system_menu(
-        &app_handle,
-        db_items_state,
-        db_recent_history_items_state,
-        app_settings,
-      );
+      let _ = update_system_menu(&app_handle);
 
-      new_item_id
+      Ok(new_item_id)
     }
-    Err(e) => format!("Item not found: {}", e),
+    Err(e) => Err(format!("Item not found: {}", e)),
   }
 }
 
@@ -299,9 +255,6 @@ pub fn link_clip_to_menu_item(
   item: CreateItem,
   clip_id: String,
   app_handle: tauri::AppHandle,
-  db_items_state: tauri::State<menu::DbItems>,
-  db_recent_history_items_state: tauri::State<menu::DbRecentHistoryItems>,
-  app_settings: tauri::State<Mutex<HashMap<String, Setting>>>,
 ) -> String {
   let _ = add_menu_to_collection(
     item.collection_id,
@@ -312,18 +265,13 @@ pub fn link_clip_to_menu_item(
 
   items_service::update_item_is_menu_by_id(clip_id.clone(), true);
 
-  let _ = update_system_menu(
-    &app_handle,
-    db_items_state,
-    db_recent_history_items_state,
-    app_settings,
-  );
+  let _ = update_system_menu(&app_handle);
 
   clip_id
 }
 
 #[tauri::command]
-pub fn create_item(item: CreateItem) -> String {
+pub fn create_item(item: CreateItem) -> Result<String, String> {
   let value = match &item.history_id {
     Some(history_id) => {
       if let Some(h_item) = history_service::get_clipboard_history_by_id(history_id) {
@@ -421,7 +369,10 @@ pub fn create_item(item: CreateItem) -> String {
     item_options: None,
   };
 
-  let new_item_id = items_service::create_item(&new_item);
+  let new_item_id = items_service::create_item(&new_item).map_err(|e| {
+    eprintln!("Failed to create the item: {}", e);
+    format!("Failed to create the item: {}", e)
+  })?;
 
   if item.is_menu.unwrap_or(false) {
     let _ = add_menu_to_collection(
@@ -440,7 +391,7 @@ pub fn create_item(item: CreateItem) -> String {
     );
   }
 
-  new_item_id
+  Ok(new_item_id)
 }
 
 #[tauri::command]
@@ -464,6 +415,7 @@ pub fn move_pinned_clip_item_up_down(
 
 #[tauri::command(async)]
 pub async fn save_to_file_clip_item(
+  app_handle: tauri::AppHandle,
   item_id: String,
   as_image: Option<bool>,
   as_mp3: Option<bool>,
@@ -510,9 +462,7 @@ pub async fn save_to_file_clip_item(
         mp3_data = response.bytes().await.map_err(|e| e.to_string())?.to_vec();
       }
 
-      let destination_path = FileDialogBuilder::new()
-        .set_file_name(&file_name)
-        .save_file();
+      let destination_path = ask_save_path(&app_handle, &file_name);
 
       if let Some(path) = destination_path {
         // Save the MP3 file
@@ -556,9 +506,7 @@ pub async fn save_to_file_clip_item(
       }
     }
     if let Some(data) = img_data {
-      let destination_path = FileDialogBuilder::new()
-        .set_file_name(&file_name)
-        .save_file();
+      let destination_path = ask_save_path(&app_handle, &file_name);
 
       if let Some(path) = destination_path {
         std::fs::write(&path, data).map_err(|e| e.to_string())?;
@@ -576,9 +524,7 @@ pub async fn save_to_file_clip_item(
     };
 
     let file_name = format!("saved_clip_{}.txt", current_datetime);
-    let destination_path = FileDialogBuilder::new()
-      .set_file_name(&file_name)
-      .save_file();
+    let destination_path = ask_save_path(&app_handle, &file_name);
 
     if let Some(path) = destination_path {
       let mut file = File::create(&path).map_err(|e| e.to_string())?;

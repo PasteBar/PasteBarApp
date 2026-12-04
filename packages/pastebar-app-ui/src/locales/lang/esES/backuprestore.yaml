@@ -44,3 +44,17 @@ Restoring a backup will automatically restart the application.: Restaurar una co
 Backup on Restore: Copia de seguridad al restaurar
 Restore from {{filename}}? This will replace all current data.: ¿Restaurar desde {{filename}}? Esto reemplazará todos los datos actuales.
 Restoring...: Restaurando...
+'Export and Import Settings': 'Exportar e importar la configuración'
+? 'A file with your settings and hotkeys for another computer, without clips and history. The passcode and protected collections are not in it.'
+: 'Un archivo con su configuración y atajos para otro equipo, sin clips ni historial. El código de acceso y las colecciones protegidas no se incluyen.'
+'Anyone who has the file can read your masked words, excluded words and apps, and global templates.': 'Quien tenga el archivo puede leer sus palabras enmascaradas, las palabras y aplicaciones excluidas y las plantillas globales.'
+'Export Settings': 'Exportar configuración'
+'Import Settings': 'Importar configuración'
+'Settings exported': 'Configuración exportada'
+'Failed to export the settings': 'No se pudo exportar la configuración'
+'Failed to import the settings': 'No se pudo importar la configuración'
+'Settings file': 'Archivo de configuración'
+'This replaces your settings with the ones in the file and restarts PasteBar.': 'Esto reemplaza su configuración por la del archivo y reinicia PasteBar.'
+'With these settings, old clipboard history items are deleted automatically.': 'Con esta configuración, los elementos antiguos del historial del portapapeles se eliminan automáticamente.'
+'Could not determine backup folder location from path {{path}}': 'No se pudo determinar la ubicación de la carpeta de copias de seguridad a partir de la ruta {{path}}'
+'Failed to derive a valid backup folder location.': 'No se pudo obtener una ubicación válida para la carpeta de copias de seguridad.'

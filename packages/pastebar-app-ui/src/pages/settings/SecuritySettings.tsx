@@ -174,9 +174,13 @@ export default function SecuritySettings() {
                 </Link>
               </Box>
               <Spacer h={3} />
-              <SimpleBar style={{ maxHeight: height - 85 }} autoHide={true}>
+              <SimpleBar
+                className="settings-cards"
+                style={{ maxHeight: height - 73 }}
+                autoHide={true}
+              >
                 <Box className="animate-in fade-in max-w-xl mt-4">
-                  <Card>
+                  <Card data-setting="Lock Screen Passcode">
                     <CardHeader className="flex flex-col items-start justify-between space-y-0 pb-1">
                       <CardTitle className="animate-in fade-in text-md font-medium w-full mb-3 flex">
                         <Box>
@@ -380,7 +384,7 @@ export default function SecuritySettings() {
                 </Box>
 
                 <Box className="animate-in fade-in max-w-xl mt-4">
-                  <Card>
+                  <Card data-setting="Recovery Password for Lock Screen Passcode">
                     <CardHeader className="flex flex-col items-start justify-between space-y-0 pb-1">
                       <CardTitle className="animate-in fade-in text-md font-medium w-full mb-3 flex">
                         <Box>
@@ -653,6 +657,7 @@ export default function SecuritySettings() {
 
                 <Box className="animate-in fade-in max-w-xl mt-4">
                   <Card
+                    data-setting="Show Clipboard History Capture Control on Lock Screen"
                     className={`${
                       !isShowHistoryCaptureOnLockedScreen &&
                       'opacity-80 bg-gray-100 dark:bg-gray-900/80'
@@ -690,6 +695,7 @@ export default function SecuritySettings() {
 
                 <Box className="animate-in fade-in max-w-xl mt-4">
                   <Card
+                    data-setting="Auto Lock the Screen on User Inactivity"
                     className={`${
                       !isIdleScreenAutoLockEnabled &&
                       'opacity-80 bg-gray-100 dark:bg-gray-900/80'
@@ -757,6 +763,7 @@ export default function SecuritySettings() {
 
                 <Box className="animate-in fade-in max-w-xl mt-4">
                   <Card
+                    data-setting="Require Screen Unlock at Application Start"
                     className={`${
                       !isScreenLockPassCodeRequireOnStart &&
                       'opacity-80 bg-gray-100 dark:bg-gray-900/80'

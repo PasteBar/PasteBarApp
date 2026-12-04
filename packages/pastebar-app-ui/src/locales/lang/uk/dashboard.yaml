@@ -84,6 +84,7 @@ Delete field: Видалити поле
 Delete tab: Видалити вкладку
 Detect Template Fields: Виявити поля шаблону
 Detect for Template Fields: Виявити поля шаблону
+Disabled field {{name}}: Вимкнене поле {{name}}
 Disabled field {{name}} has been found in the template: Вимкнене поле {{name}} знайдено в шаблоні
 Done Create Clip: Завершити
 Done Edit: Завершити
@@ -129,6 +130,8 @@ Errors:
   Please verify your path for any errors, or confirm to save as is.: Перевірте шлях на наявність помилок або підтвердіть збереження як є.
   Your command runs with errors, confirm you want to save as is.: Ваша команда виконується з помилками, підтвердіть, що ви хочете зберегти як є.
   Your request runs with errors, confirm you want to save as is.: Ваш запит виконується з помилками, підтвердіть, що ви хочете зберегти як є.
+  'Your template has errors, confirm you want to save as is.': 'У шаблоні є помилки. Підтвердьте, що хочете зберегти його як є.'
+  'Your request has filters error, confirm you want to save as is.': 'У запиті є помилка фільтрів. Підтвердьте, що хочете зберегти його як є.'
 FILTERED_TYPES:
   Dot Path: Точковий шлях
   JSON Path: JSON шлях
@@ -187,6 +190,7 @@ Press: Натиснути
 RETURN_POSITION_TYPES:
   First Only: Тільки перший
   Last Only: Тільки останній
+  'All': 'Усі'
 RULES_TYPES:
   CSS Selector: CSS-селектор
   RegEx Find: Пошук регулярного виразу
@@ -285,3 +289,20 @@ template: шаблон
 '{{count}} fields not found in the template._other': '{{count}} полів не знайдено в шаблоні.'
 '{{type}} Field': Поле {{type}}
 '{{type}} field': поле {{type}}
+'Request error': 'Помилка запиту'
+'Error': 'Помилка'
+'Filters': 'Фільтри'
+'{{count}} fields found in template but missing from fields definition.': 'Полів у шаблоні без визначення: {{count}}.'
+'Label Offset': 'Зміщення мітки'
+'Request url might not be valid': 'URL запиту може бути недійсним'
+'Request url is valid': 'URL запиту дійсний'
+'API Key''s Value': 'Значення ключа API'
+'Remove all double quotes': 'Видалити всі подвійні лапки'
+'Replace Value': 'Замінити значення'
+'Full Body Response': 'Повне тіло відповіді'
+'Full': 'Повністю'
+'Filtered Response': 'Відфільтрована відповідь'
+'Filtered': 'Відфільтровано'
+'No body returned for response': 'Відповідь не містить тіла'
+'Last Only': 'Лише останній'
+'Found {{foundCount}} results': 'Знайдено результатів: {{foundCount}}'

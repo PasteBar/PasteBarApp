@@ -3,7 +3,7 @@ import { setProperty } from 'dot-prop'
 import { marked } from 'marked'
 import TerminalRenderer from 'marked-terminal'
 import { merge } from 'ts-deepmerge'
-import { createLogger, LogLevel, Plugin } from 'vite'
+import { createLogger, LogLevel, normalizePath, Plugin } from 'vite'
 
 import {
   assertExistence,
@@ -65,6 +65,13 @@ export interface ResBundle {
 // for fast match on hot reloading check?
 let loadedFiles: string[] = []
 let allLangs: Set<string> = new Set()
+// The texts of each language, made by loadLocales()
+let appBundle: ResBundle = {}
+
+/** Always in the bundle: the fallback, and the texts that every page needs before another loads */
+const BUNDLED_LANG = 'en'
+const langModulePrefix = virtualModuleId + '/'
+const resolvedLangModulePrefix = resolvedVirtualModuleId + '/'
 
 const factory = (options: Options) => {
   const log = createLogger(options.logLevel || 'warn', { prefix: '[i18next-loader]' })
@@ -94,7 +101,8 @@ const factory = (options: Options) => {
         ) // all lang files matching patterns in langDir
 
         for (const langFile of langFiles) {
-          loadedFiles.push(langFile) // track for fast hot reload matching
+          // For matching a changed file. Vite names it with slashes, also on Windows.
+          loadedFiles.push(normalizePath(langFile))
           log.info('\t' + langFile, {
             timestamp: true,
           })
@@ -120,24 +128,25 @@ const factory = (options: Options) => {
       }
     })
 
-    // one bundle - works, no issues with dashes in names
-    // const bundle = `export default ${JSON.stringify(appResBundle)}`
+    appBundle = appResBundle
 
-    // named exports, requires manipulation of names
-    let namedBundle = ''
+    // Only English is in this module. Each other language is a module of its own, which is loaded
+    // when it is used, so a page does not load the texts of all languages.
+    const namespaces = new Set<string>()
     for (const lang of allLangs) {
-      namedBundle += `export const ${jsNormalizedLang(lang)} = ${JSON.stringify(
-        appResBundle[lang]
-      )}\n`
+      Object.keys((appResBundle[lang] as ResBundle) ?? {}).forEach(ns => namespaces.add(ns))
     }
-    let defaultExport = 'const resources = { \n'
+    let bundle = `import ${jsNormalizedLang(BUNDLED_LANG)} from '${langModulePrefix}${BUNDLED_LANG}'\n`
+    bundle += `export const namespaces = ${JSON.stringify([...namespaces].sort())}\n`
+    bundle += 'export const loaders = {\n'
     for (const lang of allLangs) {
-      defaultExport += `"${lang}": ${jsNormalizedLang(lang)},\n`
+      if (lang !== BUNDLED_LANG) {
+        bundle += `  "${lang}": () => import('${langModulePrefix}${lang}'),\n`
+      }
     }
-    defaultExport += '}'
-    defaultExport += '\nexport default resources\n'
-
-    const bundle = namedBundle + defaultExport
+    bundle += '}\n'
+    bundle += `const resources = { "${BUNDLED_LANG}": ${jsNormalizedLang(BUNDLED_LANG)} }\n`
+    bundle += 'export default resources\n'
 
     log.info(`Locales module '${resolvedVirtualModuleId}':`, {
       timestamp: true,
@@ -163,18 +172,27 @@ ${bundle}
       if (id === virtualModuleId) {
         return resolvedVirtualModuleId
       }
+      if (id.startsWith(langModulePrefix)) {
+        return '\0' + id
+      }
       return null
     },
     load(id) {
-      if (id !== resolvedVirtualModuleId) {
-        return null
+      if (id === resolvedVirtualModuleId) {
+        const bundle = loadLocales()
+        for (const file of loadedFiles) {
+          this.addWatchFile(file)
+        }
+        return bundle
       }
-
-      const bundle = loadLocales()
-      for (const file of loadedFiles) {
-        this.addWatchFile(file)
+      if (id.startsWith(resolvedLangModulePrefix)) {
+        if (Object.keys(appBundle).length === 0) {
+          loadLocales()
+        }
+        const lang = id.slice(resolvedLangModulePrefix.length)
+        return `export default ${JSON.stringify(appBundle[lang] ?? {})}\n`
       }
-      return bundle
+      return null
     },
 
     /**
@@ -190,6 +208,15 @@ ${bundle}
         })
 
         const { moduleGraph, ws } = server
+        // Read again by whichever module is asked for first, also a language module
+        appBundle = {}
+        // The texts are read again when the main module loads, so the language modules too
+        for (const lang of allLangs) {
+          const langModule = moduleGraph.getModuleById(resolvedLangModulePrefix + lang)
+          if (langModule) {
+            moduleGraph.invalidateModule(langModule)
+          }
+        }
         const module = moduleGraph.getModuleById(resolvedVirtualModuleId)
         if (module) {
           log.info(

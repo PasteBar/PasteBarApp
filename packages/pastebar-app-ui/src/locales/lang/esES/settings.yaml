@@ -135,7 +135,6 @@ Security Settings: Ajustes de Seguridad
 Send HTTP requests to web APIs or services and copy the response data to the clipboard.: Envía solicitudes HTTP a APIs web o servicios y copia los datos de respuesta al portapapeles.
 Sensitive words or sentences listed below will automatically be masked if found in the copied text. Case insensitive.: Las palabras o frases sensibles listadas abajo serán automáticamente enmascaradas si se encuentran en el texto copiado. No distingue mayúsculas y minúsculas.
 Set a passcode to unlock the locked screen and protect your data from unauthorized access.: Establece un código para desbloquear la pantalla bloqueada y proteger tus datos de acceso no autorizado.
-? Set a recovery password to easily reset your lock screen passcode if forgotten. Your password will be securely stored in your device's OS storage.: Establece una contraseña de recuperación para restablecer fácilmente tu código de pantalla bloqueada si lo olvidas. Tu contraseña se almacenará de forma segura en el almacenamiento del sistema operativo de tu dispositivo.
 Settings: Ajustes
 Show Clipboard History Capture Control on Lock Screen: Mostrar Control de Captura del Historial del Portapapeles en Pantalla Bloqueada
 Show Disable History Capture When Screen Locked: Mostrar Desactivar Captura de Historial Cuando la Pantalla está Bloqueada
@@ -209,4 +208,6 @@ Disable capturing and storing images from clipboard: Deshabilitar la captura y a
 Custom Database Location: Ubicación de base de datos personalizada
 Selected new data folder: Carpeta de datos seleccionada
 Set a recovery password to easily reset your lock screen passcode if forgotten. Your password will be securely stored in your device's OS storage.: Establece una contraseña de recuperación para restablecer fácilmente tu código de pantalla bloqueada si lo olvidas. Tu contraseña se almacenará de forma segura en el almacenamiento del sistema operativo de tu dispositivo.
+copy: copiar
 none: ninguna
+'Password is incorrect': 'La contraseña es incorrecta'

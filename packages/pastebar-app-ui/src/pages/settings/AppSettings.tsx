@@ -1,7 +1,13 @@
 import { useEffect } from 'react'
-import { settingsStoreAtom, uiStoreAtom } from '~/store'
+import {
+  openOnBoardingTourName,
+  settingsStoreAtom,
+  uiStoreAtom,
+  WHATS_NEW_TOUR,
+  WHATS_NEW_VERSION,
+} from '~/store'
 import { useAtomValue } from 'jotai'
-import { Settings } from 'lucide-react'
+import { Settings, Sparkles } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
 import { NavLink, Outlet, useLocation } from 'react-router-dom'
 
@@ -16,6 +22,7 @@ import {
 import { Box, Button, Flex, Separator, Text } from '~/components/ui'
 
 import { MainContainer } from '../../layout/Layout'
+import { FindSettings } from './FindSettings'
 
 export default function AppSettingsPage() {
   const { returnRoute } = useAtomValue(uiStoreAtom)
@@ -24,7 +31,8 @@ export default function AppSettingsPage() {
   const location = useLocation()
 
   useEffect(() => {
-    const section = location.pathname.replace('/app-settings', '').replace(/^\//, '') || 'root'
+    const section =
+      location.pathname.replace('/app-settings', '').replace(/^\//, '') || 'root'
     trackSettingsOpened(section)
   }, [location.pathname])
 
@@ -41,8 +49,8 @@ export default function AppSettingsPage() {
             <Box
               className={`${
                 isSimplifiedLayout
-                  ? 'h-[calc(100vh-40px)]'
-                  : 'h-[calc(100vh-70px)] shadow-sm rounded-xl'
+                  ? 'h-[calc(100vh-var(--title-bar))]'
+                  : 'h-[calc(100vh-var(--title-bar)-30px)] shadow-sm rounded-xl'
               } flex flex-col bg-slate-200 dark:bg-gray-800 dark:border-gray-700 dark:shadow-slate-700/[.8] py-6 px-3 pr-3`}
             >
               <Box className="animate-in fade-in">
@@ -53,6 +61,8 @@ export default function AppSettingsPage() {
                   </Text>
                 </Box>
                 <Spacer h={3} />
+
+                <FindSettings />
 
                 <NavLink
                   to="/app-settings/history"
@@ -144,16 +154,32 @@ export default function AppSettingsPage() {
                   <Separator decorative className="bg-gray-300 dark:bg-gray-600" />
                 </Flex>
                 <Spacer h={6} />
-                <NavLink to={returnRoute} replace id="app-settings-back_tour">
-                  <Box className="pr-5 font-right text-right py-3 text-md animate fade-in transition-fonts duration-100">
-                    <Button
-                      variant="secondary"
-                      className="text-sm bg-slate-200 dark:bg-slate-700 dark:text-slate-200"
-                    >
-                      {t('Back', { ns: 'common' })}
-                    </Button>
-                  </Box>
-                </NavLink>
+                <Flex className="justify-between">
+                  <Button
+                    variant="link"
+                    id="app-settings-whats-new"
+                    className="px-2 text-sm font-normal text-slate-500 hover:text-slate-700 dark:text-slate-400 dark:hover:text-slate-200"
+                    onClick={() => {
+                      openOnBoardingTourName.value = WHATS_NEW_TOUR
+                    }}
+                  >
+                    <Sparkles className="mr-1.5 h-4 w-4 shrink-0" />
+                    {t("What's New in {{version}}", {
+                      ns: 'help',
+                      version: WHATS_NEW_VERSION,
+                    })}
+                  </Button>
+                  <NavLink to={returnRoute} replace id="app-settings-back_tour">
+                    <Box className="pr-5 font-right text-right py-3 text-md animate fade-in transition-fonts duration-100">
+                      <Button
+                        variant="secondary"
+                        className="text-sm bg-slate-200 dark:bg-slate-700 dark:text-slate-200"
+                      >
+                        {t('Back', { ns: 'common' })}
+                      </Button>
+                    </Box>
+                  </NavLink>
+                </Flex>
               </Box>
             </Box>
           </SplitPanePrimary>
@@ -161,8 +187,8 @@ export default function AppSettingsPage() {
             <Box
               className={`${
                 isSimplifiedLayout
-                  ? 'h-[calc(100vh-40px)]'
-                  : 'h-[calc(100vh-70px)] shadow-sm rounded-xl border-0'
+                  ? 'h-[calc(100vh-var(--title-bar))]'
+                  : 'h-[calc(100vh-var(--title-bar)-30px)] shadow-sm rounded-xl border-0'
               } flex flex-col ${
                 !isSimplifiedLayout
                   ? 'bg-slate-50 dark:bg-gray-800 dark:border-gray-700 dark:shadow-slate-700/[.7]'

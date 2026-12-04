@@ -1,21 +1,22 @@
 import { UniqueIdentifier } from '@dnd-kit/core'
 import { computed, effect, signal, Signal } from '@preact/signals-react'
-import { emit, listen } from '@tauri-apps/api/event'
-import { appWindow } from '@tauri-apps/api/window'
+import { emit } from '@tauri-apps/api/event'
 
 import { showWindow } from '~/lib/commands'
 import { compareIdArrays } from '~/lib/utils'
+import { appWindow } from '~/lib/window'
+import { emitToWindows, listenToWindows } from '~/lib/window-events'
 
 import { CreateDashboardItemType, CreateMenuItem } from '~/types/menu'
 
-import { ACTION_TYPE_COMFIRMATION_MODAL, APP_TOURS } from './constants'
+import { ACTION_TYPE_COMFIRMATION_MODAL, APP_TOURS, WHATS_NEW_TOUR } from './constants'
 import { Song, SongSourceType } from './playerStore'
 
 import { settingsStore } from './settingsStore'
 
 type ValueOf<T> = T[keyof T]
 export type ActionType = ValueOf<typeof ACTION_TYPE_COMFIRMATION_MODAL>
-export type AppTourType = ValueOf<typeof APP_TOURS>
+export type AppTourType = ValueOf<typeof APP_TOURS> | typeof WHATS_NEW_TOUR
 
 export const visibilityCopyPopup = signal(false)
 export const openAddSelectedTextModal = signal(false)
@@ -27,6 +28,7 @@ export const resetPassCodeNextDelayInSeconds = signal<number>(0)
 export const resetPassCodeNumberOfTried = signal<number>(0)
 export const openActionConfirmModal = signal(false)
 export const openAboutPasteBarModal = signal(false)
+export const isAnnouncementOpen = signal(false)
 export const openContactUsFormModal = signal(false)
 export const openOnBoardingTourName = signal<AppTourType | null>(null)
 export const openProtectedContentModal = signal(false)
@@ -214,6 +216,7 @@ export const isAnyModalOpen = computed(
     // Modal states
     openActionConfirmModal.value ||
     openAboutPasteBarModal.value ||
+    isAnnouncementOpen.value ||
     openContactUsFormModal.value ||
     openOSXSystemPermissionsModal.value ||
     showInvalidTrackWarningAddSong.value ||
@@ -285,35 +288,35 @@ effect(() => {
 
 if (!window.isQuickPasteWindow) {
   effect(() => {
-    emit('signal-store-sync', {
+    emitToWindows('signal-store-sync', {
       signal: 'showLargeViewHistoryId',
       value: showLargeViewHistoryId.value,
     })
   })
 
   effect(() => {
-    emit('signal-store-sync', {
+    emitToWindows('signal-store-sync', {
       signal: 'hasDashboardItemCreate',
       value: hasDashboardItemCreate.value,
     })
   })
 
   effect(() => {
-    emit('signal-store-sync', {
+    emitToWindows('signal-store-sync', {
       signal: 'createClipHistoryItemIds',
       value: createClipHistoryItemIds.value,
     })
   })
 
   effect(() => {
-    emit('signal-store-sync', {
+    emitToWindows('signal-store-sync', {
       signal: 'createMenuItemFromHistoryId',
       value: createMenuItemFromHistoryId.value,
     })
   })
 
   effect(() => {
-    emit('signal-store-sync', {
+    emitToWindows('signal-store-sync', {
       signal: 'isCreatingMenuItem',
       value: isCreatingMenuItem.value,
     })
@@ -324,13 +327,13 @@ if (!window.isQuickPasteWindow) {
   effect(() => {
     const value = isAppLocked.value
     if (isLockLoaded) {
-      emit('signal-store-sync', { signal: 'isAppLocked', value })
+      emitToWindows('signal-store-sync', { signal: 'isAppLocked', value })
     }
     isLockLoaded = true
   })
 }
 
-export const listenToSignalStoreEvents = listen('signal-store-sync', async event => {
+export const listenToSignalStoreEvents = listenToWindows('signal-store-sync', async event => {
   const { payload } = event
   const { signal, value } = payload as {
     signal: string

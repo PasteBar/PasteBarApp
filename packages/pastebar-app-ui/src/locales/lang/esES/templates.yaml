@@ -22,3 +22,8 @@ noGlobalTemplatesYet: No hay plantillas globales definidas aún. Haz clic en 'Ag
 templateEnabledLabel: Habilitado
 templateNameLabel: Nombre
 templateValueLabel: Valor
+'Date and Time in Clips': 'Fecha y hora en los clips'
+? 'Write one of these words in a text clip, a template or a menu item, and the current date or time is filled in when you copy it. You can add a format after a colon. Clips with code and history items are not changed.'
+: 'Escriba una de estas palabras en un clip de texto, una plantilla o un elemento del menú, y al copiarlo se pondrá la fecha o la hora actual. Puede añadir un formato después de dos puntos. Los clips con código y los elementos del historial no se modifican.'
+'Date format': 'Formato de fecha'
+'Time format': 'Formato de hora'

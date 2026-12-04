@@ -1,6 +1,7 @@
 import { memo, useEffect, useMemo, useRef } from 'react'
 import { type UniqueIdentifier } from '@dnd-kit/core'
 import { SortableContext, useSortable } from '@dnd-kit/sortable'
+import { BOARD, CLIP } from '~/libs/board-constants'
 import {
   closeEdit,
   collectionsStoreAtom,
@@ -69,7 +70,6 @@ import { useUpdateItemById } from '~/hooks/queries/use-items'
 import { useSignal } from '~/hooks/use-signal'
 
 import { highlightMatchedText } from '../../helpers'
-import { BOARD, CLIP } from '../Dashboard'
 import { Card, CardContent, CardHeader } from './BaseCard'
 import { BoardDelete } from './BoardDelete'
 import { BoardDropZone } from './BoardDropZone'
@@ -315,6 +315,7 @@ export function BoardComponent({
 
   return (
     <Card
+      data-keeps-mouse
       ref={mergeRefs(
         scollToRef,
         Boolean(showEditClipId.value) || Boolean(newClipItemId.value) ? null : setNodeRef

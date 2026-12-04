@@ -19,7 +19,7 @@ import { Box, Button, Flex, Text } from '~/components/ui'
 import { useUpdateItemById } from '~/hooks/queries/use-items'
 import { useSignal } from '~/hooks/use-signal'
 
-import { BOARD } from '../Dashboard'
+import { BOARD } from '~/libs/board-constants'
 import ColorSelector from './ColorSelector'
 
 export function BoardEdit({

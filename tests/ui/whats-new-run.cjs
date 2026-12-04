@@ -1,0 +1,235 @@
+// The tour of the new features: when it is offered, and all of its steps
+// PICTURES=<folder> also saves a picture of each step
+const { start } = require('./clips.cjs')
+const path = require('node:path')
+let pass = 0, all = 0
+const check = (name, got, want) => { all++; const ok = JSON.stringify(got) === JSON.stringify(want); if (ok) pass++; console.log(`${ok ? 'PASS' : 'FAIL'}  ${name}: ${JSON.stringify(got)}${ok ? '' : `   expected: ${JSON.stringify(want)}`}`) }
+const text = valueText => ({ valueText })
+const bool = valueBool => ({ valueBool })
+const TOUR = 'WHATS_NEW_0_8_TOUR'
+const OLD = 'HISTORY_PANEL_TOUR,MENU_TOUR,DASHBOARD_CLIPS_TOUR,NAVBAR_TOUR,SETTINGS_TOUR'
+const UPDATED = { appToursSkippedList: text(OLD), appToursCompletedList: text('') }
+
+async function open(settings = {}, options = {}) {
+  const t = await start(false, { settings: { ...UPDATED, ...settings }, ...options })
+  const { page } = t
+  const errors = []
+  page.on('pageerror', e => errors.push(String(e).slice(0, 200)))
+  page.on('console', m => { if (m.type() === 'error') errors.push(m.text().slice(0, 200)) })
+  await page.evaluate(() => Object.assign(window.__commands, { list_backups: () => ({ backups: [], total_size: 0, total_size_formatted: '0 B' }) }))
+  await page.waitForTimeout(1200)
+  const popover = page.locator('#boarding-popover-item')
+  return {
+    ...t, errors, popover,
+    wait: ms => page.waitForTimeout(ms ?? 900),
+    offer: () => page.getByText("What's New in PasteBar").count(),
+    welcome: () => page.getByText('Skip All Tours').count(),
+    title: async () => (await popover.count()) && (await popover.isVisible()) ? popover.locator('.boarding-popover-title').innerText() : null,
+    path: () => page.evaluate(() => location.pathname),
+    saved: name => page.evaluate(n => window.__saved[n] ?? null, name),
+    // The step and its element are in the window, and do not cover each other
+    place: () => page.evaluate(() => {
+      const p = document.querySelector('#boarding-popover-item').getBoundingClientRect()
+      const e = document.querySelector('.boarding-highlighted-element:not(button.fixed)').getBoundingClientRect()
+      const isIn = r => r.width > 0 && r.left >= -1 && r.top >= -1 && r.right <= innerWidth + 1 && r.bottom <= innerHeight + 1
+      const covers = Math.min(p.right, e.right) - Math.max(p.left, e.left) > 2 && Math.min(p.bottom, e.bottom) - Math.max(p.top, e.top) > 2
+      return [isIn(p) ? 'shown' : `outside ${JSON.stringify(p)}`, isIn(e) ? 'shown' : `outside ${JSON.stringify(e)}`, covers ? 'covered' : 'free'].join(' ')
+    }),
+  }
+}
+
+const STEPS = [
+  ['Find with the Keyboard', '/history'], ['More Space for Your History', '/history'], ['Separate Windows', '/history'],
+  ['Find a Setting', '/app-settings/history'], ['Limit Your History', '/app-settings/history'],
+  ['Compact Window', '/app-settings/preferences'], ['Date and Time in Clips', '/app-settings/preferences'],
+  ['Take Your Settings with You', '/app-settings/backup-restore'],
+]
+
+const FIXES = ['Faster Quick Paste', 'Reliable hotkeys', 'Smooth dragging', 'Windows stay as you left them', 'Safer lock screen', 'Moving your data', 'Copying in other apps']
+
+;(async () => {
+  // After an update
+  let t = await open()
+  check('offered after an update, and not the welcome tour', [await t.offer(), await t.welcome()], [1, 0])
+  await t.page.getByRole('button', { name: 'Later' }).click(); await t.wait()
+  check('Later: closed, and nothing is saved', [await t.offer(), await t.saved('appToursSkippedList')], [0, null])
+  await t.browser.close()
+
+  t = await open()
+  await t.page.getByRole('button', { name: 'Start Tour' }).click(); await t.wait(2000)
+  const pictures = process.env.PICTURES
+  for (const [i, [title, page]] of STEPS.entries()) {
+    check(`step ${i + 1}`, [await t.title(), await t.path(), await t.place()], [title, page, 'shown shown free'])
+    if (pictures) await t.page.screenshot({ path: path.join(pictures, `step-${i + 1}.png`) })
+    if (title === 'Find a Setting') {
+      const r = await t.page.locator('#app-settings-find').boundingBox()
+      await t.page.mouse.click(r.x + r.width / 2, r.y + r.height / 2); await t.page.keyboard.type('date'); await t.wait(500)
+      await t.page.keyboard.press('Control+f'); await t.page.keyboard.type('date'); await t.page.keyboard.press('Enter'); await t.wait(900)
+      check('the search can not be used during its step', [await t.page.locator('#app-settings-find').inputValue(), await t.page.getByRole('option').count(), await t.title()], ['', 0, title])
+    }
+    await t.popover.locator('.boarding-next-btn').click(); await t.wait(1700)
+  }
+  const fixes = t.page.getByRole('dialog', { name: 'Also Fixed in This Version' })
+  const list = async () => (await fixes.count()) ? fixes.locator('li > div > div:first-child').allInnerTexts() : null
+  check('last, the fixes, over the main window', [await t.title(), await list(), await t.path(), await fixes.getByText('9/9').count(), await t.page.getByRole('button', { name: 'Skip Tour' }).count()], [null, FIXES, '/history', 1, 0])
+  check('the page behind it is dark', await fixes.evaluate(e => getComputedStyle(e.parentElement).backgroundColor), 'rgba(0, 0, 0, 0.65)')
+  check('it is not completed before that', await t.saved('appToursCompletedList'), null)
+  if (pictures) await t.page.screenshot({ path: path.join(pictures, 'fixes.png') })
+  await fixes.getByRole('button', { name: 'Previous' }).click(); await t.wait(2000)
+  check('Previous goes back to the last step', [await t.title(), await t.path(), await t.place(), await t.popover.getByText('8/9').count()], [...STEPS[7], 'shown shown free', 1])
+  await t.page.keyboard.press('ArrowRight'); await t.wait(1500)
+  const inside = []
+  for (const key of ['Tab', 'Tab', 'Tab', 'Tab', 'Shift+Tab']) { await t.page.keyboard.press(key); inside.push(await t.page.evaluate(() => Boolean(document.activeElement.closest('[role=dialog]')))) }
+  check('Tab stays in the list of fixes', inside, [true, true, true, true, true])
+  await t.page.keyboard.down('ArrowLeft'); await t.wait(1800); await t.page.keyboard.up('ArrowLeft'); await t.wait(1800)
+  check('a long press of arrow left goes back once', await t.title(), STEPS[7][0])
+  await t.page.keyboard.press('ArrowRight'); await t.wait(1500)
+  check('and arrow right to the fixes again, where Done has the keyboard', [await list(), await t.page.evaluate(() => document.activeElement.innerText)], [FIXES, 'Done'])
+  await t.page.keyboard.press('Enter'); await t.wait(1200)
+  check('the end: saved as completed, and back in the main window', [await t.title(), await t.saved('appToursCompletedList'), await t.path(), await t.page.getByText('Tour Completed').count()], [null, TOUR, '/history', 1])
+  if (pictures) await t.page.screenshot({ path: path.join(pictures, 'end.png') })
+  check('no errors', t.errors.filter(e => /boarding|WhatsNew|Maximum update/i.test(e)), [])
+  await t.browser.close()
+
+  // Back, and the keyboard
+  t = await open()
+  await t.page.getByRole('button', { name: 'Start Tour' }).click(); await t.wait(2000)
+  for (let i = 0; i < 3; i++) { await t.page.keyboard.press('ArrowRight'); await t.wait(1500) }
+  check('arrow right goes on, also to the settings', await t.title(), 'Find a Setting')
+  await t.page.keyboard.press('ArrowLeft'); await t.wait(1700)
+  check('arrow left goes back to the main window', [await t.title(), await t.path()], ['Separate Windows', '/history'])
+  await t.page.keyboard.press('Escape'); await t.wait()
+  check('Escape skips it', [await t.title(), await t.saved('appToursSkippedList'), await t.saved('appToursCompletedList')], [null, `${OLD},${TOUR}`, null])
+  await t.page.keyboard.press('ArrowRight'); await t.wait()
+  check('and it stays closed', await t.title(), null)
+  await t.browser.close()
+
+  t = await open()
+  await t.page.getByRole('button', { name: 'Skip Tour' }).click(); await t.wait()
+  check('Skip Tour in the question', [await t.offer(), await t.saved('appToursSkippedList')], [0, `${OLD},${TOUR}`])
+  // From the menu again, with the button
+  await t.page.locator('#navbar-help_tour').click(); await t.page.getByRole('menuitem', { name: 'App Guided Tours' }).hover(); await t.wait(600)
+  // Over the first menu to the second one, as with the mouse
+  await t.page.keyboard.press('ArrowRight'); await t.wait(400)
+  if (pictures) await t.page.screenshot({ path: path.join(pictures, 'menu.png') })
+  check('it is the first one in the Help menu', await t.page.evaluate(() => document.activeElement.innerText.trim()), "What's New in 0.8.0")
+  await t.page.keyboard.press('Enter'); await t.wait(2000)
+  check('from the Help menu', await t.title(), 'Find with the Keyboard')
+  await t.popover.getByRole('button', { name: 'Skip Tour' }).click(); await t.wait()
+  check('the X in the tour skips it', [await t.title(), await t.saved('appToursSkippedList')], [null, `${OLD},${TOUR}`])
+  await t.browser.close()
+
+  // Not for everybody
+  t = await open({ appToursCompletedList: text(TOUR) })
+  check('not offered again after it was completed', await t.offer(), 0)
+  await t.browser.close()
+  t = await open({ isFirstRun: bool(true), appToursSkippedList: text('') })
+  check('a new installation: first the language', [await t.offer(), await t.welcome()], [0, 0])
+  await t.page.getByRole('button', { name: 'Start using PasteBar' }).click(); await t.wait(1500)
+  check('then the welcome tour, and not what is new', [await t.offer(), await t.welcome(), await t.saved('appToursSkippedList'), await t.saved('appToursCompletedList')], [0, 1, 'WHATS_NEW_0_8_NOT_OFFERED', null])
+  await t.browser.close()
+
+  // The question stays until it is answered, and goes when something else comes
+  t = await open()
+  await t.wait(14000)
+  check('the question stays', await t.offer(), 1)
+  await t.page.evaluate(() => window.__emit('signal-store-sync', { signal: 'isAppLocked', value: true }, 'history')); await t.wait()
+  const locked = await t.offer()
+  await t.page.evaluate(() => window.__emit('signal-store-sync', { signal: 'isAppLocked', value: false }, 'history')); await t.wait(1500)
+  check('locked: it is gone, and comes back after the unlocking', [locked, await t.offer()], [0, 1])
+  await t.wait(13000)
+  check('and stays', await t.offer(), 1)
+  await t.page.getByRole('button', { name: 'Start Tour' }).click(); await t.wait(2000)
+  const before = await t.title()
+  await t.page.evaluate(() => window.__emit('signal-store-sync', { signal: 'isAppLocked', value: true }, 'history')); await t.wait()
+  check('locked during the tour: it is gone, and not skipped', [before, await t.title(), await t.page.evaluate(() => document.body.className.includes('boarding')), await t.saved('appToursSkippedList')], [STEPS[0][0], null, false, null])
+  await t.page.evaluate(() => window.__emit('signal-store-sync', { signal: 'isAppLocked', value: false }, 'history')); await t.wait(2200)
+  check('and starts again after the unlocking', await t.title(), STEPS[0][0])
+  await t.browser.close()
+
+  t = await open()
+  const lock = async value => { await t.page.evaluate(v => window.__emit('signal-store-sync', { signal: 'isAppLocked', value: v }, 'history'), value); await t.wait(1200) }
+  await t.page.locator('[toast-close]').click(); await lock(true); await lock(false)
+  check('closed with the X: as Later, also after a lock', [await t.offer(), await t.saved('appToursSkippedList')], [0, null])
+  await t.browser.close()
+
+  // From the settings, and Escape before it is there
+  t = await open()
+  await t.page.getByRole('button', { name: 'Later' }).click(); await t.page.reload(); await t.wait(4000)
+  check('Later: not again when only the page is loaded again', await t.offer(), 0)
+  const fromMenu = async () => {
+    await t.page.locator('#navbar-help_tour').click(); await t.page.getByRole('menuitem', { name: 'App Guided Tours' }).hover(); await t.wait(500)
+    await t.page.keyboard.press('ArrowRight'); await t.wait(300); await t.page.keyboard.press('Enter')
+  }
+  await t.page.evaluate(() => { history.pushState({}, '', '/app-settings/security'); dispatchEvent(new PopStateEvent('popstate', { state: {} })) }); await t.wait()
+  await t.page.locator('#app-settings-whats-new').click(); await t.wait(2500)
+  check('from the settings, it has the steps of the history too', [await t.title(), await t.path(), await t.popover.getByText('1/9').count()], [STEPS[0][0], '/history', 1])
+  await t.page.keyboard.press('Escape'); await t.wait()
+  await fromMenu(); await t.page.waitForTimeout(60); await t.page.keyboard.press('Escape'); await t.wait(2500)
+  check('Escape while it is starting', await t.title(), null)
+  await t.browser.close()
+
+  // The settings ask about their own tour
+  t = await open({ appToursSkippedList: text(OLD.replace(',SETTINGS_TOUR', '') + ',' + TOUR) })
+  await t.page.evaluate(() => { history.pushState({}, '', '/app-settings/security'); dispatchEvent(new PopStateEvent('popstate', { state: {} })) }); await t.wait(1500)
+  const asked = () => t.page.getByText('Welcome to PasteBar Settings').count()
+  const wasAsked = await asked()
+  await t.page.locator('#app-settings-whats-new').click(); await t.wait(2500)
+  check('that question goes when this tour is started', [wasAsked > 0, await asked(), await t.title()], [true, 0, STEPS[0][0]])
+  check('only the X skips it, as in the other tours', await t.page.getByRole('button', { name: 'Skip Tour' }).count(), 1)
+  await t.popover.getByRole('button', { name: 'Skip Tour' }).click(); await t.wait()
+  check('the X ends it', await t.title(), null)
+  await t.browser.close()
+
+  t = await open({}, { system: 'Macintosh; Intel Mac OS X 10_15_7' })
+  if (await t.offer()) {
+    await t.page.getByRole('button', { name: 'Start Tour' }).click(); await t.wait(2000)
+    for (let i = 0; i < 8; i++) { await t.page.keyboard.press('ArrowRight'); await t.wait(1500) }
+    check('on a Mac, the fix for Macs', (await t.page.getByRole('dialog').locator('li > div > div:first-child').allInnerTexts()).slice(-2), ['Moving your data', 'macOS 26 Tahoe'])
+  } else check('offered on a Mac', false, true)
+  await t.browser.close()
+
+  t = await open({ isShowNavBarItemsOnHoverOnly: bool(true) })
+  await t.page.getByRole('button', { name: 'Start Tour' }).click(); await t.wait(2000)
+  await t.page.keyboard.press('ArrowRight'); await t.wait(); await t.page.keyboard.press('ArrowRight'); await t.wait()
+  check('the button for separate windows can be seen, also when it is only shown on hover', await t.page.evaluate(() => { let o = document.querySelector('#navbar-toggle-history-split.boarding-highlighted-element') ? 1 : -1; for (let e = document.querySelector('#navbar-toggle-history-split'); e; e = e.parentElement) o *= getComputedStyle(e).opacity; return o }), 1)
+  await t.browser.close()
+
+  // What is hidden comes back for it
+  t = await open({ isTitleBarHidden: bool(true), isHistorySearchHidden: bool(true), isBottomBarHidden: bool(true) })
+  await t.page.getByRole('button', { name: 'Start Tour' }).click(); await t.wait(2000)
+  for (const [title] of STEPS.slice(0, 3)) {
+    check(`with hidden bars: ${title}`, [await t.title(), await t.place()], [title, 'shown shown free'])
+    await t.page.keyboard.press('ArrowRight'); await t.wait(1500)
+  }
+  await t.browser.close()
+
+  t = await open({ userSelectedLanguage: text('de') })
+  check('in the language of the user', [await t.page.getByText('Neu in PasteBar').count(), await t.page.getByRole('button', { name: 'Tour starten' }).count()], [1, 1])
+  await t.browser.close()
+
+  // A small window. LANGUAGE=<code> for the length of the texts in another language
+  const language = process.env.LANGUAGE ?? 'en'
+  t = await open({ userSelectedLanguage: text(language) }, { viewport: { width: 750, height: 620 } })
+  if (pictures) await t.page.screenshot({ path: path.join(pictures, 'offer.png') })
+  await t.page.locator('[role=status] button, li button').first().click(); await t.wait(2000)
+  for (const [i, [title]] of STEPS.entries()) {
+    const got = await t.title()
+    check(`small window, step ${i + 1}`, [language === 'en' ? got : got !== null, (await t.place()).split(' ')[0]], [language === 'en' ? title : true, 'shown'])
+    if (pictures) await t.page.screenshot({ path: path.join(pictures, `small-${language}-${i + 1}.png`) })
+    await t.popover.locator('.boarding-next-btn').click(); await t.wait(1700)
+  }
+  const last = t.page.getByRole('dialog')
+  const isWhole = () => t.page.evaluate(() => { const r = document.querySelector('[role=dialog]').getBoundingClientRect(); const b = [...document.querySelectorAll('[role=dialog] button')].pop().getBoundingClientRect(); return [r.top >= 0 && r.bottom <= innerHeight && r.left >= 0 && r.right <= innerWidth, b.bottom < innerHeight] })
+  check('small window: the fixes', [await last.locator('li').count(), await isWhole()], [7, [true, true]])
+  if (pictures) await t.page.screenshot({ path: path.join(pictures, `small-${language}-9.png`) })
+  await t.page.setViewportSize({ width: 320, height: 400 }); await t.wait()
+  check('and in the smallest one', await isWhole(), [true, true])
+  if (pictures) await t.page.screenshot({ path: path.join(pictures, `smallest-${language}.png`) })
+  await t.page.keyboard.press('Escape'); await t.wait()
+  check('Escape on the last screen: completed', [await last.count(), await t.saved('appToursCompletedList')], [0, TOUR])
+  await t.browser.close()
+
+  console.log(`${pass} of ${all} passed`)
+  process.exit(pass === all ? 0 : 1)
+})()

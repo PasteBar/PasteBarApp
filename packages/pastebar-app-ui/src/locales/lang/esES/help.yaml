@@ -86,3 +86,9 @@ WelcomeTour: Comencemos explorando el panel de historial del portapapeles.
 WelcomeTourCanSkip: O puedes <i>Omitir Tour</i> si prefieres explorar por tu cuenta. Siempre puedes acceder a todos los tours desde el menú <strong>Ayuda > Tours Guiados de la App</strong> en la barra de navegación.
 WelcomeTourDescription: Realiza un tour por esta sección de la aplicación para aprender sobre sus características y funcionalidad.
 You have completed the tour: Has completado el tour
+What's New in PasteBar: 'Novedades de PasteBar'
+What's New in {{version}}: 'Novedades de {{version}}'
+WhatsNewTourDescription: 'PasteBar se ha actualizado. ¿Quieres hacer un breve tour por las nuevas funciones?'
+WhatsNewTourEnded: 'Puedes volver a iniciar este tour desde el menú Ayuda > Tours Guiados de la App.'
+Find a Setting: 'Buscar un ajuste'
+Backup and Restore Settings: 'Copia de seguridad y restauración'

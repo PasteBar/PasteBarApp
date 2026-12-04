@@ -7,7 +7,7 @@ HISTORY_PANEL_TOUR:
   - element: '#history-find_tour'
     popover:
       title: Find and Filter History
-      description: Use the search to quickly find specific items in your clipboard history. Filter results by type (text, images, or links) to easily locate what you need. Copy a found item again or save it to the board.
+      description: Use the search to quickly find specific items in your clipboard history. Filter results by type (text, images, or links) to easily locate what you need. Copy a found item again or save it to the board. Press <b>Ctrl+F</b> (<b>Cmd+F</b> on a Mac) to start a search, or just start typing when an item is selected with the keyboard.
       prefferedSide: bottom
       alignment: center
   - element: '#history-list_tour .history-item'
@@ -20,7 +20,7 @@ HISTORY_PANEL_TOUR:
       closeTourCssPosition: hidden
     popover:
       title: History/Menu Navigation Tabs
-      description: Switch between Clipboard History and Paste Menu views for easy management and access of your content.
+      description: Switch between Clipboard History and Paste Menu views for easy management and access of your content. This bar can hide until you move the mouse to the <b>bottom of the history</b>. You can change that in the User Preferences.
       alignment: center
       prefferedSide: top
   - element: '#history-menu-button_tour'
@@ -180,7 +180,7 @@ NAVBAR_TOUR:
   - element: '#navbar-toggle-history-split'
     popover:
       title: Toggle History Window
-      description: Click this icon to open or close the clipboard history in a separate window. Use this feature to manage your clipboard history independently from the main window.
+      description: Click this icon to open or close the clipboard history in a separate window. Use this feature to manage your clipboard history independently from the main window. The windows stay separate until you join them, and each one remembers its size and position.
       alignment: center
       preferredSide: bottom
   - element: '#navbar-search_tour'
@@ -209,10 +209,16 @@ NAVBAR_TOUR:
       prefferedSide: bottom
 
 SETTINGS_TOUR:
+  - element: '#app-settings-find_tour'
+    popover:
+      title: 'Find a Setting'
+      description: 'Type a word to find any setting, in English or in your language. <b>Click</b> a result to go to the setting.'
+      alignment: start
+      prefferedSide: right
   - element: '#app-settings-history_tour'
     popover:
       title: Clipboard History Settings
-      description: Adjust your clipboard history settings to customize how PasteBar captures and manages your copied content. Enable or disable features like auto-update, auto-star, link preview, stop words list, and programming language auto-detection for a personalized experience.
+      description: Adjust your clipboard history settings to customize how PasteBar captures and manages your copied content. Enable or disable features like auto-update, auto-star, link preview, stop words list, and programming language auto-detection for a personalized experience. You can also limit how many items the history keeps.
       alignment: start
       prefferedSide: right
   - element: '#app-settings-collections_tour'
@@ -224,7 +230,13 @@ SETTINGS_TOUR:
   - element: '#app-settings-preferences_tour'
     popover:
       title: User Preferences
-      description: Adjust font size, switch color themes, change the interface language, and configure auto-start options. Swap panel layouts, show collection names on the navbar, and manage clip note popups.
+      description: Adjust font size, switch color themes, change the interface language, and configure auto-start options. Swap panel layouts, show collection names on the navbar, and manage clip note popups. Save space with the Compact Window options, and fill in the current date and time in your clips.
+      alignment: start
+      prefferedSide: right
+  - element: '#app-settings-backup-restore_tour'
+    popover:
+      title: 'Backup and Restore Settings'
+      description: 'Create a backup of your clips and history, and restore it when you need it. You can also save only your settings to a file and use them on another computer.'
       alignment: start
       prefferedSide: right
   - element: '#app-settings-security_tour'
@@ -239,3 +251,90 @@ SETTINGS_TOUR:
       description: Click to return from settings to the main application view.
       alignment: start
       prefferedSide: right
+
+WHATS_NEW_0_8_TOUR:
+  - element: '#history-find_tour'
+    popover:
+      title: 'Find with the Keyboard'
+      description: 'Press <b>Ctrl+F</b> (<b>Cmd+F</b> on a Mac) to search your history. Or select an item with the keyboard and just start typing. Go through the found items with the <b>arrow keys</b> and press <b>Enter</b> to use one. The search is then cleared.'
+      alignment: center
+      prefferedSide: bottom
+  - element: '#tabs-history_tour'
+    popover:
+      title: 'More Space for Your History'
+      description: 'This bar can now hide until you move the mouse to the <b>bottom of the history</b>. You can change that in the User Preferences, and also hide the search at the top.'
+      alignment: center
+      prefferedSide: top
+  - element: '#navbar-toggle-history-split'
+    popover:
+      title: 'Separate Windows'
+      description: 'Open your history and your boards in separate windows. They now <b>stay separate until you join them</b>, and each window remembers its size and position. You can also open them from the menu of the PasteBar icon.'
+      alignment: center
+      prefferedSide: bottom
+  - element: '#app-settings-find_tour'
+    meta:
+      path: /app-settings/history
+    popover:
+      title: 'Find a Setting'
+      description: 'Type a word to find any setting, in English or in your language. <b>Click</b> a result to go to the setting.'
+      alignment: start
+      prefferedSide: right
+  - element: '[data-setting="isHistoryLimitEnabled"]'
+    meta:
+      path: /app-settings/history
+    popover:
+      title: 'Limit Your History'
+      description: 'Choose how many items your history keeps. When there are more, the <b>oldest items are deleted</b>. This is off until you turn it on.'
+      alignment: center
+      prefferedSide: bottom
+  - element: '[data-setting="Compact Window"]'
+    meta:
+      path: /app-settings/preferences
+    popover:
+      title: 'Compact Window'
+      description: 'These options save space. Hide the title bar or the times, close the window with <b>Escape</b>, or allow a smaller window.'
+      alignment: center
+      prefferedSide: top
+  - element: '[data-setting="isDatePlaceholdersEnabled"]'
+    meta:
+      path: /app-settings/preferences
+    popover:
+      title: 'Date and Time in Clips'
+      description: 'Put the <b>current date and time</b> into clips, templates, and menu items. PasteBar fills them in when you copy or paste.'
+      alignment: center
+      prefferedSide: bottom
+  - element: '[data-setting="Export and Import Settings"]'
+    meta:
+      path: /app-settings/backup-restore
+    popover:
+      title: 'Take Your Settings with You'
+      description: 'Save your settings to a file and use them on another computer. Your clips and your history are <b>not</b> in this file.'
+      alignment: center
+      prefferedSide: top
+
+WHATS_NEW_0_8_FIXES:
+  heading: 'Also Fixed in This Version'
+  quickPaste:
+    title: 'Faster Quick Paste'
+    text: 'It opens much faster, keeps the letters you type right away, and opens on the right monitor.'
+  hotkeys:
+    title: 'Reliable hotkeys'
+    text: 'Global hotkeys work with all keyboard layouts, and PasteBar tells you when another app already uses one.'
+  dragging:
+    title: 'Smooth dragging'
+    text: 'Clips start moving right away, even on boards with many clips.'
+  windows:
+    title: 'Windows stay as you left them'
+    text: 'PasteBar no longer opens very small, in the wrong place, or a little taller each time.'
+  lock:
+    title: 'Safer lock screen'
+    text: 'Quick Paste and the history window can no longer be used while PasteBar is locked.'
+  data:
+    title: 'Moving your data'
+    text: 'Moving or copying PasteBar''s data to another folder now works when you have images.'
+  copyOnWindows:
+    title: 'Copying in other apps'
+    text: 'It no longer fails because PasteBar is reading the clipboard at the same time.'
+  tahoe:
+    title: 'macOS 26 Tahoe'
+    text: 'PasteBar no longer crashes after you use Quick Paste.'

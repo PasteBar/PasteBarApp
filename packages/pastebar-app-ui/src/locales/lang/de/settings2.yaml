@@ -22,7 +22,14 @@ Set system OS hotkeys to show/hide the main app window and quick paste window. S
 'How to set hotkeys:': 'So stellen Sie Hotkeys ein:'
 Click Set/Change button to start recording: Klicken Sie auf die Schaltfläche Festlegen/Ändern, um die Aufzeichnung zu starten
 Press your desired key combination (e.g., Ctrl+Shift+V): Drücken Sie Ihre gewünschte Tastenkombination (z.B. Ctrl+Shift+V)
-Press Enter to confirm or Escape to cancel: Drücken Sie Enter zum Bestätigen oder Escape zum Abbrechen
+Press Escape to cancel: Drücken Sie Escape zum Abbrechen
+Hotkey does not work: Hotkey funktioniert nicht
+Another app or the system already uses this hotkey.: Eine andere App oder das System verwendet diesen Hotkey bereits.
+PasteBar already uses this hotkey.: PasteBar verwendet diesen Hotkey bereits.
+This hotkey cannot be read. Please set it again.: Dieser Hotkey kann nicht gelesen werden. Bitte legen Sie ihn neu fest.
+This key cannot be used.: Diese Taste kann nicht verwendet werden.
+Add Ctrl, Alt or Cmd/Win.: Drücken Sie zusätzlich Ctrl, Alt oder Cmd/Win.
+Other apps need this hotkey. Please use another one.: Andere Apps brauchen diesen Hotkey. Bitte verwenden Sie einen anderen.
 Press Backspace/Delete to clear the hotkey: Drücken Sie Backspace/Delete, um den Hotkey zu löschen
 Press your key combination...: Drücken Sie Ihre Tastenkombination...
 Recording...: Aufzeichnen...
@@ -77,3 +84,45 @@ Usage statistics: Nutzungsstatistiken
 : 'Helfen Sie, PasteBar zu verbessern, indem Sie teilen, welche Funktionen Sie nutzen, zusammen mit App-Version, Betriebssystem und einer Kennung, die für dieses Gerät gleich bleibt. Inhalte der Zwischenablage und Suchtexte werden nie gesendet. Sie können dies jederzeit ausschalten.'
 Could not save this setting.: 'Diese Einstellung konnte nicht gespeichert werden.'
 Try again: 'Erneut versuchen'
+'Question before deleting': 'Frage vor dem Löschen'
+? 'The second click on Delete confirms it. A double click can do that by accident. Without a question, only history items are deleted. Clips, boards and menu items always ask.'
+: 'Der zweite Klick auf „Löschen“ bestätigt es. Bei einem Doppelklick kann das aus Versehen passieren. Ohne Frage werden nur Einträge im Verlauf gelöscht. Bei Clips, Boards und Menüeinträgen wird immer gefragt.'
+'Ask, and confirm with a second click': 'Fragen und mit einem zweiten Klick bestätigen'
+'Ask, and ignore double clicks': 'Fragen und Doppelklicks ignorieren'
+'Delete history items without asking': 'Einträge im Verlauf ohne Frage löschen'
+'Skip a Second Copy of the Same Text': 'Zweite Kopie desselben Textes überspringen'
+? 'Some apps, such as Joplin, copy a text twice: as plain text, and right after that with Markdown signs. When this is on, the second one is not added to the history.'
+: 'Manche Apps, zum Beispiel Joplin, kopieren einen Text zweimal: als einfachen Text und direkt danach mit Markdown-Zeichen. Wenn dies an ist, kommt der zweite nicht in den Verlauf.'
+'Do not open links with a click': 'Links nicht mit einem Klick öffnen'
+? 'When enabled, links, emails and videos look and act like plain text in the Quick Paste window. A click only selects or pastes the item. Hold Ctrl, or Command on a Mac, to open them.'
+: 'Wenn aktiviert, sehen Links, E-Mail-Adressen und Videos im Schnelleinfügen-Fenster wie einfacher Text aus. Ein Klick wählt den Eintrag nur aus oder fügt ihn ein. Zum Öffnen Strg gedrückt halten, auf einem Mac die Befehlstaste.'
+'Maximum Number of History Items': 'Höchstzahl der Einträge im Verlauf'
+? 'Delete the oldest items when the clipboard history has more than this number. Pinned and starred items are only kept if that is turned on below, and then they do not count.'
+: 'Die ältesten Einträge löschen, wenn der Verlauf mehr als diese Anzahl hat. Angeheftete und markierte Einträge bleiben nur, wenn das unten eingeschaltet ist. Dann zählen sie nicht mit.'
+'Number of items': 'Anzahl der Einträge'
+'This deletes the {{number}} oldest items from the clipboard history now. This cannot be undone.': 'Dadurch werden jetzt die ältesten Einträge aus dem Verlauf gelöscht (Anzahl: {{number}}). Das kann nicht rückgängig gemacht werden.'
+'Compact Window': 'Kompaktes Fenster'
+'Saves space in the window': 'Spart Platz im Fenster'
+'Hide the times between history items': 'Zeiten zwischen den Verlaufseinträgen ausblenden'
+'Show the number of hidden lines on the right': 'Anzahl der verborgenen Zeilen rechts anzeigen'
+'So that it does not cover the start of the last line': 'Damit sie den Anfang der letzten Zeile nicht verdeckt'
+'Hide the bar below the clipboard history': 'Leiste unter dem Zwischenablageverlauf ausblenden'
+'Move the mouse to the bottom of the history to show it. It also comes back while you drag or select items.': 'Bewegen Sie die Maus an den unteren Rand des Verlaufs, um sie anzuzeigen. Sie erscheint auch, während Sie Einträge ziehen oder auswählen.'
+'Hide the search above the clipboard history': 'Suche über dem Zwischenablageverlauf ausblenden'
+'Move the mouse to the top of the history to show it. It stays while you search, and is hidden again when the search is empty.': 'Bewegen Sie die Maus an den oberen Rand des Verlaufs, um sie anzuzeigen. Sie bleibt, während Sie suchen, und wird wieder ausgeblendet, wenn die Suche leer ist.'
+'Hide the title bar': 'Titelleiste ausblenden'
+? 'Move the mouse to the top edge of the window to show it. Drag an empty place, such as between the panels, to move the window.'
+: 'Bewegen Sie die Maus an den oberen Rand des Fensters, um sie anzuzeigen. Ziehen Sie eine leere Stelle, zum Beispiel zwischen den Bereichen, um das Fenster zu verschieben.'
+'Hide the window with Escape': 'Fenster mit Escape ausblenden'
+'Open menus, searches and selections are closed first': 'Offene Menüs, Suchen und Auswahlen werden zuerst geschlossen'
+'Allow a smaller window': 'Kleineres Fenster erlauben'
+'Down to 300 × 400, when only the clipboard history panel is shown': 'Bis 300 × 400, wenn nur der Zwischenablageverlauf angezeigt wird'
+'Find settings': 'Einstellungen suchen'
+'No settings found': 'Keine Einstellungen gefunden'
+'Turn on “{{name}}” first': 'Zuerst „{{name}}“ einschalten'
+'Auto-close window after action': 'Fenster nach der Aktion automatisch schließen'
+'Copy items only (no auto-paste)': 'Elemente nur kopieren (nicht automatisch einfügen)'
+'When enabled, clicking menu items will only copy content to clipboard instead of auto-pasting. This gives you more control over when and where content is pasted.': 'Wenn aktiviert, wird der Inhalt beim Klicken auf Menüelemente nur in die Zwischenablage kopiert und nicht automatisch eingefügt. So haben Sie mehr Kontrolle darüber, wann und wo er eingefügt wird.'
+'When enabled, clicking or pressing Enter on items in Quick Paste window will only copy them to clipboard without automatically pasting.': 'Wenn aktiviert, werden Elemente im Schnelleinfügen-Fenster beim Klicken oder Drücken der Eingabetaste nur in die Zwischenablage kopiert und nicht automatisch eingefügt.'
+'When enabled, single click will copy/paste items in Quick Paste window. If global single click is also enabled, both settings work together.': 'Wenn aktiviert, werden Elemente im Schnelleinfügen-Fenster mit einem Einfachklick kopiert/eingefügt. Ist der globale Einfachklick ebenfalls aktiviert, wirken beide Einstellungen zusammen.'
+'When enabled, the Quick Paste window will automatically close after copying or pasting an item.': 'Wenn aktiviert, wird das Schnelleinfügen-Fenster nach dem Kopieren oder Einfügen eines Elements automatisch geschlossen.'

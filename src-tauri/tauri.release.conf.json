@@ -1,58 +1,13 @@
 {
-  "build": {
-    "beforeBuildCommand": "cd ./packages/pastebar-app-ui && npm run build",
-    "distDir": "../packages/pastebar-app-ui/dist-ui/"
-  },
-  "tauri": {
-    "bundle": {
-      "active": true,
-      "category": "Productivity",
-      "copyright": "AnotherVision LLC",
-      "deb": {
-        "depends": []
-      },
-      "externalBin": [],
-      "icon": [
-        "icons/32x32.png",
-        "icons/128x128.png",
-        "icons/128x128@2x.png",
-        "icons/icon.icns",
-        "icons/icon.ico"
-      ],
-      "identifier": "app.anothervision.pasteBar",
-      "longDescription": "",
-      "macOS": {
-        "entitlements": null,
-        "exceptionDomain": "",
-        "frameworks": [],
-        "providerShortName": null,
-        "signingIdentity": null
-      },
-      "resources": [],
-      "shortDescription": "Limitless Clipboard Manager",
-      "targets": ["appimage", "nsis", "app", "dmg", "updater"],
-      "windows": {
-        "certificateThumbprint": "EE33202C716E13EDF250B69C7E61E15624DDB1F0",
-        "digestAlgorithm": "sha256",
-        "timestampUrl": "http://time.certum.pl",
-        "nsis": {
-          "installerIcon": "./icons/icon.ico"
-        },
-        "webviewInstallMode": {
-          "type": "embedBootstrapper"
-        }
-      }
-    },
-    "updater": {
-      "active": true,
-      "endpoints": [
-        "https://updater.pastebar.app/check/{{target}}/{{arch}}/{{current_version}}"
-      ],
-      "windows": {
-        "installMode": "passive"
-      },
-      "dialog": false,
-      "pubkey": "dW50cnVzdGVkIGNvbW1lbnQ6IG1pbmlzaWduIHB1YmxpYyBrZXk6IDk3RjEzQzA5RDMyRTg0OTEKUldTUmhDN1RDVHp4bHhHN3AwMVU5SVFIZ3VCT0l3aGRTUkRsOXUzdkREalU5MHMyOElTdU5EMTMK"
+  "$schema": "https://schema.tauri.app/config/2",
+  "bundle": {
+    "copyright": "AnotherVision LLC",
+    "shortDescription": "Limitless Clipboard Manager",
+    "createUpdaterArtifacts": "v1Compatible",
+    "windows": {
+      "certificateThumbprint": "95978945C634F533B8C4B73D83A8ECA88D897417",
+      "digestAlgorithm": "sha256",
+      "timestampUrl": "http://time.certum.pl"
     }
   }
 }

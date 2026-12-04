@@ -24,11 +24,13 @@ import {
   currentBoardIndex,
   currentNavigationContext,
   hoveringHistoryRowId,
+  isAppLocked,
   isKeyAltPressed,
   keyboardIndexSelectedPinnedClip,
   keyboardSelectedBoardId,
   keyboardSelectedClipId,
   keyboardSelectedItemId,
+  openOnBoardingTourName,
   openPinnedClipIds,
   pinnedClipsPanelAutoOpenedByKeyboard,
   resetKeyboardNavigation,
@@ -61,6 +63,7 @@ import {
 } from 'lucide-react'
 import { OverlayScrollbarsComponent } from 'overlayscrollbars-react'
 import { Prism } from 'prism-react-renderer'
+import { flushSync } from 'react-dom'
 import { useHotkeys } from 'react-hotkeys-hook'
 import { useTranslation } from 'react-i18next'
 import { useLocation, useNavigate } from 'react-router-dom'
@@ -69,6 +72,8 @@ import InfiniteLoader from 'react-window-infinite-loader'
 import useResizeObserver from 'use-resize-observer'
 
 import { trackSearchUsed } from '~/lib/analytics'
+import { listenToFindInHistory } from '~/lib/find-in-page'
+import { getTypedLetter, typeInGlobalSearch } from '~/lib/type-to-search'
 import {
   BatchProcessor,
   calculateDynamicOverscan,
@@ -133,10 +138,12 @@ import {
 } from '~/hooks/use-copypaste-history-item'
 import { useDebounce } from '~/hooks/use-debounce'
 import useDeleteConfirmationTimer from '~/hooks/use-delete-confirmation-items'
+import { wasLayerOpenAtEscape } from '~/hooks/use-escape-hides-window'
 import useKeyboardDeleteConfirmation from '~/hooks/use-keyboard-delete-confirmation'
 import { useSignal } from '~/hooks/use-signal'
 import {
   specialCopiedItem,
+  specialCopyCount,
   specialPastedItem,
   specialPastedItemCountDown,
 } from '~/hooks/use-special-copypaste-history-item'
@@ -148,6 +155,11 @@ import {
   ClipboardHistoryRow,
   TrashHistory,
 } from '../components/ClipboardHistory'
+import { BottomBar } from '../components/ClipboardHistory/BottomBar'
+import {
+  HistorySearchBar,
+  useIsSearchAboveList,
+} from '../components/ClipboardHistory/HistorySearchBar'
 import { ClipboardHistoryWindowIcons } from '../components/ClipboardHistory/ClipboardHistoryWindowIcons'
 import { Dashboard } from '../components/Dashboard'
 import { ClipCardLargeView } from '../components/Dashboard/components/ClipCardLargeView'
@@ -155,7 +167,7 @@ import {
   coordinateGetter,
   getActiveIdFromPinned,
 } from '../components/Dashboard/components/utils'
-import { BOARD } from '../components/Dashboard/Dashboard'
+import { BOARD } from '~/libs/board-constants'
 
 export const TRASH_ID = 'trash'
 
@@ -247,11 +259,27 @@ export default function ClipboardHistoryPage() {
     )
   )
 
-  const [copiedItem, setCopiedItem, runSequenceCopy] = useCopyPasteHistoryItem({})
+  // The search is over when a found item is copied or pasted, unless somebody types another one until then
+  const searchTermAtCopyRef = useRef<string | undefined>(undefined)
+  const rememberSearchAtCopy = () => {
+    searchTermAtCopyRef.current = searchHistoryInputRef.current?.value
+  }
+  const [copiedItem, copyHistoryItem, runSequenceCopy] = useCopyPasteHistoryItem({
+    onCopied: () => leaveSearchAfterCopy(),
+  })
+  const setCopiedItem: typeof copyHistoryItem = historyId => {
+    // Another one is ignored until the first one is done
+    if (!copiedItem) rememberSearchAtCopy()
+    copyHistoryItem(historyId)
+  }
   const [, handleCopyClipItem] = useCopyClipItem({}) // Destructure to get handleCopyClipItem
   const [, , handlePasteClipItem] = usePasteClipItem({})
-  const [pastedItem, pastingCountDown, setPastedItem, runSequencePaste] =
-    usePasteHistoryItem({})
+  const [pastedItem, pastingCountDown, pasteHistoryItem, runSequencePaste] =
+    usePasteHistoryItem({ onPasted: () => leaveSearchAfterCopy() })
+  const setPastedItem: typeof pasteHistoryItem = (historyId, delayInSec) => {
+    rememberSearchAtCopy()
+    pasteHistoryItem(historyId, delayInSec)
+  }
 
   const [savingItem, setSavingItem] = useState<UniqueIdentifier | null>(null)
   const { updateItemValueByHistoryId } = useUpdateItemValueByHistoryId()
@@ -318,7 +346,24 @@ export default function ClipboardHistoryPage() {
     isMultipleClipsOpenEnabled,
     isSingleClickKeyboardFocus,
     historyPreviewLineLimit,
+    isHistoryTimeHidden,
+    isMoreLinesOnRight,
+    isBottomBarHidden,
+    isHistorySearchHidden,
+    isEscapeHidesWindow,
   } = useAtomValue(settingsStoreAtom)
+
+  // The trash and the buttons for selected items are in it
+  const isBottomBarVisible =
+    !isBottomBarHidden ||
+    Boolean(activeDragId) ||
+    selectedHistoryItems.length > 0 ||
+    isMenuDeleting ||
+    Boolean(openOnBoardingTourName.value)
+  // Hidden, it leaves a small space below the list. In the layouts that fill the window, the list
+  // is too high for the bar, and pushes it closer to the edge than on the page of the paste menu.
+  const isFullHeight = isSplitPanelView || isHistoryPanelVisibleOnly || isSimplifiedLayout
+  const extraBottomHeight = !isBottomBarVisible ? 40 : isFullHeight ? -5 : 0
 
   const { t } = useTranslation()
 
@@ -418,6 +463,7 @@ export default function ClipboardHistoryPage() {
     clipboardHistory: allClipboardHistory,
     newClipboardHistoryCount,
     foundClipboardHistory,
+    setClipboardHistory,
   } = useAtomValue(clipboardHistoryStoreAtom)
 
   const [searchTerm, setSearchTerm] = useState('')
@@ -438,6 +484,90 @@ export default function ClipboardHistoryPage() {
   const hasSearchOrFilter = useMemo(() => {
     return debouncedSearchTerm.length > 1 || historyFilters.length > 0
   }, [debouncedSearchTerm, historyFilters])
+
+  const [isSearchFocused, setIsSearchFocused] = useState(false)
+  const [isGoingToList, setIsGoingToList] = useState(false)
+  const searchKey =
+    debouncedSearchTerm.length > 1 ||
+    historyFilters.length > 0 ||
+    appFilters.length > 0 ||
+    codeFilters.length > 0
+      ? JSON.stringify([debouncedSearchTerm, historyFilters, codeFilters, appFilters])
+      : ''
+  /** What the found items are for */
+  const [foundKey, setFoundKey] = useState('')
+  const isSearchAboveList = useIsSearchAboveList(
+    !isHistorySearchHidden ||
+      isSearchFocused ||
+      searchTerm.length > 0 ||
+      hasSearchOrFilter ||
+      Boolean(openOnBoardingTourName.value)
+  )
+  const extraListHeight = extraBottomHeight + (isSearchAboveList ? 0 : 52)
+
+  useEffect(() => {
+    return listenToFindInHistory(() => {
+      const input = searchHistoryInputRef.current
+      // Not while an item is dragged, and not behind a question or the lock screen
+      if (!input || isAppLocked.value || document.body.style.pointerEvents === 'none') {
+        return false
+      }
+      // A hidden search cannot have the focus, so it is shown first
+      flushSync(() => setIsSearchFocused(isHistorySearchHidden))
+      input.focus()
+      input.select()
+      return true
+    })
+  }, [isHistorySearchHidden])
+
+  // Typing while an item is selected with the keyboard starts a search, as in Quick Paste
+  useEffect(() => {
+    const handleKeyDown = (event: KeyboardEvent) => {
+      const letter = getTypedLetter(event)
+      const context = currentNavigationContext.value
+      if (!letter || shouldKeyboardNavigationBeDisabled.value) {
+        return
+      }
+
+      const input = searchHistoryInputRef.current
+      // The selected clip can be on another tab than the one that is shown
+      const isOnBoards =
+        context === 'pinnedClips' ||
+        (context === 'board' &&
+          clipItems.some(
+            ({ itemId, tabId }) =>
+              tabId === currentTab &&
+              (itemId === keyboardSelectedClipId.value ||
+                itemId === keyboardSelectedBoardId.value)
+          ))
+      const isOnHistory = context === 'pinned' || Boolean(keyboardSelectedItemId.value)
+      if (isOnBoards) {
+        event.preventDefault()
+        exitKeyboardNavigation()
+        typeInGlobalSearch(letter)
+      } else if (isOnHistory && input) {
+        event.preventDefault()
+        // At once, so that the next letters are in the field too
+        flushSync(() => {
+          setIsSearchFocused(isHistorySearchHidden)
+          setSearchTerm(term => term + letter)
+        })
+        input.focus()
+        input.setSelectionRange(input.value.length, input.value.length)
+      }
+    }
+    window.addEventListener('keydown', handleKeyDown)
+    return () => window.removeEventListener('keydown', handleKeyDown)
+  }, [isHistorySearchHidden, clipItems, currentTab])
+
+  // Not while the mouse is pressed: the list is built again, and the click would miss its item
+  const leaveSearchField = () => {
+    if (document.documentElement.matches(':active')) {
+      setTimeout(leaveSearchField, 50)
+    } else if (document.activeElement !== searchHistoryInputRef.current) {
+      setIsSearchFocused(false)
+    }
+  }
 
   const isKeyAltPressedValue = useMemo(
     () => isKeyAltPressed.value,
@@ -660,6 +790,61 @@ export default function ClipboardHistoryPage() {
     keyboardIndexSelectedPinnedItem.value = -1
   }
 
+  const clearSearch = () => {
+    setSearchTerm('')
+    setHistoryFilters([])
+    setCodeFilters([])
+    setAppFilters([])
+  }
+
+  const leaveSearchAfterCopy = () => {
+    const input = searchHistoryInputRef.current
+    const searchTermAtCopy = searchTermAtCopyRef.current
+    searchTermAtCopyRef.current = undefined
+    if (!input || !searchTermAtCopy || input.value !== searchTermAtCopy) {
+      return
+    }
+    clearSearch()
+    input.blur()
+    if (currentNavigationContext.value === 'history') {
+      exitKeyboardNavigation()
+    }
+    scrollToTopHistoryList(true)
+  }
+
+  useEffect(() => {
+    if (specialCopiedItem.value || specialPastedItem.value) {
+      rememberSearchAtCopy()
+    }
+  }, [specialCopiedItem.value, specialPastedItem.value])
+
+  useEffect(() => {
+    if (specialCopyCount.value) {
+      leaveSearchAfterCopy()
+    }
+  }, [specialCopyCount.value])
+
+  // Arrow down in the search goes to the found items, when the ones for the typed text are there
+  useEffect(() => {
+    if (
+      !isGoingToList ||
+      searchTerm !== debouncedSearchTerm ||
+      foundKey !== searchKey
+    ) {
+      return
+    }
+    setIsGoingToList(false)
+    const firstItem = clipboardHistory[0]
+    if (firstItem && !shouldKeyboardNavigationBeDisabled.value) {
+      searchHistoryInputRef.current?.blur()
+      currentNavigationContext.value = 'history'
+      keyboardSelectedItemId.value = firstItem.historyId
+      if (showLargeViewHistoryId.value) {
+        showLargeViewHistoryId.value = firstItem.historyId
+      }
+    }
+  }, [isGoingToList, searchTerm, debouncedSearchTerm, foundKey, searchKey, clipboardHistory])
+
   // Helper function to reset to history context
   const resetToHistory = () => {
     currentNavigationContext.value = 'history'
@@ -869,7 +1054,18 @@ export default function ClipboardHistoryPage() {
 
   useHotkeys(
     'esc',
-    () => {
+    e => {
+      if (
+        isEscapeHidesWindow &&
+        !wasLayerOpenAtEscape() &&
+        (showSelectHistoryItems || selectedHistoryItems.length > 0)
+      ) {
+        // The next one hides the window
+        e.preventDefault()
+        setShowSelectHistoryItems(false)
+        setSelectedHistoryItems([])
+      }
+
       // Clear any delete timeout when escaping
       if (deleteTimeoutRef.current) {
         clearTimeout(deleteTimeoutRef.current)
@@ -1183,6 +1379,12 @@ export default function ClipboardHistoryPage() {
             showLargeViewHistoryId.value = prevItem.historyId
           }
         } else {
+          // At the first found item, back to the search
+          if (searchTerm) {
+            searchHistoryInputRef.current?.focus()
+            return
+          }
+
           // At the first history item, navigate to pinned items if they exist
           if (pinnedClipboardHistory.length > 0 && !hasSearchOrFilter) {
             // Track if we're auto-opening the panel
@@ -1699,11 +1901,20 @@ export default function ClipboardHistoryPage() {
       appFilters.length > 0 ||
       codeFilters.length > 0
     ) {
-      refetchFindClipboardHistory()
+      let isCurrent = true
+      refetchFindClipboardHistory().then(({ data }) => {
+        if (!isCurrent || !Array.isArray(data)) return
+        setClipboardHistory(data, true, true)
+        setFoundKey(searchKey)
+      })
       // Reset pinned navigation when search/filter is active
       keyboardIndexSelectedPinnedItem.value = -1
       pinnedPanelAutoOpenedByKeyboard.value = false
+      return () => {
+        isCurrent = false
+      }
     }
+    setFoundKey('')
   }, [debouncedSearchTerm, historyFilters, codeFilters, appFilters])
 
   useEffect(() => {
@@ -2026,9 +2237,9 @@ export default function ClipboardHistoryPage() {
           >
             <Box
               className={`${
-                isSplitPanelView || isHistoryPanelVisibleOnly || isSimplifiedLayout
-                  ? 'h-[calc(100vh-40px)]'
-                  : 'h-[calc(100vh-70px)] shadow-sm rounded-xl'
+                isFullHeight
+                  ? 'h-[calc(100vh-var(--title-bar))]'
+                  : 'h-[calc(100vh-var(--title-bar)-30px)] shadow-sm rounded-xl'
               } flex flex-col ${
                 isSimplifiedLayout
                   ? 'bg-slate-200/90 dark:bg-slate-800'
@@ -2042,109 +2253,150 @@ export default function ClipboardHistoryPage() {
                   height > 0 && (
                     <Box
                       className={`flex flex-col ${
-                        isSimplifiedLayout
-                          ? 'h-[calc(100vh-70px)]'
-                          : 'h-[calc(100vh-95px)]'
+                        isFullHeight
+                          ? 'h-[calc(100vh-var(--title-bar)-30px)]'
+                          : 'h-[calc(100vh-var(--title-bar)-55px)]'
                       } relative`}
                       id="side-panel_tour"
                     >
-                      <Box
-                        className="flex flex-row bg-gray-100 dark:bg-gray-700 rounded-md p-0 items-center h-[40px] mb-3"
-                        id="history-find_tour"
+                      <HistorySearchBar
+                        isAboveList={isSearchAboveList}
+                        isFullHeight={isFullHeight}
+                        isPinZone={
+                          Boolean(activeDragId) && pinnedClipboardHistory.length === 0
+                        }
                       >
-                        {activeDragId && pinnedClipboardHistory.length === 0 ? (
-                          <DropZone
-                            id="history::pinnedzone"
-                            className="w-full h-full"
-                            isActive={Boolean(activeDragId)}
-                          >
-                            <Box
-                              ref={dragOverPinnedId ? null : pinnedPanelRef}
-                              className={`${
-                                dragOverPinnedId
-                                  ? '!bg-orange-100 dark:!bg-orange-500/40'
-                                  : ''
-                              } ${
-                                activeDragId ? '' : 'animate-in fade-in'
-                              } py-1 min-h-[28px] bg-orange-50 dark:bg-orange-800/40 mt-0 my-2 rounded-md relative w-full h-full`}
+                        <Box
+                          className="flex flex-row bg-gray-100 dark:bg-gray-700 rounded-md p-0 items-center h-[40px] mb-3"
+                          id="history-find_tour"
+                        >
+                          {activeDragId && pinnedClipboardHistory.length === 0 ? (
+                            <DropZone
+                              id="history::pinnedzone"
+                              className="w-full h-full"
+                              isActive={Boolean(activeDragId)}
                             >
-                              {activeDragId && (
-                                <Box className="z-100 absolute top-1/2 left-1/2 transform -translate-x-1/2 -translate-y-1/2 h-full w-full flex items-center justify-center p-1">
-                                  <Box
-                                    className={`border-2 ${
-                                      dragOverPinnedId
-                                        ? 'border-orange-400 dark:border-orange-500'
-                                        : 'border-slate-200 dark:border-slate-500'
-                                    } border-dashed rounded-md flex items-center justify-center h-full w-full`}
-                                  >
-                                    {!dragOverPinnedId ? (
-                                      <Pin
-                                        size={18}
-                                        className="text-orange-300 dark:text-orange-500 animate-in fade-in duration-300"
-                                      />
-                                    ) : (
-                                      <Text className="!text-orange-400 dark:text-orange-500 !font-medium animate-in fade-in duration-300 text-sm">
-                                        {t('Drop to Pin', { ns: 'dashboard' })}
-                                      </Text>
-                                    )}
-                                  </Box>
-                                </Box>
-                              )}
-                            </Box>
-                          </DropZone>
-                        ) : (
-                          <>
-                            <Input
-                              placeholder={`${t('Find in history', {
-                                ns: 'dashboard',
-                              })}...`}
-                              autoFocus={searchTerm.length > 0}
-                              key="search-history"
-                              type="search"
-                              onFocus={() => {
-                                // A selected row would take focus back while typing
-                                exitKeyboardNavigation()
-                              }}
-                              onChange={e => {
-                                setSearchTerm(e.target.value)
-                              }}
-                              value={searchTerm}
-                              ref={searchHistoryInputRef}
-                              iconLeft={<Search className="h-4 w-4" />}
-                              classNameInput="w-full pr-0"
-                              className="text-md ring-offset-0 bg-gray-100 dark:bg-gray-700 border-r-0 border-t-0 border-b-0"
-                            />
-                            <ClipboardHistoryListFilter
-                              setHistoryFilters={setHistoryFilters}
-                              historyFilters={historyFilters}
-                              avaliableCodeLanguages={historyDetectLanguagesEnabledList}
-                              codeFilters={codeFilters}
-                              appFilters={appFilters}
-                              setAppFilters={setAppFilters}
-                              setCodeFilters={setCodeFilters}
-                            >
-                              <Button
-                                variant="ghost"
-                                className="relative cursor-pointer px-1 mr-2"
+                              <Box
+                                ref={dragOverPinnedId ? null : pinnedPanelRef}
+                                className={`${
+                                  dragOverPinnedId
+                                    ? '!bg-orange-100 dark:!bg-orange-500/40'
+                                    : ''
+                                } ${
+                                  activeDragId ? '' : 'animate-in fade-in'
+                                } py-1 min-h-[28px] bg-orange-50 dark:bg-orange-800/40 mt-0 my-2 rounded-md relative w-full h-full`}
                               >
-                                <ListFilter
-                                  size={20}
-                                  className={`${
-                                    !historyFilters.length
-                                      ? 'text-slate-400 hover:text-slate-400/70'
-                                      : 'text-blue-500 hover:text-blue-500/70'
-                                  } `}
-                                />
-                                {historyFilters.length > 0 && (
-                                  <Badge className="absolute right-[-10px] top-[-10px] bg-blue-500 hover:bg-blue-500">
-                                    {historyFilters.length}
-                                  </Badge>
+                                {activeDragId && (
+                                  <Box className="z-100 absolute top-1/2 left-1/2 transform -translate-x-1/2 -translate-y-1/2 h-full w-full flex items-center justify-center p-1">
+                                    <Box
+                                      className={`border-2 ${
+                                        dragOverPinnedId
+                                          ? 'border-orange-400 dark:border-orange-500'
+                                          : 'border-slate-200 dark:border-slate-500'
+                                      } border-dashed rounded-md flex items-center justify-center h-full w-full`}
+                                    >
+                                      {!dragOverPinnedId ? (
+                                        <Pin
+                                          size={18}
+                                          className="text-orange-300 dark:text-orange-500 animate-in fade-in duration-300"
+                                        />
+                                      ) : (
+                                        <Text className="!text-orange-400 dark:text-orange-500 !font-medium animate-in fade-in duration-300 text-sm">
+                                          {t('Drop to Pin', { ns: 'dashboard' })}
+                                        </Text>
+                                      )}
+                                    </Box>
+                                  </Box>
                                 )}
-                              </Button>
-                            </ClipboardHistoryListFilter>
-                          </>
-                        )}
-                      </Box>
+                              </Box>
+                            </DropZone>
+                          ) : (
+                            <>
+                              <Input
+                                placeholder={`${t('Find in history', {
+                                  ns: 'dashboard',
+                                })}...`}
+                                autoFocus={searchTerm.length > 0}
+                                key="search-history"
+                                type="search"
+                                onFocus={() => {
+                                  setIsSearchFocused(isHistorySearchHidden)
+                                  // A selected row would take focus back while typing
+                                  exitKeyboardNavigation()
+                                }}
+                                onBlur={() => {
+                                  setTimeout(leaveSearchField)
+                                  setIsGoingToList(false)
+                                }}
+                                onKeyDown={e => {
+                                  if (
+                                    e.key === 'ArrowDown' &&
+                                    !e.altKey &&
+                                    !e.nativeEvent.isComposing
+                                  ) {
+                                    e.preventDefault()
+                                    setIsGoingToList(true)
+                                  }
+                                  if (
+                                    isHistorySearchHidden &&
+                                    e.key === 'Escape' &&
+                                    !e.currentTarget.value
+                                  ) {
+                                    // Only the next one hides the window
+                                    e.preventDefault()
+                                    e.currentTarget.blur()
+                                  }
+                                }}
+                                onChange={e => {
+                                  setSearchTerm(e.target.value)
+                                  setIsGoingToList(false)
+                                  // Emptied with its button or Escape, and not by typing
+                                  if (
+                                    isHistorySearchHidden &&
+                                    !e.target.value &&
+                                    !(e.nativeEvent as InputEvent).inputType
+                                  ) {
+                                    e.target.blur()
+                                  }
+                                }}
+                                value={searchTerm}
+                                ref={searchHistoryInputRef}
+                                iconLeft={<Search className="h-4 w-4" />}
+                                classNameInput="w-full pr-0"
+                                className="text-md ring-offset-0 bg-gray-100 dark:bg-gray-700 border-r-0 border-t-0 border-b-0"
+                              />
+                              <ClipboardHistoryListFilter
+                                setHistoryFilters={setHistoryFilters}
+                                historyFilters={historyFilters}
+                                avaliableCodeLanguages={historyDetectLanguagesEnabledList}
+                                codeFilters={codeFilters}
+                                appFilters={appFilters}
+                                setAppFilters={setAppFilters}
+                                setCodeFilters={setCodeFilters}
+                              >
+                                <Button
+                                  variant="ghost"
+                                  className="relative cursor-pointer px-1 mr-2"
+                                >
+                                  <ListFilter
+                                    size={20}
+                                    className={`${
+                                      !historyFilters.length
+                                        ? 'text-slate-400 hover:text-slate-400/70'
+                                        : 'text-blue-500 hover:text-blue-500/70'
+                                    } `}
+                                  />
+                                  {historyFilters.length > 0 && (
+                                    <Badge className="absolute right-[-10px] top-[-10px] bg-blue-500 hover:bg-blue-500">
+                                      {historyFilters.length}
+                                    </Badge>
+                                  )}
+                                </Button>
+                              </ClipboardHistoryListFilter>
+                            </>
+                          )}
+                        </Box>
+                      </HistorySearchBar>
                       {hasSearchOrFilter ? (
                         <Box className="cursor-pointer absolute top-[49px] animate-in fade-in fade-out flex justify-center w-full pointer-events-none">
                           <ToolTip
@@ -2164,7 +2416,7 @@ export default function ClipboardHistoryPage() {
                                 searchHistoryInputRef.current.value
                               ) {
                                 searchHistoryInputRef.current.value = ''
-                                searchHistoryInputRef?.current?.focus()
+                                if (!isHistorySearchHidden) searchHistoryInputRef.current.focus()
                               }
                             }}
                             sideOffset={10}
@@ -2349,6 +2601,7 @@ export default function ClipboardHistoryPage() {
                                                 historyId
                                               )}
                                               showTimeAgo={false}
+                                              isMoreLinesOnRight={isMoreLinesOnRight}
                                               isExpanded={expandedItems.includes(
                                                 historyId
                                               )}
@@ -2704,7 +2957,8 @@ export default function ClipboardHistoryPage() {
                         <SimpleBar
                           style={{
                             height:
-                              height -
+                              height +
+                              extraListHeight -
                               (hasSearchOrFilter
                                 ? 115
                                 : pinnedClipboardHistory.length === 0
@@ -2866,7 +3120,11 @@ export default function ClipboardHistoryPage() {
                                     return (
                                       <VariableSizeList
                                         overscanCount={10}
-                                        height={height - (hasSearchOrFilter ? 60 : 85)}
+                                        height={
+                                          height +
+                                          extraListHeight -
+                                          (hasSearchOrFilter ? 60 : 85)
+                                        }
                                         itemCount={clipboardHistory.length}
                                         width="100%"
                                         itemSize={getRowHeight}
@@ -2991,8 +3249,9 @@ export default function ClipboardHistoryPage() {
                                               isBrokenImage={brokenImageItems.includes(
                                                 historyId
                                               )}
-                                              showTimeAgo={showTimeAgo}
+                                              showTimeAgo={showTimeAgo && !isHistoryTimeHidden}
                                               timeAgo={timeAgo}
+                                              isMoreLinesOnRight={isMoreLinesOnRight}
                                               isExpanded={expandedItems.includes(
                                                 historyId
                                               )}
@@ -3064,6 +3323,7 @@ export default function ClipboardHistoryPage() {
                               isWindows={isWindows}
                               isAutoGenerateLinkCardsEnabled={false}
                               isWrapText={wrappedTextItems.includes(activeDragId)}
+                              isMoreLinesOnRight={isMoreLinesOnRight}
                               isExpanded={expandedItems.includes(activeDragId)}
                               style={{ zIndex: 999 }}
                               showSelectHistoryItems={showSelectHistoryItems}
@@ -3097,111 +3357,117 @@ export default function ClipboardHistoryPage() {
                         </DragOverlay>
                       </Portal>
 
-                      {isMainWindow && (
-                        <Tabs
-                          className="min-w-full flex flex-row justify-center h-10 items-center gap-2 mt-2"
-                          value={location.pathname}
-                          onValueChange={pathname => {
-                            navigate(pathname, { replace: true })
-                          }}
-                        >
-                          {!activeDragId && (
-                            <ClipboardHistoryIconMenu
-                              isDeleting={isMenuDeleting}
-                              isDark={isDark}
-                              setIsDeleting={setIsMenuDeleting}
-                              setSelectHistoryItem={setSelectHistoryItem}
-                              onDelete={(clearSearchAndFilter = false) => {
-                                if (clearSearchAndFilter) {
-                                  setSearchTerm('')
-                                  setHistoryFilters([])
-                                  setCodeFilters([])
-                                  setAppFilters([])
-                                  if (
-                                    searchHistoryInputRef?.current &&
-                                    searchHistoryInputRef.current.value
-                                  ) {
-                                    searchHistoryInputRef.current.value = ''
-                                    searchHistoryInputRef?.current?.focus()
-                                  }
-                                }
-                                doRefetchFindClipboardHistory()
-                              }}
-                              showSelectHistoryItems={showSelectHistoryItems}
-                              setSelectedHistoryItems={setSelectedHistoryItems}
-                              setShowSelectHistoryItems={setShowSelectHistoryItems}
-                              selectedHistoryItems={selectedHistoryItems}
-                            />
-                          )}
-                          <TabsList
-                            className="self-center bg-transparent"
-                            id="tabs-history_tour"
+                      <BottomBar
+                        isBelowList={isBottomBarVisible}
+                        isFullHeight={isFullHeight}
+                        isShownFirst={Boolean(location.state?.isMouseOnTabs)}
+                      >
+                        {isMainWindow && (
+                          <Tabs
+                            className="min-w-full flex flex-row justify-center h-10 items-center gap-2 mt-2"
+                            value={location.pathname}
+                            onValueChange={pathname => {
+                              navigate(pathname, { replace: true })
+                            }}
                           >
-                            {!activeDragId ? (
-                              <>
-                                <TabsTrigger
-                                  value="/history"
-                                  className="min-w-[90px] data-[state=active]:bg-gray-100 dark:data-[state=active]:bg-gray-600"
-                                >
-                                  {panelSize < getDefaultPanelWidth()
-                                    ? t('History', { ns: 'common' })
-                                    : t('Clipboard History', { ns: 'common' })}
-                                </TabsTrigger>
-                                <TabsTrigger
-                                  value="/menu"
-                                  className="min-w-[90px] data-[state=active]:bg-gray-100 dark:data-[state=active]:bg-gray-600"
-                                >
-                                  {panelSize < getDefaultPanelWidth()
-                                    ? t('Menu', { ns: 'common' })
-                                    : t('Paste Menu', { ns: 'common' })}
-                                </TabsTrigger>
-                              </>
-                            ) : (
-                              <TabsTrigger value="" className="p-0.5">
-                                <TrashHistory id={TRASH_ID} />
-                              </TabsTrigger>
-                            )}
-                          </TabsList>
-                        </Tabs>
-                      )}
-                      {isHistoryWindow && (
-                        <Box className="flex-1 mt-1">
-                          <Flex className="justify-center items-center">
-                            {!activeDragId ? (
-                              <Box className={isWindows ? 'mt-0' : 'mt-1'}>
-                                <ClipboardHistoryWindowIcons
-                                  isDeleting={isMenuDeleting}
-                                  isDark={isDark}
-                                  setIsDeleting={setIsMenuDeleting}
-                                  setSelectHistoryItem={setSelectHistoryItem}
-                                  onDelete={(clearSearchAndFilter = false) => {
-                                    if (clearSearchAndFilter) {
-                                      setSearchTerm('')
-                                      setHistoryFilters([])
-                                      setCodeFilters([])
-                                      setAppFilters([])
-                                      if (
-                                        searchHistoryInputRef?.current &&
-                                        searchHistoryInputRef.current.value
-                                      ) {
-                                        searchHistoryInputRef.current.value = ''
-                                        searchHistoryInputRef?.current?.focus()
-                                      }
+                            {!activeDragId && (
+                              <ClipboardHistoryIconMenu
+                                isDeleting={isMenuDeleting}
+                                isDark={isDark}
+                                setIsDeleting={setIsMenuDeleting}
+                                setSelectHistoryItem={setSelectHistoryItem}
+                                onDelete={(clearSearchAndFilter = false) => {
+                                  if (clearSearchAndFilter) {
+                                    setSearchTerm('')
+                                    setHistoryFilters([])
+                                    setCodeFilters([])
+                                    setAppFilters([])
+                                    if (
+                                      searchHistoryInputRef?.current &&
+                                      searchHistoryInputRef.current.value
+                                    ) {
+                                      searchHistoryInputRef.current.value = ''
+                                      if (!isHistorySearchHidden) searchHistoryInputRef.current.focus()
                                     }
-                                    doRefetchFindClipboardHistory()
-                                  }}
-                                  showSelectHistoryItems={showSelectHistoryItems}
-                                  setSelectedHistoryItems={setSelectedHistoryItems}
-                                  setShowSelectHistoryItems={setShowSelectHistoryItems}
-                                  selectedHistoryItems={selectedHistoryItems}
-                                />
-                              </Box>
-                            ) : (
-                              <TrashHistory id={TRASH_ID} />
+                                  }
+                                  doRefetchFindClipboardHistory()
+                                }}
+                                showSelectHistoryItems={showSelectHistoryItems}
+                                setSelectedHistoryItems={setSelectedHistoryItems}
+                                setShowSelectHistoryItems={setShowSelectHistoryItems}
+                                selectedHistoryItems={selectedHistoryItems}
+                              />
                             )}
-                          </Flex>
-                        </Box>
-                      )}
+                            <TabsList
+                              className="self-center bg-transparent"
+                              id="tabs-history_tour"
+                            >
+                              {!activeDragId ? (
+                                <>
+                                  <TabsTrigger
+                                    value="/history"
+                                    className="min-w-[90px] data-[state=active]:bg-gray-100 dark:data-[state=active]:bg-gray-600"
+                                  >
+                                    {panelSize < getDefaultPanelWidth()
+                                      ? t('History', { ns: 'common' })
+                                      : t('Clipboard History', { ns: 'common' })}
+                                  </TabsTrigger>
+                                  <TabsTrigger
+                                    value="/menu"
+                                    className="min-w-[90px] data-[state=active]:bg-gray-100 dark:data-[state=active]:bg-gray-600"
+                                  >
+                                    {panelSize < getDefaultPanelWidth()
+                                      ? t('Menu', { ns: 'common' })
+                                      : t('Paste Menu', { ns: 'common' })}
+                                  </TabsTrigger>
+                                </>
+                              ) : (
+                                <TabsTrigger value="" className="p-0.5">
+                                  <TrashHistory id={TRASH_ID} />
+                                </TabsTrigger>
+                              )}
+                            </TabsList>
+                          </Tabs>
+                        )}
+                        {isHistoryWindow && (
+                          <Box className="flex-1 mt-1">
+                            <Flex className="justify-center items-center">
+                              {!activeDragId ? (
+                                <Box className={isWindows ? 'mt-0' : 'mt-1'}>
+                                  <ClipboardHistoryWindowIcons
+                                    isDeleting={isMenuDeleting}
+                                    isDark={isDark}
+                                    setIsDeleting={setIsMenuDeleting}
+                                    setSelectHistoryItem={setSelectHistoryItem}
+                                    onDelete={(clearSearchAndFilter = false) => {
+                                      if (clearSearchAndFilter) {
+                                        setSearchTerm('')
+                                        setHistoryFilters([])
+                                        setCodeFilters([])
+                                        setAppFilters([])
+                                        if (
+                                          searchHistoryInputRef?.current &&
+                                          searchHistoryInputRef.current.value
+                                        ) {
+                                          searchHistoryInputRef.current.value = ''
+                                          if (!isHistorySearchHidden) searchHistoryInputRef.current.focus()
+                                        }
+                                      }
+                                      doRefetchFindClipboardHistory()
+                                    }}
+                                    showSelectHistoryItems={showSelectHistoryItems}
+                                    setSelectedHistoryItems={setSelectedHistoryItems}
+                                    setShowSelectHistoryItems={setShowSelectHistoryItems}
+                                    selectedHistoryItems={selectedHistoryItems}
+                                  />
+                                </Box>
+                              ) : (
+                                <TrashHistory id={TRASH_ID} />
+                              )}
+                            </Flex>
+                          </Box>
+                        )}
+                      </BottomBar>
                     </Box>
                   )
                 }
@@ -3213,8 +3479,8 @@ export default function ClipboardHistoryPage() {
               <Box
                 className={`${
                   isSplitPanelView || isSimplifiedLayout
-                    ? 'h-[calc(100vh-40px)]'
-                    : 'h-[calc(100vh-70px)] shadow-sm rounded-xl border'
+                    ? 'h-[calc(100vh-var(--title-bar))]'
+                    : 'h-[calc(100vh-var(--title-bar)-30px)] shadow-sm rounded-xl border'
                 } flex flex-col ${
                   !isSimplifiedLayout
                     ? 'bg-gray-50 border-gray-200 dark:bg-gray-900/60 dark:border-gray-800 dark:shadow-gray-700/[.7]'
@@ -3271,8 +3537,8 @@ export default function ClipboardHistoryPage() {
               <Box
                 className={`${
                   isSplitPanelView || isSimplifiedLayout
-                    ? 'h-[calc(100vh-40px)]'
-                    : 'h-[calc(100vh-70px)] shadow-sm rounded-xl border'
+                    ? 'h-[calc(100vh-var(--title-bar))]'
+                    : 'h-[calc(100vh-var(--title-bar)-30px)] shadow-sm rounded-xl border'
                 } flex flex-col ${
                   isSimplifiedLayout
                     ? 'bg-gray-50 rounded-xl dark:bg-gray-800 dark:border-gray-700 dark:shadow-gray-700/[.7]'

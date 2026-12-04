@@ -44,3 +44,17 @@ Restoring a backup will automatically restart the application.: La restauration 
 Backup on Restore: Sauvegarde lors de la restauration
 Restore from {{filename}}? This will replace all current data.: Restaurer depuis {{filename}} ? Cela remplacera toutes les données actuelles.
 Restoring...: Restauration en cours...
+'Export and Import Settings': 'Exporter et importer les paramètres'
+? 'A file with your settings and hotkeys for another computer, without clips and history. The passcode and protected collections are not in it.'
+: 'Un fichier avec vos paramètres et raccourcis pour un autre ordinateur, sans clips ni historique. Le code d''accès et les collections protégées n''y figurent pas.'
+'Anyone who has the file can read your masked words, excluded words and apps, and global templates.': 'Toute personne qui a le fichier peut lire vos mots masqués, les mots et applications exclus et vos modèles globaux.'
+'Export Settings': 'Exporter les paramètres'
+'Import Settings': 'Importer les paramètres'
+'Settings exported': 'Paramètres exportés'
+'Failed to export the settings': 'Échec de l''exportation des paramètres'
+'Failed to import the settings': 'Échec de l''importation des paramètres'
+'Settings file': 'Fichier de paramètres'
+'This replaces your settings with the ones in the file and restarts PasteBar.': 'Cela remplace vos paramètres par ceux du fichier et redémarre PasteBar.'
+'With these settings, old clipboard history items are deleted automatically.': 'Avec ces paramètres, les anciens éléments de l''historique du presse-papiers sont supprimés automatiquement.'
+'Could not determine backup folder location from path {{path}}': 'Impossible de déterminer l''emplacement du dossier de sauvegarde à partir du chemin {{path}}'
+'Failed to derive a valid backup folder location.': 'Impossible d''obtenir un emplacement valide pour le dossier de sauvegarde.'

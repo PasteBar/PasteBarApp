@@ -209,4 +209,6 @@ Disable Image Capture: 禁用图片捕获
 Disable capturing and storing images from clipboard: 禁用从剪贴板捕获和存储图片
 Custom Database Location: 自定义数据库位置
 Selected new data folder: 选定的新数据文件夹用于更改
+copy: 复制
 none: 无
+'Password is incorrect': '密码不正确'

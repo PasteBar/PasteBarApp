@@ -205,6 +205,8 @@ Use new location: Використовувати нове розташуванн
 User Preferences: Користувацькі налаштування
 Web Scraping and Parsing: Веб-скрейпінг та аналіз
 Words or sentences listed below will not be captured in clipboard history if found in the copied text. Case insensitive.: Слова або речення, перелічені нижче, не будуть захоплюватися в історію буфера обміну, якщо вони будуть знайдені в скопійованому тексті. Без урахування регістру.
+copy: скопіювати
 none: немає
 passcode reset: скидання коду доступу
 password reset: скидання пароля
+'Password is incorrect': 'Неправильний пароль'

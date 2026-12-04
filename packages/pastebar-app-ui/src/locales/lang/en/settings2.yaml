@@ -45,7 +45,14 @@ PasteBar Quick Paste: PasteBar Quick Paste
 Preserve pinned items when clearing history: Preserve pinned items when clearing history
 Preserve starred items when clearing history: Preserve starred items when clearing history
 Press Backspace/Delete to clear the hotkey: Press Backspace/Delete to clear the hotkey
-Press Enter to confirm or Escape to cancel: Press Enter to confirm or Escape to cancel
+Press Escape to cancel: Press Escape to cancel
+Hotkey does not work: Hotkey does not work
+Another app or the system already uses this hotkey.: Another app or the system already uses this hotkey.
+PasteBar already uses this hotkey.: PasteBar already uses this hotkey.
+This hotkey cannot be read. Please set it again.: This hotkey cannot be read. Please set it again.
+This key cannot be used.: This key cannot be used.
+Add Ctrl, Alt or Cmd/Win.: Add Ctrl, Alt or Cmd/Win.
+Other apps need this hotkey. Please use another one.: Other apps need this hotkey. Please use another one.
 Press keys: Press keys
 Press your desired key combination (e.g., Ctrl+Shift+V): Press your desired key combination (e.g., Ctrl+Shift+V)
 Press your key combination...: Press your key combination...
@@ -88,3 +95,39 @@ Usage statistics: Usage statistics
 : 'Help improve PasteBar by sharing which features you use, along with your app version, operating system and an identifier that stays the same for this device. Clipboard contents and search text are never sent. You can turn this off at any time.'
 Could not save this setting.: 'Could not save this setting.'
 Try again: 'Try again'
+'Question before deleting': 'Question before deleting'
+? 'The second click on Delete confirms it. A double click can do that by accident. Without a question, only history items are deleted. Clips, boards and menu items always ask.'
+: 'The second click on Delete confirms it. A double click can do that by accident. Without a question, only history items are deleted. Clips, boards and menu items always ask.'
+'Ask, and confirm with a second click': 'Ask, and confirm with a second click'
+'Ask, and ignore double clicks': 'Ask, and ignore double clicks'
+'Delete history items without asking': 'Delete history items without asking'
+'Skip a Second Copy of the Same Text': 'Skip a Second Copy of the Same Text'
+? 'Some apps, such as Joplin, copy a text twice: as plain text, and right after that with Markdown signs. When this is on, the second one is not added to the history.'
+: 'Some apps, such as Joplin, copy a text twice: as plain text, and right after that with Markdown signs. When this is on, the second one is not added to the history.'
+'Do not open links with a click': 'Do not open links with a click'
+? 'When enabled, links, emails and videos look and act like plain text in the Quick Paste window. A click only selects or pastes the item. Hold Ctrl, or Command on a Mac, to open them.'
+: 'When enabled, links, emails and videos look and act like plain text in the Quick Paste window. A click only selects or pastes the item. Hold Ctrl, or Command on a Mac, to open them.'
+'Maximum Number of History Items': 'Maximum Number of History Items'
+? 'Delete the oldest items when the clipboard history has more than this number. Pinned and starred items are only kept if that is turned on below, and then they do not count.'
+: 'Delete the oldest items when the clipboard history has more than this number. Pinned and starred items are only kept if that is turned on below, and then they do not count.'
+'Number of items': 'Number of items'
+'This deletes the {{number}} oldest items from the clipboard history now. This cannot be undone.': 'This deletes the {{number}} oldest items from the clipboard history now. This cannot be undone.'
+'Compact Window': 'Compact Window'
+'Saves space in the window': 'Saves space in the window'
+'Hide the times between history items': 'Hide the times between history items'
+'Show the number of hidden lines on the right': 'Show the number of hidden lines on the right'
+'So that it does not cover the start of the last line': 'So that it does not cover the start of the last line'
+'Hide the bar below the clipboard history': 'Hide the bar below the clipboard history'
+'Move the mouse to the bottom of the history to show it. It also comes back while you drag or select items.': 'Move the mouse to the bottom of the history to show it. It also comes back while you drag or select items.'
+'Hide the search above the clipboard history': 'Hide the search above the clipboard history'
+'Move the mouse to the top of the history to show it. It stays while you search, and is hidden again when the search is empty.': 'Move the mouse to the top of the history to show it. It stays while you search, and is hidden again when the search is empty.'
+'Hide the title bar': 'Hide the title bar'
+? 'Move the mouse to the top edge of the window to show it. Drag an empty place, such as between the panels, to move the window.'
+: 'Move the mouse to the top edge of the window to show it. Drag an empty place, such as between the panels, to move the window.'
+'Hide the window with Escape': 'Hide the window with Escape'
+'Open menus, searches and selections are closed first': 'Open menus, searches and selections are closed first'
+'Allow a smaller window': 'Allow a smaller window'
+'Down to 300 × 400, when only the clipboard history panel is shown': 'Down to 300 × 400, when only the clipboard history panel is shown'
+'Find settings': 'Find settings'
+'No settings found': 'No settings found'
+'Turn on “{{name}}” first': 'Turn on “{{name}}” first'

@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { open as openUrl } from '@tauri-apps/api/shell'
+import { openUrl } from '@tauri-apps/plugin-opener'
 import { isKeyAltPressed } from '~/store'
 
 import LiteYouTubeEmbed from './LiteYouTubeEmbed'
@@ -10,7 +10,7 @@ const YoutubeEmbed = ({ url, minWidth = 0 }: { url: string; minWidth?: number })
 
   return (
     embedId && (
-      <div className="relative" style={{ minWidth }}>
+      <div data-opens-link className="relative" style={{ minWidth }}>
         <LiteYouTubeEmbed
           id={embedId}
           params="fs=0"

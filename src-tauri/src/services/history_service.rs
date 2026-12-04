@@ -5,7 +5,8 @@ use lazy_static::lazy_static;
 
 use crate::db::establish_pool_db_connection;
 use crate::models::models::{LinkMetadata, UpdatedHistoryData};
-use crate::models::{ClipboardHistory, Setting};
+use crate::models::ClipboardHistory;
+use crate::services::settings_service::{auto_mask_words, SettingsMap};
 use crate::services::image_files_service::delete_unused_image_files;
 use crate::services::link_metadata_service::{
   delete_all_link_metadata_with_history_ids, delete_link_metadata_by_history_ids,
@@ -18,7 +19,7 @@ use serde_json::to_string;
 
 use base64::{engine::general_purpose, Engine as _};
 use chrono::{Duration, NaiveDateTime, Utc};
-use std::{collections::HashMap, sync::Mutex};
+use std::sync::Mutex;
 
 use diesel::prelude::*;
 use diesel::result::Error;
@@ -387,12 +388,108 @@ fn create_new_history(
   }
 }
 
+lazy_static! {
+  /// Markdown signs, and what stays of them. Links first, because the address can have signs too.
+  static ref MARKDOWN_SIGNS: Vec<(Regex, &'static str)> = [
+    (r"(?m)^[ \t]*(?:[-*_=]{3,}|\|[-: |\t]+\|)[ \t]*$", ""),
+    (r"(?m)^[ \t]*(?:(?:>|#{1,6}|[-*+]|\d+[.)]|\[[ xX]\])[ \t]+)+", ""),
+    (r"!?\[([^\]\n]*)\]\([^)\n]*\)", "$1"),
+    (r"\*\*\*([^*\n]+)\*\*\*", "$1"),
+    (r"\*\*([^\n]+?)\*\*", "$1"),
+    (r"\*([^*\s](?:[^*\n]*[^*\s])?)\*", "$1"),
+    (r"\b_{1,3}([^\s_](?:[^\n]*?[^\s_])?)_{1,3}\b", "$1"),
+    (r"~~([^\n]+?)~~", "$1"),
+    (r"`([^`\n]+)`", "$1"),
+    (r"\\([!-/:-@\[-`{-~])", "$1"),
+  ]
+  .into_iter()
+  .map(|(signs, text)| (Regex::new(signs).unwrap(), text))
+  .collect();
+
+  static ref MARKDOWN_CODE_FENCE: Regex = Regex::new(r"(?m)^[ \t]*```[^`\n]*$").unwrap();
+
+  /// Only used while the setting is on
+  static ref LAST_TEXT_COPY: Mutex<Option<TextCopy>> = Mutex::new(None);
+}
+
+struct TextCopy {
+  text: String,
+  app_name: Option<String>,
+  time: i64,
+}
+
+fn words(text: &str) -> String {
+  text.split_whitespace().collect::<Vec<_>>().join(" ")
+}
+
+fn text_without_markdown(text: &str) -> String {
+  let text = text.replace("\r\n", "\n");
+  // Every second part is code between two ``` lines, and stays as it is
+  let parts: Vec<String> = MARKDOWN_CODE_FENCE
+    .split(&text)
+    .enumerate()
+    .map(|(i, part)| if i % 2 == 1 { part.to_string() } else { text_without_signs(part) })
+    .collect();
+  words(&parts.join("\n"))
+}
+
+fn text_without_signs(text: &str) -> String {
+  let mut text = text.to_string();
+  for (signs, rest) in MARKDOWN_SIGNS.iter() {
+    text = signs.replace_all(&text, *rest).to_string();
+  }
+  let rows = text.lines().map(|line| {
+    let line = line.trim();
+    if line.starts_with('|') && line.ends_with('|') {
+      line.replace('|', " ")
+    } else {
+      line.to_string()
+    }
+  });
+  rows.collect::<Vec<_>>().join("\n")
+}
+
+/// Whether an app copied the same text twice: as plain text, and right after that as Markdown
+fn is_same_copy_with_markdown(last: &TextCopy, new: &TextCopy) -> bool {
+  let app_name = new.app_name.as_deref().unwrap_or_default();
+
+  !app_name.is_empty()
+    && !app_name.starts_with("PasteBar")
+    && last.app_name.as_deref() == Some(app_name)
+    && (0..1000).contains(&(new.time - last.time))
+    && {
+      let plain_text = words(&last.text);
+      !plain_text.is_empty()
+        && plain_text != words(&new.text)
+        && plain_text == text_without_markdown(&new.text)
+    }
+}
+
+pub fn forget_last_text_copy() {
+  *LAST_TEXT_COPY.lock().unwrap() = None;
+}
+
 pub fn add_clipboard_history_from_text(
   text: String,
   detect_options: LanguageDetectOptions,
   should_auto_star_on_double_copy: bool,
+  should_skip_same_text_copy: bool,
   _copied_from_app: Option<String>,
 ) -> String {
+  // Before looking for an older item with this text, which would move to the top
+  if should_skip_same_text_copy {
+    let copy = TextCopy {
+      text: text.clone(),
+      app_name: _copied_from_app.clone(),
+      time: Utc::now().timestamp_millis(),
+    };
+    let mut last_copy = LAST_TEXT_COPY.lock().unwrap();
+    if last_copy.as_ref().is_some_and(|last| is_same_copy_with_markdown(last, &copy)) {
+      return "skipped".to_string();
+    }
+    *last_copy = Some(copy);
+  }
+
   let mut _is_image_data = is_base64_image(&text);
   let mut _text_as_json = String::new();
 
@@ -510,9 +607,14 @@ pub fn add_clipboard_history_from_text(
 
     let _is_text = !_is_code && !_is_link && !_is_image && !_is_video;
 
-    if _is_text && !detect_options.auto_mask_words_list.is_empty() {
-      let mut _is_masked = false;
-      let mut _value = text.clone();
+    // Also code: a secret in code is masked as in text, and the item shows both labels
+    if (_is_text || _is_code) && !detect_options.auto_mask_words_list.is_empty() {
+      // What is saved and shown: JSON is saved formatted, which can write escaped letters out
+      let _value = if _text_as_json.is_empty() {
+        &text
+      } else {
+        &_text_as_json
+      };
       let _value_lower = _value.to_lowercase();
 
       for word in detect_options.auto_mask_words_list.iter() {
@@ -681,6 +783,112 @@ pub fn delete_recent_clipboard_history(
   ))
 }
 
+/// Id, whether it is a link, and the image file of a history item
+type FoundItem = (String, Option<bool>, Option<String>);
+
+/// The items after the newest ones, in the order of the list. Items that are kept do not count.
+fn find_items_over_limit(
+  connection: &mut SqliteConnection,
+  limit: i64,
+  keep_pinned: bool,
+  keep_starred: bool,
+) -> QueryResult<Vec<FoundItem>> {
+  let mut query = clipboard_history::table
+    .select((history_id, is_link, image_path_full_res))
+    .order((updated_date.desc(), updated_at.desc()))
+    // SQLite needs a limit for an offset. This one means all.
+    .limit(-1)
+    .offset(limit)
+    .into_boxed();
+
+  if keep_pinned {
+    query = query.filter(is_pinned.ne(true).or(is_pinned.is_null()));
+  }
+  if keep_starred {
+    query = query.filter(is_favorite.ne(true).or(is_favorite.is_null()));
+  }
+
+  query.load(connection)
+}
+
+fn delete_items_over_limit(
+  connection: &mut SqliteConnection,
+  limit: i64,
+  keep_pinned: bool,
+  keep_starred: bool,
+) -> QueryResult<Vec<FoundItem>> {
+  connection.immediate_transaction(|connection| {
+    let items = find_items_over_limit(connection, limit, keep_pinned, keep_starred)?;
+    for part in items.chunks(500) {
+      let ids = part.iter().map(|(id, _, _)| id);
+      diesel::delete(clipboard_history.filter(history_id.eq_any(ids))).execute(connection)?;
+    }
+    Ok(items)
+  })
+}
+
+/// The saved limit, or nothing when there is none
+fn history_limit(settings: &SettingsMap) -> Option<i64> {
+  settings
+    .get("isHistoryLimitEnabled")
+    .and_then(|s| s.value_bool)
+    .filter(|is_enabled| *is_enabled)?;
+  settings
+    .get("historyLimit")
+    .map_or(Some(1000), |s| s.value_int)
+    .map(i64::from)
+    .filter(|limit| *limit >= 100)
+}
+
+fn kept_items(settings: &SettingsMap) -> (bool, bool) {
+  let is_on = |name: &str| {
+    settings
+      .get(name)
+      .and_then(|s| s.value_bool)
+      .unwrap_or(false)
+  };
+  (
+    is_on("isKeepPinnedOnClearEnabled"),
+    is_on("isKeepStarredOnClearEnabled"),
+  )
+}
+
+pub fn count_items_over_limit(limit: i64, settings: &SettingsMap) -> QueryResult<usize> {
+  let (keep_pinned, keep_starred) = kept_items(settings);
+  let connection = &mut establish_pool_db_connection();
+  find_items_over_limit(connection, limit, keep_pinned, keep_starred).map(|items| items.len())
+}
+
+/// Deletes the oldest items when there are more than the limit in the settings
+pub fn apply_history_limit(settings: &SettingsMap) -> QueryResult<usize> {
+  let Some(limit) = history_limit(settings) else {
+    return Ok(0);
+  };
+  let (keep_pinned, keep_starred) = kept_items(settings);
+  let connection = &mut establish_pool_db_connection();
+
+  let items = delete_items_over_limit(connection, limit, keep_pinned, keep_starred)?;
+  if !items.is_empty() {
+    delete_files_and_links_of(connection, &items);
+  }
+  Ok(items.len())
+}
+
+fn delete_files_and_links_of(connection: &mut SqliteConnection, deleted_items: &[FoundItem]) {
+  let image_paths: Vec<String> = deleted_items
+    .iter()
+    .filter_map(|(_, _, image_path)| image_path.clone())
+    .collect();
+  delete_unused_image_files(connection, &image_paths);
+
+  let link_history_ids: Vec<String> = deleted_items
+    .iter()
+    .filter(|(_, is_link_item, _)| *is_link_item == Some(true))
+    .map(|(id, _, _)| id.clone())
+    .collect();
+  delete_link_metadata_by_history_ids(&link_history_ids);
+}
+
 /// Deletes the matching history items with their image files and link metadata.
 fn delete_clipboard_histories_where(
   condition: Box<
@@ -707,7 +915,7 @@ fn delete_clipboard_histories_where(
       query = query.filter(is_favorite.ne(true).or(is_favorite.is_null()));
     }
 
-    let found_items = query.load::<(String, Option<bool>, Option<String>)>(connection)?;
+    let found_items = query.load::<FoundItem>(connection)?;
     let ids_to_delete: Vec<&String> = found_items.iter().map(|(id, _, _)| id).collect();
 
     if !ids_to_delete.is_empty() {
@@ -718,18 +926,7 @@ fn delete_clipboard_histories_where(
     Ok::<_, Error>(found_items)
   })?;
 
-  let image_paths: Vec<String> = deleted_items
-    .iter()
-    .filter_map(|(_, _, image_path)| image_path.clone())
-    .collect();
-  delete_unused_image_files(connection, &image_paths);
-
-  let link_history_ids: Vec<String> = deleted_items
-    .iter()
-    .filter(|(_, is_link_item, _)| *is_link_item == Some(true))
-    .map(|(id, _, _)| id.clone())
-    .collect();
-  delete_link_metadata_by_history_ids(&link_history_ids);
+  delete_files_and_links_of(connection, &deleted_items);
 
   Ok(deleted_items.len())
 }
@@ -741,9 +938,9 @@ pub fn delete_all_clipboard_histories(keep_pinned: bool, keep_starred: bool) -> 
     // Delete everything - original behavior
     let folder_path = db::get_clipboard_images_dir();
     let _ = remove_dir_if_exists(&folder_path);
-    let _ = diesel::delete(clipboard_history)
-      .execute(connection)
-      .expect("Error deleting all clipboard histories");
+    if let Err(e) = diesel::delete(clipboard_history).execute(connection) {
+      return format!("Error deleting all clipboard histories: {}", e);
+    }
     delete_all_link_metadata_with_history_ids();
   } else {
     // Selective deletion - preserve pinned and/or starred items
@@ -759,9 +956,10 @@ pub fn delete_all_clipboard_histories(keep_pinned: bool, keep_starred: bool) -> 
     }
 
     // Get items to delete for image and link cleanup
-    let items_to_delete = items_query
-      .load::<ClipboardHistory>(connection)
-      .expect("Error loading items to delete");
+    let items_to_delete = match items_query.load::<ClipboardHistory>(connection) {
+      Ok(list) => list,
+      Err(e) => return format!("Error loading items to delete: {}", e),
+    };
 
     // Get history IDs for link metadata cleanup
     let history_ids_to_delete: Vec<String> = items_to_delete
@@ -777,9 +975,12 @@ pub fn delete_all_clipboard_histories(keep_pinned: bool, keep_starred: bool) -> 
       .collect();
 
     if !item_ids_to_delete.is_empty() {
-      let _ = diesel::delete(clipboard_history.filter(history_id.eq_any(&item_ids_to_delete)))
-        .execute(connection)
-        .expect("Error deleting filtered clipboard histories");
+      let result =
+        diesel::delete(clipboard_history.filter(history_id.eq_any(&item_ids_to_delete)))
+          .execute(connection);
+      if let Err(e) = result {
+        return format!("Error deleting filtered clipboard histories: {}", e);
+      }
     }
 
     let image_paths: Vec<String> = items_to_delete
@@ -798,10 +999,13 @@ pub fn delete_all_clipboard_histories(keep_pinned: bool, keep_starred: bool) -> 
 pub fn delete_clipboard_history_by_ids(history_ids_value: &[String]) -> String {
   let connection = &mut establish_pool_db_connection();
 
-  let image_items_to_delete = clipboard_history
+  let image_items_to_delete = match clipboard_history
     .filter(history_id.eq_any(history_ids_value).and(is_image.eq(true)))
     .load::<ClipboardHistory>(connection)
-    .expect("Error loading clipboard history items");
+  {
+    Ok(list) => list,
+    Err(e) => return format!("Error loading clipboard history items: {}", e),
+  };
 
   match diesel::delete(clipboard_history.filter(history_id.eq_any(history_ids_value)))
     .execute(connection)
@@ -826,7 +1030,7 @@ pub fn find_clipboard_histories_by_value_or_filter(
   code_filters: &Vec<String>,
   app_filters: &Vec<String>,
   max_results: i64,
-  app_settings: tauri::State<Mutex<HashMap<String, Setting>>>,
+  app_settings: &SettingsMap,
 ) -> Result<Vec<ClipboardHistoryWithMetaData>, Error> {
   let connection = &mut establish_pool_db_connection();
 
@@ -925,21 +1129,7 @@ pub fn find_clipboard_histories_by_value_or_filter(
     query_builder = query_builder.filter(copied_from_app.eq_any(app_filters));
   }
 
-  let settings_map = app_settings.lock().unwrap();
-  let mut auto_mask_words_list = Vec::new();
-
-  if let Some(setting) = settings_map.get("isAutoMaskWordsListEnabled") {
-    if let Some(value_bool) = setting.value_bool {
-      if value_bool {
-        auto_mask_words_list = settings_map
-          .get("autoMaskWordsList")
-          .and_then(|s| s.value_text.as_ref())
-          .map_or(Vec::new(), |exclusion_list_text| {
-            exclusion_list_text.lines().map(String::from).collect()
-          });
-      }
-    }
-  }
+  let auto_mask_words_list = auto_mask_words(app_settings);
 
   let query_results = query_builder
     .order(updated_date.desc())
@@ -1026,15 +1216,17 @@ pub fn update_clipboard_history_by_id(
   let connection = &mut establish_pool_db_connection();
 
   if updated_data.is_code == Some(false) {
-    diesel::update(clipboard_history::table.filter(history_id.eq(history_id_value)))
+    let result = diesel::update(clipboard_history::table.filter(history_id.eq(history_id_value)))
       .set((
         detected_language.eq::<Option<String>>(None),
         is_code.eq::<Option<bool>>(None),
       ))
-      .execute(connection)
-      .expect("Error setting detected_language to NULL");
+      .execute(connection);
 
-    return "ok".to_string();
+    return match result {
+      Ok(_) => "ok".to_string(),
+      Err(e) => format!("Error setting detected_language to NULL: {}", e),
+    };
   }
 
   let _ = diesel::update(clipboard_history::table.filter(history_id.eq(history_id_value)))
@@ -1051,15 +1243,17 @@ pub fn update_clipboard_history_by_ids(
   let connection = &mut establish_pool_db_connection();
 
   if updated_data.is_code == Some(false) {
-    diesel::update(clipboard_history::table.filter(history_id.eq_any(history_ids_value)))
+    let result = diesel::update(clipboard_history::table.filter(history_id.eq_any(history_ids_value)))
       .set((
         detected_language.eq::<Option<String>>(None),
         is_code.eq::<Option<bool>>(None),
       ))
-      .execute(connection)
-      .expect("Error setting detected_language to NULL");
+      .execute(connection);
 
-    return "ok".to_string();
+    return match result {
+      Ok(_) => "ok".to_string(),
+      Err(e) => format!("Error setting detected_language to NULL: {}", e),
+    };
   }
 
   let _ = diesel::update(clipboard_history::table.filter(history_id.eq_any(history_ids_value)))
@@ -1079,11 +1273,13 @@ pub fn update_pinned_clipboard_history_by_ids(
 
   // Retrieve the maximum pinned_order_number if we are pinning items
   let max_pinned_order_number = if pinned {
-    clipboard_history
+    match clipboard_history
       .select(diesel::dsl::max(pinned_order_number))
       .first::<Option<i32>>(connection)
-      .expect("Error retrieving max pinned_order_number")
-      .unwrap_or(0)
+    {
+      Ok(max) => max.unwrap_or(0),
+      Err(e) => return format!("Error reading the order of pinned items: {}", e),
+    }
   } else {
     0
   };
@@ -1096,13 +1292,15 @@ pub fn update_pinned_clipboard_history_by_ids(
     };
 
     // Update the pinned status and pinned_order_number
-    diesel::update(clipboard_history.filter(history_id.eq(_history_id)))
+    let result = diesel::update(clipboard_history.filter(history_id.eq(_history_id)))
       .set((
         is_pinned.eq(pinned),
         pinned_order_number.eq(new_pinned_order_number),
       ))
-      .execute(connection)
-      .expect("Error updating clipboard history pin status");
+      .execute(connection);
+    if let Err(e) = result {
+      return format!("Error updating clipboard history pin status: {}", e);
+    }
   }
 
   "ok".to_string()
@@ -1262,5 +1460,155 @@ fn process_history_item(
       history_item.image_data_low_res = None;
       history_item.image_data_url = Some(format!("data:image/png;base64,{}", base64_encoded));
     }
+  }
+}
+
+#[cfg(test)]
+mod tests {
+  use super::*;
+  use crate::models::Setting;
+
+  /// Items 1 (oldest) to `count`. Every fourth one is pinned, every fifth one has a star.
+  fn history_with(count: i64) -> db::DbConnection {
+    let mut connection = db::memory_connection();
+    diesel::delete(clipboard_history).execute(&mut connection).unwrap();
+    let start = Utc::now().naive_utc();
+    let items: Vec<ClipboardHistory> = (1..=count)
+      .map(|n| {
+        let mut item = create_new_history(
+          n.to_string(), vec![], PathBuf::new(), String::new(), 0, 0, 0, None,
+        );
+        item.is_pinned = (n % 4 == 0).then_some(true);
+        item.is_favorite = Some(n % 5 == 0);
+        item.updated_at += n * 1000;
+        item.updated_date = start + Duration::seconds(n);
+        item
+      })
+      .collect();
+    for item in &items {
+      diesel::insert_into(clipboard_history).values(item).execute(&mut connection).unwrap();
+    }
+    connection
+  }
+
+  fn ids_left(connection: &mut SqliteConnection) -> Vec<i64> {
+    let ids: Vec<String> = clipboard_history.select(history_id).load(connection).unwrap();
+    let mut ids: Vec<i64> = ids.iter().map(|id| id.parse().unwrap()).collect();
+    ids.sort();
+    ids
+  }
+
+  #[test]
+  fn the_oldest_items_over_the_limit_are_deleted() {
+    let mut connection = history_with(12);
+    let deleted = delete_items_over_limit(&mut connection, 5, false, false).unwrap();
+    assert_eq!(deleted.len(), 7);
+    assert_eq!(ids_left(&mut connection), [8, 9, 10, 11, 12]);
+    assert!(delete_items_over_limit(&mut connection, 5, false, false).unwrap().is_empty());
+  }
+
+  #[test]
+  fn kept_items_stay_and_do_not_count() {
+    let mut connection = history_with(12);
+    delete_items_over_limit(&mut connection, 2, true, true).unwrap();
+    // 4, 8, 12 are pinned, and 5, 10 have a star
+    assert_eq!(ids_left(&mut connection), [4, 5, 8, 9, 10, 11, 12]);
+    delete_items_over_limit(&mut connection, 2, true, false).unwrap();
+    assert_eq!(ids_left(&mut connection), [4, 8, 10, 11, 12]);
+  }
+
+  #[test]
+  fn many_items_can_be_deleted_at_once() {
+    let mut connection = history_with(1300);
+    assert_eq!(delete_items_over_limit(&mut connection, 100, false, false).unwrap().len(), 1200);
+    assert_eq!(ids_left(&mut connection).len(), 100);
+  }
+
+  #[test]
+  fn there_is_a_limit_only_when_it_is_turned_on() {
+    let settings = |is_enabled: Option<bool>, limit: Option<i32>| -> SettingsMap {
+      let setting = |name: &str, value_bool, value_int| {
+        (name.to_string(), Setting { name: name.to_string(), value_text: None, value_bool, value_int })
+      };
+      is_enabled
+        .map(|on| setting("isHistoryLimitEnabled", Some(on), None))
+        .into_iter()
+        .chain(limit.map(|max| setting("historyLimit", None, Some(max))))
+        .collect()
+    };
+    assert_eq!(history_limit(&settings(None, None)), None);
+    assert_eq!(history_limit(&settings(None, Some(100))), None);
+    assert_eq!(history_limit(&settings(Some(false), Some(100))), None);
+    assert_eq!(history_limit(&settings(Some(true), None)), Some(1000));
+    assert_eq!(history_limit(&settings(Some(true), Some(250))), Some(250));
+    // Not a value that can be chosen, so nothing is deleted
+    assert_eq!(history_limit(&settings(Some(true), Some(0))), None);
+  }
+
+  fn is_skipped(first: &str, second: &str, app_names: (Option<&str>, Option<&str>), ms: i64) -> bool {
+    let copy = |text: &str, app_name: Option<&str>, time| TextCopy {
+      text: text.to_string(),
+      app_name: app_name.map(String::from),
+      time,
+    };
+    is_same_copy_with_markdown(&copy(first, app_names.0, 5000), &copy(second, app_names.1, 5000 + ms))
+  }
+
+  const JOPLIN: (Option<&str>, Option<&str>) = (Some("Joplin"), Some("Joplin"));
+
+  #[test]
+  fn a_second_copy_with_markdown_is_skipped() {
+    for (first, second) in [
+      ("bold text", "**bold** text"),
+      ("boldness", "**bold**ness"),
+      ("bold, and italic.", "**bold**, and *italic*."),
+      ("both and under", "***both*** and _under_"),
+      ("Title\n\nfirst\nsecond", "# Title\n\n- first\n- second"),
+      ("Title\r\nfirst", "## Title\r\n\r\n1. first"),
+      ("a task\nanother", "- [ ] a task\n- [x] another"),
+      ("see the page", "see [the page](https://example.com/a_b?b=c)"),
+      ("let a = 1", "```js\nlet a = 1\n```"),
+      ("Run\n# a comment\na = b * c * d", "**Run**\n\n```python\n# a comment\na = b * c * d\n```\n"),
+      ("snake_case name", "snake\\_case **name**"),
+      ("run npm start now", "run `npm start` now"),
+      ("жирный текст", "**жирный** текст"),
+      ("quoted", "> quoted"),
+      ("a\tb\n1\t2", "| a | b |\n| --- | --- |\n| 1 | 2 |"),
+    ] {
+      assert!(is_skipped(first, second, JOPLIN, 50), "{first} / {second}");
+    }
+  }
+
+  #[test]
+  fn other_copies_are_kept() {
+    for (first, second) in [
+      ("same text", "same text"),
+      ("same text", "same  text"),
+      ("foo bar", "foobar"),
+      ("foobar", "foo_bar"),
+      ("foobarbaz", "foo_bar_baz"),
+      ("ab", "a*b"),
+      ("ab", "a|b"),
+      ("a b", "a * b"),
+      ("text", "**other text**"),
+      ("text", "text and more"),
+      ("1. first", "2. first"),
+      ("**bold** text", "bold text"),
+      ("a", "***"),
+      ("", "***"),
+    ] {
+      assert!(!is_skipped(first, second, JOPLIN, 50), "{first} / {second}");
+    }
+  }
+
+  #[test]
+  fn only_the_same_app_right_after_the_first_copy() {
+    let (first, second) = ("bold", "**bold**");
+    assert!(is_skipped(first, second, JOPLIN, 999));
+    assert!(!is_skipped(first, second, JOPLIN, 1000));
+    assert!(!is_skipped(first, second, JOPLIN, -5));
+    assert!(!is_skipped(first, second, (Some("Joplin"), Some("Code")), 50));
+    assert!(!is_skipped(first, second, (None, None), 50));
+    assert!(!is_skipped(first, second, (Some("PasteBar"), Some("PasteBar")), 50));
   }
 }

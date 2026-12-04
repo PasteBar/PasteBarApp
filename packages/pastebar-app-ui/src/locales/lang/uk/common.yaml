@@ -106,6 +106,10 @@ Errors:
   Error loading link: Помилка завантаження посилання
   Cant save file: Неможливо зберегти файл
   Something went wrong! {{err}} Please try again.: Щось пішло не так! {{err}} Будь ласка, спробуйте ще раз.
+  'Failed to save file': 'Не вдалося зберегти файл'
+  'Failed to save image file': 'Не вдалося зберегти файл зображення'
+  'Cant save image file': 'Неможливо зберегти файл зображення'
+  'Cant save to file': 'Неможливо зберегти у файл'
 Expand Edit: Розгорнути редагування
 ? Field <b>{{Clipboard}}</b> has been found in the template. This allows you to copy text to the clipboard, and it will be inserted into the template
 : Поле <b>{{Clipboard}}</b> знайдено в шаблоні. Це дозволяє копіювати текст до буфера обміну, і він буде вставлений у шаблон
@@ -308,6 +312,9 @@ Type:
   Video: Відео
   Web Request (HTTP): Веб-запит (HTTP)
   Web Scraper / Parser: Веб-скрапер / парсер
+  'Separator': 'Роздільник'
+  'Image Base64': 'Зображення Base64'
+  'Submenu': 'Підменю'
 TypeMenu:
   Clip Type: Тип кліпу
   Code Snippet: Фрагмент коду
@@ -365,3 +372,15 @@ seconds: секунди
 show less: показати менше
 www.site: www.pastebar.app
 Введіть PIN для доступу до захищеної колекції: Введіть PIN для доступу до захищеної колекції
+'Confirm Passcode Reset': 'Підтвердіть скидання коду доступу'
+'Error': 'Помилка'
+'Clear found results': 'Очистити результати пошуку'
+'Found Masked Words': 'Знайдено приховані слова'
+'New': 'Новий'
+'Starred': 'Обране'
+'Run in {{pastingCountDown}}...': 'Запуск через {{pastingCountDown}}...'
+'Provided link {{clipValue}} might be invalid!': 'Вказане посилання {{clipValue}} може бути недійсним!'
+'Provided path {{clipValue}} might be invalid!': 'Вказаний шлях {{clipValue}} може бути недійсним!'
+'Found': 'Знайдено'
+'Delay': 'Затримка'
+'None': 'Немає'

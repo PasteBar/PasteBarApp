@@ -6,13 +6,13 @@ use bitflags::bitflags;
 use serde::{Deserialize, Serialize};
 use tauri::{
   plugin::{Builder as PluginBuilder, TauriPlugin},
-  LogicalSize, Manager, Monitor, PhysicalPosition, PhysicalSize, RunEvent, Runtime, Window,
-  WindowEvent,
+  LogicalSize, Manager, Monitor, PhysicalPosition, PhysicalSize, RunEvent, Runtime,
+  WebviewWindow, Window, WindowEvent,
 };
 
 use std::{
   collections::{HashMap, HashSet},
-  fs::{create_dir_all, rename, write},
+  fs::{create_dir_all, read, rename, write},
   sync::Mutex,
 };
 
@@ -32,8 +32,6 @@ pub enum Error {
   Io(#[from] std::io::Error),
   #[error(transparent)]
   Tauri(#[from] tauri::Error),
-  #[error(transparent)]
-  TauriApi(#[from] tauri::api::Error),
   #[error(transparent)]
   Bincode(#[from] Box<bincode::ErrorKind>),
 }
@@ -129,7 +127,7 @@ impl WindowStateCache {
   }
 
   fn write_to_disk<R: Runtime>(&self, app: &tauri::AppHandle<R>) -> Result<()> {
-    if let Some(app_dir) = app.path_resolver().app_config_dir() {
+    if let Ok(app_dir) = app.path().app_config_dir() {
       create_dir_all(&app_dir)?;
 
       // Replaced at once, so that the old file stays if PasteBar is closed while writing.
@@ -159,7 +157,7 @@ impl<R: Runtime> AppHandleExt for tauri::AppHandle<R> {
     let labels: Vec<String> = cache.states.lock().unwrap().keys().cloned().collect();
 
     for label in labels {
-      if let Some(window) = self.get_window(&label) {
+      if let Some(window) = self.get_webview_window(&label) {
         window.remember_state(flags);
       }
     }
@@ -217,7 +215,7 @@ impl<R: Runtime> WindowExt for Window<R> {
       self.restore_state(flags)?;
     }
 
-    cache.write_to_disk(&self.app_handle())
+    cache.write_to_disk(self.app_handle())
   }
 
   fn restore_state(&self, flags: StateFlags) -> tauri::Result<()> {
@@ -286,6 +284,10 @@ impl<R: Runtime> WindowExt for Window<R> {
       }
 
       if flags.contains(StateFlags::MAXIMIZED) && state.maximized {
+        #[cfg(target_os = "windows")]
+        if let Ok(hwnd) = self.hwnd() {
+          remember_normal_position(hwnd.0 as isize);
+        }
         self.maximize()?;
       }
 
@@ -298,6 +300,33 @@ impl<R: Runtime> WindowExt for Window<R> {
     }
 
     Ok(())
+  }
+}
+
+impl<R: Runtime> WindowExt for WebviewWindow<R> {
+  fn restore_state(&self, flags: StateFlags) -> tauri::Result<()> {
+    self.as_ref().window().restore_state(flags)
+  }
+
+  fn remember_state(&self, flags: StateFlags) {
+    self.as_ref().window().remember_state(flags)
+  }
+
+  fn switch_state(&self, from: &str, to: &str) -> Result<()> {
+    self.as_ref().window().switch_state(from, to)
+  }
+}
+
+/// tao marks a hidden window as maximized before it is. Then Windows does not store the position
+/// to go back to, except when someone asks for it before.
+#[cfg(target_os = "windows")]
+fn remember_normal_position(hwnd: isize) {
+  use winapi::um::winuser::{GetWindowPlacement, WINDOWPLACEMENT};
+
+  unsafe {
+    let mut placement: WINDOWPLACEMENT = std::mem::zeroed();
+    placement.length = std::mem::size_of::<WINDOWPLACEMENT>() as u32;
+    GetWindowPlacement(hwnd as _, &mut placement);
   }
 }
 
@@ -442,13 +471,13 @@ impl Builder {
         cmd::save_window_state,
         cmd::restore_state
       ])
-      .setup(move |app| {
+      .setup(move |app, _api| {
         let states: HashMap<String, WindowState> =
-          if let Some(app_dir) = app.path_resolver().app_config_dir() {
+          if let Ok(app_dir) = app.path().app_config_dir() {
             let state_path = app_dir.join(STATE_FILENAME);
             if state_path.exists() {
-              tauri::api::file::read_binary(state_path)
-                .map_err(Error::TauriApi)
+              read(state_path)
+                .map_err(Error::Io)
                 .and_then(|state| bincode::deserialize(&state).map_err(Into::into))
                 .unwrap_or_default()
             } else {
@@ -463,7 +492,7 @@ impl Builder {
         });
         Ok(())
       })
-      .on_webview_ready(move |window| {
+      .on_window_ready(move |window| {
         if self.denylist.contains(window.label()) {
           return;
         }

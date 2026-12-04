@@ -1,0 +1,92 @@
+import { DEFAULT_LOCALE } from '~/locales/languges'
+
+import DOMPurify from '~/components/libs/dompurify'
+
+/** README.md in this folder tells how to add one */
+export type Announcement = {
+  title: string
+  /** The text of the button that opens `url` */
+  button: string
+  url: string
+  html: string
+  image?: string
+}
+
+type Texts = Record<string, () => Promise<string>>
+
+// Each language is loaded only when it is shown
+let texts: Texts = import.meta.glob<string>(['./*.md', '!./README.md'], {
+  query: '?raw',
+  import: 'default',
+})
+let image = Object.values(
+  import.meta.glob<string>('./image.{svg,png,jpg,webp}', {
+    query: '?url',
+    import: 'default',
+    eager: true,
+  })
+)[0]
+
+// Only in development: "true" shows it at each start, "once" as in the installed app
+const mode = import.meta.env.DEV ? import.meta.env.VITE_SHOW_ANNOUNCEMENT : undefined
+export const isAnnouncementForced = mode === 'true'
+
+// The example is not in the app
+if (
+  import.meta.env.DEV &&
+  (localStorage.getItem('exampleAnnouncement') ||
+    ((mode === 'true' || mode === 'once') && !(`./${DEFAULT_LOCALE}.md` in texts)))
+) {
+  texts = {
+    './en.md': () => import('./example/en.md?raw').then(module => module.default),
+    './de.md': () => import('./example/de.md?raw').then(module => module.default),
+  }
+  image = import.meta.glob<string>('./example/image.svg', {
+    query: '?url',
+    import: 'default',
+    eager: true,
+  })['./example/image.svg']
+}
+
+export const hasAnnouncement = `./${DEFAULT_LOCALE}.md` in texts
+
+/** Text with "name: value" lines between two lines of "---" above it */
+function parse(file: string) {
+  const [, head = '', body = ''] =
+    /^\s*---\r?\n([\s\S]*?)\r?\n---\r?\n([\s\S]*)$/.exec(file) ?? []
+  const fields = Object.fromEntries(
+    head.split(/\r?\n/).map(line => {
+      const [name, ...value] = line.split(':')
+      return [name.trim(), value.join(':').trim()]
+    })
+  )
+  return { title: fields.title, button: fields.button, url: fields.url, body }
+}
+
+async function toHtml(text: string) {
+  if (!window.markdown && document.readyState !== 'complete') {
+    // Its script is loaded next to the page
+    await new Promise(resolve => window.addEventListener('load', resolve, { once: true }))
+  }
+  const { ready } = window.markdown as {
+    ready: Promise<{ parse: (text: string) => string }>
+  }
+  const markdown = await Promise.race([
+    ready,
+    // It never fails, also when its file cannot be loaded
+    new Promise<never>((_, reject) => setTimeout(reject, 5000, 'Markdown did not start')),
+  ])
+  return DOMPurify.sanitize(markdown.parse(text), {
+    USE_PROFILES: { html: true },
+  }) as string
+}
+
+/** In the language, or in English when it is not translated */
+export async function loadAnnouncement(language: string): Promise<Announcement> {
+  const load = texts[`./${language}.md`] ?? texts[`./${DEFAULT_LOCALE}.md`]
+  const { title, button, url, body } = parse(await load())
+  if (!title || !button || !url) {
+    throw new Error('It needs a title, a button and a url')
+  }
+  return { title, button, url, html: await toHtml(body), image }
+}

@@ -11,7 +11,7 @@ import { Box, Flex, Popover, PopoverAnchor, PopoverContent, Text } from '~/compo
 
 import { useSignal } from '~/hooks/use-signal'
 
-import { BOARD, CLIP, TAB } from '../Dashboard'
+import { BOARD, CLIP, TAB } from '~/libs/board-constants'
 
 const BORDER_WIDTHS = {
   board: [0, 1, 2, 3],

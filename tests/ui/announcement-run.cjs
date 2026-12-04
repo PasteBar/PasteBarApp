@@ -1,0 +1,205 @@
+// The announcement after an update or in a new installation, and its files in src/announcement
+// PICTURES=<folder> also saves pictures of it, or of the example, in all languages
+const fs = require('node:fs')
+const path = require('node:path')
+const { chromium, fakeTauri } = require('./harness.cjs')
+const { extraInit } = require('./clips.cjs')
+const tauri2 = require('./tauri2.cjs')
+const URL = process.env.QP_URL
+const SRC = path.join(__dirname, '../../packages/pastebar-app-ui/src')
+let pass = 0, all = 0
+const check = (name, got, want) => { all++; const ok = JSON.stringify(got) === JSON.stringify(want); if (ok) pass++; console.log(`${ok ? 'PASS' : 'FAIL'}  ${name}: ${JSON.stringify(got)}${ok ? '' : `   expected: ${JSON.stringify(want)}`}`) }
+const bool = valueBool => ({ valueBool })
+const text = valueText => ({ valueText })
+
+const LANGUAGES = [...fs.readFileSync(path.join(SRC, 'locales/languges.ts'), 'utf8').matchAll(/code: '(\w+)'/g)].map(m => m[1])
+const FOLDER = path.join(SRC, 'announcement')
+const FILES = fs.readdirSync(FOLDER).filter(name => !['README.md', 'index.ts', 'example'].includes(name))
+const VERSION = require('../announcement.cjs')
+const NEW = { announcementShownIn: text(''), appToursSkippedList: text(''), appToursCompletedList: text('WHATS_NEW_0_8_TOUR') }
+const UPDATED = { appToursCompletedList: text(''), appToursSkippedList: text('HISTORY_PANEL_TOUR') }
+
+// trusted: the permission on a Mac
+async function start({ example = true, label = 'main', settings = {}, trusted = true, focus = true, viewport = { width: 1105, height: 710 }, colorScheme = 'light', locale = 'en-US' } = {}) {
+  const browser = await chromium.launch({ channel: 'chrome', headless: true })
+  const context = await browser.newContext({ viewport, colorScheme, locale })
+  const page = await context.newPage()
+  page.on('pageerror', e => console.log('   page error:', String(e).slice(0, 200)))
+  await page.addInitScript(fakeTauri, { total: 20, pinned: 0, autoUpdate: true })
+  await page.addInitScript(l => { window.__TAURI_METADATA__ = { __windows: [{ label: 'main' }, { label: 'history' }], __currentWindow: { label: l } } }, label)
+  await page.addInitScript(extraInit, { multiple: false, settings: { ...NEW, ...settings } })
+  await page.addInitScript(({ example, trusted, focus }) => {
+    document.hasFocus = () => focus
+    if (example) localStorage.setItem('exampleAnnouncement', '1')
+    window.__trusted = trusted
+    window.__commands.check_osx_accessibility_preferences = () => window.__trusted
+    const base = window.__TAURI_IPC__
+    window.__TAURI_IPC__ = async m => {
+      if (m.cmd === 'app_ready') {
+        const cb = `_${m.callback}`, real = window[cb]
+        window[cb] = json => real(JSON.stringify({ ...JSON.parse(json), permissionstrusted: trusted }))
+      }
+      return base(m)
+    }
+  }, { example, trusted, focus })
+  await page.addInitScript(tauri2.shim, tauri2.options())
+  await page.route(URL + '/history-index', async r => r.fulfill({ response: await r.fetch({ url: URL + '/history-index.html' }) }))
+  await page.goto(URL + (label === 'main' ? '/history' : '/history-index'))
+  await page.waitForTimeout(3500)
+  const overlay = page.locator('.announcement')
+  return {
+    browser, page, overlay,
+    title: async () => (await overlay.count()) ? overlay.locator('h2').first().innerText() : null,
+    tour: async () => (await page.getByText('Skip All Tours').count()) > 0,
+    saved: () => page.evaluate(() => window.__saved.announcementShownIn ?? null),
+    opened: () => page.evaluate(() => window.__plugin.filter(c => c.cmd === 'plugin:opener|open_url').map(c => c.args?.url ?? c.url)),
+    wait: () => page.waitForTimeout(700),
+  }
+}
+
+function checkFiles(folder, files) {
+  const wrong = files.filter(name => {
+    if (/^image\.(svg|png|jpg|webp)$/.test(name)) return false
+    const [, head, body] = /^\s*---\r?\n([\s\S]*?)\r?\n---\r?\n([\s\S]*)$/.exec(fs.readFileSync(path.join(folder, name), 'utf8')) ?? []
+    return !(LANGUAGES.includes(path.parse(name).name) && /^title: *\S/m.test(head) && /^button: *\S/m.test(head) && /^url: *https:\/\/\S+$/m.test(head) && body.trim())
+  })
+  check('files that are not complete', wrong, [])
+}
+
+async function takePictures() {
+  const folder = process.env.PICTURES
+  fs.mkdirSync(folder, { recursive: true })
+  for (const language of LANGUAGES) {
+    for (const [name, options] of [['light', {}], ['dark', { colorScheme: 'dark' }], ['small', { viewport: { width: 300, height: 400 } }]]) {
+      const t = await start({ example: !FILES.length, settings: { userSelectedLanguage: text(language) }, ...options })
+      await t.page.screenshot({ path: path.join(folder, `announcement-${language}-${name}.png`) })
+      await t.browser.close()
+    }
+  }
+}
+
+;(async () => {
+  checkFiles(FOLDER, FILES)
+  checkFiles(path.join(FOLDER, 'example'), fs.readdirSync(path.join(FOLDER, 'example')))
+  if (FILES.length) check('languages without a file', LANGUAGES.filter(code => !FILES.includes(`${code}.md`)), [])
+
+  let t = await start({ example: false })
+  check('without the example: only a real one is shown', [await t.overlay.count(), await t.tour()], FILES.length ? [1, false] : [0, true])
+  await t.browser.close()
+
+  // After an update
+  t = await start()
+  check('shown after an update, before the welcome tour', [await t.title(), await t.tour()], ['Meet Example App', false])
+  check('saved as shown while it is still open', await t.saved(), VERSION)
+  const box = await t.overlay.boundingBox()
+  check('covers the whole window', [box.x <= 5, box.y <= 5, box.width >= 1095, box.height >= 700], [true, true, true, true])
+  await t.page.keyboard.press('Enter'); await t.page.keyboard.press('Space'); await t.wait()
+  check('Enter and Space do not answer it', [await t.title(), await t.opened()], ['Meet Example App', []])
+  await t.overlay.getByRole('link').click(); await t.wait()
+  check('a link in the text opens in the browser, and it stays', [await t.title(), await t.opened()], ['Meet Example App', ['https://www.example.com/about']])
+  await t.overlay.getByRole('button', { name: 'Skip' }).click(); await t.wait()
+  check('Skip: gone, remembered, and the tour comes', [await t.title(), await t.saved(), (await t.opened()).length, await t.tour()], [null, VERSION, 1, true])
+  await t.browser.close()
+
+  t = await start()
+  await t.overlay.getByRole('button', { name: 'Try it for free' }).click(); await t.wait()
+  check('the button: opens the page, gone, remembered', [await t.opened(), await t.title(), await t.saved()], [['https://www.example.com/?lang=en'], null, VERSION])
+  await t.browser.close()
+
+  t = await start({ settings: UPDATED })
+  // The screen reader gets the text too, for a moment
+  const news = async () => (await t.page.getByText("What's New in PasteBar").count()) > 0
+  const early = await news()
+  await t.overlay.getByRole('button', { name: 'Skip' }).click(); await t.wait()
+  check('after an update, the tour of the new features comes after it', [early, await t.title(), await news(), await t.tour()], [false, null, true, false])
+  await t.browser.close()
+
+  t = await start()
+  const x = t.overlay.getByRole('button', { name: 'Close' }), at = await x.boundingBox()
+  check('the X is large, and at the top right', [at.width >= 40, at.height >= 40, at.y < 30, at.x + at.width > 1080], [true, true, true, true])
+  await x.click(); await t.wait()
+  check('the X closes it, and the tour comes', [await t.title(), await t.saved(), await t.opened(), await t.tour()], [null, VERSION, [], true])
+  await t.browser.close()
+
+  // The window is hidden at the start
+  t = await start({ focus: false })
+  check('not saved while nobody can have seen it', [await t.title(), await t.saved()], ['Meet Example App', null])
+  await t.page.evaluate(() => window.dispatchEvent(new Event('focus'))); await t.wait()
+  check('saved when the window is opened, and it stays', [await t.title(), await t.saved()], ['Meet Example App', VERSION])
+  await t.browser.close()
+
+  t = await start({ settings: { isEscapeHidesWindow: bool(true) } })
+  await t.page.keyboard.press('Escape'); await t.wait()
+  check('Escape skips it, and does not hide the window', [await t.title(), await t.saved(), await t.page.evaluate(() => window.__calls.some(c => c.startsWith('hide_window')))], [null, VERSION, false])
+  await t.browser.close()
+
+  t = await start({ settings: { announcementShownIn: text('0.7.9') } })
+  check('the same one again after an update from a version that showed it', await t.title(), 'Meet Example App')
+  await t.browser.close()
+
+  // When it is not shown
+  for (const [name, options, tour] of [
+    ['shown before in this version', { settings: { announcementShownIn: text(VERSION) } }, true],
+    ['in the history window', { label: 'history', settings: { isSplitView: bool(true) } }],
+    ['locked', { settings: { isAppLocked: bool(true) } }],
+  ]) {
+    t = await start(options)
+    check(`not shown: ${name}`, [await t.title(), await t.saved(), ...(tour === undefined ? [] : [await t.tour()])], [null, null, ...(tour === undefined ? [] : [tour])])
+    await t.browser.close()
+  }
+
+  t = await start({ trusted: false })
+  check('waits for the permissions on a Mac', [await t.title(), await t.tour()], [null, false])
+  await t.page.evaluate(() => { window.__trusted = true }); await t.page.waitForTimeout(4500)
+  check('and comes after them', [await t.title(), await t.tour()], ['Meet Example App', false])
+  await t.browser.close()
+
+  // A new installation
+  t = await start({ settings: { isFirstRun: bool(true), userSelectedLanguage: text('') } })
+  check('new installation: the language first', [await t.title(), await t.page.getByText('Please select your preferred language').count()], [null, 1])
+  await t.page.getByRole('button', { name: 'Deutsch' }).click(); await t.wait()
+  await t.page.locator('[role=dialog] button.bg-blue-500').click(); await t.wait()
+  check('then the announcement, in that language', [await t.title(), await t.overlay.getByRole('button').allInnerTexts()], ['Das ist Example App', ['', 'Überspringen', 'Kostenlos testen']])
+  await t.overlay.getByRole('button', { name: 'Überspringen' }).click(); await t.wait()
+  check('then the welcome tour', [await t.title(), await t.page.getByRole('button', { name: 'Alle Touren überspringen' }).count()], [null, 1])
+  await t.browser.close()
+
+  t = await start({ settings: { userSelectedLanguage: text('fr') } })
+  check('a language without a file: English text', [await t.title(), await t.overlay.getByRole('button').allInnerTexts()], ['Meet Example App', ['', 'Passer', 'Try it for free']])
+  await t.browser.close()
+
+  t = await start({ viewport: { width: 300, height: 400 } })
+  check('smallest window: both buttons are there, nothing is cut at the side', await t.overlay.evaluate(o => {
+    const inside = [...o.querySelectorAll('button')].every(b => { const r = b.getBoundingClientRect(); return r.left >= 0 && r.right <= innerWidth && r.bottom <= innerHeight })
+    return [inside, [...o.querySelectorAll('*')].every(e => e.scrollWidth <= e.clientWidth + 1 || getComputedStyle(e).display === 'inline')]
+  }), [true, true])
+  const end = t.overlay.getByText('Read more about it')
+  const isInView = () => end.evaluate(e => { const r = e.getBoundingClientRect(), b = e.closest('.announcement-body').getBoundingClientRect(); return r.top >= b.top && r.bottom <= b.bottom + 1 })
+  const before = await isInView()
+  await t.overlay.locator('.announcement-body').hover(); await t.page.mouse.wheel(0, 2000); await t.wait()
+  check('the rest of the text can be scrolled to', [before, await isInView()], [false, true])
+  await t.browser.close()
+
+  // What goes wrong
+  t = await start({ focus: false })
+  await t.page.evaluate(() => { const invoke = window.__TAURI_INTERNALS__.invoke; window.__rejected = 0; window.__TAURI_INTERNALS__.invoke = (cmd, ...rest) => cmd === 'update_setting' ? (window.__rejected++, Promise.reject('read-only')) : invoke(cmd, ...rest) })
+  const open = await t.title()
+  await t.overlay.getByRole('button', { name: 'Skip' }).click(); await t.wait()
+  check('it goes also when that cannot be saved', [open, await t.title(), await t.page.evaluate(() => window.__rejected > 0), await t.saved()], ['Meet Example App', null, true, null])
+  await t.browser.close()
+
+  t = await start()
+  await t.page.evaluate(() => { const invoke = window.__TAURI_INTERNALS__.invoke; window.__TAURI_INTERNALS__.invoke = (cmd, ...rest) => cmd === 'plugin:opener|open_url' ? Promise.reject('no browser') : invoke(cmd, ...rest) })
+  await t.overlay.getByRole('button', { name: 'Try it for free' }).click(); await t.wait()
+  check('it stays when the browser cannot be opened', [await t.title(), await t.overlay.getByRole('button', { name: 'Try it for free' }).isEnabled()], ['Meet Example App', true])
+  await t.browser.close()
+
+  t = await start()
+  await t.page.evaluate(() => { const invoke = window.__TAURI_INTERNALS__.invoke; window.__opens = 0; window.__TAURI_INTERNALS__.invoke = (cmd, ...rest) => cmd === 'plugin:opener|open_url' ? (window.__opens++, new Promise(resolve => setTimeout(resolve, 400))) : invoke(cmd, ...rest) })
+  await t.overlay.getByRole('button', { name: 'Try it for free' }).dblclick(); await t.wait(); await t.wait()
+  check('a double click opens the page once', [await t.page.evaluate(() => window.__opens), await t.title()], [1, null])
+  await t.browser.close()
+
+  if (process.env.PICTURES) await takePictures()
+  console.log(`${pass} of ${all} passed`); process.exit(pass === all ? 0 : 1)
+})()

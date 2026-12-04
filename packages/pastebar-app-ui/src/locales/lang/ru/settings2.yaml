@@ -20,7 +20,14 @@ Set system OS hotkeys to show/hide the main app window and quick paste window: �
 'How to set hotkeys:': 'Как установить горячие клавиши:'
 Click Set/Change button to start recording: Нажмите кнопку Установить/Изменить для начала записи
 Press your desired key combination (e.g., Ctrl+Shift+V): Нажмите желаемую комбинацию клавиш (например, Ctrl+Shift+V)
-Press Enter to confirm or Escape to cancel: Нажмите Enter для подтверждения или Escape для отмены
+Press Escape to cancel: Нажмите Escape для отмены
+Hotkey does not work: Горячая клавиша не работает
+Another app or the system already uses this hotkey.: Другое приложение или система уже использует это сочетание.
+PasteBar already uses this hotkey.: PasteBar уже использует это сочетание.
+This hotkey cannot be read. Please set it again.: Не удалось прочитать это сочетание. Задайте его снова.
+This key cannot be used.: Эту клавишу нельзя использовать.
+Add Ctrl, Alt or Cmd/Win.: Добавьте Ctrl, Alt или Cmd/Win.
+Other apps need this hotkey. Please use another one.: Это сочетание нужно другим приложениям. Выберите другое.
 Press Backspace/Delete to clear the hotkey: Нажмите Backspace/Delete для очистки горячей клавиши
 Press your key combination...: Нажмите вашу комбинацию клавиш...
 Recording...: Запись...
@@ -83,3 +90,43 @@ Usage statistics: Статистика использования
 : 'Помогите улучшить PasteBar, отправляя сведения о том, какими функциями вы пользуетесь, а также версию приложения, операционную систему и идентификатор, который не меняется на этом устройстве. Содержимое буфера обмена и текст поиска никогда не отправляются. Это можно отключить в любой момент.'
 Could not save this setting.: 'Не удалось сохранить эту настройку.'
 Try again: 'Повторить'
+'Question before deleting': 'Вопрос перед удалением'
+? 'The second click on Delete confirms it. A double click can do that by accident. Without a question, only history items are deleted. Clips, boards and menu items always ask.'
+: 'Второй щелчок по «Удалить» подтверждает удаление. При двойном щелчке это может случиться случайно. Без вопроса удаляются только записи истории. Для клипов, досок и пунктов меню вопрос задаётся всегда.'
+'Ask, and confirm with a second click': 'Спрашивать и подтверждать вторым щелчком'
+'Ask, and ignore double clicks': 'Спрашивать и не учитывать двойные щелчки'
+'Delete history items without asking': 'Удалять записи истории без вопроса'
+'Skip a Second Copy of the Same Text': 'Пропускать вторую копию того же текста'
+? 'Some apps, such as Joplin, copy a text twice: as plain text, and right after that with Markdown signs. When this is on, the second one is not added to the history.'
+: 'Некоторые приложения, например Joplin, копируют текст дважды: как обычный текст и сразу после этого с разметкой Markdown. Если включено, вторая копия не попадает в историю.'
+'Do not open links with a click': 'Не открывать ссылки щелчком'
+? 'When enabled, links, emails and videos look and act like plain text in the Quick Paste window. A click only selects or pastes the item. Hold Ctrl, or Command on a Mac, to open them.'
+: 'Если включено, ссылки, адреса почты и видео в окне быстрой вставки ведут себя как обычный текст. Щелчок только выбирает или вставляет запись. Чтобы открыть их, удерживайте Ctrl, а на Mac — Command.'
+'Maximum Number of History Items': 'Максимальное число записей истории'
+? 'Delete the oldest items when the clipboard history has more than this number. Pinned and starred items are only kept if that is turned on below, and then they do not count.'
+: 'Удалять самые старые записи, когда в истории их больше этого числа. Закреплённые и отмеченные звёздочкой записи остаются, только если это включено ниже, и тогда они не учитываются.'
+'Number of items': 'Число записей'
+'This deletes the {{number}} oldest items from the clipboard history now. This cannot be undone.': 'Сейчас будут удалены самые старые записи истории (количество: {{number}}). Отменить это нельзя.'
+'Compact Window': 'Компактное окно'
+'Saves space in the window': 'Экономит место в окне'
+'Hide the times between history items': 'Скрыть время между записями истории'
+'Show the number of hidden lines on the right': 'Показывать число скрытых строк справа'
+'So that it does not cover the start of the last line': 'Чтобы не закрывать начало последней строки'
+'Hide the bar below the clipboard history': 'Скрыть панель под историей буфера обмена'
+'Move the mouse to the bottom of the history to show it. It also comes back while you drag or select items.': 'Наведите мышь на нижний край истории, чтобы показать её. Она также появляется, когда вы перетаскиваете или выбираете записи.'
+'Hide the search above the clipboard history': 'Скрыть поиск над историей буфера обмена'
+'Move the mouse to the top of the history to show it. It stays while you search, and is hidden again when the search is empty.': 'Наведите мышь на верхний край истории, чтобы показать его. Он остаётся, пока вы ищете, и снова скрывается, когда поиск пуст.'
+'Hide the title bar': 'Скрыть строку заголовка'
+? 'Move the mouse to the top edge of the window to show it. Drag an empty place, such as between the panels, to move the window.'
+: 'Чтобы показать её, подведите мышь к верхнему краю окна. Чтобы переместить окно, потяните за пустое место, например между панелями.'
+'Hide the window with Escape': 'Скрывать окно клавишей Escape'
+'Open menus, searches and selections are closed first': 'Сначала закрываются открытые меню, поиск и выделение'
+'Allow a smaller window': 'Разрешить окно меньшего размера'
+'Down to 300 × 400, when only the clipboard history panel is shown': 'До 300 × 400, когда показана только история буфера обмена'
+'Find settings': 'Поиск настроек'
+'No settings found': 'Настройки не найдены'
+'Turn on “{{name}}” first': 'Сначала включите «{{name}}»'
+'Auto-close window after action': 'Автоматически закрывать окно после действия'
+'Copy items only (no auto-paste)': 'Только копировать элементы (без автовставки)'
+'Set system OS hotkeys to show/hide the main app window and quick paste window. Supports up to 3-key combinations.': 'Установить системные горячие клавиши для показа/скрытия главного окна и окна быстрой вставки. Поддерживает комбинации до 3 клавиш.'
+'When enabled, the Quick Paste window will automatically close after copying or pasting an item.': 'Если включено, окно быстрой вставки автоматически закроется после копирования или вставки элемента.'

@@ -19,6 +19,7 @@ import { useAtomValue } from 'jotai'
 import { Check } from 'lucide-react'
 import { OverlayScrollbarsComponent } from 'overlayscrollbars-react'
 
+import { datePlaceholderTemplates } from '~/lib/date-placeholders'
 import { ensureUrlPrefix, escapeRegExp, maskValue } from '~/lib/utils'
 
 import { LinkMetadata } from '~/types/history'
@@ -114,7 +115,11 @@ const renderWithGlobalTemplateBadges = (
     // Check if this is a template reference (odd indices are matches from regex split)
     if (index % 2 === 1) {
       const matchedGlobalTemplate = globalTemplates.find(
-        gt => gt.isEnabled && gt.name?.toLowerCase() === part.toLowerCase()
+        gt =>
+          gt.isEnabled &&
+          (gt.isCaseSensitive
+            ? gt.name === part
+            : gt.name?.toLowerCase() === part.toLowerCase())
       )
 
       if (matchedGlobalTemplate) {
@@ -208,6 +213,12 @@ export const CardValueViewer: FC<CardValueViewerProps> = ({
     }
   }, [settings.globalTemplates, globalTemplatesEnabled])
 
+  const dateOptions = [
+    settings.isDatePlaceholdersEnabled,
+    settings.datePlaceholderFormat,
+    settings.timePlaceholderFormat,
+  ]
+
   const isTwitter =
     metadataLinkByItemId?.linkDomain === 'x.com' ||
     metadataLinkByItemId?.linkDomain === 'twitter.com'
@@ -222,17 +233,20 @@ export const CardValueViewer: FC<CardValueViewerProps> = ({
         : bbCode.parse(valuePreview)
 
       // Apply global template badges if enabled and templates exist
-      if (
-        globalTemplatesEnabled &&
-        globalTemplates.length > 0 &&
-        typeof processedValue === 'string'
-      ) {
-        return renderWithGlobalTemplateBadges(processedValue, globalTemplates)
+      if (typeof processedValue === 'string') {
+        // The templates of the user come first
+        const templates = [
+          ...globalTemplates,
+          ...datePlaceholderTemplates(processedValue, settings),
+        ]
+        if (templates.length > 0) {
+          return renderWithGlobalTemplateBadges(processedValue, templates)
+        }
       }
 
       return processedValue
     }
-  }, [valuePreview, globalTemplatesEnabled, globalTemplates, isMasked])
+  }, [valuePreview, globalTemplates, isMasked, ...dateOptions])
 
   const valueParsed = useMemo(() => {
     if (!isImageData && !isCode && !isImage && textValue) {
@@ -241,17 +255,20 @@ export const CardValueViewer: FC<CardValueViewerProps> = ({
         : bbCode.parse(textValue)
 
       // Apply global template badges if enabled and templates exist
-      if (
-        globalTemplatesEnabled &&
-        globalTemplates.length > 0 &&
-        typeof processedValue === 'string'
-      ) {
-        return renderWithGlobalTemplateBadges(processedValue, globalTemplates)
+      if (typeof processedValue === 'string') {
+        // The templates of the user come first
+        const templates = [
+          ...globalTemplates,
+          ...datePlaceholderTemplates(processedValue, settings),
+        ]
+        if (templates.length > 0) {
+          return renderWithGlobalTemplateBadges(processedValue, templates)
+        }
       }
 
       return processedValue
     }
-  }, [textValue, globalTemplatesEnabled, globalTemplates, isMasked])
+  }, [textValue, globalTemplates, isMasked, ...dateOptions])
 
   const highlightedContent = useMemo(() => {
     if (searchTerm.length > 1) {
