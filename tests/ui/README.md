@@ -17,7 +17,8 @@ node run.js
   `npx vite build`, then `npx vite preview --port 4472`, and here `QP_URL=http://localhost:4472`)
 - `delete-run.cjs`: the question before deleting, with single and double clicks and held keys
 - `limit-run.cjs`: the maximum number of history items
-- `compact-run.cjs`: the six switches of the card "Compact Window"
+- `texts-run.cjs`: every text of the app is there in all ten languages. Needs no browser: `node texts-run.cjs`
+- `compact-run.cjs`: the switches of the card "Compact Window", the bar below the history and the search above it
 - `settings-file-run.cjs`: exporting and importing the settings
 - `find-run.cjs`: "Find settings". Goes to every setting in the list, and fails when a card on a page is missing in
   `settingsMap.ts`

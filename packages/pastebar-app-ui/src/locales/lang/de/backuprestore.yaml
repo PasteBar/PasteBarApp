@@ -56,3 +56,5 @@ will be permanently deleted.: wird dauerhaft gelöscht.
 'Settings file': 'Einstellungsdatei'
 'This replaces your settings with the ones in the file and restarts PasteBar.': 'Dies ersetzt Ihre Einstellungen durch die aus der Datei und startet PasteBar neu.'
 'With these settings, old clipboard history items are deleted automatically.': 'Mit diesen Einstellungen werden alte Einträge im Zwischenablageverlauf automatisch gelöscht.'
+'Could not determine backup folder location from path {{path}}': 'Der Speicherort des Sicherungsordners konnte aus dem Pfad {{path}} nicht ermittelt werden'
+'Failed to derive a valid backup folder location.': 'Es konnte kein gültiger Sicherungsordner ermittelt werden.'

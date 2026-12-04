@@ -168,7 +168,7 @@ NAVBAR_TOUR:
   - element: '#navbar-view_tour'
     popover:
       title: Görünüm menüsü
-      description: Use the View menu to navigate your clipboard history and paste menu, adjust options, change the color theme, modify the UI font size, and change the language. Access additional settings for a personalized experience.
+      description: Görünüm menüsünü kullanarak pano geçmişi ile yapıştır menüsü arasında geçiş yapın, seçenekleri ayarlayın, renk temasını, arayüz yazı tipi boyutunu ve dili değiştirin. Kişiselleştirilmiş bir deneyim için ek ayarlara erişin.
       alignment: start
       prefferedSide: bottom
   - element: '#navbar-collections_tour'

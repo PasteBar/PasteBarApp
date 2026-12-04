@@ -84,6 +84,7 @@ Delete field: Elimina campo
 Delete tab: Elimina scheda
 Detect Template Fields: Rileva Campi del Modello
 Detect for Template Fields: Rileva Campi del Modello
+Disabled field {{name}}: Campo disabilitato {{name}}
 Disabled field {{name}} has been found in the template: Il campo disabilitato {{name}} è stato trovato nel modello
 Done Create Clip: Creazione Clip Completata
 Done Edit: Modifica Completata
@@ -129,6 +130,8 @@ Errors:
   Please verify your path for any errors, or confirm to save as is.: Per favore verifica eventuali errori nel tuo percorso, o conferma per salvare così com'è.
   Your command runs with errors, confirm you want to save as is.: Il tuo comando viene eseguito con errori, conferma che vuoi salvarlo così com'è.
   Your request runs with errors, confirm you want to save as is.: La tua richiesta viene eseguita con errori, conferma che vuoi salvarla così com'è.
+  'Your template has errors, confirm you want to save as is.': 'Il modello contiene errori, conferma di volerlo salvare così com''è.'
+  'Your request has filters error, confirm you want to save as is.': 'La richiesta contiene errori nei filtri, conferma di volerla salvare così com''è.'
 FILTERED_TYPES:
   Dot Path: Percorso a Punti
   JSON Path: Percorso JSON
@@ -186,6 +189,7 @@ Please confirm to save as is.: Per favore conferma per salvare così com'è.
 RETURN_POSITION_TYPES:
   First Only: Solo il Primo
   Last Only: Solo l'Ultimo
+  'All': 'Tutti'
 RULES_TYPES:
   CSS Selector: Selettore CSS
   RegEx Find: Trova Espressione Regolare
@@ -285,3 +289,20 @@ template: modello
 '{{type}} Field': 'Campo {{type}}'
 '{{type}} field': 'campo {{type}}'
 Press: Press
+'Request error': 'Errore della richiesta'
+'Error': 'Errore'
+'Filters': 'Filtri'
+'{{count}} fields found in template but missing from fields definition.': '{{count}} campi trovati nel modello ma non definiti.'
+'Label Offset': 'Scostamento etichetta'
+'Request url might not be valid': 'L''URL della richiesta potrebbe non essere valido'
+'Request url is valid': 'L''URL della richiesta è valido'
+'API Key''s Value': 'Valore della chiave API'
+'Remove all double quotes': 'Rimuovi tutte le virgolette doppie'
+'Replace Value': 'Sostituisci valore'
+'Full Body Response': 'Corpo completo della risposta'
+'Full': 'Completo'
+'Filtered Response': 'Risposta filtrata'
+'Filtered': 'Filtrato'
+'No body returned for response': 'La risposta non ha contenuto'
+'Last Only': 'Solo l''ultimo'
+'Found {{foundCount}} results': 'Trovati {{foundCount}} risultati'

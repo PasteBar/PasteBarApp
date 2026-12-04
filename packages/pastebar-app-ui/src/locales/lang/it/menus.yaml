@@ -28,3 +28,8 @@ Submenu: Sottomenu
 Toggle inactive menu items: Attiva/Disattiva voci di menu inattive
 active: attive
 menu items in: voci di menu in
+'Are you sure you want to remove image from the menu?': 'Vuoi davvero rimuovere l''immagine dal menu?'
+'Clip value can''t edit': 'Il valore del clip non può essere modificato'
+'Menu is a link to Clip. You can''t edit the label directly': 'Il menu è un collegamento a un clip. Non puoi modificare direttamente l''etichetta'
+'Menu label cannot be empty.': 'L''etichetta del menu non può essere vuota.'
+'Menu label is too long. Max length is': 'L''etichetta del menu è troppo lunga. La lunghezza massima è'

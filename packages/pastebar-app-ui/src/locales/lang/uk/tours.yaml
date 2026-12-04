@@ -175,6 +175,7 @@ NAVBAR_TOUR:
     popover:
       title: Меню колекцій
       description: Меню колекцій дозволяє перемикатися між різними колекціями кліпів, дошок та вкладок. Створюйте різні колекції відповідно до ваших потреб, наприклад, для організації контенту за проектами або категоріями.
+      alignment: center
       prefferedSide: bottom
   - element: '#navbar-toggle-history-split'
     popover:

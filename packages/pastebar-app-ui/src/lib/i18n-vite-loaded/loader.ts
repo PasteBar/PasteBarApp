@@ -3,7 +3,7 @@ import { setProperty } from 'dot-prop'
 import { marked } from 'marked'
 import TerminalRenderer from 'marked-terminal'
 import { merge } from 'ts-deepmerge'
-import { createLogger, LogLevel, Plugin } from 'vite'
+import { createLogger, LogLevel, normalizePath, Plugin } from 'vite'
 
 import {
   assertExistence,
@@ -101,7 +101,8 @@ const factory = (options: Options) => {
         ) // all lang files matching patterns in langDir
 
         for (const langFile of langFiles) {
-          loadedFiles.push(langFile) // track for fast hot reload matching
+          // For matching a changed file. Vite names it with slashes, also on Windows.
+          loadedFiles.push(normalizePath(langFile))
           log.info('\t' + langFile, {
             timestamp: true,
           })

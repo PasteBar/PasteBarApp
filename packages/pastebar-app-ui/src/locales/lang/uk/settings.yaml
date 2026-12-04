@@ -208,3 +208,4 @@ Words or sentences listed below will not be captured in clipboard history if fou
 none: немає
 passcode reset: скидання коду доступу
 password reset: скидання пароля
+'Password is incorrect': 'Неправильний пароль'

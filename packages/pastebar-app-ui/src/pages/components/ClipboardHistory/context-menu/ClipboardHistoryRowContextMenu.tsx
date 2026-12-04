@@ -531,7 +531,7 @@ export default function ClipboardHistoryRowContextMenu({
                     })
                   }}
                 >
-                  {t('Special Settings', { ns: 'specailCopyPaste' })}
+                  {t('Special Settings', { ns: 'specialCopyPaste' })}
                   <div className="ml-auto">
                     <Settings size={15} />
                   </div>

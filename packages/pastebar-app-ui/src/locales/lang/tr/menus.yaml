@@ -28,3 +28,8 @@ Submenu: Alt menü
 Toggle inactive menu items: Etkisiz menü öğelerini değiştir
 active: aktif
 menu items in: menü öğeleri
+'Are you sure you want to remove image from the menu?': 'Resmi menüden kaldırmak istediğinizden emin misiniz?'
+'Clip value can''t edit': 'Klip değeri düzenlenemez'
+'Menu is a link to Clip. You can''t edit the label directly': 'Menü bir klibe bağlı. Etiketi doğrudan düzenleyemezsiniz'
+'Menu label cannot be empty.': 'Menü etiketi boş olamaz.'
+'Menu label is too long. Max length is': 'Menü etiketi çok uzun. En fazla uzunluk:'

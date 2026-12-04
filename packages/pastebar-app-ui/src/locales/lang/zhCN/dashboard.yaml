@@ -82,6 +82,7 @@ Delete field: 删除字段
 Delete tab: 删除标签
 Detect Template Fields: 检测模板字段
 Detect for Template Fields: 检测模板字段
+Disabled field {{name}}: 已禁用的字段 {{name}}
 Disabled field {{name}} has been found in the template: 在模板中找到禁用字段 {{name}}
 Done Create Clip: 剪辑创建完成
 Done Edit: 编辑完成
@@ -127,6 +128,8 @@ Errors:
   Please verify your path for any errors, or confirm to save as is.: 请检查路径是否有错误，或确认保持现状。
   Your command runs with errors, confirm you want to save as is.: 您的命令运行出错，确认是否保持现状。
   Your request runs with errors, confirm you want to save as is.: 您的请求运行出错，确认是否保持现状。
+  'Your template has errors, confirm you want to save as is.': '您的模板有错误，请确认是否仍按原样保存。'
+  'Your request has filters error, confirm you want to save as is.': '您的请求有筛选器错误，请确认是否仍按原样保存。'
 FILTERED_TYPES:
   Dot Path: 点路径
   JSON Path: JSON 路径
@@ -182,6 +185,7 @@ Press: 按下
 RETURN_POSITION_TYPES:
   First Only: 仅限首个
   Last Only: 仅限末个
+  'All': '全部'
 RULES_TYPES:
   CSS Selector: CSS 选择器
   RegEx Find: 正则表达式查找
@@ -265,3 +269,40 @@ template: 模板
 '{{count}} fields not found in the template._other': '在模板中未找到 {{count}} 个字段。'
 '{{type}} Field': '{{type}} 字段'
 '{{type}} field': '{{type}} 字段'
+'Request error': '请求错误'
+'Error': '错误'
+'Filters': '筛选器'
+'{{count}} fields found in template but missing from fields definition.': '模板中有 {{count}} 个字段尚未定义。'
+'Label Offset': '标签偏移'
+'Request url might not be valid': '请求 URL 可能无效'
+'Request url is valid': '请求 URL 有效'
+'API Key''s Value': 'API 密钥的值'
+'Remove all double quotes': '删除所有双引号'
+'Replace Value': '替换值'
+'Full Body Response': '完整响应内容'
+'Full': '完整'
+'Filtered Response': '筛选后的响应'
+'Filtered': '已筛选'
+'No body returned for response': '响应没有返回内容'
+'Scrapping Rules': '抓取规则'
+'Confirm to remove rules': '确认删除规则'
+'Remove': '删除'
+'Return Result As': '结果返回为'
+'Return Type': '返回类型'
+ReturnType:
+  'Array': '数组'
+  'Text': '文本'
+'Return Count Limit': '返回数量限制'
+'Limit': '限制'
+'All (No Limit)': '全部（无限制）'
+'First Only': '仅第一个'
+'Last Only': '仅最后一个'
+'Text Separator': '文本分隔符'
+ReturnSeparator:
+  'Space': '空格'
+  'Pipe': '竖线'
+  'Semicolon': '分号'
+  'Comma': '逗号'
+  'Tab': '制表符'
+  'New Line': '换行'
+'Found {{foundCount}} results': '找到 {{foundCount}} 个结果'

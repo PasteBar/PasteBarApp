@@ -56,3 +56,5 @@ Restoring...: Ripristino in corso...
 'Settings file': 'File delle impostazioni'
 'This replaces your settings with the ones in the file and restarts PasteBar.': 'Questo sostituisce le tue impostazioni con quelle del file e riavvia PasteBar.'
 'With these settings, old clipboard history items are deleted automatically.': 'Con queste impostazioni, i vecchi elementi della cronologia degli appunti vengono eliminati automaticamente.'
+'Could not determine backup folder location from path {{path}}': 'Impossibile determinare la posizione della cartella di backup dal percorso {{path}}'
+'Failed to derive a valid backup folder location.': 'Impossibile ottenere una posizione valida per la cartella di backup.'

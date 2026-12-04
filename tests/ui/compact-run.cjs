@@ -109,7 +109,7 @@ async function open(settings, options = {}) {
   await point(200)
   check('the mouse leaves it: hidden', await seen(), false)
   const tap = async above => { const y = (await end()) - above; await t.page.evaluate(y => { for (const type of ['pointerdown', 'pointerup', 'pointerleave']) (type === 'pointerleave' ? document.documentElement : document.elementFromPoint(150, y)).dispatchEvent(new PointerEvent(type, { pointerType: 'touch', bubbles: type !== 'pointerleave', clientX: 150, clientY: y })) }, y); await t.page.waitForTimeout(900); return seen() }
-  check('a finger: a tap at the bottom shows it, and one on the list hides it', [await tap(2), await tap(200)], [true, false])
+  check('a finger: a tap at the bottom shows it, and one on the list hides it, each time', [await tap(2), await tap(200), await tap(2), await tap(200)], [true, false, true, false])
   await t.browser.close()
 
   // The search above the history
@@ -145,6 +145,8 @@ async function open(settings, options = {}) {
     for (let i = 0; i < 4; i++) await t.page.keyboard.press('Backspace')
     await t.page.waitForTimeout(1200)
     check(`${name}: emptied by typing: stays, for the next word`, [await state(), await find.evaluate(e => e === document.activeElement)], ['above', true])
+    check(`${name}: then Escape hides it, and not the window`, [await t.escape(), (await t.page.waitForTimeout(900), await state())], [0, 'hidden'])
+    await mouse(top - 8); await find.click(); await mouse(500, 200)
     await t.page.keyboard.type('item', { delay: 30 }); await t.page.waitForTimeout(700); await t.hidden()
     check(`${name}: emptied with Escape: hidden, the window is not`, [await t.escape(), (await t.page.waitForTimeout(1100), await state()), await find.inputValue()], [0, 'hidden', ''])
     // Its button, with the mouse on it

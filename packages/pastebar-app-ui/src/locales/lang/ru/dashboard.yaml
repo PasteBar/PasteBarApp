@@ -69,7 +69,7 @@ Confirm Clear All Fields: Подтвердите очистку всех пол�
 Confirm to remove Auth: Подтвердить удаление авторизации
 Confirm to remove filters: Подтвердить удаление фильтров
 Confirm to remove headers: Подтвердить удаление заголовков
-Confirm to remove rules: Confirm to remove rules
+Confirm to remove rules: 'Подтвердите удаление правил'
 Copy Clip: Копировать клип
 Create Board: Создать доску
 Create Tab: Создать вкладку
@@ -84,6 +84,7 @@ Delete field: Удалить поле
 Delete tab: Удалить вкладку
 Detect Template Fields: Обнаружить поля шаблона
 Detect for Template Fields: Обнаружить поля шаблона
+Disabled field {{name}}: Отключенное поле {{name}}
 Disabled field {{name}} has been found in the template: Отключенное поле {{name}} найдено в шаблоне
 Done Create Clip: Завершить
 Done Edit: Завершить
@@ -129,6 +130,8 @@ Errors:
   Please verify your path for any errors, or confirm to save as is.: Проверьте путь на наличие ошибок или подтвердите сохранение как есть.
   Your command runs with errors, confirm you want to save as is.: Ваша команда выполняется с ошибками, подтвердите, что вы хотите сохранить как есть.
   Your request runs with errors, confirm you want to save as is.: Ваш запрос выполняется с ошибками, подтвердите, что вы хотите сохранить как есть.
+  'Your template has errors, confirm you want to save as is.': 'В шаблоне есть ошибки. Подтвердите, что хотите сохранить его как есть.'
+  'Your request has filters error, confirm you want to save as is.': 'В запросе есть ошибка фильтров. Подтвердите, что хотите сохранить его как есть.'
 FILTERED_TYPES:
   Dot Path: Точечный путь
   JSON Path: JSON путь
@@ -148,7 +151,7 @@ Filter's Value: Значение фильтра
 Find in Clip: Найти в клипе
 Find in clip: Найти в клипе
 Find in history: Найти в истории
-First Only: First Only
+First Only: 'Только первый'
 Form Fields: Поля формы
 General Fields: Общие поля
 HTML: HTML
@@ -166,7 +169,7 @@ Labels: Поля
 Last run: Последний запуск
 Last update: Последнее обновление
 Layout Max Width: Максимальная ширина макета
-Limit: Limit
+Limit: 'Лимит'
 Markdown: Markdown
 Mask to hide clipboard value in preview: Маска для скрытия значения буфера обмена в предпросмотре
 Move Clip: Переместить клип
@@ -187,6 +190,7 @@ Press: Нажать
 RETURN_POSITION_TYPES:
   First Only: Только первый
   Last Only: Только последний
+  'All': 'Все'
 RULES_TYPES:
   CSS Selector: CSS-селектор
   RegEx Find: Поиск регулярного выражения
@@ -198,7 +202,7 @@ RegEx Match: Соответствие регулярного выражения
 RegEx Match Group: Группа соответствия регулярного выражения
 RegEx Replace: Замена регулярного выражения
 Regex Match Group Filter: Фильтр группы соответствия регулярному выражению
-Remove: Remove
+Remove: 'Удалить'
 Remove Open URL: Удалить открытие URL
 Remove headers: Удалить заголовки
 Remove image: Удалить изображение
@@ -206,19 +210,19 @@ Rename: Переименовать
 Reset to Defaults: Сбросить до значений по умолчанию
 Response Filters: Фильтры ответа
 Result: Результат
-Return Count Limit: Return Count Limit
-Return Result As: Return Result As
-Return Type: Return Type
+Return Count Limit: 'Ограничение числа результатов'
+Return Result As: 'Вернуть результат как'
+Return Type: 'Тип результата'
 ReturnSeparator:
-  Comma: Comma
-  New Line: New Line
-  Pipe: Pipe
-  Semicolon: Semicolon
-  Space: Space
-  Tab: Tab
+  Comma: 'Запятая'
+  New Line: 'Новая строка'
+  Pipe: 'Вертикальная черта'
+  Semicolon: 'Точка с запятой'
+  Space: 'Пробел'
+  Tab: 'Табуляция'
 ReturnType:
-  Array: Array
-  Text: Text
+  Array: 'Массив'
+  Text: 'Текст'
 SEPARATOR_TYPES:
   Comma (,): Запятая (,)
   New Line (\n): Новая строка (\n)
@@ -228,7 +232,7 @@ SEPARATOR_TYPES:
   Tab (\t): Табуляция (\t)
 Save as Defaults: Сохранить как значения по умолчанию
 Scan for Template Fields: Сканировать поля шаблона
-Scrapping Rules: Scrapping Rules
+Scrapping Rules: 'Правила скрейпинга'
 Select Color: Выбрать цвет
 Select Default Option: Выбрать вариант по умолчанию
 Select Option: Выбрать вариант
@@ -246,7 +250,7 @@ Template should have⠀<b>{{output}}</b>⠀placeholder.: Шаблон долже
 Test Request: Тестовый запрос
 Test Run: Тестовый запуск
 Text: Текст
-Text Separator: Text Separator
+Text Separator: 'Разделитель текста'
 This action cannot be undone.: Это действие необратимо.
 This field allows to insert text from clipboard: Это поле позволяет вставлять текст из буфера обмена
 Too long: Слишком длинный
@@ -285,3 +289,20 @@ template: шаблон
 '{{count}} fields not found in the template._other': '{{count}} полей не найдено в шаблоне.'
 '{{type}} Field': Поле {{type}}
 '{{type}} field': поле {{type}}
+'Request error': 'Ошибка запроса'
+'Error': 'Ошибка'
+'Filters': 'Фильтры'
+'{{count}} fields found in template but missing from fields definition.': 'Полей в шаблоне без определения: {{count}}.'
+'Label Offset': 'Смещение метки'
+'Request url might not be valid': 'URL запроса может быть недействительным'
+'Request url is valid': 'URL запроса действителен'
+'API Key''s Value': 'Значение ключа API'
+'Remove all double quotes': 'Удалить все двойные кавычки'
+'Replace Value': 'Заменить значение'
+'Full Body Response': 'Полное тело ответа'
+'Full': 'Полностью'
+'Filtered Response': 'Отфильтрованный ответ'
+'Filtered': 'Отфильтровано'
+'No body returned for response': 'Ответ не содержит тела'
+'Last Only': 'Только последний'
+'Found {{foundCount}} results': 'Найдено результатов: {{foundCount}}'

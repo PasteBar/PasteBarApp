@@ -56,3 +56,5 @@ Restoring...: Restauration en cours...
 'Settings file': 'Fichier de paramètres'
 'This replaces your settings with the ones in the file and restarts PasteBar.': 'Cela remplace vos paramètres par ceux du fichier et redémarre PasteBar.'
 'With these settings, old clipboard history items are deleted automatically.': 'Avec ces paramètres, les anciens éléments de l''historique du presse-papiers sont supprimés automatiquement.'
+'Could not determine backup folder location from path {{path}}': 'Impossible de déterminer l''emplacement du dossier de sauvegarde à partir du chemin {{path}}'
+'Failed to derive a valid backup folder location.': 'Impossible d''obtenir un emplacement valide pour le dossier de sauvegarde.'

@@ -1,5 +1,5 @@
 ' No': ' Нет'
-' This permission ensures PasteBar can access the clipboard and perform copy and paste operations across applications.': ' This permission ensures PasteBar can access the clipboard and perform copy and paste operations across applications.'
+' This permission ensures PasteBar can access the clipboard and perform copy and paste operations across applications.': ' Это разрешение позволяет PasteBar обращаться к буферу обмена и выполнять копирование и вставку в разных приложениях.'
 About PasteBar: О PasteBar
 Action Menu: Контекстное меню
 Activation Error: Ошибка активации
@@ -109,6 +109,10 @@ Errors:
   Error loading link: Ошибка загрузки ссылки
   Cant save file: Невозможно сохранить файл
   Something went wrong! {{err}} Please try again.: Что-то пошло не так! {{err}} Пожалуйста, попробуйте еще раз.
+  'Failed to save file': 'Не удалось сохранить файл'
+  'Failed to save image file': 'Не удалось сохранить файл изображения'
+  'Cant save image file': 'Невозможно сохранить файл изображения'
+  'Cant save to file': 'Невозможно сохранить в файл'
 Expand Edit: Развернуть редактирование
 ? Field <b>{{Clipboard}}</b> has been found in the template. This allows you to copy text to the clipboard, and it will be inserted into the template
 : Поле <b>{{Clipboard}}</b> найдено в шаблоне. Это позволяет копировать текст в буфер обмена, и он будет вставлен в шаблон
@@ -217,7 +221,7 @@ Reset Password: Сбросить пароль
 Reset with Passcode: Сбросить с помощью кода доступа
 Restart: Перезапустить
 Reverse Order: Обратный порядок
-Rule Type: Rule Type
+Rule Type: 'Тип правила'
 Run and Copy Response: Запустить и скопировать ответ
 Run and Paste Response: Запустить и вставить ответ
 Running: Выполняется
@@ -311,6 +315,9 @@ Type:
   Video: Видео
   Web Request (HTTP): Веб-запрос (HTTP)
   Web Scraper / Parser: Веб-скрапер / парсер
+  'Separator': 'Разделитель'
+  'Image Base64': 'Изображение Base64'
+  'Submenu': 'Подменю'
 TypeMenu:
   Clip Type: Тип клипа
   Code Snippet: Фрагмент кода
@@ -367,3 +374,14 @@ second: секунда
 seconds: секунды
 show less: показать меньше
 www.site: www.pastebar.ru
+'Confirm Passcode Reset': 'Подтвердите сброс кода доступа'
+'Clear found results': 'Очистить результаты поиска'
+'Found Masked Words': 'Найдены скрытые слова'
+'New': 'Новый'
+'Starred': 'Избранное'
+'Run in {{pastingCountDown}}...': 'Запуск через {{pastingCountDown}}...'
+'Provided link {{clipValue}} might be invalid!': 'Указанная ссылка {{clipValue}} может быть недействительной!'
+'Provided path {{clipValue}} might be invalid!': 'Указанный путь {{clipValue}} может быть недействительным!'
+'Found': 'Найдено'
+'Delay': 'Задержка'
+'None': 'Нет'
