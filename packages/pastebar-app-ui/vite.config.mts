@@ -12,7 +12,7 @@ import i18nextLoader from './src/lib/i18n-vite-loaded/loader'
 dotenv.config()
 
 const ReactCompilerConfig = {
-  runtimeModule: 'react-compiler-runtime',
+  runtimeModule: 'react/compiler-runtime',
   target: '19', // '17' | '18' | '19'
 }
 
@@ -66,21 +66,15 @@ export default async () => {
     build: {
       outDir: path.join(__dirname, 'dist-ui'),
       emptyOutDir: true,
-      commonjsOptions: { defaultIsModuleExports: 'auto' },
       target: ['es2015', 'safari11'],
-      minify: !process.env.TAURI_ENV_DEBUG ? 'esbuild' : false,
+      minify: !process.env.TAURI_ENV_DEBUG,
       sourcemap: !!process.env.TAURI_ENV_DEBUG,
-      rollupOptions: {
+      rolldownOptions: {
         input: {
           main: path.resolve(__dirname, 'index.html'),
           history: path.resolve(__dirname, 'history-index.html'),
           quickpaste: path.resolve(__dirname, 'quickpaste-index.html'),
         },
-      },
-    },
-    optimizeDeps: {
-      esbuildOptions: {
-        plugins: [],
       },
     },
     resolve: {
