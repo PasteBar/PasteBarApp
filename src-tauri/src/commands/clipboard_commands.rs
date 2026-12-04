@@ -1,4 +1,5 @@
 use crate::models::models::UpdatedItemData;
+use crate::services::date_placeholders::fill_dates;
 use crate::services::history_service;
 
 use crate::services::settings_service::AppSettings;
@@ -468,7 +469,11 @@ pub async fn copy_clip_item(
 
     // Apply global templates
     let settings_map = app_handle.state::<AppSettings>().all();
-    let final_text = apply_global_templates(&clean_text, &settings_map);
+    let mut final_text = apply_global_templates(&clean_text, &settings_map);
+    // In code, {{date}} can be part of the code
+    if item.is_code != Some(true) {
+      final_text = fill_dates(&final_text, &settings_map, &[]);
+    }
 
     match manager.write_text(final_text) {
       Ok(_) => "ok".to_string(),
@@ -664,6 +669,21 @@ pub fn run_template_fill(
   
   let global_templates: Vec<serde_json::Value> = serde_json::from_str(&global_templates_json)
     .unwrap_or_else(|_| Vec::new());
+
+  // Before the values of the fields, which can have these words in them
+  let is_own_template = |name: &str| {
+    global_templates_enabled
+      && global_templates.iter().any(|template| {
+        template["isEnabled"] == true
+          && template["name"].as_str().is_some_and(|own| own.eq_ignore_ascii_case(name))
+      })
+  };
+  let own_names: Vec<&str> = template_options
+    .iter()
+    .filter_map(|field| field.label.as_deref())
+    .chain(["date", "time", "datetime"].into_iter().filter(|name| is_own_template(name)))
+    .collect();
+  replaced_template = fill_dates(&replaced_template, &settings_map, &own_names);
 
   for field in template_options
     .iter()

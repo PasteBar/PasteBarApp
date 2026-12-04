@@ -28,6 +28,7 @@ import { useToast } from './components/ui/use-toast'
 import { keepFirstClipboardHistoryPage } from './hooks/queries/use-history-items'
 import { copiedItem, pastedItem } from './hooks/use-copypaste-history-item'
 import { NavBarHistoryWindow } from './layout/NavBarHistoryWindow'
+import { TitleBar } from './layout/TitleBar'
 import { appReady, splitWindows } from './lib/commands'
 import { appWindow } from './lib/window'
 import { emitToWindows, listenToWindows } from './lib/window-events'
@@ -42,6 +43,7 @@ import {
   listenToSignalStoreEvents,
   openOnBoardingTourName,
   openOSXSystemPermissionsModal,
+  readOptions,
   settingsStoreAtom,
   themeStoreAtom,
   uiStoreAtom,
@@ -152,6 +154,7 @@ function App() {
         }
 
         settingsStore.initSettings({
+          ...readOptions(settings),
           appDataDir: import.meta.env.TAURI_ENV_DEBUG ? appDevDataDir : appDataDir,
           // Initialize new DB path settings for type conformity; actual value loaded by loadInitialCustomDbPath
           customDbPath: null,
@@ -694,7 +697,9 @@ function App() {
                 : 'rounded-md _shadow-window _border-gray-300 _dark:border-gray-800 '
             } relative`}
           >
-            {window.isHistoryWindow ? <NavBarHistoryWindow /> : <NavBar />}
+            <TitleBar>
+              {window.isHistoryWindow ? <NavBarHistoryWindow /> : <NavBar />}
+            </TitleBar>
             <Outlet />
           </div>
         </div>

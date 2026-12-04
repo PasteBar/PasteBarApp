@@ -95,6 +95,7 @@ import { Badge, Box, Button, Flex, Shortcut, Text } from '~/components/ui'
 import { useSelectCollectionById } from '~/hooks/queries/use-collections'
 import { useDeleteClipboardHistoryByIds } from '~/hooks/queries/use-history-items'
 import { useDeleteItemById } from '~/hooks/queries/use-items'
+import { useEscapeHidesWindow } from '~/hooks/use-escape-hides-window'
 import { useSignal } from '~/hooks/use-signal'
 
 import { PlayerMenu } from '../components/audio-player/PlayerMenu'
@@ -305,6 +306,8 @@ export function NavBar() {
       closeToTray()
     }
   })
+
+  useEscapeHidesWindow(closeToTray)
 
   useEffect(() => {
     if (isCreatingMenuItem.value) {
@@ -539,7 +542,7 @@ export function NavBar() {
     >
       <Menubar
         data-tauri-drag-region
-        className={`border-0 !h-full _border-b _border-gray-200/50 _dark:border-gray-500/50 rounded-b-none bg-gray-50 pl-3 hover:bg-white dark:hover:bg-gray-950 active:cursor-move active:bg-white transform duration-300 dark:bg-gray-950/60 dark:text-slate-300`}
+        className={`border-0 !h-full _border-b _border-gray-200/50 _dark:border-gray-500/50 rounded-b-none bg-gray-50 pl-3 max-[309px]:pl-1 hover:bg-white dark:hover:bg-gray-950 active:cursor-move active:bg-white transform duration-300 dark:bg-gray-950/60 dark:text-slate-300`}
       >
         <div className="inline-flex h-fit w-fit items-center text-cyan-500 relative">
           <div
@@ -551,7 +554,7 @@ export function NavBar() {
 
         <MenubarMenu>
           <MenubarTrigger
-            className="md m-0 px-2.5 text-sm font-semibold whitespace-nowrap"
+            className="md m-0 px-2.5 max-[309px]:px-1.5 text-sm font-semibold whitespace-nowrap"
             id="navbar-pastebar_tour"
           >
             <Text className="font-semibold">{t('PasteBar', { ns: 'common' })}</Text>
@@ -795,7 +798,7 @@ export function NavBar() {
 
         <MenubarMenu>
           <MenubarTrigger
-            className={`font-normal px-2.5 whitespace-nowrap ${
+            className={`font-normal px-2.5 max-[309px]:px-1.5 whitespace-nowrap ${
               isShowNavBarItems ? 'opacity-1' : 'opacity-0'
             }`}
             id="navbar-view_tour"
@@ -1591,7 +1594,7 @@ export function NavBar() {
               )}
               <MenubarMenu>
                 <MenubarTrigger
-                  className={`font-normal px-2.5 whitespace-nowrap ${
+                  className={`font-normal px-2.5 max-[309px]:px-1.5 whitespace-nowrap ${
                     isShowNavBarItems ? 'opacity-1' : 'opacity-0'
                   }`}
                   id="navbar-help_tour"
@@ -2000,7 +2003,7 @@ export function NavBar() {
             onClick={minimizeWindow}
             title={t('Window:::Minimize Window', { ns: 'navbar' })}
             variant="ghost"
-            className={`h-8 focus:outline-none ${
+            className={`h-8 max-[309px]:px-2 focus:outline-none ${
               isShowNavBarItems ? 'opacity-1' : 'opacity-0'
             }`}
           >
@@ -2037,7 +2040,7 @@ export function NavBar() {
             onClick={closeToTray}
             id="navbar-close-window_tour"
             variant="ghost"
-            className="h-8 focus:outline-none"
+            className="h-8 max-[309px]:px-2 focus:outline-none"
             title={t('Window:::Close Window', { ns: 'navbar' })}
           >
             <X className="h-4 w-4" />

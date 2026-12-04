@@ -33,8 +33,9 @@ import {
   showUpdateErrorPermissionDenied,
   showUpdateInstalling,
 } from './signalStore'
+import { defaultOptions, isOptionName, OptionName, Options } from './options'
 
-type Settings = {
+type Settings = Options & {
   appLastUpdateVersion: string
   appLastUpdateDate: string
   appDataDir: string // This might be the old customDbPath or a general app data dir. We'll add a specific one.
@@ -130,6 +131,7 @@ type Constants = {
 }
 
 export interface SettingsStoreState {
+  setOption: <Name extends OptionName>(name: Name, value: Options[Name]) => Promise<void>
   /**
    * True only after DB settings have been loaded into this webview.
    * Until then, analytics must not treat the default "enabled" as a real preference.
@@ -259,6 +261,8 @@ export interface SettingsStoreState {
 }
 
 const initialState: SettingsStoreState & Settings = {
+  ...defaultOptions,
+  setOption: () => Promise.resolve(),
   appLastUpdateVersion: '0.0.1',
   appLastUpdateDate: '',
   isAppReady: false,
@@ -483,6 +487,10 @@ export const getLastAnalyticsChange = () => lastAnalyticsChange
 
 export const settingsStore = createStore<SettingsStoreState & Settings>()((set, get) => ({
   ...initialState,
+  setOption: async (name, value) => {
+    get().syncStateUpdate(name, value)
+    await get().updateSetting(name, value)
+  },
   syncStateUpdate: (setting: string, value: string | boolean | number | null) => {
     emitToWindows('settings-store-sync', { setting, value })
   },
@@ -1354,6 +1362,10 @@ export const listenToSettingsStoreEvents = listenToWindows('settings-store-sync'
       typeof value === 'string'
     ) {
       i18n.changeLanguage(value)
+      return
+    }
+    if (isOptionName(setting)) {
+      settingsStore.setState({ [setting]: value } as Partial<Options>)
       return
     }
     // The boards can be in the other window

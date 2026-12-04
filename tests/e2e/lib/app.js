@@ -288,14 +288,9 @@ class App {
 
   /** A build that starts with Windows must not stay there after the test */
   removeFromAutostart() {
-    const key = 'HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\Run'
-    const entries = execFileSync('reg', ['query', key], { encoding: 'utf8' })
-    for (const line of entries.split(/\r?\n/)) {
-      const [, name, value] = /^ {4}(.+?) {4}REG_\w+ {4}(.*)$/.exec(line) ?? []
-      if (value?.toLowerCase().includes(this.exe.toLowerCase())) {
-        execFileSync('reg', ['delete', key, '/v', name, '/f'], { stdio: 'ignore' })
-      }
-    }
+    // Not with reg.exe, which writes ? instead of some letters in a path
+    const script = path.join(__dirname, 'autostart.py')
+    execFileSync(process.env.PYTHON || 'python', ['-I', script, this.exe], { stdio: 'ignore' })
   }
 
   kill() {

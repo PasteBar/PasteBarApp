@@ -57,10 +57,12 @@ pub fn update_setting(app_handle: AppHandle, setting: Setting) -> Result<String,
     quick_paste::close(&app_handle);
   }
 
-  app_settings
-    .save(&setting)
-    .map(|_| "ok".to_string())
-    .map_err(|e| e.to_string())
+  app_settings.save(&setting).map_err(|e| e.to_string())?;
+
+  if let Err(e) = main_window::update_min_size(&app_handle, &setting.name) {
+    eprintln!("Failed to change the minimum size: {}", e);
+  }
+  Ok("ok".to_string())
 }
 
 /// A test build with another name has an entry of its own.

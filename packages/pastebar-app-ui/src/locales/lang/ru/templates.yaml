@@ -22,3 +22,8 @@ noGlobalTemplatesYet: Глобальные шаблоны пока не опре
 templateEnabledLabel: Включено
 templateNameLabel: Имя
 templateValueLabel: Значение
+'Date and Time in Clips': 'Дата и время в клипах'
+? 'Write one of these words in a text clip, a template or a menu item, and the current date or time is filled in when you copy it. You can add a format after a colon. Clips with code and history items are not changed.'
+: 'Напишите одно из этих слов в текстовом клипе, шаблоне или пункте меню, и при копировании подставится текущая дата или время. После двоеточия можно указать формат. Клипы с кодом и записи истории не меняются.'
+'Date format': 'Формат даты'
+'Time format': 'Формат времени'

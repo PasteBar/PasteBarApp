@@ -12,6 +12,17 @@ node run.js
 
 - `quickpaste-run.cjs`: keyboard, search and loading in Quick Paste
 - `clips-run.cjs`: several open clips
+- `drag-run.cjs`: dragging clips on large boards. `node drag.cjs 4 40 120` measures it with 40 and 120 clips on a computer
+  that is four times slower. Measure with a production build, with its address in `QP_URL` (in `packages/pastebar-app-ui`:
+  `npx vite build`, then `npx vite preview --port 4472`, and here `QP_URL=http://localhost:4472`)
+- `delete-run.cjs`: the question before deleting, with single and double clicks and held keys
+- `limit-run.cjs`: the maximum number of history items
+- `compact-run.cjs`: the six switches of the card "Compact Window"
+- `settings-file-run.cjs`: exporting and importing the settings
+- `find-run.cjs`: "Find settings". Goes to every setting in the list, and fails when a card on a page is missing in
+  `settingsMap.ts`
+- `links-run.cjs`: links in Quick Paste, and the setting for them
+- `dates-run.cjs`: `{{date}}` and `{{time}}` in clips, and their setting
 - `split-run.cjs`: history and boards in two windows
 - `tauri2-run.cjs`: events between windows, hotkey message, updates, all pages
 

@@ -3,7 +3,7 @@
 //! The system is only asked on the main thread. The plugin does that anyway and waits for it, so
 //! holding a lock on another thread could stop both.
 
-mod keys;
+pub mod keys;
 mod layout;
 mod registry;
 

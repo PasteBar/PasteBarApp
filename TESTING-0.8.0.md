@@ -8,8 +8,8 @@ The branch is `feat/tauri-v2`.
 
 | Your machine | Read |
 |---|---|
-| Mac | [Rules](#rules), [Start](#start), [Part 1](#part-1-macos) with [Quick Paste](#quick-paste-on-a-mac), [Part 4](#part-4-all-systems) |
-| Windows 11 | [Rules](#rules), [Start](#start), [Part 2](#part-2-windows), [Part 4](#part-4-all-systems) |
+| Mac | [Rules](#rules), [Start](#start), [Part 1](#part-1-macos) with [Quick Paste](#quick-paste-on-a-mac), [Part 4](#part-4-all-systems), [Part 5](#part-5-requests-from-users) |
+| Windows 11 | [Rules](#rules), [Start](#start), [Part 2](#part-2-windows), [Part 4](#part-4-all-systems), [Part 5](#part-5-requests-from-users) |
 | Windows on ARM | The same, and [Part 3](#part-3-windows-on-arm) |
 
 Letters with numbers such as V13 are steps in TESTING-0.7.1.md. How to report is described there too.
@@ -316,6 +316,171 @@ change Windows too.
 - [ ] E8. Restart the computer with autostart on.
 - [ ] E9. Start PasteBar a second time from the Start menu or Launchpad. The window opens.
 - [ ] E10. Use it for a day as your normal clipboard manager.
+
+## Part 5: requests from users
+
+For all systems. They are described in [PASTEBAR-USER-REQUESTS.md](docs/PASTEBAR-USER-REQUESTS.md). Everything new here
+is a setting that is **off by default**, or a bug fix. So test two things each time: with the setting off, PasteBar is
+as before, and with it on, it does what is described. *Text like this says what is new code on a Mac.*
+
+**Dragging on boards (14, 13).** A bug fix, without a setting. Use a board with at least 40 clips of 20 to 30 lines.
+- [ ] R1. Right-click the tab > Organize Layout. Grab clips quickly, without waiting. Each drag starts at once, and the new
+      order is still there after a restart. The same with a board and a tab, by their dots.
+- [ ] R2. Drag a clip to another board, to another tab, and to the pinned clips.
+- [ ] R3. Press Escape during a drag. The clip goes back.
+- [ ] R4. Done Organize. Hold the mouse on a clip for a second: the clips of this board can be moved, after holding one for
+      0.6 seconds, as before.
+- [ ] R5. While organizing: a right click on a clip opens its menu, and all its actions work. Rename a clip and select
+      text with the mouse: the clip does not move.
+- [ ] R6. Drag an item from the history to a board.
+
+**Pinned items in Quick Paste (15).** A bug fix, without a setting. Pin three history items first.
+- [ ] R7. Open Quick Paste and click "3 Pinned". The first pinned item is selected. Down goes to the second and third, and
+      then to the first item of the history. Enter takes the marked item.
+- [ ] R8. Press Up on the first item of the history: the last pinned item is selected. Then type a letter: the search
+      opens, and Enter takes the first result, not a pinned item.
+- [ ] R9. Change the order of the pinned items in the main window. Quick Paste has the same order, and Up and Enter
+      take the marked item.
+
+**Question before deleting (12, #330).** Settings > User Preferences > "Question before deleting".
+- [ ] R10. First choice (default): everything is as before. The second click deletes, also a double click.
+- [ ] R11. "Ask, and ignore double clicks": double-click Delete in the menus of a history item, a clip, an empty board and
+      an item of the Paste Menu, and with several selected history items. Nothing is deleted. A second click after a
+      second deletes. Holding the Delete key deletes nothing.
+- [ ] R12. "Delete history items without asking": one click deletes a history item. Select one with the arrow keys and
+      press Delete (on a Mac, the Backspace key): it is gone, and the next one is selected. Holding the key deletes
+      only one. A clip still asks.
+- [ ] R13. With the history in its own window: change the setting in the main window. It works in both at once.
+
+**Second copy of the same text (1, #336).** Settings > Clipboard History > "Skip a Second Copy of the Same Text".
+Needs Joplin with the rich text editor. The rule needs the name of the app, which is found in another way on a Mac,
+so please test it there too.
+- [ ] R14. Switch off (default): copy a text with bold words and a list in Joplin. Note how many history items appear.
+- [ ] R15. Switch on: the same copy gives one item, the plain text. Also with a heading, a link, a table and a code block.
+      If two appear, write down both texts exactly, and the app name shown in the menu of the items.
+- [ ] R16. Switch on: copy the same text twice within a second in another app. It gets a star, as before. Copy two
+      different texts quickly one after the other: both are there.
+
+**Date and time in clips (2).** Settings > User Preferences > "Date and Time in Clips".
+- [ ] R17. Switch off (default): a clip with the text `Today is {{date}}` is copied exactly like that.
+- [ ] R18. Switch on: copy the clip with the mouse, with a double click, from the tray menu (after adding it to the Paste
+      Menu), and paste it. Each time the current date is in it. `{{time}}`, `{{datetime}}` and `{{date:D.M.YY}}` too.
+- [ ] R19. Switch on: a clip with code and a history item with `{{date}}` are copied without a change. In a template, the
+      tab "Result" shows the date. With a global template named `date`, its value is used.
+- [ ] R20. Change both formats in the settings. The next copy uses them, also from the tray menu.
+
+**Links in Quick Paste (5).** Settings > User Preferences > Quick Paste Window Options > "Do not open links with a click".
+- [ ] R21. Switch off (default): links are blue and underlined, and open as before.
+- [ ] R22. Switch on: copy a link, an email address and a YouTube link. In Quick Paste they look like text. A click only
+      selects them, a double click pastes them. With "Single Click Copy/Paste action", one click pastes and nothing opens.
+- [ ] R23. Switch on: hold Ctrl. The links become blue and underlined, also the name and address of a link card, and the
+      address below a video. Ctrl+click opens the link. Let go of Ctrl: they look like text again, also after switching to
+      another app while holding it. *On a Mac it is Cmd, and that is new code there. Also check it when the hotkey for Quick Paste has Cmd in it.*
+
+**Maximum number of history items (4).** Settings > Clipboard History > "Maximum Number of History Items".
+Use a test profile, because this deletes history items.
+- [ ] R24. Switch off (default): nothing is deleted, however many items there are.
+- [ ] R25. With more than 100 items, choose 100 and turn it on. The question shows the right number. Cancel: it stays off,
+      and nothing is deleted. Confirm: 100 items are left, and the oldest ones are gone.
+- [ ] R26. Copy something new. It is at the top, and the oldest item is gone. Copy an image too, and look at
+      `clipboard-images` in the data folder: the files of deleted images are gone.
+- [ ] R27. Pin an old item, with "Keep Pinned Items" on. It stays after many new copies.
+
+**Compact window (6 to 11).** Settings > User Preferences > "Compact Window", six switches. With all of them off, nothing
+is different.
+- [ ] R28. (6) "Hide the times between history items": no times in the history and in Quick Paste, and no empty space where
+      they were. The rows do not overlap, also after scrolling far down.
+- [ ] R29. (7) "Show the number of hidden lines on the right": copy 12 lines of code. "+7 lines" is on the right, next to the
+      name of the language, and a click on it opens the item.
+- [ ] R30. (8) "Hide the bar below the clipboard history": the list goes down to the end of the window. Drag an item: the trash
+      is there. Alt+S for selecting: the bar is there. The Paste Menu page (View > Paste Menu) still has it. The same in the
+      separate history window.
+- [ ] R31. (9) "Hide the title bar": the bar is gone at once. Move the mouse to the top edge and wait a moment: it is there.
+      Open View, and move down into the menu: both stay. Drag the window by the bar, minimize, maximize and close it. Resize
+      the window at its top edge. The same in the separate history window, and with a maximized window.
+      In a narrow window, the place to drag it by is the PasteBar logo on the left, as before.
+      *On a Mac, all of this is new code. Also check that the three window buttons do not appear.*
+      Drag the window by the space between the history and the boards, and by an empty place in both panels: it moves. The grip
+      in the middle of that space still resizes the panels. Dragging history items, clips, boards and tabs is as before, and so
+      is the bar below the pinned clips. With the switch off, the whole space resizes the panels.
+      *On a Mac, moving starts with the press, as macOS wants it. Check that the window follows the mouse, and that the next
+      click works. Click an empty place without moving: an open menu closes, and a text field is no longer active.*
+- [ ] R32. (10) "Hide the window with Escape": Escape hides the window, and the hotkey or the tray icon opens it again. With a
+      text in the search, an open menu, a large view or a clip that is being edited, Escape does not hide the window.
+      While an item is dragged, Escape only ends that. *On a Mac, check that the app before it gets the focus back.*
+- [ ] R33. (11) "Allow a smaller window": with View > "Show History Panel Only", the window can be made 300 × 400 at once. Restart
+      PasteBar: it has the same size. Turn the switch off: it grows to 620 in height. Turn it on, make it small, and show both
+      panels again: it grows to 720 × 620.
+
+**Settings file (3).** Settings > Backup and Restore > "Export and Import Settings".
+- [ ] R34. Change some settings, the theme, the font size and a hotkey, and export them. Open the file in an editor: no
+      passcode, no clips, no history.
+- [ ] R35. Change them back, or use another computer, and import the file. It asks, PasteBar restarts, and all of them are as
+      in the file. The hotkey works. Clips and history are still there. *The save dialog, the open dialog and the restart on a
+      Mac are new code there. Also take a file from Windows to a Mac, and the other way around.*
+- [ ] R36. With a passcode on the second computer: it is still the same after the import.
+- [ ] R37. Import another JSON file, or one with `"historyLimit": 1`: an error, and nothing is changed.
+- [ ] R38. Import a file with Auto-Clear or the maximum number of items turned on, while it is off: the question says that old
+      items are deleted automatically.
+
+**Find settings.** The field at the top of the sidebar in the settings. It is always there, without a switch. *The same code
+runs on a Mac, and only the Dock icon is in the list there and not the tray of Windows.*
+- [ ] R50. Click it: all settings are listed by page. Type `hotkey`, and choose a result with the mouse. Its page opens, scrolls
+      to it, and it is yellow for a moment while its card grows a little. The same with the arrow
+      keys and Enter. Also search for `dark mode`, `telemetry` and `base64`, which are not in a title.
+- [ ] R51. Change the language of PasteBar. The search finds settings with words in that language and in English, such as
+      `theme`. With an English word, the English name is below the result.
+- [ ] R52. Turn "Capture History" off and search for `trim`. The result says what to turn on first, and goes there.
+- [ ] R53. Escape closes the list, and the next Escape empties the field. *On a Mac, also try it with an input method such as
+      Pinyin: Enter chooses the characters, and not a setting.*
+
+**Hotkeys on a Mac (17).** The report was: a hotkey works a few times and then stops, and some combinations of three keys
+never work. Use `npm start`, and write down the keyboard layout.
+- [ ] R39. Set Command+Control+P for the main window and Command+Control+V for Quick Paste. Press each of them 50 times, with
+      Notes in front, and count how often the window opened or closed. Both must be 50 of 50.
+- [ ] R40. Repeat 20 times each: with the windows closed with Escape, with the red button, and after pasting an item. Then
+      after 10 minutes without touching PasteBar, after the Mac slept, and after locking and unlocking the screen.
+- [ ] R41. Three keys: Command+Option+V, Command+Shift+V, Control+Option+V and Control+Shift+Space. Each one opens Quick
+      Paste 5 times, or the settings say why it cannot be used. *macOS does not say when two apps use the same hotkey. If one
+      does nothing, try it in another app, and quit apps such as Raycast, Alfred and Paste.*
+- [ ] R42. Change a hotkey: the old one does nothing in PasteBar and works in other apps again. Then press the new one 20 times.
+      Restart PasteBar, and press it 5 times.
+
+If a hotkey stops, do not restart PasteBar. Write down what was done just before, whether the other hotkey still works,
+whether it works again after opening Settings > User Preferences, and the output of the terminal.
+
+**Quick Paste over a full-screen app, only on a Mac (18).** This is an experiment and not needed for 0.8.0. Do it after
+everything else. Make a branch `try/macos-quick-paste-full-screen` from `feat/tauri-v2`.
+
+First the setting, so that nothing changes without it:
+1. Add `isQuickPasteOverFullScreen: false` to `defaultOptions` in `packages/pastebar-app-ui/src/store/options.ts`.
+2. Add it to `SETTINGS` in `src-tauri/src/services/settings_file_service.rs`, or a Rust test fails.
+3. Add an `OptionSwitchCard` for it next to the other Quick Paste options, only on a Mac, with the texts in all languages.
+4. Read it in `show()` in `src-tauri/src/quick_paste.rs`, before `quickpaste_window.show()`.
+
+Then try these in this order, and stop at the first one that passes all tests. Each one is a commit of its own:
+
+| | What | Why |
+|---|---|---|
+| A | `set_visible_on_all_workspaces(true)`, and add `NSWindowCollectionBehaviorFullScreenAuxiliary` to the collection behavior of the window (`ns_window()`, on the main thread) | The smallest change. It may only work when PasteBar has no Dock icon, so test with "Hide the App Dock Icon" on and off |
+| B | A, and a higher window level, such as `NSPopUpMenuWindowLevel` | In case the window is there but behind the full-screen app |
+| C | Make it an `NSPanel` with the style `NonactivatingPanel`, which can become the key window | PasteBar does not become the active app, so macOS has no reason to change the space. This is how other launchers do it. Closing then must not hide PasteBar, because the other app never lost the focus |
+
+- [ ] R43. Setting off: QM1 to QM8 as before.
+- [ ] R44. Setting on, Safari in full screen: the hotkey shows Quick Paste over it, and the space does not change. Typing goes
+      into the search. Escape closes it, and typing goes into Safari again.
+- [ ] R45. The same, and Enter pastes the item into a text field of the full-screen app.
+- [ ] R46. With the main window open in another space, with two monitors, with two apps in split view, and with Stage Manager:
+      there is never an empty space, a second window, or a main window that moved.
+- [ ] R47. QM1 to QM8 with the setting on, and no app in full screen.
+
+**Report** which of A, B and C worked, with the macOS version, and push the branch. Do not merge it.
+
+**Hotkeys in the portable version for Windows (16).** Tested automatically on Windows 10.
+- [ ] R48. On Windows 11, start the portable version from a folder with a space in its name. Set Ctrl+` for the main window and
+      Ctrl+Alt+V for Quick Paste. If the settings say that another program uses the keys, take others. Press each 20 times, restart
+      PasteBar, and press them again.
+- [ ] R49. With a French or Belgian keyboard: Ctrl+ù has its name in the settings and works.
 
 ## Before the release
 

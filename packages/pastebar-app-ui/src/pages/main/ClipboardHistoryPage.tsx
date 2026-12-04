@@ -29,6 +29,7 @@ import {
   keyboardSelectedBoardId,
   keyboardSelectedClipId,
   keyboardSelectedItemId,
+  openOnBoardingTourName,
   openPinnedClipIds,
   pinnedClipsPanelAutoOpenedByKeyboard,
   resetKeyboardNavigation,
@@ -133,6 +134,7 @@ import {
 } from '~/hooks/use-copypaste-history-item'
 import { useDebounce } from '~/hooks/use-debounce'
 import useDeleteConfirmationTimer from '~/hooks/use-delete-confirmation-items'
+import { wasLayerOpenAtEscape } from '~/hooks/use-escape-hides-window'
 import useKeyboardDeleteConfirmation from '~/hooks/use-keyboard-delete-confirmation'
 import { useSignal } from '~/hooks/use-signal'
 import {
@@ -318,7 +320,22 @@ export default function ClipboardHistoryPage() {
     isMultipleClipsOpenEnabled,
     isSingleClickKeyboardFocus,
     historyPreviewLineLimit,
+    isHistoryTimeHidden,
+    isMoreLinesOnRight,
+    isBottomBarHidden,
+    isEscapeHidesWindow,
   } = useAtomValue(settingsStoreAtom)
+
+  // The trash and the buttons for selected items are in it
+  const isBottomBarVisible =
+    !isBottomBarHidden ||
+    Boolean(activeDragId) ||
+    showSelectHistoryItems ||
+    selectedHistoryItems.length > 0 ||
+    isMenuDeleting ||
+    Boolean(openOnBoardingTourName.value)
+  // Leaves a small space below the list
+  const hiddenBarHeight = isBottomBarVisible ? 0 : 40
 
   const { t } = useTranslation()
 
@@ -869,7 +886,18 @@ export default function ClipboardHistoryPage() {
 
   useHotkeys(
     'esc',
-    () => {
+    e => {
+      if (
+        isEscapeHidesWindow &&
+        !wasLayerOpenAtEscape() &&
+        (showSelectHistoryItems || selectedHistoryItems.length > 0)
+      ) {
+        // The next one hides the window
+        e.preventDefault()
+        setShowSelectHistoryItems(false)
+        setSelectedHistoryItems([])
+      }
+
       // Clear any delete timeout when escaping
       if (deleteTimeoutRef.current) {
         clearTimeout(deleteTimeoutRef.current)
@@ -2027,8 +2055,8 @@ export default function ClipboardHistoryPage() {
             <Box
               className={`${
                 isSplitPanelView || isHistoryPanelVisibleOnly || isSimplifiedLayout
-                  ? 'h-[calc(100vh-40px)]'
-                  : 'h-[calc(100vh-70px)] shadow-sm rounded-xl'
+                  ? 'h-[calc(100vh-var(--title-bar))]'
+                  : 'h-[calc(100vh-var(--title-bar)-30px)] shadow-sm rounded-xl'
               } flex flex-col ${
                 isSimplifiedLayout
                   ? 'bg-slate-200/90 dark:bg-slate-800'
@@ -2043,8 +2071,8 @@ export default function ClipboardHistoryPage() {
                     <Box
                       className={`flex flex-col ${
                         isSimplifiedLayout
-                          ? 'h-[calc(100vh-70px)]'
-                          : 'h-[calc(100vh-95px)]'
+                          ? 'h-[calc(100vh-var(--title-bar)-30px)]'
+                          : 'h-[calc(100vh-var(--title-bar)-55px)]'
                       } relative`}
                       id="side-panel_tour"
                     >
@@ -2349,6 +2377,7 @@ export default function ClipboardHistoryPage() {
                                                 historyId
                                               )}
                                               showTimeAgo={false}
+                                              isMoreLinesOnRight={isMoreLinesOnRight}
                                               isExpanded={expandedItems.includes(
                                                 historyId
                                               )}
@@ -2704,7 +2733,8 @@ export default function ClipboardHistoryPage() {
                         <SimpleBar
                           style={{
                             height:
-                              height -
+                              height +
+                              hiddenBarHeight -
                               (hasSearchOrFilter
                                 ? 115
                                 : pinnedClipboardHistory.length === 0
@@ -2866,7 +2896,11 @@ export default function ClipboardHistoryPage() {
                                     return (
                                       <VariableSizeList
                                         overscanCount={10}
-                                        height={height - (hasSearchOrFilter ? 60 : 85)}
+                                        height={
+                                          height +
+                                          hiddenBarHeight -
+                                          (hasSearchOrFilter ? 60 : 85)
+                                        }
                                         itemCount={clipboardHistory.length}
                                         width="100%"
                                         itemSize={getRowHeight}
@@ -2991,8 +3025,9 @@ export default function ClipboardHistoryPage() {
                                               isBrokenImage={brokenImageItems.includes(
                                                 historyId
                                               )}
-                                              showTimeAgo={showTimeAgo}
+                                              showTimeAgo={showTimeAgo && !isHistoryTimeHidden}
                                               timeAgo={timeAgo}
+                                              isMoreLinesOnRight={isMoreLinesOnRight}
                                               isExpanded={expandedItems.includes(
                                                 historyId
                                               )}
@@ -3064,6 +3099,7 @@ export default function ClipboardHistoryPage() {
                               isWindows={isWindows}
                               isAutoGenerateLinkCardsEnabled={false}
                               isWrapText={wrappedTextItems.includes(activeDragId)}
+                              isMoreLinesOnRight={isMoreLinesOnRight}
                               isExpanded={expandedItems.includes(activeDragId)}
                               style={{ zIndex: 999 }}
                               showSelectHistoryItems={showSelectHistoryItems}
@@ -3099,7 +3135,9 @@ export default function ClipboardHistoryPage() {
 
                       {isMainWindow && (
                         <Tabs
-                          className="min-w-full flex flex-row justify-center h-10 items-center gap-2 mt-2"
+                          className={`min-w-full flex flex-row justify-center h-10 items-center gap-2 mt-2 ${
+                            isBottomBarVisible ? '' : 'hidden'
+                          }`}
                           value={location.pathname}
                           onValueChange={pathname => {
                             navigate(pathname, { replace: true })
@@ -3165,7 +3203,7 @@ export default function ClipboardHistoryPage() {
                         </Tabs>
                       )}
                       {isHistoryWindow && (
-                        <Box className="flex-1 mt-1">
+                        <Box className={`flex-1 mt-1 ${isBottomBarVisible ? '' : 'hidden'}`}>
                           <Flex className="justify-center items-center">
                             {!activeDragId ? (
                               <Box className={isWindows ? 'mt-0' : 'mt-1'}>
@@ -3213,8 +3251,8 @@ export default function ClipboardHistoryPage() {
               <Box
                 className={`${
                   isSplitPanelView || isSimplifiedLayout
-                    ? 'h-[calc(100vh-40px)]'
-                    : 'h-[calc(100vh-70px)] shadow-sm rounded-xl border'
+                    ? 'h-[calc(100vh-var(--title-bar))]'
+                    : 'h-[calc(100vh-var(--title-bar)-30px)] shadow-sm rounded-xl border'
                 } flex flex-col ${
                   !isSimplifiedLayout
                     ? 'bg-gray-50 border-gray-200 dark:bg-gray-900/60 dark:border-gray-800 dark:shadow-gray-700/[.7]'
@@ -3271,8 +3309,8 @@ export default function ClipboardHistoryPage() {
               <Box
                 className={`${
                   isSplitPanelView || isSimplifiedLayout
-                    ? 'h-[calc(100vh-40px)]'
-                    : 'h-[calc(100vh-70px)] shadow-sm rounded-xl border'
+                    ? 'h-[calc(100vh-var(--title-bar))]'
+                    : 'h-[calc(100vh-var(--title-bar)-30px)] shadow-sm rounded-xl border'
                 } flex flex-col ${
                   isSimplifiedLayout
                     ? 'bg-gray-50 rounded-xl dark:bg-gray-800 dark:border-gray-700 dark:shadow-gray-700/[.7]'

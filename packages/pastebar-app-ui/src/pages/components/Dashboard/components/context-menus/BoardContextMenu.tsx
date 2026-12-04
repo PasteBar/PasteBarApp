@@ -2,7 +2,9 @@ import { useCallback, useEffect, useMemo } from 'react'
 import { UniqueIdentifier } from '@dnd-kit/core'
 import { arrayMove } from '@dnd-kit/sortable'
 import { useSignals } from '@preact/signals-react/runtime'
+import { BOARD } from '~/libs/board-constants'
 import createBoardTree from '~/libs/create-board-tree'
+import { nextDeleteStep } from '~/libs/delete-question'
 import {
   collectionsStoreAtom,
   createBoardItemId,
@@ -52,7 +54,6 @@ import { useUpdateMovedClipsInCollection } from '~/hooks/queries/use-collections
 import { useDeleteItemById, useUpdateItemById } from '~/hooks/queries/use-items'
 import { useSignal } from '~/hooks/use-signal'
 
-import { BOARD } from '~/libs/board-constants'
 import { Board } from '../Board'
 import { Clip } from '../ClipCard'
 import { collectChildrenIds } from '../utils'
@@ -717,6 +718,10 @@ export default function BoardContextMenu({
                 key="delete-board-confirmation"
                 className="!bg-red-100 dark:!bg-red-900"
                 onClick={e => {
+                  if (nextDeleteStep({ isAsked: true }) === 'ignore') {
+                    e.preventDefault()
+                    return
+                  }
                   deleteItemById({
                     itemId,
                     collectionId: currentCollectionId,
@@ -736,7 +741,9 @@ export default function BoardContextMenu({
                 key="delete-board"
                 onClick={e => {
                   e.preventDefault()
-                  showDeleteThisBoardConfirmation.value = true
+                  if (nextDeleteStep({ isAsked: false }) === 'ask') {
+                    showDeleteThisBoardConfirmation.value = true
+                  }
                 }}
               >
                 <Flex>

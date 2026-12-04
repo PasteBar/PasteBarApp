@@ -101,10 +101,10 @@ Branch `v2/sync-client-data-db-level-encryption` (also the tag `archive/*`), las
 
 | Issue | Request | Notes |
 |---|---|---|
-| #330 | A second click must not confirm a delete | A quick double-click confirms the question. Ignore the confirmation for about 400 ms, or make it an option |
+| #330 | A second click must not confirm a delete | Done in 0.8.0, as a setting |
 | #290 | Move or copy several selected clips to another board or tab | Today only one is moved. Several can already be selected |
 | #326 | Mask text copied from chosen apps, such as KeePass | Since 0.8.0 the app that copied is known also when it is in the background (Windows). A third choice next to "exclude": save it masked. Also respect `ExcludeClipboardContentFromMonitorProcessing`, `CanIncludeInClipboardHistory` (Windows) and `org.nspasteboard.ConcealedType` (macOS), which password managers set |
-| #336 | No second history entry with Markdown (Joplin) | The app writes the clipboard twice. Join two captures from the same app within about a second if one contains the other |
+| #336 | No second history entry with Markdown (Joplin) | Done in 0.8.0, as a setting |
 | #328 | Paste as plain text | Pasting from PasteBar is already plain. Say so in the help, or add a hotkey "paste as plain text" |
 | #308, #305 | Bar or overlay for Quick Paste | See topic 2 |
 | #327 | Newest history item at the bottom | Open question of how it should scroll |
@@ -133,6 +133,11 @@ Branch `v2/sync-client-data-db-level-encryption` (also the tag `archive/*`), las
 **Quick Paste and history**
 - A search shows at most 100 results. If the last one is selected and another match is copied, the one before it is selected. Keep the selected ID.
 - With auto-update off, loading older history gets slower after thousands of new copies. Load after the last shown item (`updated_date`, ID) instead of by position.
+
+- History items that are chosen in the tray menu go through the global templates, because `tray.rs` uses the same code for clips. In the windows they do not.
+- Maximum number of history items: with auto-update off, deleted items stay visible in the list until it is loaded again, as with Auto-Clear. The number is checked after each copy by sorting the items that can be deleted, which is fast enough for 10,000.
+- "Skip a second copy of the same text": Markdown tables without `|` at the edges, code blocks with indented fences, and two copies within 50 ms are not recognized as the same text.
+- Date and time in clips: no badge for `{{date}}` in clips that have links. Copying is right.
 
 **Several open clips**
 - The find shortcut prefers a board clip to a pinned one that was opened later. Turning the option off right after deleting a clip in another collection can close one too many.
@@ -165,6 +170,8 @@ Branch `v2/sync-client-data-db-level-encryption` (also the tag `archive/*`), las
 **Backup**
 - `create_backup` copies the database file while it is in use. A copy during a write could be damaged. Use `VACUUM INTO` or the backup function of SQLite.
 - Clearing the history deletes all its image files first, and then the items. An image copied in that moment can lose its file.
+
+- Settings file: somebody who edits it can give both hotkeys the same keys, or use a media key. Then one of them does not work, and has to be set again. The import reads the file on the main thread, because the check of the hotkeys needs it, so a file on a very slow network drive stops the windows for a moment.
 
 **Update from 0.7.0**
 - 0.7.0 starts one installation for each time it looked for updates. Normally the first one ends PasteBar, and the others with it. On a very fast connection, a second installer can show "Error opening file for writing". Abort is right, because the first one worked.

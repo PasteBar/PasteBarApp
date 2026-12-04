@@ -44,6 +44,7 @@ import {
   usePasteHistoryItem,
 } from '~/hooks/use-copypaste-history-item'
 import { useDebounce } from '~/hooks/use-debounce'
+import { useShowLinksWithKey } from '~/hooks/use-show-links-with-key'
 import { useSignal } from '~/hooks/use-signal'
 
 import { ClipboardHistoryQuickPasteRow } from '../components/ClipboardHistory/ClipboardHistoryQuickPasteRow'
@@ -136,9 +137,13 @@ export default function ClipboardHistoryQuickPastePage() {
     isQuickPasteAutoClose,
     isSingleClickToCopyPaste,
     isSingleClickKeyboardFocus,
+    isQuickPastePlainLinks,
+    isHistoryTimeHidden,
+    isMoreLinesOnRight,
     isSingleClickToCopyPasteQuickWindow,
     historyPreviewLineLimit,
   } = useAtomValue(settingsStoreAtom)
+  useShowLinksWithKey(isQuickPastePlainLinks)
 
   const [historyFilters, setHistoryFilters] = useState<string[]>([])
   const [codeFilters, setCodeFilters] = useState<string[]>([])
@@ -160,7 +165,13 @@ export default function ClipboardHistoryQuickPastePage() {
   const { ref: pinnedPanelRef, height: pinnedPanelHeight } = useResizeObserver()
   const { ref: historyPanelRef, height: historyPanelHeight } = useResizeObserver()
 
-  const { pinnedClipboardHistory } = useGetPinnedClipboardHistories()
+  const { pinnedClipboardHistory: storedPinnedHistory } = useGetPinnedClipboardHistories()
+  // The keyboard uses the order on the screen, also while the items are hidden
+  const pinnedClipboardHistory = useMemo(
+    () =>
+      [...storedPinnedHistory].sort((a, b) => a.pinnedOrderNumber - b.pinnedOrderNumber),
+    [storedPinnedHistory]
+  )
 
   const isDark = themeDark()
 
@@ -281,15 +292,13 @@ export default function ClipboardHistoryQuickPastePage() {
 
   const clipboardHistory = hasSearchOrFilter ? foundClipboardHistory : allClipboardHistory
 
-  const {
-    refetchFindClipboardHistory,
-    foundClipboardHistory: currentSearchResults,
-  } = useFindClipboardHistory({
-    query: debouncedSearchTerm,
-    filters: historyFilters,
-    codeFilters,
-    appFilters,
-  })
+  const { refetchFindClipboardHistory, foundClipboardHistory: currentSearchResults } =
+    useFindClipboardHistory({
+      query: debouncedSearchTerm,
+      filters: historyFilters,
+      codeFilters,
+      appFilters,
+    })
 
   const keyboardSelectedItemId = useMemo(() => {
     if (keyboardIndexSelectedItem.value >= 0) {
@@ -375,7 +384,9 @@ export default function ClipboardHistoryQuickPastePage() {
     )
     // If the selected item is gone, select the one that took its place
     const nearest =
-      previous.history.slice(selectedIndex).find(item => newIndexById.has(item.historyId)) ??
+      previous.history
+        .slice(selectedIndex)
+        .find(item => newIndexById.has(item.historyId)) ??
       previous.history
         .slice(0, selectedIndex)
         .reverse()
@@ -461,12 +472,18 @@ export default function ClipboardHistoryQuickPastePage() {
     }
   )
 
-  const toggleSearch = (e: KeyboardEvent) => {
-    e.preventDefault()
-    if (keyboardIndexSelectedPinnedItem.value > 0) {
+  // The pinned items are hidden while searching, so none of them can stay selected
+  const leavePinnedItems = () => {
+    if (keyboardIndexSelectedPinnedItem.value > -1) {
       keyboardIndexSelectedPinnedItem.value = -1
       keyboardIndexSelectedItem.value = 0
+      scrollToTopHistoryList()
     }
+  }
+
+  const toggleSearch = (e: KeyboardEvent) => {
+    e.preventDefault()
+    leavePinnedItems()
     isShowSearch.value = !isShowSearch.value
   }
 
@@ -634,6 +651,7 @@ export default function ClipboardHistoryQuickPastePage() {
       /^[\p{L}\p{N}]$/u.test(event.key)
     ) {
       event.preventDefault()
+      leavePinnedItems()
       isShowSearch.value = true
       isSearchOpeningRef.current = true
       setSearchTerm(event.key)
@@ -722,7 +740,11 @@ export default function ClipboardHistoryQuickPastePage() {
       if (prevSelectedItem) {
         keyboardIndexSelectedItem.value -= 1
       } else {
-        if (pinnedClipboardHistory.length > 0 && !isShowSearch.value) {
+        if (
+          pinnedClipboardHistory.length > 0 &&
+          !isShowSearch.value &&
+          !hasSearchOrFilter
+        ) {
           if (!isShowHistoryPinned) {
             setIsShowHistoryPinned(true)
           }
@@ -923,90 +945,90 @@ export default function ClipboardHistoryQuickPastePage() {
                 >
                   <Box className={`flex flex-col gap-1 relative`}>
                     {isShowHistoryPinned &&
-                      pinnedClipboardHistory
-                        .sort((a, b) => a.pinnedOrderNumber - b.pinnedOrderNumber)
-                        .map((item, index) => {
-                          const historyId = item.historyId
-                          return (
-                            <ClipboardHistoryQuickPasteRow
-                              key={historyId}
-                              isPinnedTop
-                              isScrolling={isScrolling}
-                              setKeyboardSelected={id => {
-                                const index = pinnedClipboardHistory.findIndex(
-                                  item => item.historyId === id
-                                )
-                                if (index > -1) {
-                                  keyboardIndexSelectedPinnedItem.value = index
-                                  keyboardIndexSelectedItem.value = -1
-                                }
-                              }}
-                              isKeyboardSelected={
-                                keyboardSelectedPinnedItemId === historyId
+                      pinnedClipboardHistory.map((item, index) => {
+                        const historyId = item.historyId
+                        return (
+                          <ClipboardHistoryQuickPasteRow
+                            key={historyId}
+                            isPinnedTop
+                            isPlainLinks={isQuickPastePlainLinks}
+                            isScrolling={isScrolling}
+                            setKeyboardSelected={id => {
+                              const index = pinnedClipboardHistory.findIndex(
+                                item => item.historyId === id
+                              )
+                              if (index > -1) {
+                                keyboardIndexSelectedPinnedItem.value = index
+                                keyboardIndexSelectedItem.value = -1
                               }
-                              hasClipboardHistoryURLErrors={clipboardHistoryIdsURLErrors.includes(
-                                historyId
-                              )}
-                              showSelectHistoryItems={false}
-                              setHistoryFilters={setHistoryFilters}
-                              setAppFilters={setAppFilters}
-                              addToClipboardHistoryIdsURLErrors={
-                                addToClipboardHistoryIdsURLErrors
-                              }
-                              isLinkCardPreviewEnabled={isAutoPreviewLinkCardsEnabled}
-                              isAutoGenerateLinkCardsEnabled={
-                                isAutoGenerateLinkCardsEnabled
-                              }
-                              addToGenerateLinkMetaDataInProgress={
-                                addToGenerateLinkMetaDataInProgress
-                              }
-                              removeToGenerateLinkMetaDataInProgress={
-                                removeToGenerateLinkMetaDataInProgress
-                              }
-                              hasGenerateLinkMetaDataInProgress={clipboardHistoryGenerateLinkMetaDataInProgress.includes(
-                                historyId
-                              )}
-                              isPinnedTopFirst={index === 0}
-                              isDisabledPinnedMoveUp={index === 0}
-                              isDisabledPinnedMoveDown={
-                                index === pinnedClipboardHistory.length - 1
-                              }
-                              onMovePinnedUpDown={move => {
-                                movePinnedClipboardHistoryUpDown(move)
-                              }}
-                              setSelectHistoryItem={() => {}}
-                              onCopy={onCopyHistoryItem}
-                              onCopyPaste={onCopyPasteHistoryItem}
-                              isSaved={historyId === savingItem}
-                              setSavingItem={setSavingItem}
-                              isDeleting={false}
-                              isSelected={false}
-                              isWindows={isWindows}
-                              setBrokenImageItem={setBrokenImageItem}
-                              isBrokenImage={brokenImageItems.includes(historyId)}
-                              showTimeAgo={false}
-                              isExpanded={expandedItems.includes(historyId)}
-                              isWrapText={wrappedTextItems.includes(historyId)}
-                              searchTerm={hasSearchOrFilter ? debouncedSearchTerm : ''}
-                              invalidateClipboardHistoryQuery={() => {
-                                invalidateClipboardHistoryQuery()
-                                doRefetchFindClipboardHistory()
-                              }}
-                              setExpanded={setExpanded}
-                              setWrapText={setWrapText}
-                              isDark={isDark}
-                              setRowHeight={setRowHeight}
-                              clipboard={item}
-                              removeLinkMetaData={removeLinkMetaData}
-                              generateLinkMetaData={generateLinkMetaData}
-                              isSingleClickToCopyPaste={
-                                isSingleClickToCopyPaste ||
-                                isSingleClickToCopyPasteQuickWindow
-                              }
-                              historyPreviewLineLimit={historyPreviewLineLimit}
-                            />
-                          )
-                        })}
+                            }}
+                            isKeyboardSelected={
+                              keyboardSelectedPinnedItemId === historyId
+                            }
+                            hasClipboardHistoryURLErrors={clipboardHistoryIdsURLErrors.includes(
+                              historyId
+                            )}
+                            showSelectHistoryItems={false}
+                            setHistoryFilters={setHistoryFilters}
+                            setAppFilters={setAppFilters}
+                            addToClipboardHistoryIdsURLErrors={
+                              addToClipboardHistoryIdsURLErrors
+                            }
+                            isLinkCardPreviewEnabled={isAutoPreviewLinkCardsEnabled}
+                            isAutoGenerateLinkCardsEnabled={
+                              isAutoGenerateLinkCardsEnabled
+                            }
+                            addToGenerateLinkMetaDataInProgress={
+                              addToGenerateLinkMetaDataInProgress
+                            }
+                            removeToGenerateLinkMetaDataInProgress={
+                              removeToGenerateLinkMetaDataInProgress
+                            }
+                            hasGenerateLinkMetaDataInProgress={clipboardHistoryGenerateLinkMetaDataInProgress.includes(
+                              historyId
+                            )}
+                            isPinnedTopFirst={index === 0}
+                            isDisabledPinnedMoveUp={index === 0}
+                            isDisabledPinnedMoveDown={
+                              index === pinnedClipboardHistory.length - 1
+                            }
+                            onMovePinnedUpDown={move => {
+                              movePinnedClipboardHistoryUpDown(move)
+                            }}
+                            setSelectHistoryItem={() => {}}
+                            onCopy={onCopyHistoryItem}
+                            onCopyPaste={onCopyPasteHistoryItem}
+                            isSaved={historyId === savingItem}
+                            setSavingItem={setSavingItem}
+                            isDeleting={false}
+                            isSelected={false}
+                            isWindows={isWindows}
+                            setBrokenImageItem={setBrokenImageItem}
+                            isBrokenImage={brokenImageItems.includes(historyId)}
+                            showTimeAgo={false}
+                            isMoreLinesOnRight={isMoreLinesOnRight}
+                            isExpanded={expandedItems.includes(historyId)}
+                            isWrapText={wrappedTextItems.includes(historyId)}
+                            searchTerm={hasSearchOrFilter ? debouncedSearchTerm : ''}
+                            invalidateClipboardHistoryQuery={() => {
+                              invalidateClipboardHistoryQuery()
+                              doRefetchFindClipboardHistory()
+                            }}
+                            setExpanded={setExpanded}
+                            setWrapText={setWrapText}
+                            isDark={isDark}
+                            setRowHeight={setRowHeight}
+                            clipboard={item}
+                            removeLinkMetaData={removeLinkMetaData}
+                            generateLinkMetaData={generateLinkMetaData}
+                            isSingleClickToCopyPaste={
+                              isSingleClickToCopyPaste ||
+                              isSingleClickToCopyPasteQuickWindow
+                            }
+                            historyPreviewLineLimit={historyPreviewLineLimit}
+                          />
+                        )
+                      })}
                   </Box>
                 </OverlayScrollbarsComponent>
                 {!isShowHistoryPinned ? (
@@ -1023,7 +1045,9 @@ export default function ClipboardHistoryQuickPastePage() {
                           : t('View pinned history', { ns: 'history' })
                       }
                       onClick={() => {
-                        setIsShowHistoryPinned(!isShowHistoryPinned)
+                        setIsShowHistoryPinned(true)
+                        keyboardIndexSelectedItem.value = -1
+                        keyboardIndexSelectedPinnedItem.value = 0
                       }}
                     >
                       <Text className="!font-medium text-xs !text-orange-500/80 dark:!text-orange-400/80 hover:!text-orange-400 mr-1">
@@ -1188,8 +1212,9 @@ export default function ClipboardHistoryQuickPastePage() {
                               isSelected={false}
                               setBrokenImageItem={setBrokenImageItem}
                               isBrokenImage={brokenImageItems.includes(historyId)}
-                              showTimeAgo={showTimeAgo}
+                              showTimeAgo={showTimeAgo && !isHistoryTimeHidden}
                               timeAgo={timeAgo}
+                              isMoreLinesOnRight={isMoreLinesOnRight}
                               isExpanded={expandedItems.includes(historyId)}
                               isWrapText={wrappedTextItems.includes(historyId)}
                               searchTerm={hasSearchOrFilter ? debouncedSearchTerm : ''}
@@ -1210,6 +1235,7 @@ export default function ClipboardHistoryQuickPastePage() {
                                 isSingleClickToCopyPasteQuickWindow
                               }
                               isSingleClickKeyboardFocus={isSingleClickKeyboardFocus}
+                              isPlainLinks={isQuickPastePlainLinks}
                               historyPreviewLineLimit={historyPreviewLineLimit}
                               index={index}
                               style={style}

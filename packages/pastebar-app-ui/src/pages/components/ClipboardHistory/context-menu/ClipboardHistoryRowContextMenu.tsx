@@ -4,6 +4,7 @@ import { useQueryClient } from '@tanstack/react-query'
 import { invoke } from '@tauri-apps/api/core'
 import { emit } from '@tauri-apps/api/event'
 import { message } from '@tauri-apps/plugin-dialog'
+import { nextDeleteStep } from '~/libs/delete-question'
 import {
   createClipHistoryItemIds,
   createMenuItemFromHistoryId,
@@ -236,9 +237,18 @@ export default function ClipboardHistoryRowContextMenu({
             e.preventDefault()
             e.stopPropagation()
 
+            const isMulti = isSelected && (selectedHistoryItems?.length ?? 0) > 1
+            const step = nextDeleteStep({
+              isAsked: pendingDeleteId === (isMulti ? 'multi' : historyId),
+              isHistory: true,
+            })
+            if (step === 'ignore') {
+              return
+            }
+
             if (isSelected && selectedHistoryItems && selectedHistoryItems.length > 1) {
               // Multi-select delete
-              if (pendingDeleteId === 'multi') {
+              if (step === 'delete') {
                 // Confirm multi-delete
                 deleteClipboardHistoryByIds({ historyIds: selectedHistoryItems })
                 setTimeout(() => {
@@ -259,7 +269,7 @@ export default function ClipboardHistoryRowContextMenu({
               }
             } else {
               // Single delete
-              if (pendingDeleteId === historyId) {
+              if (step === 'delete') {
                 // Confirm single delete
                 deleteClipboardHistoryByIds({ historyIds: [historyId] })
                 setPendingDeleteId(null)
@@ -843,7 +853,15 @@ export default function ClipboardHistoryRowContextMenu({
             onSelect={async e => {
               e.preventDefault()
 
-              if (pendingDeleteId === 'multi') {
+              const step = nextDeleteStep({
+                isAsked: pendingDeleteId === 'multi',
+                isHistory: true,
+              })
+              if (step === 'ignore') {
+                return
+              }
+
+              if (step === 'delete') {
                 await deleteClipboardHistoryByIds({ historyIds: selectedHistoryItems })
                 setTimeout(() => {
                   setSelectedHistoryItems([])
@@ -891,7 +909,15 @@ export default function ClipboardHistoryRowContextMenu({
             onSelect={async e => {
               e.preventDefault()
 
-              if (pendingDeleteId === historyId) {
+              const step = nextDeleteStep({
+                isAsked: pendingDeleteId === historyId,
+                isHistory: true,
+              })
+              if (step === 'ignore') {
+                return
+              }
+
+              if (step === 'delete') {
                 await deleteClipboardHistoryByIds({ historyIds: [historyId] })
                 setPendingDeleteId(null)
                 if (deleteTimerRef.current) {

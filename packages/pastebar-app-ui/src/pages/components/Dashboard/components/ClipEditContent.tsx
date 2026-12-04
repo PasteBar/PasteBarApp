@@ -54,6 +54,7 @@ import {
 } from 'lucide-react'
 import { Trans, useTranslation } from 'react-i18next'
 
+import { datePlaceholderValue } from '~/lib/date-placeholders'
 import { ensureUrlPrefix } from '~/lib/utils'
 
 import ImageWithFallback from '~/components/atoms/image/image-with-fallback-on-error'
@@ -201,7 +202,8 @@ export function ClipEditContent({
       fields: [],
     },
   })
-  const { globalTemplates, globalTemplatesEnabled } = useAtomValue(settingsStoreAtom)
+  const settings = useAtomValue(settingsStoreAtom)
+  const { globalTemplates, globalTemplatesEnabled } = settings
   const commandTestOutput = useSignal('')
   const templateTestOutput = useSignal('')
   const templateTestOutputFormat = useSignal<'text' | 'html'>('text')
@@ -403,6 +405,9 @@ export function ClipEditContent({
           const field = formTemplateLocalOptions.value.templateOptions.find(
             f => f.label?.toLocaleLowerCase() === matches[index].toLocaleLowerCase()
           )
+          if (!field && isTemplate && datePlaceholderValue(matches[index], settings)) {
+            return
+          }
           if (!field) {
             if (matches[index].toLocaleLowerCase() === 'clipboard') {
               templateMissingFields.value.push('Clipboard')
@@ -421,7 +426,11 @@ export function ClipEditContent({
         showCommandOutputTemplateError.value = false
       }
     },
-    [isTemplate, formTemplateLocalOptions.value.templateOptions]
+    [
+      isTemplate,
+      formTemplateLocalOptions.value.templateOptions,
+      settings.isDatePlaceholdersEnabled,
+    ]
   )
 
   useEffect(() => {

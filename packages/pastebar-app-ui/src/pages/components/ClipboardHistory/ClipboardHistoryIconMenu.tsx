@@ -1,6 +1,7 @@
 import { UniqueIdentifier } from '@dnd-kit/core'
 import { confirm, message } from '@tauri-apps/plugin-dialog'
 import HistoryIcon from '~/assets/icons/history'
+import { nextDeleteStep } from '~/libs/delete-question'
 import {
   clipboardHistoryStore,
   createClipHistoryItemIds,
@@ -290,7 +291,12 @@ export const ClipboardHistoryIconMenu = ({
           <DropdownMenuItem
             disabled={selectedHistoryItems.length === 0}
             onClick={async e => {
-              if (isDeleting) {
+              const step = nextDeleteStep({ isAsked: isDeleting, isHistory: true })
+              if (step === 'ignore') {
+                e.preventDefault()
+                return
+              }
+              if (step === 'delete') {
                 await deleteClipboardHistoryByIds({ historyIds: selectedHistoryItems })
                 setTimeout(() => {
                   setSelectedHistoryItems([])

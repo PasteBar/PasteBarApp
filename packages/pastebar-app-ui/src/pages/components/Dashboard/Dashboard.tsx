@@ -336,7 +336,8 @@ function DashboardComponent({
   )
 
   const sensorsGrabHandle = useSensors(
-    useSensor(PointerSensor, { activationConstraint: { tolerance: 10, delay: 60 } }),
+    // Not a delay: it cancels without a word if the hand moves before the time is over
+    useSensor(PointerSensor, { activationConstraint: { distance: 5 } }),
     useSensor(KeyboardSensor, {
       coordinateGetter: coordinateGetter,
     })

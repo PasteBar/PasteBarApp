@@ -5,7 +5,7 @@ const tauri2 = require('./tauri2.cjs')
 const URL = process.env.QP_URL || 'http://localhost:4466/quickpaste-index.html'
 
 // Runs inside the page, before its scripts
-function fakeTauri({ total, pinned, autoUpdate }) {
+function fakeTauri({ total, pinned, autoUpdate, pinnedStoredInReverse, saved, first = [] }) {
   const now = Date.now()
   const make = (n, extra) => ({
     historyId: `h${n}`,
@@ -22,8 +22,9 @@ function fakeTauri({ total, pinned, autoUpdate }) {
     createdAt: now - n * 60000, updatedAt: now - n * 60000,
     ...extra,
   })
-  const db = { items: Array.from({ length: total }, (_, i) => make(i + 1)), next: total + 1 }
+  const db = { items: Array.from({ length: total }, (_, i) => make(i + 1, first[i])), next: total + 1 }
   const pins = Array.from({ length: pinned }, (_, i) => make(9000 + i, { isPinned: true, pinnedOrderNumber: i + 1 }))
+  if (pinnedStoredInReverse) pins.reverse()
   const listeners = {}
   let uid = 1
   const bool = v => ({ valueBool: v })
@@ -31,6 +32,7 @@ function fakeTauri({ total, pinned, autoUpdate }) {
     isHistoryAutoUpdateOnCaputureEnabled: bool(autoUpdate), isHistoryEnabled: bool(true),
     isQuickPasteAutoClose: bool(true), isQuickPasteCopyOnly: bool(false),
     userSelectedLanguage: { valueText: 'en' }, historyDetectLanguagesEnabledList: { valueText: '' },
+    ...saved,
   }
   const commands = {
     get_app_settings: () => JSON.stringify({ settings, constants: { APP_DETECT_LANGUAGES_SUPPORTED: [], appDetectLanguagesSupported: [] }, permissionstrusted: true }),
@@ -88,12 +90,14 @@ function fakeTauri({ total, pinned, autoUpdate }) {
   }
 }
 
-async function open({ total = 300, pinned = 0, autoUpdate = true } = {}) {
+// saved: settings as they are in the database, such as { isQuickPasteCopyOnly: { valueBool: true } }
+// first: changes to the first items of the history, such as [{ value: 'a text' }]
+async function open({ total = 300, pinned = 0, autoUpdate = true, pinnedStoredInReverse = false, saved = {}, first = [] } = {}) {
   const browser = await chromium.launch({ channel: 'chrome', headless: true })
   const page = await browser.newPage({ viewport: { width: 310, height: 420 } })
   const errors = []
   page.on('pageerror', e => errors.push(String(e).slice(0, 200)))
-  await page.addInitScript(fakeTauri, { total, pinned, autoUpdate })
+  await page.addInitScript(fakeTauri, { total, pinned, autoUpdate, pinnedStoredInReverse, saved, first })
   await page.addInitScript(tauri2.shim, tauri2.options())
   await page.goto(URL)
   await page.waitForSelector('[role=option]', { timeout: 60000 })

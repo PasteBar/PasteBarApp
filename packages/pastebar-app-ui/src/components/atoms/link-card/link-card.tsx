@@ -107,6 +107,7 @@ function LinkCard({
       )}
       <div className="px-3 py-2 flex flex-col justify-between leading-normal overflow-clip w-full">
         <div
+          data-opens-link
           className="text-gray-900 dark:text-gray-300 font-semibold text-lg line-clamp-2 leading-tight hover:underline cursor-pointer"
           onClick={() => {
             link && openUrl(ensureUrlPrefix(link))
@@ -127,6 +128,7 @@ function LinkCard({
           <div className="flex items-center mt-2">
             {favicon && <img className="w-[16px] h-[16px] mr-2" src={favicon} />}
             <p
+              data-opens-link
               className="text-gray-400 dark:text-gray-500 text-sm font-semibold cursor-pointer hover:underline"
               onClick={() => {
                 openUrl(ensureUrlPrefix(domain))

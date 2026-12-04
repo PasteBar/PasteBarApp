@@ -22,3 +22,8 @@ noGlobalTemplatesYet: No global templates defined yet. Click 'Add Template' to c
 templateEnabledLabel: Enabled
 templateNameLabel: Name
 templateValueLabel: Value
+'Date and Time in Clips': 'Date and Time in Clips'
+? 'Write one of these words in a text clip, a template or a menu item, and the current date or time is filled in when you copy it. You can add a format after a colon. Clips with code and history items are not changed.'
+: 'Write one of these words in a text clip, a template or a menu item, and the current date or time is filled in when you copy it. You can add a format after a colon. Clips with code and history items are not changed.'
+'Date format': 'Date format'
+'Time format': 'Time format'

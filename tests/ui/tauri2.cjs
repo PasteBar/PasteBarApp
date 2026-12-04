@@ -3,7 +3,7 @@
 const fs = require('fs')
 const path = require('path')
 
-const CAPABILITIES = process.env.CAPABILITIES
+const CAPABILITIES = process.env.CAPABILITIES || path.resolve(__dirname, '../../src-tauri/capabilities')
 
 function allowedCommands() {
   const allowed = {}

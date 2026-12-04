@@ -636,6 +636,10 @@ where
             text,
             detect_options,
             should_auto_star_on_double_copy,
+            settings_map
+              .get("isSkipSameTextCopyEnabled")
+              .and_then(|s| s.value_bool)
+              .unwrap_or(false),
             source.app_name,
           ));
         }
@@ -665,6 +669,7 @@ where
       }
 
       if !is_app_excluded && !is_image_capture_disabled {
+        history_service::forget_last_text_copy();
         do_refresh_clipboard = Some(history_service::add_clipboard_history_from_image(
           image_binary,
           should_auto_star_on_double_copy,
@@ -675,6 +680,11 @@ where
 
     if let Some(refresh_value) = &do_refresh_clipboard {
       if refresh_value == "ok" {
+        // Not the settings from before, because a large image takes a while
+        let settings = self.app_handle.state::<AppSettings>().all();
+        if let Err(e) = history_service::apply_history_limit(&settings) {
+          eprintln!("Failed to apply the history limit: {}", e);
+        }
         let _ = self.app_handle.emit(
           "clipboard://clipboard-monitor/update",
           format!("clipboard update"),

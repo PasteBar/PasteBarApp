@@ -20,7 +20,7 @@ use crate::services::utils::debug_output;
 const MAIN: &str = "main";
 const HISTORY: &str = "history";
 
-const SPLIT_SETTING: &str = "isSplitView";
+pub const SPLIT_SETTING: &str = "isSplitView";
 const LAST_OPEN_SETTING: &str = "lastOpenWindows";
 
 /// The main window has a size and position for each view
@@ -126,9 +126,11 @@ pub fn is_split_in(settings: &SettingsMap) -> bool {
     .unwrap_or(false)
 }
 
+pub const ONE_PANEL: [&str; 2] = ["isHistoryPanelVisibleOnly", "isSavedClipsPanelVisibleOnly"];
+
 /// With only one panel there is nothing to split. The shortcut can still ask for it.
 fn has_one_panel(settings: &SettingsMap) -> bool {
-  ["isHistoryPanelVisibleOnly", "isSavedClipsPanelVisibleOnly"]
+  ONE_PANEL
     .iter()
     .any(|name| {
       settings

@@ -23,6 +23,7 @@ import {
 import { appSettings } from './lib/commands'
 import ClipboardHistoryQuickPastePage from './pages/main/ClipboardHistoryQuickPastePage'
 import { clipboardHistoryStoreAtom } from './store/clipboardHistoryStore'
+import { readOptions } from './store/options'
 import { settingsStoreAtom } from './store/settingsStore'
 import { isAppLocked, isQuickPasteSelectionMoved } from './store/signalStore'
 import { uiStoreAtom } from './store/uiStore'
@@ -76,6 +77,7 @@ function QuickPasteApp() {
 
         // @ts-expect-error
         settingsStore.initSettings({
+          ...readOptions(settings),
           appDataDir: '',
           isSingleClickToCopyPaste: settings.isSingleClickToCopyPaste?.valueBool,
           isSingleClickKeyboardFocus:

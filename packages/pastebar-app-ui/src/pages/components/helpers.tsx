@@ -106,6 +106,7 @@ export function hyperlinkText(value: string | null, links: string[] | string) {
     links.includes(part) ? (
       <span
         key={index}
+        data-opens-link
         className="underline cursor-pointer text-blue-700 dark:text-blue-400"
         onClick={() => {
           openUrl(ensureUrlPrefix(part))
@@ -160,6 +161,7 @@ export function hyperlinkTextWithPreview({
         <Tooltip key={index}>
           <TooltipTrigger asChild>
             <span
+              data-opens-link
               className="underline cursor-pointer text-blue-700 dark:text-blue-400"
               onClick={() => {
                 openUrl(ensureUrlPrefix(part))
@@ -197,6 +199,7 @@ export function hyperlinkTextWithPreview({
       ) : (
         <span
           key={index}
+          data-opens-link
           className="underline cursor-pointer text-blue-700 dark:text-blue-400"
           onClick={() => {
             openUrl(ensureUrlPrefix(part))

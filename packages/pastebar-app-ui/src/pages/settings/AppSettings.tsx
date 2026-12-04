@@ -16,6 +16,7 @@ import {
 import { Box, Button, Flex, Separator, Text } from '~/components/ui'
 
 import { MainContainer } from '../../layout/Layout'
+import { FindSettings } from './FindSettings'
 
 export default function AppSettingsPage() {
   const { returnRoute } = useAtomValue(uiStoreAtom)
@@ -24,7 +25,8 @@ export default function AppSettingsPage() {
   const location = useLocation()
 
   useEffect(() => {
-    const section = location.pathname.replace('/app-settings', '').replace(/^\//, '') || 'root'
+    const section =
+      location.pathname.replace('/app-settings', '').replace(/^\//, '') || 'root'
     trackSettingsOpened(section)
   }, [location.pathname])
 
@@ -41,8 +43,8 @@ export default function AppSettingsPage() {
             <Box
               className={`${
                 isSimplifiedLayout
-                  ? 'h-[calc(100vh-40px)]'
-                  : 'h-[calc(100vh-70px)] shadow-sm rounded-xl'
+                  ? 'h-[calc(100vh-var(--title-bar))]'
+                  : 'h-[calc(100vh-var(--title-bar)-30px)] shadow-sm rounded-xl'
               } flex flex-col bg-slate-200 dark:bg-gray-800 dark:border-gray-700 dark:shadow-slate-700/[.8] py-6 px-3 pr-3`}
             >
               <Box className="animate-in fade-in">
@@ -53,6 +55,8 @@ export default function AppSettingsPage() {
                   </Text>
                 </Box>
                 <Spacer h={3} />
+
+                <FindSettings />
 
                 <NavLink
                   to="/app-settings/history"
@@ -161,8 +165,8 @@ export default function AppSettingsPage() {
             <Box
               className={`${
                 isSimplifiedLayout
-                  ? 'h-[calc(100vh-40px)]'
-                  : 'h-[calc(100vh-70px)] shadow-sm rounded-xl border-0'
+                  ? 'h-[calc(100vh-var(--title-bar))]'
+                  : 'h-[calc(100vh-var(--title-bar)-30px)] shadow-sm rounded-xl border-0'
               } flex flex-col ${
                 !isSimplifiedLayout
                   ? 'bg-slate-50 dark:bg-gray-800 dark:border-gray-700 dark:shadow-slate-700/[.7]'

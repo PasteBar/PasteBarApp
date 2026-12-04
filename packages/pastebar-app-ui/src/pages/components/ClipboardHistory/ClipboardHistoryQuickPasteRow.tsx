@@ -48,6 +48,7 @@ interface ClipboardHistoryQuickPasteRowProps {
   isSelected?: boolean
   isDeleting?: boolean
   showTimeAgo?: boolean
+  isMoreLinesOnRight?: boolean
   selectedItemsCount?: number
   setKeyboardSelected?: (id: UniqueIdentifier) => void
   isLinkCardPreviewEnabled?: boolean
@@ -105,6 +106,7 @@ interface ClipboardHistoryQuickPasteRowProps {
   setAppFilters?: Dispatch<SetStateAction<string[]>>
   isSingleClickToCopyPaste?: boolean
   isSingleClickKeyboardFocus?: boolean
+  isPlainLinks?: boolean
   historyPreviewLineLimit?: number | null
 }
 
@@ -135,6 +137,7 @@ export function ClipboardHistoryQuickPasteRowComponent({
   selectedItemsCount = 0,
   timeAgo = null,
   showTimeAgo = false,
+  isMoreLinesOnRight = false,
   showSelectHistoryItems,
   isCopied,
   isPasted,
@@ -157,6 +160,7 @@ export function ClipboardHistoryQuickPasteRowComponent({
   setRowHeight = () => {},
   isSingleClickToCopyPaste = false,
   isSingleClickKeyboardFocus = false,
+  isPlainLinks = false,
   historyPreviewLineLimit,
 }: ClipboardHistoryQuickPasteRowProps) {
   const { t } = useTranslation()
@@ -352,6 +356,68 @@ export function ClipboardHistoryQuickPasteRowComponent({
                   : 'bg-white dark:bg-slate-950/80'
   }`
 
+  const moreLines = (valueMorePreviewLines || valueMorePreviewChars) && (
+    <Box
+      className={`flex flex-row items-center rounded pl-0.5 whitespace-nowrap ${
+        isMoreLinesOnRight ? '' : 'absolute left-1 bottom-1 mb-[2px]'
+      } ${bgToolsPanel}`}
+    >
+      <Box
+        className={`text-xs text-muted-foreground px-1 cursor-pointer`}
+        onClick={() => {
+          setExpanded(clipboard.historyId, !isExpanded)
+        }}
+      >
+        <ToolTip
+          text={!isExpanded ? t('Show all', { ns: 'common' }) : ''}
+          isCompact
+          isDisabled={isExpanded || isDragPreview}
+          delayDuration={2000}
+          side="bottom"
+          sideOffset={10}
+        >
+          {!isExpanded ? (
+            valueMorePreviewChars ? (
+              <>
+                +{valueMorePreviewChars} {t('chars', { ns: 'common' })}
+              </>
+            ) : (
+              <>
+                +{valueMorePreviewLines} {t('lines', { ns: 'common' })}
+              </>
+            )
+          ) : (
+            <>- {t('show less', { ns: 'common' })}</>
+          )}
+        </ToolTip>
+      </Box>
+      {isExpanded && (
+        <Box
+          className={`text-xs text-muted-foreground px-1.5 cursor-pointer`}
+          onClick={() => setWrapText(clipboard.historyId, !isWrapText)}
+        >
+          <ToolTip
+            text={
+              !isWrapText
+                ? t('Lines Wrap', { ns: 'common' })
+                : t('No Wrap', { ns: 'common' })
+            }
+            delayDuration={2000}
+            isCompact
+            side="bottom"
+            sideOffset={10}
+          >
+            {!isWrapText ? (
+              <WrapIcon width={20} height={20} />
+            ) : (
+              <NoWrapIcon width={20} height={20} />
+            )}
+          </ToolTip>
+        </Box>
+      )}
+    </Box>
+  )
+
   return (
     <Box
       style={{
@@ -393,6 +459,8 @@ export function ClipboardHistoryQuickPasteRowComponent({
         >
           <Box
             className={`rounded-md justify-start duration-300 relative px-3 py-0.5 my-0.5 shadow-none border-2 flex flex-col ${
+              isPlainLinks ? 'plain-links ' : ''
+            }${
               index === 0 &&
               clipboard.updatedAt > Date.now() - MINUTE_IN_MS &&
               !isCopiedOrPasted &&
@@ -425,6 +493,15 @@ export function ClipboardHistoryQuickPasteRowComponent({
                           }`
             }`}
             onClickCapture={e => {
+              if (isPlainLinks && (e.target as Element).closest('[data-opens-link]')) {
+                if (e.ctrlKey || e.metaKey) {
+                  // Opens the link
+                  return
+                }
+                // The click is only for the item
+                e.stopPropagation()
+              }
+
               if (e.shiftKey) {
                 e.preventDefault()
                 e.stopPropagation()
@@ -467,6 +544,13 @@ export function ClipboardHistoryQuickPasteRowComponent({
               hoveringHistoryRowId.value = null
             }}
             onDoubleClickCapture={e => {
+              if (
+                isPlainLinks &&
+                (e.ctrlKey || e.metaKey) &&
+                (e.target as Element).closest('[data-opens-link]')
+              ) {
+                return
+              }
               if (!isSingleClickToCopyPaste) {
                 onCopyPaste(clipboard.historyId)
               }
@@ -660,7 +744,8 @@ export function ClipboardHistoryQuickPasteRowComponent({
                       {searchTerm
                         ? highlightWithPreviewMatchedText(textValue ?? '', searchTerm)
                         : hyperlinkTextWithPreview({
-                            previewLinkCard: !hasLinkCard && isLinkCardPreviewEnabled,
+                            previewLinkCard:
+                              !hasLinkCard && isLinkCardPreviewEnabled && !isPlainLinks,
                             isPreviewError: hasClipboardHistoryURLErrors,
                             value: valuePreview ?? '',
                             links: clipboard.arrLinks,
@@ -682,65 +767,7 @@ export function ClipboardHistoryQuickPasteRowComponent({
                   )}
                 </Box>
               )}
-              {(valueMorePreviewLines || valueMorePreviewChars) && (
-                <Box
-                  className={`absolute left-1 bottom-1 flex flex-row items-center rounded mb-[2px] pl-0.5 ${bgToolsPanel}`}
-                >
-                  <Box
-                    className={`text-xs text-muted-foreground px-1 cursor-pointer`}
-                    onClick={() => {
-                      setExpanded(clipboard.historyId, !isExpanded)
-                    }}
-                  >
-                    <ToolTip
-                      text={!isExpanded ? t('Show all', { ns: 'common' }) : ''}
-                      isCompact
-                      isDisabled={isExpanded || isDragPreview}
-                      delayDuration={2000}
-                      side="bottom"
-                      sideOffset={10}
-                    >
-                      {!isExpanded ? (
-                        valueMorePreviewChars ? (
-                          <>
-                            +{valueMorePreviewChars} {t('chars', { ns: 'common' })}
-                          </>
-                        ) : (
-                          <>
-                            +{valueMorePreviewLines} {t('lines', { ns: 'common' })}
-                          </>
-                        )
-                      ) : (
-                        <>- {t('show less', { ns: 'common' })}</>
-                      )}
-                    </ToolTip>
-                  </Box>
-                  {isExpanded && (
-                    <Box
-                      className={`text-xs text-muted-foreground px-1.5 cursor-pointer`}
-                      onClick={() => setWrapText(clipboard.historyId, !isWrapText)}
-                    >
-                      <ToolTip
-                        text={
-                          !isWrapText
-                            ? t('Lines Wrap', { ns: 'common' })
-                            : t('No Wrap', { ns: 'common' })
-                        }
-                        delayDuration={2000}
-                        isCompact
-                        side="bottom"
-                        sideOffset={10}
-                      >
-                        {!isWrapText ? (
-                          <WrapIcon width={20} height={20} />
-                        ) : (
-                          <NoWrapIcon width={20} height={20} />
-                        )}
-                      </ToolTip>
-                    </Box>
-                  )}
-                </Box>
-              )}
+              {!isMoreLinesOnRight && moreLines}
               {clipboard.isImage && !clipboard.isLink && (
                 <Box className="absolute left-1 bottom-1 flex flex-row gap-1 rounded items-center pb-0.5 pl-0.5 z-100">
                   <Box
@@ -773,6 +800,7 @@ export function ClipboardHistoryQuickPasteRowComponent({
               <Box
                 className={`absolute right-1 bottom-1 flex flex-row gap-1 items-center pb-0 pl-0.5 mb-[2px] rounded`}
               >
+                {isMoreLinesOnRight && moreLines}
                 {isHovering || isSelected ? (
                   <div className={`flex ${bgToolsPanel}`} key="hover-panel">
                     {clipboard.timeAgoShort && (

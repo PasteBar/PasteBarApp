@@ -87,5 +87,29 @@
     "path": "^tray/clicks/(after a restart: )?open=true [^/]+/doubleOnly/window$",
     "to": "open -> open",
     "reason": "A left click toggles the windows by default, and a double click on the icon then counts as one click"
+  },
+  {
+    "path": "^pages/pages//app-settings/(backup-restore|history|preferences)/controls/(button|switch|combobox)$",
+    "to": "^(12|34|1)$",
+    "reason": "New settings of 0.8.0, all off by default, and the export of the settings"
+  },
+  {
+    "path": "^pages/pages//app-settings/backup-restore/text$",
+    "to": "Export and Import Settings",
+    "reason": "New settings of 0.8.0, all off by default, and the export of the settings"
+  },
+  {
+    "path": "^pages/pages//app-settings/history/text$",
+    "to": "Maximum Number of History Items",
+    "reason": "New settings of 0.8.0, all off by default, and the export of the settings"
+  },
+  {
+    "path": "^sync/settings/labels/(1[2-9]|2\\d|3[0-3])$",
+    "reason": "New settings of 0.8.0, all off by default, and the export of the settings"
+  },
+  {
+    "path": "^sync/settings/locked/main$",
+    "to": "Clips with code and history items are not changed",
+    "reason": "New settings of 0.8.0, all off by default, and the export of the settings"
   }
 ]

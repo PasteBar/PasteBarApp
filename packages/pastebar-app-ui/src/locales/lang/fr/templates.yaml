@@ -22,3 +22,8 @@ noGlobalTemplatesYet: Aucun modèle global défini pour le moment. Cliquez sur '
 templateEnabledLabel: Activé
 templateNameLabel: Nom
 templateValueLabel: Valeur
+'Date and Time in Clips': 'Date et heure dans les clips'
+? 'Write one of these words in a text clip, a template or a menu item, and the current date or time is filled in when you copy it. You can add a format after a colon. Clips with code and history items are not changed.'
+: 'Écrivez l''un de ces mots dans un clip de texte, un modèle ou un élément de menu : la date ou l''heure actuelle est insérée lors de la copie. Vous pouvez ajouter un format après deux-points. Les clips de code et les éléments de l''historique ne sont pas modifiés.'
+'Date format': 'Format de la date'
+'Time format': 'Format de l''heure'

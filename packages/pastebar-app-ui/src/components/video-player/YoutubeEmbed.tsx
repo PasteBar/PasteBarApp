@@ -10,7 +10,7 @@ const YoutubeEmbed = ({ url, minWidth = 0 }: { url: string; minWidth?: number })
 
   return (
     embedId && (
-      <div className="relative" style={{ minWidth }}>
+      <div data-opens-link className="relative" style={{ minWidth }}>
         <LiteYouTubeEmbed
           id={embedId}
           params="fs=0"

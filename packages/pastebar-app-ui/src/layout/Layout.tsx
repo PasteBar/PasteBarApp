@@ -670,7 +670,7 @@ export const Component = () => {
         isSimplifiedLayout ? 'dark:bg-gray-900' : 'dark:bg-gray-700'
       } overflow-hidden ${
         !hasSplitViewLayout && !isSimplifiedLayout ? 'rounded-b-md' : ''
-      } mt-[40px] ${isSimplifiedLayout ? 'simplified-layout' : ''} ${
+      } mt-[var(--title-bar)] ${isSimplifiedLayout ? 'simplified-layout' : ''} ${
         isSwapPanels ? 'swaped-panels' : ''
       } ${
         isHistoryPanelVisibleOnly
@@ -695,7 +695,7 @@ export const Component = () => {
             : ''
         } ${
           isWindows
-            ? `h-[calc(100vh-50px)] ${
+            ? `h-[calc(100vh-var(--title-bar)-10px)] ${
                 !hasSplitViewLayout && !isSimplifiedLayout ? 'px-[12px] pt-[10px]' : ''
               }`
             : ''

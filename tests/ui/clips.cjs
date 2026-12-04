@@ -2,7 +2,7 @@
 const { chromium, fakeTauri } = require('./harness.cjs')
 const tauri2 = require('./tauri2.cjs')
 const URL = process.env.QP_URL
-function extra({ multiple }) {
+function extra({ multiple, settings = {}, items = [] }) {
   const now = Date.now() - 1e9
   const item = (id, o) => ({ itemId: id, name: id, value: null, color: 'slate', isActive: true, isMenu: false, isBoard: false, isClip: false, isFolder: false, isSeparator: false, isDisabled: false, isPinned: false, isFavorite: false, isLink: false, isImage: false, isCode: false, isText: true, isDeleted: false, layout: 'auto', layoutSplit: 1, layoutItemsMaxWidth: 'auto', showDescription: false, tabId: 't1', parentId: null, orderNumber: 1, pinnedOrderNumber: 0, links: null, createdAt: now, updatedAt: now, ...o })
   const clips = []
@@ -12,6 +12,7 @@ function extra({ multiple }) {
   }
   clips.push(item('clip14', { isClip: true, parentId: 'board1', orderNumber: 4, value: '' }))
   clips.push(item('board3', { isBoard: true, orderNumber: 1, tabId: 't2' }), item('clip31', { isClip: true, parentId: 'board3', tabId: 't2', value: ['value of clip31', 'second line', 'third line'].join(String.fromCharCode(10)) }))
+  for (const { id, ...o } of items) clips.push(item(id, { isClip: true, parentId: 'board1', ...o }))
   window.__deleteClip = id => { clips.splice(clips.findIndex(c => c.itemId === id), 1); window.__emit('clips://clips-monitor/update', 'update') }
   const collection = { collectionId: 'c1', title: 'Test', isSelected: true, isEnabled: true, isDefault: true, createdAt: now }
   const saved = {}
@@ -21,17 +22,18 @@ function extra({ multiple }) {
     get_active_collection_with_menu_items: () => ({ collection, items: [] }),
     get_collections: () => [collection],
     get_device_id: () => 'x', get_history_items_source_apps: () => [],
-    update_setting: ({ setting }) => { saved[setting.name] = setting.valueBool; return 'ok' },
+    update_setting: ({ setting }) => { saved[setting.name] = setting.valueBool ?? setting.valueText ?? setting.valueInt; return 'ok' },
     app_ready: () => null,
   }
+  window.__commands = commands
   const base = window.__TAURI_IPC__
   const answer = cmd => cmd === 'app_ready' ? () => JSON.parse(JSON.stringify({ settings: null })) : commands[cmd]
   window.__TAURI_IPC__ = async m => {
     if (m.cmd === 'app_ready') {
       const s = v => ({ valueBool: v })
       const t = v => ({ valueText: v })
-      return window[`_${m.callback}`]?.(JSON.stringify({ constants: { APP_DETECT_LANGUAGES_SUPPORTED: [] }, permissionstrusted: true, settings: {
-        isMultipleClipsOpenEnabled: s(multiple), isHistoryEnabled: s(true), isHistoryAutoUpdateOnCaputureEnabled: s(true), userSelectedLanguage: t('en'), isAppToursCompletedList: t(''), isFirstRun: s(false), isFirstRunAfterUpdate: s(false), appToursSkippedList: t('historyTour'), isAutoStartPromptSkipped: s(true), isKeyboardNavigationEnabled: s(true) } }))
+      return window[`_${m.callback}`]?.(JSON.stringify({ constants: { app_detect_languages_supported: ['sql', 'rust'] }, permissionstrusted: true, settings: {
+        isMultipleClipsOpenEnabled: s(multiple), isHistoryEnabled: s(true), isHistoryAutoUpdateOnCaputureEnabled: s(true), userSelectedLanguage: t('en'), isAppToursCompletedList: t(''), isFirstRun: s(false), isFirstRunAfterUpdate: s(false), appToursSkippedList: t('historyTour'), isAutoStartPromptSkipped: s(true), isKeyboardNavigationEnabled: s(true), historyDetectLanguagesEnabledList: t('sql,rust'), historyDetectLanguagesPrioritizedList: t(''), historyDetectLanguageMinLines: { valueInt: 3 }, autoClearSettingsDuration: { valueInt: 1 }, autoClearSettingsDurationType: t('months'), isKeepPinnedOnClearEnabled: s(true), ...settings } }))
     }
     if (m.cmd === 'tauri' && m.message?.data?.cmd?.type === 'innerSize') return window[`_${m.callback}`]?.({ width: 1500, height: 900 })
     if (commands[m.cmd]) { await new Promise(r => setTimeout(r, 10)); return window[`_${m.callback}`]?.(JSON.parse(JSON.stringify(commands[m.cmd](m)))) }
@@ -40,13 +42,14 @@ function extra({ multiple }) {
   const inv = window.__TAURI_INVOKE__
   window.__TAURI_INVOKE__ = (cmd, a) => new Promise(r => window.__TAURI_IPC__({ cmd, ...a, callback: (() => { const k = 'x' + Math.random(); window['_' + k] = r; return k })() }))
 }
-async function start(multiple) {
+// settings: as they are in the database, such as { isSplitView: { valueBool: true } }
+async function start(multiple, { settings = {}, items = [], pinned = 0, viewport = { width: 1500, height: 900 }, history = {} } = {}) {
   const browser = await chromium.launch({ channel: 'chrome', headless: true })
-  const page = await browser.newPage({ viewport: { width: 1500, height: 900 } })
+  const page = await browser.newPage({ viewport })
   page.on('pageerror', e => console.log('   page error:', String(e).slice(0, 200)))
-  await page.addInitScript(fakeTauri, { total: 20, pinned: 0, autoUpdate: true })
+  await page.addInitScript(fakeTauri, { total: 20, pinned, autoUpdate: true, ...history })
   await page.addInitScript(() => { window.__TAURI_METADATA__ = { __windows: [{ label: 'main' }], __currentWindow: { label: 'main' } } })
-  await page.addInitScript(extra, { multiple })
+  await page.addInitScript(extra, { multiple, settings, items })
   await page.addInitScript(tauri2.shim, tauri2.options())
   await page.goto(URL + '/history')
   await page.waitForTimeout(3500)

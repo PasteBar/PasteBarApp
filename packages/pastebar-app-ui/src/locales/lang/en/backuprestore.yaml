@@ -46,3 +46,15 @@ selected file: selected file
 will be permanently deleted.: will be permanently deleted.
 "Could not determine backup folder location from path {{path}}": "Could not determine backup folder location from path {{path}}"
 "Failed to derive a valid backup folder location.": "Failed to derive a valid backup folder location."
+'Export and Import Settings': 'Export and Import Settings'
+? 'A file with your settings and hotkeys for another computer, without clips and history. The passcode and protected collections are not in it.'
+: 'A file with your settings and hotkeys for another computer, without clips and history. The passcode and protected collections are not in it.'
+'Anyone who has the file can read your masked words, excluded words and apps, and global templates.': 'Anyone who has the file can read your masked words, excluded words and apps, and global templates.'
+'Export Settings': 'Export Settings'
+'Import Settings': 'Import Settings'
+'Settings exported': 'Settings exported'
+'Failed to export the settings': 'Failed to export the settings'
+'Failed to import the settings': 'Failed to import the settings'
+'Settings file': 'Settings file'
+'This replaces your settings with the ones in the file and restarts PasteBar.': 'This replaces your settings with the ones in the file and restarts PasteBar.'
+'With these settings, old clipboard history items are deleted automatically.': 'With these settings, old clipboard history items are deleted automatically.'

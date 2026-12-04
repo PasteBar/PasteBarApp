@@ -30,6 +30,8 @@ import { useTranslation } from 'react-i18next'
 import { Link } from 'react-router-dom'
 import AutoSize from 'react-virtualized-auto-sizer'
 
+import { ToastAction } from '~/components/ui/toast'
+import { useToast } from '~/components/ui/use-toast'
 import { LanguageFlag } from '~/components/atoms/language-flag'
 import Spacer from '~/components/atoms/spacer'
 import ToolTipNotes from '~/components/atoms/tooltip-notes'
@@ -46,17 +48,22 @@ import {
   CardTitle,
   Checkbox,
   Flex,
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
   Switch,
   Text,
   TextNormal,
 } from '~/components/ui'
-import { ToastAction } from '~/components/ui/toast'
-import { useToast } from '~/components/ui/use-toast'
 
 import md from '~/store/example.md?raw'
 
 import { NoteIconType } from '../components/Dashboard/components/utils'
+import { CompactWindowSettings } from './CompactWindowSettings'
 import CustomDatabaseLocationSettings from './CustomDatabaseLocationSettings'
+import DatePlaceholdersSettings from './DatePlaceholdersSettings'
 import GlobalTemplatesSettings from './GlobalTemplatesSettings'
 import HotkeySettings from './HotkeySettings'
 
@@ -109,6 +116,9 @@ export default function UserPreferences() {
     isSingleClickToCopyPaste,
     isMultipleClipsOpenEnabled,
     setIsMultipleClipsOpenEnabled,
+    deleteConfirmation,
+    isQuickPastePlainLinks,
+    setOption,
     setIsSingleClickToCopyPaste,
     isSingleClickKeyboardFocus, // New state
     setIsSingleClickKeyboardFocus, // New setter
@@ -211,6 +221,7 @@ export default function UserPreferences() {
               <SimpleBar style={{ maxHeight: height - 85 }} autoHide={true}>
                 <Box className="animate-in fade-in max-w-xl">
                   <Card
+                    data-setting="Application Auto Start"
                     className={`${
                       !isAutoStartEnabled && 'opacity-80 bg-gray-100 dark:bg-gray-900/80'
                     }`}
@@ -259,6 +270,7 @@ export default function UserPreferences() {
 
                 <Box className="animate-in fade-in max-w-xl mt-4">
                   <Card
+                    data-setting="Usage statistics"
                     className={`${
                       !isAnonymousAnalyticsEnabled
                         ? 'opacity-80 bg-gray-100 dark:bg-gray-900/80'
@@ -292,6 +304,7 @@ export default function UserPreferences() {
 
                 <Box className="animate-in fade-in max-w-xl mt-4">
                   <Card
+                    data-setting="Application Starts with Main Window Hidden"
                     className={`${
                       !isKeepMainWindowClosedOnRestartEnabled
                         ? 'opacity-80 bg-gray-100 dark:bg-gray-900/80'
@@ -327,7 +340,7 @@ export default function UserPreferences() {
 
                 {isWindows && (
                   <Box className="animate-in fade-in max-w-xl mt-4">
-                    <Card>
+                    <Card data-setting="Tray Icon Behavior on Windows">
                       <CardHeader className="pb-2">
                         <CardTitle className="animate-in fade-in text-md font-medium">
                           {t('Tray Icon Behavior on Windows', { ns: 'settings2' })}
@@ -344,7 +357,10 @@ export default function UserPreferences() {
                         </Text>
 
                         <div className="space-y-3">
-                          <div className="flex items-center justify-between">
+                          <div
+                            data-setting="Double-click toggles app visibility"
+                            className="flex items-center justify-between"
+                          >
                             <div>
                               <Text className="text-[15px] font-semibold">
                                 {t('Double-click toggles app visibility', {
@@ -374,7 +390,10 @@ export default function UserPreferences() {
                             />
                           </div>
 
-                          <div className="flex items-center justify-between">
+                          <div
+                            data-setting="Left-click toggles app visibility"
+                            className="flex items-center justify-between"
+                          >
                             <div>
                               <Text className="text-[15px] font-semibold">
                                 {t('Left-click toggles app visibility', {
@@ -404,7 +423,10 @@ export default function UserPreferences() {
                             />
                           </div>
 
-                          <div className="flex items-center justify-between">
+                          <div
+                            data-setting="Disable left-click context menu"
+                            className="flex items-center justify-between"
+                          >
                             <div>
                               <Text className="text-[15px] font-semibold">
                                 {t('Disable left-click context menu', {
@@ -452,7 +474,7 @@ export default function UserPreferences() {
                 <Spacer h={6} />
 
                 <Box className="animate-in fade-in max-w-xl mt-4">
-                  <Card>
+                  <Card data-setting="Application UI Fonts Scale">
                     <CardHeader className="flex flex-col items-start justify-between space-y-0 pb-1">
                       <CardTitle className="animate-in fade-in text-md font-medium w-full mb-3">
                         {t('Application UI Fonts Scale', { ns: 'settings' })}
@@ -498,7 +520,7 @@ export default function UserPreferences() {
                 </Box>
 
                 <Box className="animate-in fade-in max-w-xl mt-4">
-                  <Card>
+                  <Card data-setting="Application UI Color Theme">
                     <CardHeader className="flex flex-col items-start justify-between space-y-0 pb-1 mb-4">
                       <CardTitle className="animate-in fade-in text-md font-medium w-full mb-3">
                         {t('Application UI Color Theme', { ns: 'settings' })}
@@ -565,7 +587,7 @@ export default function UserPreferences() {
                 </Box>
 
                 <Box className="animate-in fade-in max-w-xl mt-4">
-                  <Card>
+                  <Card data-setting="Application UI Language">
                     <CardHeader className="flex flex-col items-start justify-between space-y-0 pb-1 mb-4">
                       <CardTitle className="animate-in fade-in text-md font-medium w-full mb-3">
                         {t('Application UI Language', { ns: 'settings' })}
@@ -600,7 +622,12 @@ export default function UserPreferences() {
                                   : ''
                               } dark:text-slate-200 px-3 !py-0.5`}
                             >
-                              <LanguageFlag flag={flag} flagSrc={flagSrc} className="mr-3" /> {name}
+                              <LanguageFlag
+                                flag={flag}
+                                flagSrc={flagSrc}
+                                className="mr-3"
+                              />{' '}
+                              {name}
                             </Button>
                           )
                         )}
@@ -611,6 +638,7 @@ export default function UserPreferences() {
 
                 <Box className="animate-in fade-in max-w-xl mt-4">
                   <Card
+                    data-setting="Swap Panels Layout"
                     className={`${
                       !isSwapPanels && 'opacity-80 bg-gray-100 dark:bg-gray-900/80'
                     }`}
@@ -641,6 +669,7 @@ export default function UserPreferences() {
 
                 <Box className="animate-in fade-in max-w-xl mt-4">
                   <Card
+                    data-setting="Simplified Panel Layout"
                     className={`${
                       !isSimplifiedLayout && 'opacity-80 bg-gray-100 dark:bg-gray-900/80'
                     }`}
@@ -669,7 +698,7 @@ export default function UserPreferences() {
                 </Box>
 
                 <Box className="animate-in fade-in max-w-xl mt-4">
-                  <Card>
+                  <Card data-setting="Panel Visibility">
                     <CardHeader className="pb-2">
                       <CardTitle className="animate-in fade-in text-md font-medium">
                         {t('Panel Visibility', { ns: 'settings2' })}
@@ -683,7 +712,10 @@ export default function UserPreferences() {
                       </Text>
 
                       <div className="space-y-3">
-                        <div className="flex items-center justify-between">
+                        <div
+                          data-setting="Show History Panel Only"
+                          className="flex items-center justify-between"
+                        >
                           <div>
                             <Text className="text-[15px] font-semibold">
                               {t('Show History Panel Only', { ns: 'settings2' })}
@@ -707,7 +739,10 @@ export default function UserPreferences() {
                           />
                         </div>
 
-                        <div className="flex items-center justify-between">
+                        <div
+                          data-setting="Show Boards and Clips Panel Only"
+                          className="flex items-center justify-between"
+                        >
                           <div>
                             <Text className="text-[15px] font-semibold">
                               {t('Show Boards and Clips Panel Only', { ns: 'settings2' })}
@@ -732,7 +767,10 @@ export default function UserPreferences() {
                             }}
                           />
                         </div>
-                        <div className="flex items-center justify-between">
+                        <div
+                          data-setting="Show Both Panels"
+                          className="flex items-center justify-between"
+                        >
                           <div>
                             <Text className="text-[15px] font-semibold">
                               {t('Show Both Panels', { ns: 'settings2' })}
@@ -780,8 +818,11 @@ export default function UserPreferences() {
                   </Card>
                 </Box>
 
+                <CompactWindowSettings />
+
                 <Box className="animate-in fade-in max-w-xl mt-4">
                   <Card
+                    data-setting="Show navbar elements on hover only"
                     className={`${
                       !isShowNavBarItemsOnHoverOnly
                         ? 'opacity-80 bg-gray-100 dark:bg-gray-900/80'
@@ -815,6 +856,7 @@ export default function UserPreferences() {
 
                 <Box className="animate-in fade-in max-w-xl mt-4">
                   <Card
+                    data-setting="Hide collections menu on the navbar"
                     className={`${
                       !isHideCollectionsOnNavBar &&
                       'opacity-80 bg-gray-100 dark:bg-gray-900/80'
@@ -844,6 +886,7 @@ export default function UserPreferences() {
 
                 <Box className="animate-in fade-in max-w-xl mt-4">
                   <Card
+                    data-setting="Copy only from menu items"
                     className={`${
                       !isMenuItemCopyOnlyEnabled &&
                       'opacity-80 bg-gray-100 dark:bg-gray-900/80'
@@ -874,6 +917,7 @@ export default function UserPreferences() {
 
                 <Box className="animate-in fade-in max-w-xl mt-4">
                   <Card
+                    data-setting="Single Click Copy/Paste"
                     className={`${
                       !isSingleClickToCopyPaste &&
                       'opacity-80 bg-gray-100 dark:bg-gray-900/80'
@@ -904,6 +948,7 @@ export default function UserPreferences() {
 
                 <Box className="animate-in fade-in max-w-xl mt-4">
                   <Card
+                    data-setting="Keep multiple clips open"
                     className={`${
                       !isMultipleClipsOpenEnabled &&
                       'opacity-80 bg-gray-100 dark:bg-gray-900/80'
@@ -936,6 +981,64 @@ export default function UserPreferences() {
 
                 <Box className="animate-in fade-in max-w-xl mt-4">
                   <Card
+                    data-setting="Question before deleting"
+                    className={`${
+                      deleteConfirmation === 'ask' &&
+                      'opacity-80 bg-gray-100 dark:bg-gray-900/80'
+                    }`}
+                  >
+                    <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-1">
+                      <CardTitle
+                        id="delete-question-title"
+                        className="animate-in fade-in text-md font-medium w-full"
+                      >
+                        {t('Question before deleting', { ns: 'settings2' })}
+                      </CardTitle>
+                    </CardHeader>
+                    <CardContent>
+                      <Text className="text-sm text-muted-foreground">
+                        {t(
+                          'The second click on Delete confirms it. A double click can do that by accident. Without a question, only history items are deleted. Clips, boards and menu items always ask.',
+                          { ns: 'settings2' }
+                        )}
+                      </Text>
+                      <Box className="mt-4">
+                        <Select
+                          value={deleteConfirmation}
+                          onValueChange={value => {
+                            setOption(
+                              'deleteConfirmation',
+                              value as typeof deleteConfirmation
+                            )
+                          }}
+                        >
+                          <SelectTrigger aria-labelledby="delete-question-title">
+                            <SelectValue />
+                          </SelectTrigger>
+                          <SelectContent>
+                            <SelectItem value="ask">
+                              {t('Ask, and confirm with a second click', {
+                                ns: 'settings2',
+                              })}
+                            </SelectItem>
+                            <SelectItem value="askSafely">
+                              {t('Ask, and ignore double clicks', { ns: 'settings2' })}
+                            </SelectItem>
+                            <SelectItem value="doNotAsk">
+                              {t('Delete history items without asking', {
+                                ns: 'settings2',
+                              })}
+                            </SelectItem>
+                          </SelectContent>
+                        </Select>
+                      </Box>
+                    </CardContent>
+                  </Card>
+                </Box>
+
+                <Box className="animate-in fade-in max-w-xl mt-4">
+                  <Card
+                    data-setting="Single-Click Keyboard Focus"
                     className={`${
                       !isSingleClickKeyboardFocus &&
                       'opacity-80 bg-gray-100 dark:bg-gray-900/80'
@@ -966,6 +1069,7 @@ export default function UserPreferences() {
 
                 <Box className="animate-in fade-in max-w-xl mt-4">
                   <Card
+                    data-setting="Show collection name on the navbar"
                     className={`${
                       !isShowCollectionNameOnNavBar &&
                       'opacity-80 bg-gray-100 dark:bg-gray-900/80'
@@ -996,6 +1100,7 @@ export default function UserPreferences() {
 
                 <Box className="animate-in fade-in max-w-xl mt-4">
                   <Card
+                    data-setting="Show disabled collections on the navbar list"
                     className={`${
                       !isShowDisabledCollectionsOnNavBarMenu &&
                       'opacity-80 bg-gray-100 dark:bg-gray-900/80'
@@ -1029,7 +1134,7 @@ export default function UserPreferences() {
                 </Box>
 
                 <Box className="animate-in fade-in max-w-xl mt-4">
-                  <Card>
+                  <Card data-setting="Global System OS Hotkeys">
                     <CardHeader className="flex flex-col items-start justify-between space-y-0 pb-1">
                       <CardTitle className="animate-in fade-in text-md font-medium w-full mb-3">
                         {t('Global System OS Hotkeys', { ns: 'settings2' })}
@@ -1060,10 +1165,7 @@ export default function UserPreferences() {
                               { ns: 'settings2' }
                             )}
                           </li>
-                          <li>
-                            •{' '}
-                            {t('Press Escape to cancel', { ns: 'settings2' })}
-                          </li>
+                          <li>• {t('Press Escape to cancel', { ns: 'settings2' })}</li>
                           <li>
                             •{' '}
                             {t('Press Backspace/Delete to clear the hotkey', {
@@ -1080,6 +1182,7 @@ export default function UserPreferences() {
                 {isMacOSX && (
                   <Box className="animate-in fade-in max-w-xl mt-4">
                     <Card
+                      data-setting="Hide the App Dock Icon"
                       className={`${
                         !isHideMacOSDockIcon &&
                         'opacity-80 bg-gray-100 dark:bg-gray-900/80'
@@ -1118,6 +1221,7 @@ export default function UserPreferences() {
 
                 <Box className="animate-in fade-in max-w-xl mt-4">
                   <Card
+                    data-setting="Enable Clip Title Hover Show with Delay"
                     className={`${
                       !isClipNotesHoverCardsEnabled &&
                       'opacity-80 bg-gray-100 dark:bg-gray-900/80'
@@ -1185,7 +1289,7 @@ export default function UserPreferences() {
                 </Box>
 
                 <Box className="max-w-xl mt-4 animate-in fade-in">
-                  <Card>
+                  <Card data-setting="Clip Notes Popup Maximum Dimensions">
                     <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-1">
                       <CardTitle className="animate-in fade-in text-md font-medium w-full">
                         {t('Clip Notes Popup Maximum Dimensions', {
@@ -1352,7 +1456,7 @@ export default function UserPreferences() {
                 </Box>
 
                 <Box className="animate-in fade-in max-w-xl mt-4">
-                  <Card>
+                  <Card data-setting="Quick Paste Window Options">
                     <CardHeader className="pb-2">
                       <CardTitle className="animate-in fade-in text-md font-medium">
                         {t('Quick Paste Window Options', { ns: 'settings2' })}
@@ -1369,7 +1473,10 @@ export default function UserPreferences() {
                       </Text>
 
                       <div className="space-y-3">
-                        <div className="flex items-center justify-between">
+                        <div
+                          data-setting="Copy items only (no auto-paste)"
+                          className="flex items-center justify-between"
+                        >
                           <div>
                             <Text className="text-[15px] font-semibold">
                               {t('Copy items only (no auto-paste)', { ns: 'settings2' })}
@@ -1396,7 +1503,10 @@ export default function UserPreferences() {
                           />
                         </div>
 
-                        <div className="flex items-center justify-between">
+                        <div
+                          data-setting="Single Click Copy/Paste action"
+                          className="flex items-center justify-between"
+                        >
                           <div>
                             <Text className="text-[15px] font-semibold">
                               {t('Single Click Copy/Paste action', { ns: 'settings2' })}
@@ -1423,7 +1533,10 @@ export default function UserPreferences() {
                           />
                         </div>
 
-                        <div className="flex items-center justify-between">
+                        <div
+                          data-setting="Auto-close window after action"
+                          className="flex items-center justify-between"
+                        >
                           <div>
                             <Text className="text-[15px] font-semibold">
                               {t('Auto-close window after action', { ns: 'settings2' })}
@@ -1449,6 +1562,32 @@ export default function UserPreferences() {
                             }}
                           />
                         </div>
+
+                        <div
+                          data-setting="Do not open links with a click"
+                          className="flex items-center justify-between"
+                        >
+                          <div>
+                            <Text className="text-[15px] font-semibold">
+                              {t('Do not open links with a click', { ns: 'settings2' })}
+                            </Text>
+                            <Text className="text-xs text-muted-foreground">
+                              {t(
+                                'When enabled, links, emails and videos look and act like plain text in the Quick Paste window. A click only selects or pastes the item. Hold Ctrl, or Command on a Mac, to open them.',
+                                { ns: 'settings2' }
+                              )}
+                            </Text>
+                          </div>
+                          <Switch
+                            aria-label={t('Do not open links with a click', {
+                              ns: 'settings2',
+                            })}
+                            checked={isQuickPastePlainLinks}
+                            onCheckedChange={checked => {
+                              setOption('isQuickPastePlainLinks', checked)
+                            }}
+                          />
+                        </div>
                       </div>
                     </CardContent>
                   </Card>
@@ -1456,6 +1595,7 @@ export default function UserPreferences() {
 
                 <Box className="animate-in fade-in max-w-xl mt-4">
                   <Card
+                    data-setting="Show Note Icons on Clips"
                     className={`${
                       !isNoteIconsEnabled && 'opacity-80 bg-gray-100 dark:bg-gray-900/80'
                     }`}
@@ -1563,6 +1703,7 @@ export default function UserPreferences() {
                   </Card>
                 </Box>
                 <GlobalTemplatesSettings />
+                <DatePlaceholdersSettings />
                 <Spacer h={6} />
                 <Link to={returnRoute} replace>
                   <Button

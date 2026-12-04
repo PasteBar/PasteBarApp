@@ -3,7 +3,7 @@
 use std::time::Duration;
 
 use fns::debounce;
-use tauri::{App, LogicalSize, Manager, WebviewUrl, WebviewWindow, WebviewWindowBuilder, WindowEvent};
+use tauri::{App, AppHandle, LogicalSize, Manager, WebviewUrl, WebviewWindow, WebviewWindowBuilder, WindowEvent};
 use window_state::{AppHandleExt, StateFlags, WindowExt};
 
 use crate::services::settings_service::{AppSettings, SettingsMap};
@@ -11,19 +11,57 @@ use crate::services::settings_service::{AppSettings, SettingsMap};
 use crate::window_ext::WindowButtons;
 
 const DEFAULT_SIZE: (f64, f64) = (1100., 730.);
-const MIN_HEIGHT: f64 = 620.;
+const HISTORY_ONLY: &str = "isHistoryPanelVisibleOnly";
+const SMALL_WINDOW: &str = "isSmallWindowAllowed";
 
-fn min_width(settings: &SettingsMap) -> f64 {
-  let is_history_only = settings
-    .get("isHistoryPanelVisibleOnly")
+fn is_on(settings: &SettingsMap, name: &str) -> bool {
+  settings
+    .get(name)
     .and_then(|setting| setting.value_bool)
-    .unwrap_or(false);
+    .unwrap_or(false)
+}
 
-  if is_history_only {
-    310.
-  } else {
-    720.
+fn min_size(settings: &SettingsMap) -> (f64, f64) {
+  match (is_on(settings, HISTORY_ONLY), is_on(settings, SMALL_WINDOW)) {
+    (true, true) => (300., 400.),
+    (true, false) => (310., 620.),
+    (false, _) => (720., 620.),
   }
+}
+
+/// After a setting was saved. Without the small window, a new limit needs a restart.
+pub fn update_min_size(app: &AppHandle, changed_setting: &str) -> tauri::Result<()> {
+  let settings = app.state::<AppSettings>().all();
+  let is_changed = changed_setting == SMALL_WINDOW
+    || (changed_setting == HISTORY_ONLY && is_on(&settings, SMALL_WINDOW));
+  let Some(window) = app.get_webview_window("main").filter(|_| is_changed) else {
+    return Ok(());
+  };
+
+  let (min_width, min_height) = min_size(&settings);
+  window.set_min_size(Some(LogicalSize::new(min_width, min_height)))?;
+  match size_if_normal(&window)? {
+    Some(size) if size.width < min_width - 1. || size.height < min_height - 1. => window
+      .set_size(LogicalSize::new(
+        size.width.max(min_width),
+        size.height.max(min_height),
+      )),
+    _ => Ok(()),
+  }
+}
+
+/// Nothing when it is minimized, maximized or in full screen.
+fn size_if_normal(window: &WebviewWindow) -> tauri::Result<Option<LogicalSize<f64>>> {
+  let is_normal = !window.is_minimized().unwrap_or(false)
+    && !window.is_maximized().unwrap_or(false)
+    && !window.is_fullscreen().unwrap_or(false);
+  if !is_normal {
+    return Ok(None);
+  }
+  let size = window
+    .inner_size()?
+    .to_logical::<f64>(window.scale_factor()?);
+  Ok(Some(size))
 }
 
 /// PasteBar has no menu bar on Windows.
@@ -45,10 +83,11 @@ pub fn set_menu(app: &App) -> tauri::Result<()> {
 
 /// It stays hidden. The windows that were open last are opened when the page has loaded.
 pub fn create(app: &App) -> tauri::Result<()> {
+  let (min_width, min_height) = min_size(&app.state::<AppSettings>().all());
   let window_builder =
     WebviewWindowBuilder::new(app, "main", WebviewUrl::App("index.html".into()))
       .inner_size(DEFAULT_SIZE.0, DEFAULT_SIZE.1)
-      .min_inner_size(min_width(&app.state::<AppSettings>().all()), MIN_HEIGHT)
+      .min_inner_size(min_width, min_height)
       .disable_drag_drop_handler()
       // As in Tauri 1, because the saved data of the page belongs to the address
       .use_https_scheme(true)
@@ -104,21 +143,41 @@ pub fn create(app: &App) -> tauri::Result<()> {
 
 /// A window that was saved in the narrow history layout is too small for the full one.
 pub fn fix_size(window: &WebviewWindow) -> tauri::Result<()> {
-  let is_normal = !window.is_minimized().unwrap_or(false)
-    && !window.is_maximized().unwrap_or(false)
-    && !window.is_fullscreen().unwrap_or(false);
-  if !is_normal {
+  let Some(size) = size_if_normal(window)? else {
     return Ok(());
-  }
-
-  let min_width = min_width(&window.state::<AppSettings>().all());
-  let size = window
-    .inner_size()?
-    .to_logical::<f64>(window.scale_factor()?);
+  };
+  let (min_width, min_height) = min_size(&window.state::<AppSettings>().all());
 
   // Less than a pixel can be lost in the conversion
-  if size.width < min_width - 1. || size.height < MIN_HEIGHT - 1. {
+  if size.width < min_width - 1. || size.height < min_height - 1. {
     window.set_size(LogicalSize::new(DEFAULT_SIZE.0, DEFAULT_SIZE.1))?;
   }
   Ok(())
+}
+
+#[cfg(test)]
+mod tests {
+  use super::*;
+  use crate::models::Setting;
+
+  fn size(on: &[&str]) -> (f64, f64) {
+    let settings = on.iter().map(|name| {
+      let setting = Setting {
+        name: name.to_string(),
+        value_text: None,
+        value_bool: Some(true),
+        value_int: None,
+      };
+      (name.to_string(), setting)
+    });
+    min_size(&settings.collect())
+  }
+
+  #[test]
+  fn only_the_history_can_be_small() {
+    assert_eq!(size(&[]), (720., 620.));
+    assert_eq!(size(&[HISTORY_ONLY]), (310., 620.));
+    assert_eq!(size(&[SMALL_WINDOW]), (720., 620.));
+    assert_eq!(size(&[HISTORY_ONLY, SMALL_WINDOW]), (300., 400.));
+  }
 }
