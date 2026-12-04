@@ -27,8 +27,16 @@ let image = Object.values(
   })
 )[0]
 
+/** Shown at each start, only in development */
+export const isAnnouncementForced =
+  import.meta.env.DEV && import.meta.env.VITE_SHOW_ANNOUNCEMENT === 'true'
+
 // The example is not in the app
-if (import.meta.env.DEV && localStorage.getItem('exampleAnnouncement')) {
+if (
+  import.meta.env.DEV &&
+  (localStorage.getItem('exampleAnnouncement') ||
+    (isAnnouncementForced && !(`./${DEFAULT_LOCALE}.md` in texts)))
+) {
   texts = {
     './en.md': () => import('./example/en.md?raw').then(module => module.default),
     './de.md': () => import('./example/de.md?raw').then(module => module.default),

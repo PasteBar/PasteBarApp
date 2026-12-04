@@ -9,6 +9,8 @@ const ui = path.join(root, 'packages/pastebar-app-ui')
 const env = {
   ...process.env,
   VITE_DISABLE_SAVE_TRANSLATIONS: '1',
+  // Also when it is in .env
+  VITE_SHOW_ANNOUNCEMENT: '',
   CAPABILITIES: path.join(root, 'src-tauri/capabilities'),
 }
 
