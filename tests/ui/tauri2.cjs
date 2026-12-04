@@ -19,8 +19,8 @@ function allowedCommands() {
   return allowed
 }
 
-function shim({ allowed, announcement }) {
-  window.__announcementTitle = announcement
+function shim({ allowed, version }) {
+  window.__version = version
   // Tauri 2 does not say which window sent an event, so the pages send it along
   const WINDOW_EVENTS = ['user-activity', 'audio-player', 'settings-store-sync', 'signal-store-sync']
   const label = () => window.__TAURI_METADATA__.__currentWindow.label
@@ -83,4 +83,4 @@ function shim({ allowed, announcement }) {
   }
 }
 
-module.exports = { shim, options: () => ({ allowed: allowedCommands(), announcement: require('../announcement.cjs') }) }
+module.exports = { shim, options: () => ({ allowed: allowedCommands(), version: require('../announcement.cjs') }) }

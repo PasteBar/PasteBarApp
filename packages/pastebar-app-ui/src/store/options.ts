@@ -26,8 +26,8 @@ export const defaultOptions = {
   isDatePlaceholdersEnabled: false,
   datePlaceholderFormat: 'YYYY-MM-DD',
   timePlaceholderFormat: 'HH:mm',
-  /** The title of the last announcement that the user answered. See src/announcement */
-  shownAnnouncement: '',
+  /** The version of PasteBar in which the user answered the announcement. See src/announcement */
+  announcementAnsweredIn: '',
 }
 
 export type Options = typeof defaultOptions

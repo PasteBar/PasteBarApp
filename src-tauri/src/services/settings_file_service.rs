@@ -309,6 +309,7 @@ mod tests {
   /// They belong to one computer, or to its passcode. A new setting is in this list or in
   /// `SETTINGS`.
   const LEFT_OUT: &[&str] = &[
+    "announcementAnsweredIn",
     "appLastUpdateDate",
     "appLastUpdateVersion",
     "appToursCompletedList",
@@ -329,7 +330,6 @@ mod tests {
     "screenLockPassCode",
     "screenLockPassCodeLength",
     "screenLockRecoveryPasswordMasked",
-    "shownAnnouncement",
   ];
 
   fn map(list: &[(&str, Value)]) -> SettingsMap {

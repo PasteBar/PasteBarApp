@@ -1,16 +1,17 @@
 import { useEffect, useState } from 'react'
-import { Announcement, announcementTitle, loadAnnouncement } from '~/announcement'
+import { Announcement, hasAnnouncement, loadAnnouncement } from '~/announcement'
 import { isAnnouncementOpen, settingsStoreAtom } from '~/store'
 import { useAtomValue } from 'jotai'
 import { useTranslation } from 'react-i18next'
 
 /**
- * The announcement in this version, until the user has answered it. An update brings a new one, and
- * a new installation has answered none, so this needs to know nothing about updates.
+ * The announcement, once after each update and in a new installation. The user has answered it in no
+ * version or in another one then, so this needs to know nothing about updates.
  * `canShow`: nothing else that comes first is open
  */
 export function useAnnouncement(canShow: boolean) {
-  const { isAppReady, shownAnnouncement, setOption } = useAtomValue(settingsStoreAtom)
+  const { isAppReady, announcementAnsweredIn, setOption } =
+    useAtomValue(settingsStoreAtom)
   const { i18n } = useTranslation()
   const language = i18n.resolvedLanguage ?? i18n.language
   const [loaded, setLoaded] = useState<Announcement | null>(null)
@@ -21,8 +22,8 @@ export function useAnnouncement(canShow: boolean) {
     isAppReady &&
     window.isMainWindow &&
     !isDone &&
-    announcementTitle !== undefined &&
-    announcementTitle !== shownAnnouncement
+    hasAnnouncement &&
+    APP_VERSION !== announcementAnsweredIn
   const announcement = isWaiting && canShow ? loaded : null
   const isOpen = announcement !== null
 
@@ -54,7 +55,7 @@ export function useAnnouncement(canShow: boolean) {
     isWaiting,
     close: () => {
       setIsDone(true)
-      if (announcementTitle) setOption('shownAnnouncement', announcementTitle)
+      setOption('announcementAnsweredIn', APP_VERSION)
     },
   }
 }

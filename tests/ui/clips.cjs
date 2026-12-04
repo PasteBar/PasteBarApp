@@ -35,7 +35,7 @@ function extra({ multiple, settings = {}, items = [] }) {
       return window[`_${m.callback}`]?.(JSON.stringify({ constants: { app_detect_languages_supported: ['sql', 'rust'] }, permissionstrusted: true, settings: {
         isMultipleClipsOpenEnabled: s(multiple), isHistoryEnabled: s(true), isHistoryAutoUpdateOnCaputureEnabled: s(true), userSelectedLanguage: t('en'), isAppToursCompletedList: t(''), isFirstRun: s(false), isFirstRunAfterUpdate: s(false), appToursSkippedList: t('historyTour'), isAutoStartPromptSkipped: s(true), isKeyboardNavigationEnabled: s(true), historyDetectLanguagesEnabledList: t('sql,rust'), historyDetectLanguagesPrioritizedList: t(''), historyDetectLanguageMinLines: { valueInt: 3 }, autoClearSettingsDuration: { valueInt: 1 }, autoClearSettingsDurationType: t('months'), isKeepPinnedOnClearEnabled: s(true),
         // Answered, or it would cover the page
-        shownAnnouncement: t(window.__announcementTitle), ...settings } }))
+        announcementAnsweredIn: t(window.__version), ...settings } }))
     }
     if (m.cmd === 'tauri' && m.message?.data?.cmd?.type === 'innerSize') return window[`_${m.callback}`]?.({ width: 1500, height: 900 })
     if (commands[m.cmd]) { await new Promise(r => setTimeout(r, 10)); return window[`_${m.callback}`]?.(JSON.parse(JSON.stringify(commands[m.cmd](m)))) }

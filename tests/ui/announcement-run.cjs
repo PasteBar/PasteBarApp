@@ -15,7 +15,8 @@ const text = valueText => ({ valueText })
 const LANGUAGES = [...fs.readFileSync(path.join(SRC, 'locales/languges.ts'), 'utf8').matchAll(/code: '(\w+)'/g)].map(m => m[1])
 const FOLDER = path.join(SRC, 'announcement')
 const FILES = fs.readdirSync(FOLDER).filter(name => !['README.md', 'index.ts', 'example'].includes(name))
-const NEW = { shownAnnouncement: text(''), appToursSkippedList: text('') }
+const VERSION = require('../announcement.cjs')
+const NEW = { announcementAnsweredIn: text(''), appToursSkippedList: text('') }
 
 // trusted: the permission on a Mac
 async function start({ example = true, label = 'main', settings = {}, trusted = true, viewport = { width: 1105, height: 710 }, colorScheme = 'light', locale = 'en-US' } = {}) {
@@ -48,7 +49,7 @@ async function start({ example = true, label = 'main', settings = {}, trusted = 
     browser, page, overlay,
     title: async () => (await overlay.count()) ? overlay.locator('h2').first().innerText() : null,
     tour: async () => (await page.getByText('Skip All Tours').count()) > 0,
-    saved: () => page.evaluate(() => window.__saved.shownAnnouncement ?? null),
+    saved: () => page.evaluate(() => window.__saved.announcementAnsweredIn ?? null),
     opened: () => page.evaluate(() => window.__plugin.filter(c => c.cmd === 'plugin:opener|open_url').map(c => c.args?.url ?? c.url)),
     wait: () => page.waitForTimeout(700),
   }
@@ -94,26 +95,26 @@ async function takePictures() {
   await t.overlay.getByRole('link').click(); await t.wait()
   check('a link in the text opens in the browser, and it stays', [await t.title(), await t.opened()], ['Meet Example App', ['https://www.example.com/about']])
   await t.overlay.getByRole('button', { name: 'Skip' }).click(); await t.wait()
-  check('Skip: gone, remembered, and the tour comes', [await t.title(), await t.saved(), (await t.opened()).length, await t.tour()], [null, 'Meet Example App', 1, true])
+  check('Skip: gone, remembered, and the tour comes', [await t.title(), await t.saved(), (await t.opened()).length, await t.tour()], [null, VERSION, 1, true])
   await t.browser.close()
 
   t = await start()
   await t.overlay.getByRole('button', { name: 'Try it for free' }).click(); await t.wait()
-  check('the button: opens the page, gone, remembered', [await t.opened(), await t.title(), await t.saved()], [['https://www.example.com/?lang=en'], null, 'Meet Example App'])
+  check('the button: opens the page, gone, remembered', [await t.opened(), await t.title(), await t.saved()], [['https://www.example.com/?lang=en'], null, VERSION])
   await t.browser.close()
 
   t = await start({ settings: { isEscapeHidesWindow: bool(true) } })
   await t.page.keyboard.press('Escape'); await t.wait()
-  check('Escape skips it, and does not hide the window', [await t.title(), await t.saved(), await t.page.evaluate(() => window.__calls.some(c => c.startsWith('hide_window')))], [null, 'Meet Example App', false])
+  check('Escape skips it, and does not hide the window', [await t.title(), await t.saved(), await t.page.evaluate(() => window.__calls.some(c => c.startsWith('hide_window')))], [null, VERSION, false])
   await t.browser.close()
 
-  t = await start({ settings: { shownAnnouncement: text('Another one') } })
-  check('shown again: the last answered one was another', await t.title(), 'Meet Example App')
+  t = await start({ settings: { announcementAnsweredIn: text('0.7.9') } })
+  check('the same one again after an update from a version in which it was answered', await t.title(), 'Meet Example App')
   await t.browser.close()
 
   // When it is not shown
   for (const [name, options, tour] of [
-    ['answered before', { settings: { shownAnnouncement: text('Meet Example App') } }, true],
+    ['answered in this version', { settings: { announcementAnsweredIn: text(VERSION) } }, true],
     ['in the history window', { label: 'history', settings: { isSplitView: bool(true) } }],
     ['locked', { settings: { isAppLocked: bool(true) } }],
   ]) {

@@ -64,7 +64,7 @@ These are on purpose:
 | 14 | Masked words were masked only in copied text | Also in copied code |
 | 15 | Enter right after typing a search in Quick Paste pasted an item of the list from before | It waits for the results, up to 3 seconds. Another key, a click or another app takes it back |
 | 16 | The tray menu showed the start of a masked word that was cut at the end of a title | It is masked |
-| 17 | | A page over the whole main window can present a new app or service, once after an update or in a new installation. Nothing is shown as long as `packages/pastebar-app-ui/src/announcement` has no `en.md` |
+| 17 | | A page over the whole main window can present a new app or service, once after each update and in a new installation. Nothing is shown as long as `packages/pastebar-app-ui/src/announcement` has no `en.md` |
 
 The log is `%LOCALAPPDATA%\app.anothervision.pasteBar\logs\pastebar.log` on Windows and
 `~/Library/Logs/app.anothervision.pasteBar/pastebar.log` on a Mac. The test installer uses
@@ -561,7 +561,7 @@ is different.
 - [ ] R56. **Announcement**, with `npm start` and data of your own (`README.md` in `packages/pastebar-app-ui/src/announcement`). Without changes: no
       announcement, and the welcome tour as before. Then run `localStorage.setItem('exampleAnnouncement', '1')` in the console and restart:
       "Meet Example App" covers the whole main window, with its buttons, and the window moves by the upper edge.
-      "Try it for free" opens example.com in the browser. After that, or after "Skip", it does not come again after a restart.
+      "Try it for free" opens example.com in the browser. After that, or after "Skip", it does not come again after a restart. (It comes again after the next update.)
 - [ ] R57. The same in a new installation: the language, then on a Mac the question for the permissions, then the announcement in that
       language (German, or English for the others), then the welcome tour. Locked with a passcode screen, it waits for the unlocking.
       At the end: `localStorage.removeItem('exampleAnnouncement')`.

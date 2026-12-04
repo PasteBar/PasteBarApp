@@ -14,13 +14,8 @@ export type Announcement = {
 
 type Texts = Record<string, () => Promise<string>>
 
-// Each language is loaded only when it is shown, but English at once: it tells which one this is
-let english: string | undefined = import.meta.glob<string>('./en.md', {
-  query: '?raw',
-  import: 'default',
-  eager: true,
-})['./en.md']
-let texts: Texts = import.meta.glob<string>(['./*.md', '!./README.md', '!./en.md'], {
+// Each language is loaded only when it is shown
+let texts: Texts = import.meta.glob<string>(['./*.md', '!./README.md'], {
   query: '?raw',
   import: 'default',
 })
@@ -34,12 +29,8 @@ let image = Object.values(
 
 // The example is not in the app
 if (import.meta.env.DEV && localStorage.getItem('exampleAnnouncement')) {
-  english = import.meta.glob<string>('./example/en.md', {
-    query: '?raw',
-    import: 'default',
-    eager: true,
-  })['./example/en.md']
   texts = {
+    './en.md': () => import('./example/en.md?raw').then(module => module.default),
     './de.md': () => import('./example/de.md?raw').then(module => module.default),
   }
   image = import.meta.glob<string>('./example/image.svg', {
@@ -48,6 +39,8 @@ if (import.meta.env.DEV && localStorage.getItem('exampleAnnouncement')) {
     eager: true,
   })['./example/image.svg']
 }
+
+export const hasAnnouncement = `./${DEFAULT_LOCALE}.md` in texts
 
 /** Text with "name: value" lines between two lines of "---" above it */
 function parse(file: string) {
@@ -61,12 +54,6 @@ function parse(file: string) {
   )
   return { title: fields.title, button: fields.button, url: fields.url, body }
 }
-
-/**
- * Its English title, by which PasteBar remembers that the user has answered it. Undefined when there
- * is no announcement.
- */
-export const announcementTitle: string | undefined = english && parse(english).title
 
 async function toHtml(text: string) {
   if (!window.markdown && document.readyState !== 'complete') {
@@ -88,8 +75,8 @@ async function toHtml(text: string) {
 
 /** In the language, or in English when it is not translated */
 export async function loadAnnouncement(language: string): Promise<Announcement> {
-  const load = language !== DEFAULT_LOCALE && texts[`./${language}.md`]
-  const { title, button, url, body } = parse(load ? await load() : english ?? '')
+  const load = texts[`./${language}.md`] ?? texts[`./${DEFAULT_LOCALE}.md`]
+  const { title, button, url, body } = parse(await load())
   if (!title || !button || !url) {
     throw new Error('It needs a title, a button and a url')
   }
