@@ -45,9 +45,10 @@ function extra({ multiple, settings = {}, items = [] }) {
   window.__TAURI_INVOKE__ = (cmd, a) => new Promise(r => window.__TAURI_IPC__({ cmd, ...a, callback: (() => { const k = 'x' + Math.random(); window['_' + k] = r; return k })() }))
 }
 // settings: as they are in the database, such as { isSplitView: { valueBool: true } }
-async function start(multiple, { settings = {}, items = [], pinned = 0, viewport = { width: 1500, height: 900 }, history = {} } = {}) {
+async function start(multiple, { settings = {}, items = [], pinned = 0, viewport = { width: 1500, height: 900 }, history = {}, system = 'Windows NT 10.0; Win64; x64' } = {}) {
   const browser = await chromium.launch({ channel: 'chrome', headless: true })
-  const page = await browser.newPage({ viewport })
+  const userAgent = `Mozilla/5.0 (${system}) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/140.0.0.0 Safari/537.36`
+  const page = await browser.newPage({ viewport, userAgent })
   page.on('pageerror', e => console.log('   page error:', String(e).slice(0, 200)))
   await page.addInitScript(fakeTauri, { total: 20, pinned, autoUpdate: true, ...history })
   await page.addInitScript(() => { window.__TAURI_METADATA__ = { __windows: [{ label: 'main' }], __currentWindow: { label: 'main' } } })

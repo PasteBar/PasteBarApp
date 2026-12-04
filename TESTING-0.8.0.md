@@ -542,6 +542,15 @@ is different.
       Drag an item while nothing is pinned: the place to pin it is at the top.
       Do it again with "Hide the title bar" on, where both come at the same time, and in the separate history window.
       *On a Mac, all of this is new code. Check the X in the search and Escape.*
+- [ ] R60. **Ctrl+F** (Cmd+F on a Mac) puts the cursor into "Find in history", also when it is hidden, and the search of the browser
+      never opens. With the history in its own window, do it there, and in the main window: the history window comes to the front
+      with the cursor in its search. Close the history window, quit and start PasteBar, and press it in the main window: the same.
+      In the settings and on the Paste Menu page, the cursor goes to the search there. An open clip is searched as before, unless
+      the mouse is on the history. *On a Mac, Ctrl+F in a text field still moves the cursor.*
+- [ ] R61. **Found items with the keyboard.** Type something in "Find in history" and press Arrow down, also right after the last
+      letter: the first found item is selected. Arrow up and down move, and up from the first one goes back to the search.
+      Enter copies, Alt+Enter (Cmd+Enter on a Mac) pastes. After that, the search is empty and the whole history is back. The same
+      after a double click, and after a click with "Single Click Copy/Paste". With "Special Copy" in the menu of an item too.
 - [ ] R31. (9) "Hide the title bar": the bar is gone at once. Move the mouse to the top edge and wait a moment: it is there.
       Open View, and move down into the menu: both stay. Drag the window by the bar, minimize, maximize and close it. Resize
       the window at its top edge. The same in the separate history window, and with a maximized window.

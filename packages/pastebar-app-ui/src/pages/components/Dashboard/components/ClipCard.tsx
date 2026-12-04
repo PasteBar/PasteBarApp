@@ -63,6 +63,7 @@ import {
 } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
 
+import { shownOpenClips } from '~/lib/find-in-page'
 import { ensureUrlPrefix } from '~/lib/utils'
 
 import mergeRefs from '~/components/atoms/merge-refs'
@@ -331,9 +332,6 @@ export interface ClipDragData {
 }
 
 // eslint-disable-next-line sonarjs/cognitive-complexity
-/** The open clips with text that are on the page now. Others can be open on another tab. */
-const shownOpenClips = new Set<string>()
-
 export function ClipCard({
   clip,
   boardColor,
@@ -550,12 +548,13 @@ export function ClipCard({
   const canSearch = Boolean(clip.value?.trim()) && !isClipEdit
 
   useEffect(() => {
-    if (!isShowDetails || !canSearch || isLargeView || isDragPreview) {
+    if (!isShowDetails || !canSearch || isDragPreview) {
       return
     }
-    shownOpenClips.add(hoverId)
+    const key = isLargeView ? `large:::${hoverId}` : hoverId
+    shownOpenClips.add(key)
     return () => {
-      shownOpenClips.delete(hoverId)
+      shownOpenClips.delete(key)
     }
   }, [isShowDetails, canSearch, isLargeView, isDragPreview, hoverId])
 

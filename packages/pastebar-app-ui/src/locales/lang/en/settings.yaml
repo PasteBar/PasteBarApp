@@ -215,6 +215,7 @@ Use new location: Use new location
 User Preferences: User Preferences
 Web Scraping and Parsing: Web Scraping and Parsing
 Words or sentences listed below will not be captured in clipboard history if found in the copied text. Case insensitive.: Words or sentences listed below will not be captured in clipboard history if found in the copied text. Case insensitive.
+copy: copy
 none: none
 passcode reset: passcode reset
 password reset: password reset

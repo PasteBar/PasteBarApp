@@ -208,6 +208,7 @@ Disable Image Capture: Désactiver la Capture d'Images
 Disable capturing and storing images from clipboard: Désactiver la capture et le stockage d'images depuis le presse-papiers
 Custom Database Location: Emplacement personnalisé de la base de données
 Selected new data folder: Nouveau dossier de données sélectionné pour modification
+copy: copier
 none: aucun
 'Display full name of selected collection on the navigation bar': 'Afficher le nom complet de la collection sélectionnée dans la barre de navigation'
 'Password is incorrect': 'Le mot de passe est incorrect'

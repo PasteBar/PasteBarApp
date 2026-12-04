@@ -149,7 +149,8 @@ pub async fn update_translation_keys(translations: Vec<Translation>) -> Result<S
   Ok("Added".to_string())
 }
 
-#[cfg(test)]
+// The command does nothing in a release build
+#[cfg(all(test, debug_assertions))]
 mod tests {
   use super::*;
 

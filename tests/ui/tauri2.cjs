@@ -22,7 +22,7 @@ function allowedCommands() {
 function shim({ allowed, version }) {
   window.__version = version
   // Tauri 2 does not say which window sent an event, so the pages send it along
-  const WINDOW_EVENTS = ['user-activity', 'audio-player', 'settings-store-sync', 'signal-store-sync']
+  const WINDOW_EVENTS = ['user-activity', 'audio-player', 'settings-store-sync', 'signal-store-sync', 'find-in-history']
   const label = () => window.__TAURI_METADATA__.__currentWindow.label
   let uid = 100000
   const callbacks = new Map()
