@@ -44,6 +44,7 @@ import {
   usePasteHistoryItem,
 } from '~/hooks/use-copypaste-history-item'
 import { useDebounce } from '~/hooks/use-debounce'
+import { useShowLinksWithKey } from '~/hooks/use-show-links-with-key'
 import { useSignal } from '~/hooks/use-signal'
 
 import { ClipboardHistoryQuickPasteRow } from '../components/ClipboardHistory/ClipboardHistoryQuickPasteRow'
@@ -142,6 +143,7 @@ export default function ClipboardHistoryQuickPastePage() {
     isSingleClickToCopyPasteQuickWindow,
     historyPreviewLineLimit,
   } = useAtomValue(settingsStoreAtom)
+  useShowLinksWithKey(isQuickPastePlainLinks)
 
   const [historyFilters, setHistoryFilters] = useState<string[]>([])
   const [codeFilters, setCodeFilters] = useState<string[]>([])

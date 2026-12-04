@@ -485,6 +485,24 @@ body .simplified-layout .history-box {
   animation: pulseClipDark 1s 1;
 }
 
+/* Links that only open with Ctrl or Command look like text, until that key is held */
+html:not([data-shows-links]) .plain-links [data-opens-link] {
+  text-decoration: none !important;
+}
+
+html:not([data-shows-links]) .plain-links span[data-opens-link] {
+  color: inherit !important;
+}
+
+html[data-shows-links] .plain-links [data-opens-link] {
+  @apply underline text-blue-700 dark:text-blue-400;
+}
+
+/* A video */
+html[data-shows-links] .plain-links div.relative[data-opens-link] {
+  @apply outline outline-2 outline-blue-500;
+}
+
 /* Like .pulse-clip, for a card or row in the settings. Starts when the page has scrolled to it. */
 .pulse-setting {
   --pulse: #fef08a;

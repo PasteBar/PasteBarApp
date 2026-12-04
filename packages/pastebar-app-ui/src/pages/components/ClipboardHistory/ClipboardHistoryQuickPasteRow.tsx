@@ -459,9 +459,7 @@ export function ClipboardHistoryQuickPasteRowComponent({
         >
           <Box
             className={`rounded-md justify-start duration-300 relative px-3 py-0.5 my-0.5 shadow-none border-2 flex flex-col ${
-              isPlainLinks
-                ? '[&_[data-opens-link]]:!no-underline [&_span[data-opens-link]]:!text-inherit '
-                : ''
+              isPlainLinks ? 'plain-links ' : ''
             }${
               index === 0 &&
               clipboard.updatedAt > Date.now() - MINUTE_IN_MS &&

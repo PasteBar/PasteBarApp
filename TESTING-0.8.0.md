@@ -256,7 +256,9 @@ so please test it there too.
 - [ ] R21. Switch off (default): links are blue and underlined, and open as before.
 - [ ] R22. Switch on: copy a link, an email address and a YouTube link. In Quick Paste they look like text. A click only
       selects them, a double click pastes them. With "Single Click Copy/Paste action", one click pastes and nothing opens.
-- [ ] R23. Switch on: Ctrl+click opens the link. On a Mac it is Cmd+click, and that is new code there.
+- [ ] R23. Switch on: hold Ctrl. The links become blue and underlined, the name and address of a link card too, and a video gets a
+      blue frame. Ctrl+click opens the link. Let go of Ctrl: they look like text again, also after switching to another app while
+      holding it. *On a Mac it is Cmd, and that is new code there. Also check it when the hotkey for Quick Paste has Cmd in it.*
 
 **Maximum number of history items (4).** Settings > Clipboard History > "Maximum Number of History Items".
 Use a test profile, because this deletes history items.
