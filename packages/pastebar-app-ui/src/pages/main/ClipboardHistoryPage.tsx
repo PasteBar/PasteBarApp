@@ -260,7 +260,7 @@ export default function ClipboardHistoryPage() {
   )
 
   // The search is over when a found item is copied or pasted, unless somebody types another one until then
-  const searchTermAtCopyRef = useRef<string>()
+  const searchTermAtCopyRef = useRef<string | undefined>(undefined)
   const rememberSearchAtCopy = () => {
     searchTermAtCopyRef.current = searchHistoryInputRef.current?.value
   }

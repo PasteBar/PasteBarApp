@@ -103,7 +103,7 @@ export const usePasteClipItem = ({
 ] => {
   const { copyPasteDelay, copyPasteSequencePinnedDelay, copyPasteSequenceIsReversOrder } =
     useAtomValue(settingsStoreAtom)
-  const countdownRef = useRef<NodeJS.Timeout>()
+  const countdownRef = useRef<NodeJS.Timeout | undefined>(undefined)
 
   const executePasteAction = (
     itemId: UniqueIdentifier,

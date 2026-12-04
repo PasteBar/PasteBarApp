@@ -2,6 +2,7 @@ import { showWindow } from './commands'
 import { emitToWindows, listenToWindows } from './window-events'
 
 const EVENT = 'find-in-history'
+const CLOSE_GLOBAL_SEARCH = 'close-global-search'
 /** For a history window that is only created now, and does not listen yet */
 const ASKED_AT = 'find-in-history-asked-at'
 const MAX_WAIT = 10_000
@@ -9,11 +10,22 @@ const MAX_WAIT = 10_000
 /** The open clips with text that are on the page now. Others can be open on another tab. */
 export const shownOpenClips = new Set<string>()
 
+const isAsked = () => Date.now() - Number(localStorage.getItem(ASKED_AT)) < MAX_WAIT
+
 const isVisible = (selector: string) =>
   Boolean(document.querySelector(selector)?.getClientRects().length)
 
+/** Calls it when another search gets the cursor */
+export function listenToOtherSearch(close: () => void) {
+  window.addEventListener(CLOSE_GLOBAL_SEARCH, close)
+  return () => window.removeEventListener(CLOSE_GLOBAL_SEARCH, close)
+}
+
 /** Puts the cursor into the search of the page, or of the history window */
 export async function findInPage(isSplitPanelView: boolean) {
+  // It would still get the arrow keys and Enter
+  window.dispatchEvent(new Event(CLOSE_GLOBAL_SEARCH))
+
   if (isVisible('#side-panel_tour #history-find_tour')) {
     window.dispatchEvent(new Event(EVENT))
     return
@@ -59,17 +71,14 @@ export function listenToFindInHistory(find: () => boolean) {
     clearTimeout(timer)
     if (find()) {
       localStorage.removeItem(ASKED_AT)
-    } else if (
-      window.isHistoryWindow &&
-      Date.now() - Number(localStorage.getItem(ASKED_AT)) < MAX_WAIT
-    ) {
+    } else if (window.isHistoryWindow && isAsked()) {
       // The list is not there yet
       timer = setTimeout(findNow, 100)
     }
   }
   window.addEventListener(EVENT, findNow)
   const unlisten = window.isHistoryWindow ? listenToWindows(EVENT, findNow) : undefined
-  if (window.isHistoryWindow && localStorage.getItem(ASKED_AT)) {
+  if (window.isHistoryWindow && isAsked()) {
     findNow()
   }
 

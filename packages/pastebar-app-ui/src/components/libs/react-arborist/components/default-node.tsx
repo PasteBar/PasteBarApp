@@ -28,7 +28,7 @@ function Show<T>(props: NodeRendererProps<T>) {
 }
 
 function Edit<T>({ node }: NodeRendererProps<T>) {
-  const input = useRef<any>()
+  const input = useRef<any>(undefined)
 
   useEffect(() => {
     input.current?.focus()

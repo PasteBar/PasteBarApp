@@ -66,7 +66,7 @@ function App() {
   const settingsStore = useAtomValue(settingsStoreAtom)
   const themeStore = useAtomValue(themeStoreAtom)
   const clipboardHistoryStore = useAtomValue(clipboardHistoryStoreAtom)
-  const idleTimerRef = useRef<ReturnType<typeof setTimeout>>()
+  const idleTimerRef = useRef<ReturnType<typeof setTimeout> | undefined>(undefined)
   const { i18n, t } = useTranslation()
   const { toast } = useToast()
   const showLanguageSelectionModal = useSignal(false)

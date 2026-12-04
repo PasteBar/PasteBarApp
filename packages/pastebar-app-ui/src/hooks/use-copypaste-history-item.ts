@@ -85,7 +85,7 @@ export const usePasteHistoryItem = ({
 ] => {
   const { copyPasteDelay, copyPasteSequencePinnedDelay, copyPasteSequenceIsReversOrder } =
     useAtomValue(settingsStoreAtom)
-  const countdownRef = useRef<NodeJS.Timeout>()
+  const countdownRef = useRef<NodeJS.Timeout | undefined>(undefined)
 
   const executePasteAction = (historyId: UniqueIdentifier, delay = 0): Promise<void> => {
     return new Promise((resolve, reject) => {
