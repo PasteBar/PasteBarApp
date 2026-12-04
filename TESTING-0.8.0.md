@@ -371,6 +371,7 @@ Run by an agent (Claude) on Windows 10 with the real program, real hotkeys and m
       press the hotkey 6 times as fast as you can, and then until Quick Paste is closed. Repeat it 10 times. Both windows are back, TextEdit
       has the focus, and the log has no "PasteBar was not hidden in time" or "not shown in time". Then open Quick Paste 1 second
       after a close: it opens as fast as before.
+      The same fast presses with PasteBar hidden (Cmd+H) before: it stays hidden.
 
 ## Part 2: Windows
 
