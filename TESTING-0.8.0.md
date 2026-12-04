@@ -294,6 +294,46 @@ the split view (both windows back), with PasteBar in front when the hotkey is pr
 comes back behind the app that gets the focus), and with PasteBar hidden (Cmd+H) before: it stays
 hidden.
 
+**F7, fixed after the Mac test run and a review by Codex (one more commit, macOS only):**
+- Closing Quick Paste with Esc, its hotkey or its red button left all PasteBar windows hidden: macOS
+  hides an app a moment after it is asked to, so showing PasteBar again came before the hide and did
+  nothing. Only a paste worked, because there the hide is 200 ms earlier. Now `show_again()` waits
+  until PasteBar is hidden, shows it again without activation, waits until it is shown, and then puts
+  the windows back.
+- In the split view the history window came back above the main window: the main window had just
+  been put back and was not on the list of the screen yet. A window put back in the same pass now
+  counts.
+- A prepared window that does not answer is replaced, and the replacement saved the order again
+  while the main window was already hidden, so the main window came back in another place. The
+  replacement now keeps the order from before (`show(..., is_replacement)`).
+- With no PasteBar window on the screen, opening the main window while Quick Paste was open left it
+  hidden after Quick Paste closed. Now PasteBar is always shown again (without activation) after
+  Quick Paste hid it, unless PasteBar was hidden (Cmd+H) before Quick Paste opened: then it stays
+  hidden.
+- The main window also comes back when it was on another desktop (Space) when Quick Paste opened. It
+  comes back on the current one, as before F7.
+- The order is saved on the main thread. `BOOL` from Objective-C is read as `BOOL`.
+
+Tested on the Mac (TextEdit in front, split view): Esc, hotkey and red button 15 times, and 6 pastes:
+the app keeps the focus, the paste goes into it, and the order of all windows on the screen is the
+same as before. Also: PasteBar behind TextEdit and Terminal (comes back below Terminal), PasteBar in
+front when the hotkey is pressed (comes back below TextEdit, which gets the focus), PasteBar hidden
+with Cmd+H before (stays hidden). Typing right after the hotkey: from 50 ms on all letters in the
+search, none in TextEdit (0 ms misses, as before).
+
+Full `tests/ui` run on the Mac after L1 and F7: all pass except 8 in `links-run` and 2 in
+`delete-run`. These 10 fail the same way on the code before L1: they Ctrl+click, which Chrome on a
+Mac turns into a right click (the tests are written for Windows).
+
+Found in that review, older than F7 or very unlikely, not fixed:
+- A paste can outlast its Quick Paste window: during the 200 ms before Cmd+V, or a slow copy of a
+  large image, the user can switch apps or lock PasteBar, and Cmd+V still goes to whatever has the
+  focus (`quickpaste_hide_paste_close`). Remember the app before Quick Paste, check it before the keys.
+- Locking PasteBar in the moment between Quick Paste becoming open and its close handler being set
+  can skip the clean-up (`open_window` sets `Phase::Open` before `on_window_event`).
+- Joining and splitting the windows again while Quick Paste is open makes a new history window, which
+  gets the place of the old one.
+
 ## Part 2: Windows
 
 First look at [Changes after the Mac run](#changes-after-the-mac-run-what-to-review): four of them
