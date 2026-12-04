@@ -62,6 +62,10 @@ static IS_MAIN_HIDDEN: AtomicBool = AtomicBool::new(false);
 #[cfg(target_os = "macos")]
 static IS_REPLACED: AtomicBool = AtomicBool::new(false);
 
+/// Where the windows of PasteBar were before Quick Paste opened (macOS)
+#[cfg(target_os = "macos")]
+static WINDOW_ORDER: Mutex<Vec<crate::window_order::Place>> = Mutex::new(Vec::new());
+
 pub fn is_main_hidden() -> bool {
   IS_MAIN_HIDDEN.load(Ordering::SeqCst)
 }
@@ -410,6 +414,13 @@ async fn show(app_handle: &AppHandle, title: &str) -> Result<(), String> {
 
   let is_main_window_visible = main_window.is_visible().unwrap();
 
+  // Before the main window is hidden. Empty when no window of PasteBar is on the screen.
+  #[cfg(target_os = "macos")]
+  {
+    let order = crate::window_order::save(app_handle, LABEL);
+    *WINDOW_ORDER.lock().unwrap_or_else(PoisonError::into_inner) = order;
+  }
+
   if is_main_window_visible {
     #[cfg(target_os = "macos")]
     {
@@ -482,12 +493,26 @@ async fn show(app_handle: &AppHandle, title: &str) -> Result<(), String> {
 
         #[cfg(target_os = "macos")]
         if !IS_REPLACED.swap(false, Ordering::SeqCst) {
-          if !skip_hide_on_close.load(Ordering::SeqCst) {
+          if skip_hide_on_close.load(Ordering::SeqCst) {
+            // PasteBar is not hidden, so the main window can simply be shown
+            show_hidden_main(&app_handle_clone);
+          } else {
             if let Err(e) = return_focus_to_previous_window(&app_handle_clone) {
               eprintln!("Failed to return focus to previous window: {}", e);
             }
+            // Its windows back where they were, without taking the focus. After the hide,
+            // which can still be on its way to the main thread.
+            let saved = std::mem::take(
+              &mut *WINDOW_ORDER
+                .lock()
+                .unwrap_or_else(PoisonError::into_inner),
+            );
+            let app_handle = app_handle_clone.clone();
+            let _ = app_handle_clone.run_on_main_thread(move || {
+              let is_main_back = IS_MAIN_HIDDEN.swap(false, Ordering::SeqCst);
+              crate::window_order::restore(&app_handle, &saved, is_main_back);
+            });
           }
-          show_hidden_main(&app_handle_clone);
         }
 
         app_handle_clone

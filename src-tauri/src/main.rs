@@ -30,6 +30,8 @@ mod start_log;
 mod tray;
 #[cfg(target_os = "macos")]
 mod window_ext;
+#[cfg(target_os = "macos")]
+mod window_order;
 
 use dotenv::dotenv;
 use tauri::{Manager, WindowEvent};
