@@ -1,5 +1,5 @@
 import { KeyboardEvent, useEffect, useId, useMemo, useRef, useState } from 'react'
-import { settingsStoreAtom, uiStoreAtom } from '~/store'
+import { openOnBoardingTourName, settingsStoreAtom, uiStoreAtom } from '~/store'
 import { useAtomValue } from 'jotai'
 import { Search } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
@@ -50,6 +50,8 @@ export function FindSettings() {
   const inputRef = useRef<HTMLInputElement>(null)
   const listRef = useRef<HTMLDivElement>(null)
   const listId = useId()
+  // A tour only points at it. The found settings would be behind the tour.
+  const isLocked = openOnBoardingTourName.value !== null
 
   const search = useMemo(
     () =>
@@ -74,7 +76,7 @@ export function FindSettings() {
   }, [activeIndex, pages])
 
   const open = () => {
-    if (isOpen) return
+    if (isOpen || isLocked) return
     setActiveIndex(0)
     setIsOpen(true)
   }
@@ -135,6 +137,7 @@ export function FindSettings() {
             }
             placeholder={`${t('Find settings', { ns: 'settings2' })} ...`}
             value={query}
+            readOnly={isLocked}
             onChange={event => {
               setQuery(event.target.value)
               setActiveIndex(0)

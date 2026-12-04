@@ -165,9 +165,14 @@ export default function WhatsNewTour() {
           ...step,
           onHighlighted: element => {
             // The list of fixes counts too
-            const counter = element.getPopover()?.getPopoverElements()
-              ?.popoverFooterCounter
-            if (counter) counter.innerText = `${index + 1}/${length + 1}`
+            const popover = element.getPopover()?.getPopoverElements()
+            if (!popover) return
+            popover.popoverFooterCounter.innerText = `${index + 1}/${length + 1}`
+            // It only has an icon
+            popover.popoverCloseBtn.setAttribute(
+              'aria-label',
+              t('Skip Tour', { ns: 'help' })
+            )
           },
           prepareElement: (initiator: string) => {
             if (initiator === 'init') return

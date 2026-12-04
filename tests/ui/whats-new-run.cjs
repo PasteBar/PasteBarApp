@@ -64,6 +64,7 @@ const FIXES = ['Faster Quick Paste', 'Reliable hotkeys', 'Smooth dragging', 'Win
     if (title === 'Find a Setting') {
       const r = await t.page.locator('#app-settings-find').boundingBox()
       await t.page.mouse.click(r.x + r.width / 2, r.y + r.height / 2); await t.page.keyboard.type('date'); await t.wait(500)
+      await t.page.keyboard.press('Control+f'); await t.page.keyboard.type('date'); await t.page.keyboard.press('Enter'); await t.wait(900)
       check('the search can not be used during its step', [await t.page.locator('#app-settings-find').inputValue(), await t.page.getByRole('option').count(), await t.title()], ['', 0, title])
     }
     await t.popover.locator('.boarding-next-btn').click(); await t.wait(1700)
@@ -114,7 +115,7 @@ const FIXES = ['Faster Quick Paste', 'Reliable hotkeys', 'Smooth dragging', 'Win
   check('it is the first one in the Help menu', await t.page.evaluate(() => document.activeElement.innerText.trim()), "What's New in 0.8.0")
   await t.page.keyboard.press('Enter'); await t.wait(2000)
   check('from the Help menu', await t.title(), 'Find with the Keyboard')
-  await t.popover.locator('.boarding-close-btn').first().click(); await t.wait()
+  await t.popover.getByRole('button', { name: 'Skip Tour' }).click(); await t.wait()
   check('the X in the tour skips it', [await t.title(), await t.saved('appToursSkippedList')], [null, `${OLD},${TOUR}`])
   await t.browser.close()
 
@@ -175,8 +176,8 @@ const FIXES = ['Faster Quick Paste', 'Reliable hotkeys', 'Smooth dragging', 'Win
   const wasAsked = await asked()
   await t.page.locator('#app-settings-whats-new').click(); await t.wait(2500)
   check('that question goes when this tour is started', [wasAsked > 0, await asked(), await t.title()], [true, 0, STEPS[0][0]])
-  check('no button of its own, as in the other tours', await t.page.getByRole('button', { name: 'Skip Tour' }).count(), 0)
-  await t.popover.locator('.boarding-close-btn').first().click(); await t.wait()
+  check('only the X skips it, as in the other tours', await t.page.getByRole('button', { name: 'Skip Tour' }).count(), 1)
+  await t.popover.getByRole('button', { name: 'Skip Tour' }).click(); await t.wait()
   check('the X ends it', await t.title(), null)
   await t.browser.close()
 

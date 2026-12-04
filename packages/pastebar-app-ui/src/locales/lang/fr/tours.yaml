@@ -206,7 +206,6 @@ NAVBAR_TOUR:
       prefferedSide: bottom
 SETTINGS_TOUR:
   - element: '#app-settings-find_tour'
-    strictClickHandling: block-all
     popover:
       title: 'Trouver un réglage'
       description: 'Tapez un mot pour trouver un réglage, en anglais ou dans votre langue. <b>Cliquez</b> sur un résultat pour aller au réglage.'
@@ -269,7 +268,6 @@ WHATS_NEW_0_8_TOUR:
       alignment: center
       prefferedSide: bottom
   - element: '#app-settings-find_tour'
-    strictClickHandling: block-all
     meta:
       path: /app-settings/history
     popover:

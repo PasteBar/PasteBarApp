@@ -210,7 +210,6 @@ NAVBAR_TOUR:
 
 SETTINGS_TOUR:
   - element: '#app-settings-find_tour'
-    strictClickHandling: block-all
     popover:
       title: 'Trovare un''impostazione'
       description: 'Scrivi una parola per trovare un''impostazione, in inglese o nella tua lingua. <b>Fai clic</b> su un risultato per andare all''impostazione.'
@@ -273,7 +272,6 @@ WHATS_NEW_0_8_TOUR:
       alignment: center
       prefferedSide: bottom
   - element: '#app-settings-find_tour'
-    strictClickHandling: block-all
     meta:
       path: /app-settings/history
     popover:
