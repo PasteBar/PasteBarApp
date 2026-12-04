@@ -1,5 +1,10 @@
 import { useEffect, useRef, useState } from 'react'
-import { openOnBoardingTourName, settingsStoreAtom, WHATS_NEW_TOUR } from '~/store'
+import {
+  openOnBoardingTourName,
+  settingsStoreAtom,
+  uiStoreAtom,
+  WHATS_NEW_TOUR,
+} from '~/store'
 import { useAtomValue } from 'jotai'
 import { useTranslation } from 'react-i18next'
 import { useNavigate } from 'react-router-dom'
@@ -50,10 +55,12 @@ export default function WhatsNewTour() {
     setAppToursCompletedList,
     setAppToursSkippedList,
     isNotTourCompletedOrSkipped,
+    isSavedClipsPanelVisibleOnly,
   } = useAtomValue(settingsStoreAtom)
+  const { isSplitPanelView } = useAtomValue(uiStoreAtom)
   // Where the button is at the current step, which it must not cover. null: not started yet
   const [buttonClass, setButtonClass] = useState<string | null>(null)
-  const boardingRef = useRef<Boarding | null>(null)
+  const skipRef = useRef(() => {})
 
   const end = (isFinished: boolean) => {
     openOnBoardingTourName.value = null
@@ -105,20 +112,26 @@ export default function WhatsNewTour() {
       prevBtnText: t('Previous', { ns: 'help' }),
       showButtons: true,
       keyboardControl: true,
-      onReset: (_element, reason) => {
-        if (isClosed) return
-        isClosed = true
-        navigate(HOME, { replace: true })
-        end(reason === 'finish')
-      },
+      onReset: (_element, reason) => close(reason === 'finish'),
     })
-    boardingRef.current = boarding
+
+    const close = (isFinished: boolean) => {
+      if (isClosed) return
+      isClosed = true
+      navigate(HOME, { replace: true })
+      end(isFinished)
+    }
+    // Also while it is still starting
+    skipRef.current = () => close(false)
 
     const start = async () => {
       if (window.location.pathname !== HOME) navigate(HOME, { replace: true })
       const [link] = await Promise.all([
         loadStyles(),
-        findElement('#history-find_tour, #navbar-toggle-history-split'),
+        // In its own window or hidden, it does not come
+        !isSplitPanelView &&
+          !isSavedClipsPanelVisibleOnly &&
+          findElement('#history-find_tour'),
       ])
       styles = link
       if (isClosed) return link.remove()
@@ -130,7 +143,6 @@ export default function WhatsNewTour() {
           ns: 'tours',
         }) as BoardingStepDefinition[]
       )
-        // The history can be in its own window, or hidden
         .filter(step => step.meta?.path || document.querySelector(step.element as string))
         .map(step => ({
           ...step,
@@ -143,7 +155,7 @@ export default function WhatsNewTour() {
             })
           },
         }))
-      if (!steps.length) return end(false)
+      if (!steps.length) return close(false)
 
       await goTo(steps[0])
       if (isClosed) return
@@ -161,7 +173,7 @@ export default function WhatsNewTour() {
 
   useEffect(() => {
     const skip = (event: KeyboardEvent) => {
-      if (event.key === 'Escape') boardingRef.current?.reset(true)
+      if (event.key === 'Escape') skipRef.current()
     }
     window.addEventListener('keydown', skip)
     return () => window.removeEventListener('keydown', skip)
@@ -170,7 +182,7 @@ export default function WhatsNewTour() {
   return buttonClass !== null ? (
     <Button
       className={`boarding-highlighted-element fixed bottom-4 z-[10001] ${buttonClass}`}
-      onClick={() => boardingRef.current?.reset(true)}
+      onClick={() => skipRef.current()}
     >
       {t('Skip Tour', { ns: 'help' })}
     </Button>

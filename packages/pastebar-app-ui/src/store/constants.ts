@@ -48,6 +48,8 @@ export const APP_TOURS = {
  * there: the name is saved as completed or skipped, and then it is not offered again.
  */
 export const WHATS_NEW_TOUR = 'WHATS_NEW_0_8_TOUR'
+/** Saved with the skipped tours by a new installation. It is in the menu there, but not offered. */
+export const WHATS_NEW_NOT_OFFERED = 'WHATS_NEW_0_8_NOT_OFFERED'
 
 export const APP_TOURS_NAMES = {
   [APP_TOURS.historyPanelTour]: 'Clipboard History Tour',

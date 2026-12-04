@@ -101,7 +101,45 @@ const STEPS = [
   t = await open({ isFirstRun: bool(true), appToursSkippedList: text('') })
   check('a new installation: first the language', [await t.offer(), await t.welcome()], [0, 0])
   await t.page.getByRole('button', { name: 'Start using PasteBar' }).click(); await t.wait(1500)
-  check('then the welcome tour, and not what is new', [await t.offer(), await t.welcome(), await t.saved('appToursCompletedList')], [0, 1, TOUR])
+  check('then the welcome tour, and not what is new', [await t.offer(), await t.welcome(), await t.saved('appToursSkippedList'), await t.saved('appToursCompletedList')], [0, 1, 'WHATS_NEW_0_8_NOT_OFFERED', null])
+  await t.browser.close()
+
+  // The question stays until it is answered, and goes when something else comes
+  t = await open()
+  await t.wait(14000)
+  check('the question stays', await t.offer(), 1)
+  await t.page.evaluate(() => window.__emit('signal-store-sync', { signal: 'isAppLocked', value: true }, 'history')); await t.wait()
+  const locked = await t.offer()
+  await t.page.evaluate(() => window.__emit('signal-store-sync', { signal: 'isAppLocked', value: false }, 'history')); await t.wait(1500)
+  check('locked: it is gone, and comes back after the unlocking', [locked, await t.offer()], [0, 1])
+  await t.page.getByRole('button', { name: 'Start Tour' }).click(); await t.wait(2000)
+  const before = await t.title()
+  await t.page.evaluate(() => window.__emit('signal-store-sync', { signal: 'isAppLocked', value: true }, 'history')); await t.wait()
+  check('locked during the tour: it is gone, and not skipped', [before, await t.title(), await t.page.evaluate(() => document.body.className.includes('boarding')), await t.saved('appToursSkippedList')], [STEPS[0][0], null, false, null])
+  await t.page.evaluate(() => window.__emit('signal-store-sync', { signal: 'isAppLocked', value: false }, 'history')); await t.wait(2200)
+  check('and starts again after the unlocking', await t.title(), STEPS[0][0])
+  await t.browser.close()
+
+  // From the settings, and Escape before it is there
+  t = await open()
+  await t.page.getByRole('button', { name: 'Later' }).click(); await t.page.reload(); await t.wait(4000)
+  check('Later: not again when only the page is loaded again', await t.offer(), 0)
+  const fromMenu = async () => {
+    await t.page.locator('#navbar-help_tour').click(); await t.page.getByRole('menuitem', { name: 'App Guided Tours' }).hover(); await t.wait(500)
+    await t.page.keyboard.press('ArrowRight'); await t.wait(300); await t.page.keyboard.press('Enter')
+  }
+  await t.page.evaluate(() => { history.pushState({}, '', '/app-settings/security'); dispatchEvent(new PopStateEvent('popstate', { state: {} })) }); await t.wait()
+  await fromMenu(); await t.wait(2500)
+  check('from the settings, it has the steps of the history too', [await t.title(), await t.path(), await t.popover.getByText('1/8').count()], [STEPS[0][0], '/history', 1])
+  await t.page.keyboard.press('Escape'); await t.wait()
+  await fromMenu(); await t.page.waitForTimeout(60); await t.page.keyboard.press('Escape'); await t.wait(2500)
+  check('Escape while it is starting', await t.title(), null)
+  await t.browser.close()
+
+  t = await open({ isShowNavBarItemsOnHoverOnly: bool(true) })
+  await t.page.getByRole('button', { name: 'Start Tour' }).click(); await t.wait(2000)
+  await t.page.keyboard.press('ArrowRight'); await t.wait(); await t.page.keyboard.press('ArrowRight'); await t.wait()
+  check('the button for separate windows can be seen, also when it is only shown on hover', await t.page.evaluate(() => { let o = 1; for (let e = document.querySelector('#navbar-toggle-history-split'); e; e = e.parentElement) o *= getComputedStyle(e).opacity; return o }), 1)
   await t.browser.close()
 
   // What is hidden comes back for it

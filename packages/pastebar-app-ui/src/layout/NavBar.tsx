@@ -33,6 +33,7 @@ import {
   showUpdateInstalling,
   themeStoreAtom,
   uiStoreAtom,
+  WHATS_NEW_NOT_OFFERED,
   WHATS_NEW_TOUR,
 } from '~/store'
 import dayjs from 'dayjs'
@@ -442,7 +443,10 @@ export function NavBar() {
     showUpdateErrorDownloadError.value,
   ])
 
-  const isShowNavBarItems = isShowNavBarItemsOnHoverOnly ? isNavBarHovering.value : true
+  const isShowNavBarItems =
+    !isShowNavBarItemsOnHoverOnly ||
+    isNavBarHovering.value ||
+    openOnBoardingTourName.value === WHATS_NEW_TOUR
 
   useEffect(() => {
     if (showInvalidTrackWarningAddSong.value) {
@@ -1797,9 +1801,9 @@ export function NavBar() {
                           </MenubarItem>
                           <MenubarItem
                             onClick={() => {
+                              setAppToursCompletedList([])
                               // Nothing is new any more
-                              setAppToursCompletedList([WHATS_NEW_TOUR])
-                              setAppToursSkippedList([])
+                              setAppToursSkippedList([WHATS_NEW_NOT_OFFERED])
                             }}
                           >
                             {t('Reset All Tours', { ns: 'help' })}

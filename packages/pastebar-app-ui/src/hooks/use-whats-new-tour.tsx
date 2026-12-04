@@ -1,5 +1,10 @@
-import { useEffect, useRef } from 'react'
-import { openOnBoardingTourName, settingsStoreAtom, WHATS_NEW_TOUR } from '~/store'
+import { useEffect } from 'react'
+import {
+  openOnBoardingTourName,
+  settingsStoreAtom,
+  WHATS_NEW_NOT_OFFERED,
+  WHATS_NEW_TOUR,
+} from '~/store'
 import { useAtomValue } from 'jotai'
 import { useTranslation } from 'react-i18next'
 
@@ -54,6 +59,9 @@ function Offer({ onClose }: { onClose: () => void }) {
   )
 }
 
+// The browser keeps this until PasteBar is closed, also when the page is loaded again
+const ANSWERED_KEY = 'isWhatsNewTourAnswered'
+
 /**
  * Offers the tour of the new features after an update, once after each start until it is taken or
  * skipped. `canShow`: nothing that comes first is open, such as the announcement.
@@ -63,26 +71,39 @@ export function useWhatsNewTour(canShow: boolean) {
   const { isAppReady, isFirstRun, isNotTourCompletedOrSkipped } =
     useAtomValue(settingsStoreAtom)
   const { toast } = useToast()
-  const isOfferedRef = useRef(false)
 
   // For somebody who starts with this version, nothing is new
   const isDue =
     isAppReady &&
     window.isMainWindow &&
     !isFirstRun &&
-    isNotTourCompletedOrSkipped(WHATS_NEW_TOUR)
+    isNotTourCompletedOrSkipped(WHATS_NEW_TOUR) &&
+    isNotTourCompletedOrSkipped(WHATS_NEW_NOT_OFFERED)
+  const tourName = openOnBoardingTourName.value
 
   useEffect(() => {
-    if (!isDue || !canShow || isOfferedRef.current) return
-    isOfferedRef.current = true
+    // Somebody who takes a tour from the menu is not asked after it
+    if (tourName) sessionStorage.setItem(ANSWERED_KEY, 'true')
+  }, [tourName])
+
+  useEffect(() => {
+    if (!isDue || !canShow || sessionStorage.getItem(ANSWERED_KEY)) return
 
     const offer = toast({
       title: <OfferTitle />,
       id: 'whats-new-tour',
-      duration: 0, // Stays until dismissed
-      description: <Offer onClose={() => offer.dismiss()} />,
+      duration: Infinity,
+      description: (
+        <Offer
+          onClose={() => {
+            sessionStorage.setItem(ANSWERED_KEY, 'true')
+            offer.dismiss()
+          }}
+        />
+      ),
     })
+    return () => offer.dismiss()
   }, [isDue, canShow])
 
-  return isDue || isOfferedRef.current
+  return isDue || sessionStorage.getItem(ANSWERED_KEY) !== null
 }

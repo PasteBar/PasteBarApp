@@ -52,6 +52,7 @@ import {
   settingsStoreAtom,
   themeStoreAtom,
   uiStoreAtom,
+  WHATS_NEW_NOT_OFFERED,
   WHATS_NEW_TOUR,
 } from './store'
 
@@ -100,9 +101,9 @@ function App() {
 
   // The tour of the new features is only for people who update
   const endFirstRun = async () => {
-    await settingsStore.setAppToursCompletedList([
-      ...settingsStore.appToursCompletedList,
-      WHATS_NEW_TOUR,
+    await settingsStore.setAppToursSkippedList([
+      ...settingsStore.appToursSkippedList,
+      WHATS_NEW_NOT_OFFERED,
     ])
     settingsStore.updateSetting('isFirstRun', false)
   }
@@ -753,7 +754,10 @@ function App() {
             onLanguageSelected={handleLanguageSelected}
           />
         )}
-        {openOnBoardingTourName.value === WHATS_NEW_TOUR && <WhatsNewTour />}
+        {/* It starts again after the unlocking */}
+        {openOnBoardingTourName.value === WHATS_NEW_TOUR && !isAppLocked.value && (
+          <WhatsNewTour />
+        )}
         {announcement && (
           <AnnouncementOverlay announcement={announcement} onClose={closeAnnouncement} />
         )}
