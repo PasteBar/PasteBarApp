@@ -104,8 +104,8 @@
     "reason": "The field to find settings"
   },
   {
-    "path": "^tray/menus/(language \w+|masked words)/9/items/1/text$",
-    "to": "const a••••r = 42; console\.log\(a•••\.\.\.",
+    "path": "^tray/menus/(language [a-zA-Z]+|masked words)/9/items/1/text$",
+    "to": "const a••••r = 42; console\\.log\\(a•••\\.\\.\\.",
     "reason": "Words are masked before a title is cut, so the start of a long one cannot be read"
   },
   {
