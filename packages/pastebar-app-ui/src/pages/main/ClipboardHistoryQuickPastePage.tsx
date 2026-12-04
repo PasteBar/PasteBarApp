@@ -56,6 +56,7 @@ const keyPageUp = ['PageUp']
 const keyPageDown = ['PageDown']
 const keyDown = ['ArrowDown', 'Down']
 const keyEnter = ['Enter']
+const MAX_ENTER_WAIT_MS = 3000
 const keyEscape = ['Escape']
 const keyHome = ['Home']
 const navigationKeys = [...keyUp, ...keyDown, ...keyPageUp, ...keyPageDown, ...keyHome]
@@ -262,8 +263,8 @@ export default function ClipboardHistoryQuickPastePage() {
   const searchHistoryInputRef = useRef<HTMLInputElement | null>(null)
   // From the letter that opens the search until its field has the focus
   const isSearchOpeningRef = useRef(false)
-  // The typed text, when Enter was pressed before its results were there
-  const enterWaitsForRef = useRef<string | null>(null)
+  // Enter was pressed before the results of the typed text were there
+  const waitingEnterRef = useRef<{ searchTerm: string; pressedAt: number } | null>(null)
 
   const debouncedSearchTerm = useDebounce(searchTerm, 300)
 
@@ -294,13 +295,16 @@ export default function ClipboardHistoryQuickPastePage() {
 
   const clipboardHistory = hasSearchOrFilter ? foundClipboardHistory : allClipboardHistory
 
-  const { refetchFindClipboardHistory, foundClipboardHistory: currentSearchResults } =
-    useFindClipboardHistory({
-      query: debouncedSearchTerm,
-      filters: historyFilters,
-      codeFilters,
-      appFilters,
-    })
+  const {
+    refetchFindClipboardHistory,
+    foundClipboardHistory: currentSearchResults,
+    isFoundClipboardHistoryFetching: isSearching,
+  } = useFindClipboardHistory({
+    query: debouncedSearchTerm,
+    filters: historyFilters,
+    codeFilters,
+    appFilters,
+  })
 
   const keyboardSelectedItemId = useMemo(() => {
     if (keyboardIndexSelectedItem.value >= 0) {
@@ -636,6 +640,11 @@ export default function ClipboardHistoryQuickPastePage() {
     }
   }
 
+  // Only uses the ref, so the listeners below can keep the first one
+  function forgetWaitingEnter() {
+    waitingEnterRef.current = null
+  }
+
   function pasteSelectedItem() {
     const selectedItemId =
       keyboardIndexSelectedPinnedItem.value > -1
@@ -655,21 +664,25 @@ export default function ClipboardHistoryQuickPastePage() {
 
   // After the effect that corrects the selection for a new list
   useEffect(() => {
-    if (enterWaitsForRef.current === null) return
+    const enter = waitingEnterRef.current
+    if (!enter) return
 
-    const isSameSearch = enterWaitsForRef.current === searchTerm
-    if (isSameSearch && !isSearchCurrent) return
+    // Later, for example after a search that failed, nobody expects it any more
+    const isValid =
+      enter.searchTerm === searchTerm && Date.now() - enter.pressedAt < MAX_ENTER_WAIT_MS
+    // While it is searching again, the list can have the results from the last time
+    if (isValid && (!isSearchCurrent || isSearching)) return
 
-    enterWaitsForRef.current = null
-    if (isSameSearch) {
+    waitingEnterRef.current = null
+    if (isValid) {
       pasteSelectedItem()
     }
-  }, [isSearchCurrent, clipboardHistory, searchTerm])
+  }, [isSearchCurrent, isSearching, clipboardHistory, searchTerm])
 
   function handleKeyDown(event: KeyboardEvent) {
     // Any other key takes a waiting Enter back
     if (!keyEnter.includes(event.key)) {
-      enterWaitsForRef.current = null
+      forgetWaitingEnter()
     }
     if (hasAltKey(event)) {
       isKeyAltPressed.value = true
@@ -861,7 +874,7 @@ export default function ClipboardHistoryQuickPastePage() {
       if (isSearchCurrent) {
         pasteSelectedItem()
       } else {
-        enterWaitsForRef.current = searchTerm
+        waitingEnterRef.current = { searchTerm, pressedAt: Date.now() }
       }
     }
     return
@@ -894,11 +907,15 @@ export default function ClipboardHistoryQuickPastePage() {
     window.addEventListener('keydown', onKeyDown)
     window.addEventListener('keyup', onKeyUp)
     window.addEventListener('focus', focusHandler)
+    window.addEventListener('blur', forgetWaitingEnter)
+    window.addEventListener('pointerdown', forgetWaitingEnter, true)
 
     return () => {
       window.removeEventListener('keydown', onKeyDown)
       window.removeEventListener('keyup', onKeyUp)
       window.removeEventListener('focus', focusHandler)
+      window.removeEventListener('blur', forgetWaitingEnter)
+      window.removeEventListener('pointerdown', forgetWaitingEnter, true)
     }
   }, [])
 

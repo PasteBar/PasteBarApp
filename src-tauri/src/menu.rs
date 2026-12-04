@@ -343,22 +343,53 @@ fn recent_history_entries(
 
 const TITLE_LENGTH: usize = 35;
 
+/// Looks for all words in the text as it is. A word that is masked first could hide the start of
+/// another one.
+fn mask_words(text: &str, patterns: &[Regex]) -> String {
+  let mut found: Vec<(usize, usize)> = patterns
+    .iter()
+    .flat_map(|pattern| pattern.find_iter(text).map(|m| (m.start(), m.end())))
+    .collect();
+  found.sort();
+
+  let mut result = String::new();
+  let mut shown_until = 0;
+  let mut found = found.into_iter().peekable();
+  while let Some((start, mut end)) = found.next() {
+    // Words that overlap are one
+    while let Some((_, next_end)) = found.next_if(|(next_start, _)| *next_start < end) {
+      end = end.max(next_end);
+    }
+    result += &text[shown_until..start];
+    result += &mask_value(&text[start..end]);
+    shown_until = end;
+  }
+  result + &text[shown_until..]
+}
+
 /// Masks before it cuts. Otherwise the start of a word that is cut in the middle can be read.
 fn cut_title(value: &str, words: &[String], patterns: &[Regex]) -> String {
-  let longest = words.iter().map(|word| word.chars().count()).max();
-  let mut title: String = value
-    .chars()
-    .take(TITLE_LENGTH + longest.unwrap_or(0))
-    .collect();
-  for (word, pattern) in words.iter().zip(patterns) {
-    title = pattern
-      .replace_all(&title, regex::NoExpand(&mask_value(word)))
-      .to_string();
+  let is_cut = value.chars().count() > TITLE_LENGTH;
+  let title = if words.is_empty() {
+    value.chars().take(TITLE_LENGTH).collect()
+  } else {
+    let longest = words.iter().map(|word| word.chars().count()).max();
+    let start: String = value
+      .chars()
+      .take(TITLE_LENGTH + longest.unwrap_or(0))
+      .collect();
+    let masked = mask_words(&start, patterns);
+    if is_cut {
+      masked.chars().take(TITLE_LENGTH).collect()
+    } else {
+      masked
+    }
+  };
+  if is_cut {
+    title + "..."
+  } else {
+    title
   }
-  if value.chars().count() > TITLE_LENGTH {
-    title = title.chars().take(TITLE_LENGTH).collect::<String>() + "...";
-  }
-  title
 }
 
 fn create_recent_history_items(
@@ -508,17 +539,33 @@ mod tests {
 
   #[test]
   fn masks_words_before_a_title_is_cut() {
+    let patterns_of = |words: &[String]| -> Vec<Regex> {
+      words
+        .iter()
+        .map(|word| Regex::new(&format!(r"(?i){}", regex::escape(word))).unwrap())
+        .collect()
+    };
     let words = vec!["supersecretpassword".to_string(), "$1".to_string()];
-    let patterns: Vec<Regex> = words
-      .iter()
-      .map(|word| Regex::new(&format!(r"(?i){}", regex::escape(word))).unwrap())
-      .collect();
+    let patterns = patterns_of(&words);
 
     // It starts at the 25th letter, so the title ends in the middle of it
     let value = "the password of this is SuperSecretPassword and more";
     let title = cut_title(value, &words, &patterns);
-    assert_eq!(title, "the password of this is s••••••••••...");
+    assert_eq!(title, "the password of this is S••••••••••...");
     assert_eq!(cut_title("costs $1", &words, &patterns), "costs $•");
+
+    // Words that overlap, in any order
+    let words = vec!["xy123".to_string(), "supersecretxy".to_string()];
+    assert_eq!(
+      cut_title("a supersecretxy123 b", &words, &patterns_of(&words)),
+      "a s••••••••••••••3 b"
+    );
+    // The second one is cut off, and the first one is still masked
+    let long_value = "1234567890123456789012 supersecretxy123";
+    assert_eq!(
+      cut_title(long_value, &words, &patterns_of(&words)),
+      "1234567890123456789012 s•••••••••••..."
+    );
 
     // As before without words, also with letters of more than one byte
     assert_eq!(

@@ -1361,7 +1361,7 @@ export const listenToSettingsStoreEvents = listenToWindows('settings-store-sync'
       getWantedLanguage() !== value &&
       typeof value === 'string'
     ) {
-      switchLanguage(value)
+      switchLanguage(value, true)
       return
     }
     if (isOptionName(setting)) {

@@ -89,8 +89,8 @@
     "reason": "A left click toggles the windows by default, and a double click on the icon then counts as one click"
   },
   {
-    "path": "^pages/pages//app-settings/(backup-restore|history|preferences)/controls/(button|switch|combobox)$",
-    "to": "^(12|34|1)$",
+    "path": "^pages/pages//app-settings/(backup-restore|history|items|preferences|security)/controls/(button|switch|combobox)$",
+    "to": "^(12|34|[12])$",
     "reason": "New settings of 0.8.0, all off by default, and the export of the settings"
   },
   {

@@ -107,10 +107,10 @@ const saved = page => page.evaluate(() => window.__languages)
     await sync(page, 'en', 'main')
     await page.waitForTimeout(2500)
     check('back to English while the other one is still loading', await language(page), ['en', 'en'])
-    check('and the other one is not saved', (await saved(page)).slice(before).filter(l => l !== 'en'), [])
     await sync(page, 'de', 'main')
     await page.waitForTimeout(900)
     check('it can still be chosen', await language(page), ['de', 'de'])
+    check('the other window saves it, and gets nothing back', (await saved(page)).length, before)
     await browser.close()
   }
 

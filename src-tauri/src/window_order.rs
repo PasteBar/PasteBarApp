@@ -92,6 +92,7 @@ pub fn restore(app: &AppHandle, saved: &[Place], is_main_back: bool) {
   }
 
   let pid = std::process::id() as i64;
+  let mut last_on_top = None;
   for place in saved {
     let Some(window) = app.get_webview_window(&place.label) else {
       continue;
@@ -113,7 +114,8 @@ pub fn restore(app: &AppHandle, saved: &[Place], is_main_back: bool) {
     }
     let above = match place.position {
       Position::Below(above) => anchor(above, &on_screen(), pid),
-      Position::OnTop => None,
+      // The front one first, and each other one below it
+      Position::OnTop => last_on_top.replace(unsafe { msg_send![ns_window, windowNumber] }),
       // Showing PasteBar again also shows it, but not the main window, which was hidden itself
       Position::Elsewhere if place.label != "main" => continue,
       Position::Elsewhere => anchor(None, &on_screen(), pid),
