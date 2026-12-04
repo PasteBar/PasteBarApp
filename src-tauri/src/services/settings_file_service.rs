@@ -329,6 +329,7 @@ mod tests {
     "screenLockPassCode",
     "screenLockPassCodeLength",
     "screenLockRecoveryPasswordMasked",
+    "shownAnnouncement",
   ];
 
   fn map(list: &[(&str, Value)]) -> SettingsMap {

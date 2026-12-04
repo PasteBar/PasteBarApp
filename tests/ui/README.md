@@ -24,6 +24,8 @@ node run.js
 - `languages-run.cjs`: each page loads only English and the language of the user, and follows a change in another window
 - `links-run.cjs`: links in Quick Paste, and the setting for them
 - `dates-run.cjs`: `{{date}}` and `{{time}}` in clips, and their setting
+- `announcement-run.cjs`: the announcement after an update, and the files of each one. With `PICTURES=<folder>` it saves pictures of
+  the newest one in all languages
 - `split-run.cjs`: history and boards in two windows
 - `tauri2-run.cjs`: events between windows, hotkey message, updates, all pages
 

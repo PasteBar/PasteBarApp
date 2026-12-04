@@ -1,4 +1,4 @@
-// Starts the interface on its own and runs all checks: node run.js [port]
+// Starts the interface on its own and runs all checks, or one: node run.js [port] [name]
 const { spawn, spawnSync } = require('node:child_process')
 const path = require('node:path')
 
@@ -27,7 +27,8 @@ async function main() {
   }
 
   let failed = 0
-  for (const name of ['quickpaste-run', 'links-run', 'clips-run', 'drag-run', 'delete-run', 'dates-run', 'limit-run', 'compact-run', 'settings-file-run', 'find-run', 'languages-run', 'split-run', 'tauri2-run']) {
+  const names = ['quickpaste-run', 'links-run', 'clips-run', 'drag-run', 'delete-run', 'dates-run', 'limit-run', 'compact-run', 'settings-file-run', 'find-run', 'languages-run', 'split-run', 'announcement-run', 'tauri2-run']
+  for (const name of names.filter(name => !process.argv[3] || name === process.argv[3])) {
     console.log(`== ${name}`)
     const page = ['quickpaste-run', 'links-run'].includes(name) ? `${url}/quickpaste-index.html` : url
     const { status } = spawnSync(process.execPath, [path.join(__dirname, `${name}.cjs`)], {

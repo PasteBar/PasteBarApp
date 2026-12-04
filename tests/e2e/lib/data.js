@@ -43,6 +43,7 @@ const id = (prefix, n) => `${prefix}${String(n).padStart(21 - prefix.length, '0'
 
 const SETTINGS = {
   isFirstRun: false,
+  shownAnnouncement: require('../../announcement.cjs'),
   isSkipAutoStartPrompt: true,
   isAnonymousAnalyticsEnabled: false,
   // The program must not save what the person at this computer copies

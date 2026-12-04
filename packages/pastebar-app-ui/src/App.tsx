@@ -10,10 +10,12 @@ import { useTranslation } from 'react-i18next'
 import { switchLanguage } from '~/locales'
 import { Outlet, useLocation, useNavigate } from 'react-router-dom'
 
+import { AnnouncementOverlay } from '~/components/organisms/announcement-overlay'
 import LanguageSelectionModal from '~/components/organisms/modals/language-selection-modal'
 import { ThemeProvider } from '~/components/theme-provider'
 
 import { useAnalyticsTracking } from '~/hooks/use-analytics'
+import { useAnnouncement } from '~/hooks/use-announcement'
 import { useHotkeyAlert } from '~/hooks/use-hotkey-alert'
 import useKeyPressAlt from '~/hooks/use-keypress-alt'
 import { useSignal } from '~/hooks/use-signal'
@@ -71,6 +73,19 @@ function App() {
   const permissionsTrustedSignal = useSignal<boolean | null>(null)
 
   useHotkeyAlert(settingsStore.isAppReady)
+
+  // After the language and the permissions, and before the welcome tour
+  const {
+    announcement,
+    isWaiting: isAnnouncementWaiting,
+    close: closeAnnouncement,
+  } = useAnnouncement(
+    !settingsStore.isFirstRun &&
+      permissionsTrustedSignal.value === true &&
+      !openOSXSystemPermissionsModal.value &&
+      openOnBoardingTourName.value === null &&
+      !isAppLocked.value
+  )
 
   const handleLanguageSelected = useCallback(
     (languageCode: string) => {
@@ -599,7 +614,8 @@ function App() {
       !settingsStore.isAppReady ||
       permissionsTrustedSignal.value === null ||
       (settingsStore.isFirstRun && showLanguageSelectionModal.value) ||
-      openOSXSystemPermissionsModal.value === true
+      openOSXSystemPermissionsModal.value === true ||
+      isAnnouncementWaiting
     ) {
       return () => {
         welcomeTourToast?.dismiss()
@@ -673,6 +689,7 @@ function App() {
     settingsStore.isFirstRun,
     permissionsTrustedSignal.value,
     openOSXSystemPermissionsModal.value, // Added dependency
+    isAnnouncementWaiting,
     settingsStore.appToursCompletedList,
     settingsStore.appToursSkippedList,
     settingsStore, // For setAppToursSkippedList and accessing properties
@@ -713,6 +730,9 @@ function App() {
             }}
             onLanguageSelected={handleLanguageSelected}
           />
+        )}
+        {announcement && (
+          <AnnouncementOverlay announcement={announcement} onClose={closeAnnouncement} />
         )}
       </ThemeProvider>
     </>

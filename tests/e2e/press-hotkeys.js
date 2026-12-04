@@ -53,7 +53,7 @@ async function many(name, keys, check, times) {
 async function main() {
   await app.clean()
   await app.start()
-  for (const [name, value] of Object.entries({ isHistoryEnabled: false, isAnonymousAnalyticsEnabled: false, isFirstRun: false, isSkipAutoStartPrompt: true })) {
+  for (const [name, value] of Object.entries({ isHistoryEnabled: false, isAnonymousAnalyticsEnabled: false, shownAnnouncement: require('../announcement.cjs'), isFirstRun: false, isSkipAutoStartPrompt: true })) {
     await app.setting(name, value)
   }
   const keys = (code, modifiers) => ({ code, keyCode: code === 'Backquote' ? 0xc0 : 0x79, ctrl: false, alt: false, shift: false, meta: false, ...modifiers })
