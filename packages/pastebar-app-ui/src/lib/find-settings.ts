@@ -80,11 +80,15 @@ function getPart(text: string, word: string) {
 
 /** Makes a search in English and in the language of the user. Without a query, it gives all settings. */
 export function createSettingsSearch(system: Setting['system'] | undefined) {
-  const languages = [...new Set([i18n.language, 'en'])].map(language =>
-    i18n.getFixedT(language)
-  )
+  const languages = [...new Set([i18n.resolvedLanguage ?? 'en', 'en'])]
+  // Not with t(), which saves missing texts to the files of the language in development
   const read = ([ns, key]: Setting['title']) =>
-    languages.map(t => t(key, { ns, skipInterpolation: true }) as string)
+    languages.map(
+      language =>
+        (i18n.getResource(language, ns, key) ||
+          i18n.getResource('en', ns, key) ||
+          key) as string
+    )
 
   const pages = SETTINGS_PAGES.map(({ path, title, settings }) => {
     const pageTitles = read(title)
