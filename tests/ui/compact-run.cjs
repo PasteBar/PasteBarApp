@@ -1,4 +1,4 @@
-// The six switches of the card "Compact Window": each one off and on
+// The switches of the card "Compact Window", and the bar below the history: each one off and on
 // PICTURES=<folder> also saves pictures
 const { start } = require('./clips.cjs')
 let pass = 0, all = 0
@@ -50,7 +50,7 @@ async function open(settings, options = {}) {
     right: label.x > row.x + row.width / 2 && label.x + label.width <= row.x + row.width,
     bottom: Boolean(await t.box(tabs(t.page))),
   }, { times: 0, right: true, bottom: false })
-  check('on: the list is as much higher without the bar', (await t.box(t.list.locator('> div').first())).height - listHeight, 40)
+  check('on: the list is as much higher without the bar', (await t.box(t.list.locator('> div').first())).height - listHeight, 45)
   await picture(t.page, 'on')
   await more(t.page).click(); await t.page.waitForTimeout(400)
   check('the label still opens the item', await t.list.getByText('line 12').count() > 0, true)
@@ -69,6 +69,38 @@ async function open(settings, options = {}) {
   check('dragging ended: it is hidden again', Boolean(await t.box(tabs(t.page))), false)
   await t.page.keyboard.press('Alt+m'); await t.page.waitForTimeout(800)
   check('Paste Menu: its tabs stay', await t.page.getByRole('tab', { name: 'Clipboard History' }).isVisible(), true)
+  await t.browser.close()
+
+  // The bar below the history, as it is in a new installation
+  t = await open({ isBottomBarHidden: {} })
+  const end = async () => { const b = await t.box(t.page.locator('#side-panel_tour')); return b.y + b.height }
+  const point = async (above, ms = 400, x = 150) => { await t.page.mouse.move(x, (await end()) - above); await t.page.waitForTimeout(ms) }
+  const seen = async () => t.page.evaluate(() => { const e = document.querySelector('#tabs-history_tour'), r = e.getBoundingClientRect(); return getComputedStyle(e).visibility === 'visible' && r.bottom <= innerHeight })
+  const scroller = () => t.box(t.list.locator('> div').first())
+  check('by default: hidden, and the list is higher', [await seen(), (await scroller()).height - listHeight], [false, 45])
+  await point(200); await point(2, 50); await point(200)
+  check('the mouse only passes: stays hidden', await seen(), false)
+  await point(60)
+  check('the mouse is on the last items: stays hidden', await seen(), false)
+  await point(2, 400, 900)
+  check('the mouse is at the bottom of the boards: stays hidden', await seen(), false)
+  await point(2)
+  check('the mouse stays at the bottom: shown, and the list does not move', [await seen(), (await scroller()).height - listHeight], [true, 45])
+  await picture(t.page, 'bar-shown')
+  await point(30)
+  check('the mouse is on it: stays', await seen(), true)
+  await t.page.locator('#history-menu-button_tour').click(); await t.page.waitForTimeout(400); await point(300)
+  check('its menu is open: stays', [await t.page.locator('[role=menu]').count(), await seen()], [1, true])
+  await picture(t.page, 'bar-menu')
+  await t.page.keyboard.press('Escape'); await t.page.waitForTimeout(300); await point(310)
+  check('the menu is closed: hidden', await seen(), false)
+  await point(2); await point(30)
+  await t.page.getByRole('tab', { name: 'Paste Menu' }).click(); await t.page.waitForTimeout(800)
+  check('its tab opens the Paste Menu', await t.page.evaluate(() => location.pathname), '/menu')
+  await t.page.getByRole('tab', { name: 'Clipboard History' }).click(); await t.page.waitForTimeout(800)
+  check('back: it stays under the mouse', [await t.page.evaluate(() => location.pathname), await seen()], ['/history', true])
+  await point(200)
+  check('the mouse leaves it: hidden', await seen(), false)
   await t.browser.close()
 
   // The title bar
@@ -186,7 +218,7 @@ async function open(settings, options = {}) {
   await t.browser.close()
 
   // The card
-  t = await open({})
+  t = await open({ isBottomBarHidden: {} })
   await t.page.evaluate(() => { history.pushState({}, '', '/app-settings/preferences'); dispatchEvent(new PopStateEvent('popstate', { state: {} })) }); await t.page.waitForTimeout(1200)
   const names = { isHistoryTimeHidden: 'Hide the times between history items', isMoreLinesOnRight: 'Show the number of hidden lines on the right', isBottomBarHidden: 'Hide the bar below the clipboard history', isTitleBarHidden: 'Hide the title bar', isEscapeHidesWindow: 'Hide the window with Escape', isSmallWindowAllowed: 'Allow a smaller window' }
   const before = [], after = []
@@ -195,8 +227,8 @@ async function open(settings, options = {}) {
     before.push(await s.getAttribute('aria-checked')); await s.click(); await t.page.waitForTimeout(250)
     after.push(await t.page.evaluate(n => window.__saved[n], name))
   }
-  check('settings: all off by default', before, Array(6).fill('false'))
-  check('settings: each one is saved', after, Array(6).fill(true))
+  check('settings: only the bar below the history is hidden by default', before, ['false', 'false', 'true', 'false', 'false', 'false'])
+  check('settings: each one is saved', after, [true, true, false, true, true, true])
   check('settings: the title bar is hidden at once', await t.bar(), false)
   await t.page.getByRole('switch', { name: names.isTitleBarHidden }).click(); await t.page.waitForTimeout(300)
   check('settings: and is back at once', await t.bar(), true)

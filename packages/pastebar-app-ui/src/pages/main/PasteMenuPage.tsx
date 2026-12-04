@@ -414,7 +414,9 @@ export default function PasteMenuPage() {
                 currentCollectionId && (
                   <Box
                     className={`flex flex-col ${
-                      isSimplifiedLayout ? 'h-[calc(100vh-var(--title-bar)-30px)]' : 'h-[calc(100vh-var(--title-bar)-55px)]'
+                      isSimplifiedLayout
+                        ? 'h-[calc(100vh-var(--title-bar)-30px)]'
+                        : 'h-[calc(100vh-var(--title-bar)-55px)]'
                     } relative`}
                     id="side-panel_tour"
                   >
@@ -577,7 +579,10 @@ export default function PasteMenuPage() {
                       className="min-w-full flex flex-row justify-center h-10 items-center gap-2"
                       value={location.pathname}
                       onValueChange={pathname => {
-                        navigate(pathname, { replace: true })
+                        navigate(pathname, {
+                          replace: true,
+                          state: { isMouseOnTabs: true },
+                        })
                       }}
                     >
                       <TabsList

@@ -451,7 +451,7 @@ change Windows too.
 ## Part 5: requests from users
 
 For all systems. They are described in [PASTEBAR-USER-REQUESTS.md](docs/PASTEBAR-USER-REQUESTS.md). Everything new here
-is a setting that is **off by default**, or a bug fix. So test two things each time: with the setting off, PasteBar is
+is a setting that is **off by default** (only R30 is on), or a bug fix. So test two things each time: with the setting off, PasteBar is
 as before, and with it on, it does what is described. *Text like this says what is new code on a Mac.*
 
 **Dragging on boards (14, 13).** A bug fix, without a setting. Use a board with at least 40 clips of 20 to 30 lines.
@@ -517,15 +517,21 @@ Use a test profile, because this deletes history items.
       `clipboard-images` in the data folder: the files of deleted images are gone.
 - [ ] R27. Pin an old item, with "Keep Pinned Items" on. It stays after many new copies.
 
-**Compact window (6 to 11).** Settings > User Preferences > "Compact Window", six switches. With all of them off, nothing
+**Compact window (6 to 11).** Settings > User Preferences > "Compact Window", five switches. With all of them off, nothing
 is different.
 - [ ] R28. (6) "Hide the times between history items": no times in the history and in Quick Paste, and no empty space where
       they were. The rows do not overlap, also after scrolling far down.
 - [ ] R29. (7) "Show the number of hidden lines on the right": copy 12 lines of code. "+7 lines" is on the right, next to the
       name of the language, and a click on it opens the item.
-- [ ] R30. (8) "Hide the bar below the clipboard history": the list goes down to the end of the window. Drag an item: the trash
-      is there. Alt+S for selecting: the bar is there. The Paste Menu page (View > Paste Menu) still has it. The same in the
-      separate history window.
+- [ ] R30. (8) "Hide the bar below the clipboard history" has a card of its own, above "Compact Window", and is **on** in a new
+      installation and after an update. The list goes down to the end of the window, without the bar.
+      Move the mouse to the bottom edge of the history and wait a moment: the bar slides in over the end of the list, and the
+      list does not move. Move up: it is gone. Open its menu: it stays until the menu is closed. Click "Paste Menu", and there
+      "Clipboard History": the bar is still under the mouse. Moving over the last items, or at the bottom of the boards, does
+      not show it. Drag an item: the trash is there. Alt+S for selecting: the bar is there, and the list ends above it.
+      The same in the separate history window, with "Show History Panel Only", and with the simplified layout off.
+      With the switch off, the bar is always there, as in 0.7.0.
+      *On a Mac, check the last pixels of the window: the bar must also come when the mouse is at the very edge.*
 - [ ] R31. (9) "Hide the title bar": the bar is gone at once. Move the mouse to the top edge and wait a moment: it is there.
       Open View, and move down into the menu: both stay. Drag the window by the bar, minimize, maximize and close it. Resize
       the window at its top edge. The same in the separate history window, and with a maximized window.

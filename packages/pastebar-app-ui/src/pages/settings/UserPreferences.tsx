@@ -66,6 +66,7 @@ import CustomDatabaseLocationSettings from './CustomDatabaseLocationSettings'
 import DatePlaceholdersSettings from './DatePlaceholdersSettings'
 import GlobalTemplatesSettings from './GlobalTemplatesSettings'
 import HotkeySettings from './HotkeySettings'
+import { OptionSwitchCard } from './OptionSwitchCard'
 
 export default function UserPreferences() {
   const { toast } = useToast()
@@ -821,6 +822,17 @@ export default function UserPreferences() {
                     </CardContent>
                   </Card>
                 </Box>
+
+                <OptionSwitchCard
+                  name="isBottomBarHidden"
+                  title={t('Hide the bar below the clipboard history', {
+                    ns: 'settings2',
+                  })}
+                  description={t(
+                    'Move the mouse to the bottom of the history to show it. It also comes back while you drag or select items.',
+                    { ns: 'settings2' }
+                  )}
+                />
 
                 <CompactWindowSettings />
 

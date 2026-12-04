@@ -225,7 +225,7 @@ Priority while you work: **open bugs first, then the agreed features, then optio
 - **Category:** Compact UI
 - **Reporter / date:** Reporter A, 8 December 2025
 - **Platform:** Windows 10
-- **Status:** **Done** on `feat/tauri-v2` as a setting that is off by default. Not released yet.
+- **Status:** **Done** on `feat/tauri-v2` as a setting that is **on** by default, as the owner decided on 4 December 2026. Not released yet.
 
 **What the user asked:** Ability to hide the bottom bar with the «История буфера» and «Меню вставки» buttons. He does not need it when using the app as a replacement for the Windows 10 advanced clipboard.
 
@@ -235,7 +235,7 @@ Priority while you work: **open bugs first, then the agreed features, then optio
 
 **Suggested acceptance criteria (if done later):** An opt-in setting hides that bottom bar and the layout still works for a history-only / Win10-clipboard-style workflow. Existing layout flags should not be broken.
 
-**Done in 0.8.0:** Settings > User Preferences > "Compact Window" > "Hide the bar below the clipboard history". The list uses the space. The bar comes back while items are dragged (trash) or selected (Alt+S). The Paste Menu page keeps it. The shortcuts in it still work. Checks: `tests/ui/compact-run.cjs`.
+**Done in 0.8.0:** Settings > User Preferences > "Hide the bar below the clipboard history", **on by default**. The list uses the space. The bar comes over the end of the list when the mouse is at the bottom, and it is there while items are dragged (trash) or selected (Alt+S). The Paste Menu page keeps it. The shortcuts in it still work. Checks: `tests/ui/compact-run.cjs`.
 
 ---
 
