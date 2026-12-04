@@ -4,6 +4,7 @@ import { openUrl } from '@tauri-apps/plugin-opener'
 import { Announcement } from '~/announcement'
 import { uiStoreAtom } from '~/store'
 import { useAtomValue } from 'jotai'
+import { X } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
 
 import { Button } from '~/components/ui'
@@ -41,7 +42,16 @@ export function AnnouncementOverlay({ announcement, onClose }: Props) {
           }`}
         >
           {/* It covers the title bar, which moves the window */}
-          <div className="h-10 flex-none" data-tauri-drag-region />
+          <div className="h-14 flex-none" data-tauri-drag-region />
+          <button
+            type="button"
+            aria-label={t('Close', { ns: 'common' })}
+            title={t('Close', { ns: 'common' })}
+            className="absolute right-2 top-2 flex h-12 w-12 items-center justify-center rounded-full text-slate-500 hover:bg-slate-200 hover:text-slate-800 dark:text-slate-400 dark:hover:bg-slate-700 dark:hover:text-slate-100"
+            onClick={onClose}
+          >
+            <X size={32} />
+          </button>
           <div className="announcement-body flex-1 min-h-0 flex">
             <div className="m-auto w-full max-w-2xl px-6 py-2">
               {image && (

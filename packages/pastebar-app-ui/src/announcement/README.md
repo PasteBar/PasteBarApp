@@ -1,13 +1,15 @@
 # The announcement
 
 An announcement presents a new app or service to all users of PasteBar. It covers the whole main window, with a button
-that opens a page in the browser, and "Skip". Everybody sees it once in each version that contains it:
+that opens a page in the browser, "Skip" and an X. Everybody sees it once in each version that contains it:
 
 - after each update, also when the update was installed by hand, and when it is the same as in the version before
 - in a new installation, after the choice of the language (and the question for the permissions on a Mac), and before the
   welcome tour
 
-It waits while PasteBar is locked, or when the main window is closed. When PasteBar is quit without an answer, it is shown again.
+It waits while PasteBar is locked, or when the main window is closed. PasteBar saves its version
+(`announcementShownIn` in the settings) as soon as the window with the announcement is in front, so it does not come again after a
+restart, also when it was not closed.
 
 There is one announcement at a time. **Without `en.md` in this folder, there is none.**
 
@@ -46,5 +48,7 @@ Add this line to `packages/pastebar-app-ui/.env` and run `npm start`:
 VITE_SHOW_ANNOUNCEMENT=true
 ```
 
-It is then shown at each start, also when it was answered before. Without a real announcement, it is the one in the folder `example`.
-Installers ignore this line, and the folder `example` is not in them.
+It is then shown at each start. With `once` instead of `true`, it is shown as in the installed app: once, and again after an update. To
+try an update, change `version` in the main `package.json` for a moment and run `npm start` again.
+
+Without a real announcement, both show the one in the folder `example`. Installers ignore this line, and the folder `example` is not in them.

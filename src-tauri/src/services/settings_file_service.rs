@@ -309,7 +309,7 @@ mod tests {
   /// They belong to one computer, or to its passcode. A new setting is in this list or in
   /// `SETTINGS`.
   const LEFT_OUT: &[&str] = &[
-    "announcementAnsweredIn",
+    "announcementShownIn",
     "appLastUpdateDate",
     "appLastUpdateVersion",
     "appToursCompletedList",

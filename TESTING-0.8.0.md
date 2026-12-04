@@ -559,12 +559,14 @@ is different.
       note` is pasted, and not what was copied last. Type something that does not exist, and Enter: nothing is pasted.
 - [ ] R55. Type a search and press Enter and then at once Escape: nothing is pasted. One letter and Enter takes the first item, as before.
 - [ ] R56. **Announcement**, with `npm start` and data of your own (`README.md` in `packages/pastebar-app-ui/src/announcement`). Without changes: no
-      announcement, and the welcome tour as before. Then run `localStorage.setItem('exampleAnnouncement', '1')` in the console and restart:
+      announcement, and the welcome tour as before. Then add `VITE_SHOW_ANNOUNCEMENT=once` to `packages/pastebar-app-ui/.env` and start again:
       "Meet Example App" covers the whole main window, with its buttons, and the window moves by the upper edge.
-      "Try it for free" opens example.com in the browser. After that, or after "Skip", it does not come again after a restart. (It comes again after the next update.)
+      "Try it for free" opens example.com in the browser. "Skip", the X at the top right and Escape close it. It does not come again after a
+      restart, also when PasteBar was quit while it was open. It comes again after an update: change `version` in the main `package.json`
+      for a moment. With `true` instead of `once`, it comes at each start.
 - [ ] R57. The same in a new installation: the language, then on a Mac the question for the permissions, then the announcement in that
       language (German, or English for the others), then the welcome tour. Locked with a passcode screen, it waits for the unlocking.
-      At the end: `localStorage.removeItem('exampleAnnouncement')`.
+      At the end, remove the line from `.env`.
 
 **Find settings.** The field at the top of the sidebar in the settings. It is always there, without a switch. *The same code
 runs on a Mac, and only the Dock icon is in the list there and not the tray of Windows.*

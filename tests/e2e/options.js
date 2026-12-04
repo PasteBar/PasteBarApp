@@ -48,7 +48,7 @@ const count = async () => (await app.invoke('get_clipboard_history', { limit: 10
 async function main() {
   await app.clean()
   await app.start()
-  await set({ isHistoryEnabled: false, isAnonymousAnalyticsEnabled: false, announcementAnsweredIn: require('../announcement.cjs'), isFirstRun: false, isSkipAutoStartPrompt: true })
+  await set({ isHistoryEnabled: false, isAnonymousAnalyticsEnabled: false, announcementShownIn: require('../announcement.cjs'), isFirstRun: false, isSkipAutoStartPrompt: true })
   await restart()
 
   console.log('-- the smallest size')

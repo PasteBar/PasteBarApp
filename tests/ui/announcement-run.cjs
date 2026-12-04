@@ -16,10 +16,10 @@ const LANGUAGES = [...fs.readFileSync(path.join(SRC, 'locales/languges.ts'), 'ut
 const FOLDER = path.join(SRC, 'announcement')
 const FILES = fs.readdirSync(FOLDER).filter(name => !['README.md', 'index.ts', 'example'].includes(name))
 const VERSION = require('../announcement.cjs')
-const NEW = { announcementAnsweredIn: text(''), appToursSkippedList: text('') }
+const NEW = { announcementShownIn: text(''), appToursSkippedList: text('') }
 
 // trusted: the permission on a Mac
-async function start({ example = true, label = 'main', settings = {}, trusted = true, viewport = { width: 1105, height: 710 }, colorScheme = 'light', locale = 'en-US' } = {}) {
+async function start({ example = true, label = 'main', settings = {}, trusted = true, focus = true, viewport = { width: 1105, height: 710 }, colorScheme = 'light', locale = 'en-US' } = {}) {
   const browser = await chromium.launch({ channel: 'chrome', headless: true })
   const context = await browser.newContext({ viewport, colorScheme, locale })
   const page = await context.newPage()
@@ -27,7 +27,8 @@ async function start({ example = true, label = 'main', settings = {}, trusted = 
   await page.addInitScript(fakeTauri, { total: 20, pinned: 0, autoUpdate: true })
   await page.addInitScript(l => { window.__TAURI_METADATA__ = { __windows: [{ label: 'main' }, { label: 'history' }], __currentWindow: { label: l } } }, label)
   await page.addInitScript(extraInit, { multiple: false, settings: { ...NEW, ...settings } })
-  await page.addInitScript(({ example, trusted }) => {
+  await page.addInitScript(({ example, trusted, focus }) => {
+    document.hasFocus = () => focus
     if (example) localStorage.setItem('exampleAnnouncement', '1')
     window.__trusted = trusted
     window.__commands.check_osx_accessibility_preferences = () => window.__trusted
@@ -39,7 +40,7 @@ async function start({ example = true, label = 'main', settings = {}, trusted = 
       }
       return base(m)
     }
-  }, { example, trusted })
+  }, { example, trusted, focus })
   await page.addInitScript(tauri2.shim, tauri2.options())
   await page.route(URL + '/history-index', async r => r.fulfill({ response: await r.fetch({ url: URL + '/history-index.html' }) }))
   await page.goto(URL + (label === 'main' ? '/history' : '/history-index'))
@@ -49,7 +50,7 @@ async function start({ example = true, label = 'main', settings = {}, trusted = 
     browser, page, overlay,
     title: async () => (await overlay.count()) ? overlay.locator('h2').first().innerText() : null,
     tour: async () => (await page.getByText('Skip All Tours').count()) > 0,
-    saved: () => page.evaluate(() => window.__saved.announcementAnsweredIn ?? null),
+    saved: () => page.evaluate(() => window.__saved.announcementShownIn ?? null),
     opened: () => page.evaluate(() => window.__plugin.filter(c => c.cmd === 'plugin:opener|open_url').map(c => c.args?.url ?? c.url)),
     wait: () => page.waitForTimeout(700),
   }
@@ -87,7 +88,8 @@ async function takePictures() {
 
   // After an update
   t = await start()
-  check('shown after an update, before the welcome tour', [await t.title(), await t.tour(), await t.saved()], ['Meet Example App', false, null])
+  check('shown after an update, before the welcome tour', [await t.title(), await t.tour()], ['Meet Example App', false])
+  check('saved as shown while it is still open', await t.saved(), VERSION)
   const box = await t.overlay.boundingBox()
   check('covers the whole window', [box.x <= 5, box.y <= 5, box.width >= 1095, box.height >= 700], [true, true, true, true])
   await t.page.keyboard.press('Enter'); await t.page.keyboard.press('Space'); await t.wait()
@@ -103,18 +105,32 @@ async function takePictures() {
   check('the button: opens the page, gone, remembered', [await t.opened(), await t.title(), await t.saved()], [['https://www.example.com/?lang=en'], null, VERSION])
   await t.browser.close()
 
+  t = await start()
+  const x = t.overlay.getByRole('button', { name: 'Close' }), at = await x.boundingBox()
+  check('the X is large, and at the top right', [at.width >= 40, at.height >= 40, at.y < 30, at.x + at.width > 1080], [true, true, true, true])
+  await x.click(); await t.wait()
+  check('the X closes it, and the tour comes', [await t.title(), await t.saved(), await t.opened(), await t.tour()], [null, VERSION, [], true])
+  await t.browser.close()
+
+  // The window is hidden at the start
+  t = await start({ focus: false })
+  check('not saved while nobody can have seen it', [await t.title(), await t.saved()], ['Meet Example App', null])
+  await t.page.evaluate(() => window.dispatchEvent(new Event('focus'))); await t.wait()
+  check('saved when the window is opened, and it stays', [await t.title(), await t.saved()], ['Meet Example App', VERSION])
+  await t.browser.close()
+
   t = await start({ settings: { isEscapeHidesWindow: bool(true) } })
   await t.page.keyboard.press('Escape'); await t.wait()
   check('Escape skips it, and does not hide the window', [await t.title(), await t.saved(), await t.page.evaluate(() => window.__calls.some(c => c.startsWith('hide_window')))], [null, VERSION, false])
   await t.browser.close()
 
-  t = await start({ settings: { announcementAnsweredIn: text('0.7.9') } })
-  check('the same one again after an update from a version in which it was answered', await t.title(), 'Meet Example App')
+  t = await start({ settings: { announcementShownIn: text('0.7.9') } })
+  check('the same one again after an update from a version that showed it', await t.title(), 'Meet Example App')
   await t.browser.close()
 
   // When it is not shown
   for (const [name, options, tour] of [
-    ['answered in this version', { settings: { announcementAnsweredIn: text(VERSION) } }, true],
+    ['shown before in this version', { settings: { announcementShownIn: text(VERSION) } }, true],
     ['in the history window', { label: 'history', settings: { isSplitView: bool(true) } }],
     ['locked', { settings: { isAppLocked: bool(true) } }],
   ]) {
@@ -134,13 +150,13 @@ async function takePictures() {
   check('new installation: the language first', [await t.title(), await t.page.getByText('Please select your preferred language').count()], [null, 1])
   await t.page.getByRole('button', { name: 'Deutsch' }).click(); await t.wait()
   await t.page.locator('[role=dialog] button.bg-blue-500').click(); await t.wait()
-  check('then the announcement, in that language', [await t.title(), await t.overlay.getByRole('button').allInnerTexts()], ['Das ist Example App', ['Überspringen', 'Kostenlos testen']])
+  check('then the announcement, in that language', [await t.title(), await t.overlay.getByRole('button').allInnerTexts()], ['Das ist Example App', ['', 'Überspringen', 'Kostenlos testen']])
   await t.overlay.getByRole('button', { name: 'Überspringen' }).click(); await t.wait()
   check('then the welcome tour', [await t.title(), await t.page.getByRole('button', { name: 'Alle Touren überspringen' }).count()], [null, 1])
   await t.browser.close()
 
   t = await start({ settings: { userSelectedLanguage: text('fr') } })
-  check('a language without a file: English text', [await t.title(), await t.overlay.getByRole('button').allInnerTexts()], ['Meet Example App', ['Passer', 'Try it for free']])
+  check('a language without a file: English text', [await t.title(), await t.overlay.getByRole('button').allInnerTexts()], ['Meet Example App', ['', 'Passer', 'Try it for free']])
   await t.browser.close()
 
   t = await start({ viewport: { width: 300, height: 400 } })
@@ -156,16 +172,17 @@ async function takePictures() {
   await t.browser.close()
 
   // What goes wrong
-  t = await start()
+  t = await start({ focus: false })
   await t.page.evaluate(() => { const invoke = window.__TAURI_INTERNALS__.invoke; window.__rejected = 0; window.__TAURI_INTERNALS__.invoke = (cmd, ...rest) => cmd === 'update_setting' ? (window.__rejected++, Promise.reject('read-only')) : invoke(cmd, ...rest) })
+  const open = await t.title()
   await t.overlay.getByRole('button', { name: 'Skip' }).click(); await t.wait()
-  check('it goes also when that cannot be saved', [await t.title(), await t.page.evaluate(() => window.__rejected > 0), await t.saved()], [null, true, null])
+  check('it goes also when that cannot be saved', [open, await t.title(), await t.page.evaluate(() => window.__rejected > 0), await t.saved()], ['Meet Example App', null, true, null])
   await t.browser.close()
 
   t = await start()
   await t.page.evaluate(() => { const invoke = window.__TAURI_INTERNALS__.invoke; window.__TAURI_INTERNALS__.invoke = (cmd, ...rest) => cmd === 'plugin:opener|open_url' ? Promise.reject('no browser') : invoke(cmd, ...rest) })
   await t.overlay.getByRole('button', { name: 'Try it for free' }).click(); await t.wait()
-  check('it stays when the browser cannot be opened', [await t.title(), await t.saved(), await t.overlay.getByRole('button', { name: 'Try it for free' }).isEnabled()], ['Meet Example App', null, true])
+  check('it stays when the browser cannot be opened', [await t.title(), await t.overlay.getByRole('button', { name: 'Try it for free' }).isEnabled()], ['Meet Example App', true])
   await t.browser.close()
 
   t = await start()
