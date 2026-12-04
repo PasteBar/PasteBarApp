@@ -968,192 +968,190 @@ function DashboardComponent({
                   : 'px-0'
             }
           >
-            {panelHeight > 0 && (
-              <AutoSize disableWidth defaultHeight={panelHeight - 20}>
-                {({ height }: { height: number }) => {
-                  return (
-                    <SimpleBar style={{ height }}>
-                      {!expandedBoard ? (
-                        boardBoardTree
-                          .reduce((resultArray, item, index) => {
-                            const chunkIndex = Math.floor(index / currentTabLayoutSplit)
+            <AutoSize
+              disableWidth
+              // Not known in the first render. It measures the height itself then.
+              defaultHeight={panelHeight > 0 ? panelHeight - 20 : undefined}
+            >
+              {({ height }: { height: number }) => {
+                return (
+                  <SimpleBar style={{ height }}>
+                    {!expandedBoard ? (
+                      boardBoardTree
+                        .reduce((resultArray, item, index) => {
+                          const chunkIndex = Math.floor(index / currentTabLayoutSplit)
 
-                            if (!resultArray[chunkIndex]) {
-                              resultArray[chunkIndex] = []
-                            }
+                          if (!resultArray[chunkIndex]) {
+                            resultArray[chunkIndex] = []
+                          }
 
-                            resultArray[chunkIndex].push(item as Board)
+                          resultArray[chunkIndex].push(item as Board)
 
-                            return resultArray
-                          }, [] as Board[][])
-                          .map((boardGroup: Board[], groupIndex) => {
-                            const panelGroupKey = `${currentTab}-${groupIndex}`
-                            const panelGroupRef = getPanelGroupRef(panelGroupKey)
+                          return resultArray
+                        }, [] as Board[][])
+                        .map((boardGroup: Board[], groupIndex) => {
+                          const panelGroupKey = `${currentTab}-${groupIndex}`
+                          const panelGroupRef = getPanelGroupRef(panelGroupKey)
 
-                            return (
-                              <PanelGroup
-                                key={panelGroupKey}
-                                ref={panelGroupRef}
-                                autoSaveId={`${currentTab}-panel-group-${groupIndex}`}
-                                className="mb-3"
-                                style={{
-                                  height:
-                                    currentTabLayout === 'full' ? height - 12 : undefined,
-                                }}
-                                direction="horizontal"
-                              >
-                                {boardGroup.map((board, index) => (
-                                  <BoardWithPanelMemorized
-                                    key={`${currentTab}-${groupIndex}-${index}`}
-                                    board={board}
-                                    isDark={isDark}
-                                    panelHeight={height}
-                                    isHistoryDragActive={historyDragActive}
-                                    dragOverBoardId={dragOverBoardId}
-                                    currentTabLayout={
-                                      currentTabLayout === 'full' ? 'full' : 'auto'
-                                    }
-                                    order={board.orderNumber}
-                                    isLastBoard={index === boardGroup.length - 1}
-                                    openClipIds={openBoardClips}
-                                    selectedItemIds={selectedItemIds}
-                                    setSelectedItemId={setSelectedItemId}
-                                    keyboardSelectedClipId={keyboardSelectedClipId}
-                                    currentSelectedBoardId={keyboardSelectedBoardId}
-                                    keyboardNavigationMode={currentNavigationContext}
-                                  />
-                                ))}
-                              </PanelGroup>
-                            )
-                          })
-                      ) : (
-                        <Box className="relative">
-                          <PanelGroup
-                            key={'expaned-board'}
-                            style={{
-                              height: isFullyExpandViewBoardValue
-                                ? height - 14
-                                : undefined,
-                            }}
-                            direction="horizontal"
-                          >
-                            <BoardWithPanelMemorized
-                              key={`${currentTab}-expanded-${expandedBoard.id}`}
-                              board={expandedBoard}
-                              isDark={isDark}
-                              panelHeight={height}
-                              isHistoryDragActive={historyDragActive}
-                              dragOverBoardId={dragOverBoardId}
-                              currentTabLayout={
-                                isFullyExpandViewBoardValue ? 'full' : 'auto'
-                              }
-                              order={expandedBoard.orderNumber}
-                              isLastBoard={true}
-                              openClipIds={openBoardClips}
-                              selectedItemIds={selectedItemIds}
-                              setSelectedItemId={setSelectedItemId}
-                              keyboardSelectedClipId={keyboardSelectedClipId}
-                              currentSelectedBoardId={keyboardSelectedBoardId}
-                              keyboardNavigationMode={currentNavigationContext}
-                            />
-                            <Flex className="absolute right-0 w-full bottom-[-13px] z-100">
-                              <Button
-                                title={
-                                  isFullyExpandViewBoard.value
-                                    ? t('Collapse View', { ns: 'contextMenus' })
-                                    : t('Expand View', { ns: 'contextMenus' })
-                                }
-                                variant={'ghost'}
-                                size="mini"
-                                className={`px-1.5 py-1 mr-2 text-secondary-foreground/50 ${bgColor(
-                                  expandedBoard.color,
-                                  '200'
-                                )} dark:hover:bg-${
-                                  expandedBoard.color
-                                }-900 hover:${bgColor(
-                                  expandedBoard.color,
-                                  '200'
-                                )} cursor-pointer rounded-md flex items-center justify-center`}
-                                onClick={() => {
-                                  isFullyExpandViewBoard.value =
-                                    !isFullyExpandViewBoard.value
-                                }}
-                              >
-                                {isFullyExpandViewBoard.value ? (
-                                  <ChevronsUp size={20} />
-                                ) : (
-                                  <ChevronsDown size={20} />
-                                )}
-                              </Button>
-                            </Flex>
-                          </PanelGroup>
-                        </Box>
-                      )}
-                      {tabsLoaded && !(boardBoardTree.length && tabs.length) && (
-                        <>
-                          {!boardBoardTree.length && tabs.length > 0 && (
-                            <Flex
-                              className="flex items-start justify-center w-full absolute top-4"
-                              style={{ height }}
+                          return (
+                            <PanelGroup
+                              key={panelGroupKey}
+                              ref={panelGroupRef}
+                              autoSaveId={`${currentTab}-panel-group-${groupIndex}`}
+                              className="mb-3"
+                              style={{
+                                height:
+                                  currentTabLayout === 'full' ? height - 12 : undefined,
+                              }}
+                              direction="horizontal"
                             >
-                              <Flex className="flex-col items-center justify-center">
-                                <DropdownMenu defaultOpen={true} modal={false}>
-                                  <DropdownMenuTrigger
-                                    className="mr-1.5 rounded-sm"
-                                    asChild
-                                  >
-                                    <Box className="flex w-20 group flex-row items-center cursor-pointer justify-center border-2 border-dashed rounded-md p-1.5 hover:border-blue-400 hover:dark:border-blue-500 bg-slate-100 dark:bg-slate-700 text-slate-500 dark:border-slate-500 dark:text-slate-300 border-slate-300">
-                                      <Plus
-                                        size={20}
-                                        className="group-hover:text-blue-400 dark:group-hover:text-blue-300 text-slate-400"
-                                      />
-                                    </Box>
-                                  </DropdownMenuTrigger>
-                                  <DropdownMenuContent align="center" sideOffset={8}>
-                                    <DropdownMenuItem
-                                      disabled
-                                      className="flex justify-center py-0.5 dark:text-gray-400 text-gray-500"
-                                    >
-                                      {t('Dashboard', { ns: 'dashboard' })}
-                                    </DropdownMenuItem>
-                                    <DropdownMenuSeparator />
-
-                                    <DropdownMenuItem
-                                      className="outline-none flex items-center"
-                                      onClick={() => {
-                                        createFirstBoard.value = true
-                                      }}
-                                    >
-                                      <PanelTop size={16} className="mr-2" />
-                                      <span>
-                                        {t('Add First Board', { ns: 'dashboard' })}
-                                      </span>
-                                    </DropdownMenuItem>
-                                  </DropdownMenuContent>
-                                </DropdownMenu>
-                                <Text className="text-sm mt-4 !text-slate-500">
-                                  {t('Create Board', { ns: 'dashboard' })}
-                                </Text>
-                              </Flex>
-                            </Flex>
-                          )}
+                              {boardGroup.map((board, index) => (
+                                <BoardWithPanelMemorized
+                                  key={`${currentTab}-${groupIndex}-${index}`}
+                                  board={board}
+                                  isDark={isDark}
+                                  panelHeight={height}
+                                  isHistoryDragActive={historyDragActive}
+                                  dragOverBoardId={dragOverBoardId}
+                                  currentTabLayout={
+                                    currentTabLayout === 'full' ? 'full' : 'auto'
+                                  }
+                                  order={board.orderNumber}
+                                  isLastBoard={index === boardGroup.length - 1}
+                                  openClipIds={openBoardClips}
+                                  selectedItemIds={selectedItemIds}
+                                  setSelectedItemId={setSelectedItemId}
+                                  keyboardSelectedClipId={keyboardSelectedClipId}
+                                  currentSelectedBoardId={keyboardSelectedBoardId}
+                                  keyboardNavigationMode={currentNavigationContext}
+                                />
+                              ))}
+                            </PanelGroup>
+                          )
+                        })
+                    ) : (
+                      <Box className="relative">
+                        <PanelGroup
+                          key={'expaned-board'}
+                          style={{
+                            height: isFullyExpandViewBoardValue ? height - 14 : undefined,
+                          }}
+                          direction="horizontal"
+                        >
+                          <BoardWithPanelMemorized
+                            key={`${currentTab}-expanded-${expandedBoard.id}`}
+                            board={expandedBoard}
+                            isDark={isDark}
+                            panelHeight={height}
+                            isHistoryDragActive={historyDragActive}
+                            dragOverBoardId={dragOverBoardId}
+                            currentTabLayout={
+                              isFullyExpandViewBoardValue ? 'full' : 'auto'
+                            }
+                            order={expandedBoard.orderNumber}
+                            isLastBoard={true}
+                            openClipIds={openBoardClips}
+                            selectedItemIds={selectedItemIds}
+                            setSelectedItemId={setSelectedItemId}
+                            keyboardSelectedClipId={keyboardSelectedClipId}
+                            currentSelectedBoardId={keyboardSelectedBoardId}
+                            keyboardNavigationMode={currentNavigationContext}
+                          />
+                          <Flex className="absolute right-0 w-full bottom-[-13px] z-100">
+                            <Button
+                              title={
+                                isFullyExpandViewBoard.value
+                                  ? t('Collapse View', { ns: 'contextMenus' })
+                                  : t('Expand View', { ns: 'contextMenus' })
+                              }
+                              variant={'ghost'}
+                              size="mini"
+                              className={`px-1.5 py-1 mr-2 text-secondary-foreground/50 ${bgColor(
+                                expandedBoard.color,
+                                '200'
+                              )} dark:hover:bg-${expandedBoard.color}-900 hover:${bgColor(
+                                expandedBoard.color,
+                                '200'
+                              )} cursor-pointer rounded-md flex items-center justify-center`}
+                              onClick={() => {
+                                isFullyExpandViewBoard.value =
+                                  !isFullyExpandViewBoard.value
+                              }}
+                            >
+                              {isFullyExpandViewBoard.value ? (
+                                <ChevronsUp size={20} />
+                              ) : (
+                                <ChevronsDown size={20} />
+                              )}
+                            </Button>
+                          </Flex>
+                        </PanelGroup>
+                      </Box>
+                    )}
+                    {tabsLoaded && !(boardBoardTree.length && tabs.length) && (
+                      <>
+                        {!boardBoardTree.length && tabs.length > 0 && (
                           <Flex
-                            className="flex items-center justify-center w-full h-full"
+                            className="flex items-start justify-center w-full absolute top-4"
                             style={{ height }}
                           >
-                            <Text className="animate-in fade-in duration-600 text-slate-300 text-xs bg-slate-100 rounded-full px-3 dark:text-slate-600 dark:bg-slate-900">
-                              {!tabs.length
-                                ? t('No Tabs or Boards', { ns: 'dashboard' })
-                                : t('No Boards', { ns: 'dashboard' })}
-                            </Text>
+                            <Flex className="flex-col items-center justify-center">
+                              <DropdownMenu defaultOpen={true} modal={false}>
+                                <DropdownMenuTrigger
+                                  className="mr-1.5 rounded-sm"
+                                  asChild
+                                >
+                                  <Box className="flex w-20 group flex-row items-center cursor-pointer justify-center border-2 border-dashed rounded-md p-1.5 hover:border-blue-400 hover:dark:border-blue-500 bg-slate-100 dark:bg-slate-700 text-slate-500 dark:border-slate-500 dark:text-slate-300 border-slate-300">
+                                    <Plus
+                                      size={20}
+                                      className="group-hover:text-blue-400 dark:group-hover:text-blue-300 text-slate-400"
+                                    />
+                                  </Box>
+                                </DropdownMenuTrigger>
+                                <DropdownMenuContent align="center" sideOffset={8}>
+                                  <DropdownMenuItem
+                                    disabled
+                                    className="flex justify-center py-0.5 dark:text-gray-400 text-gray-500"
+                                  >
+                                    {t('Dashboard', { ns: 'dashboard' })}
+                                  </DropdownMenuItem>
+                                  <DropdownMenuSeparator />
+
+                                  <DropdownMenuItem
+                                    className="outline-none flex items-center"
+                                    onClick={() => {
+                                      createFirstBoard.value = true
+                                    }}
+                                  >
+                                    <PanelTop size={16} className="mr-2" />
+                                    <span>
+                                      {t('Add First Board', { ns: 'dashboard' })}
+                                    </span>
+                                  </DropdownMenuItem>
+                                </DropdownMenuContent>
+                              </DropdownMenu>
+                              <Text className="text-sm mt-4 !text-slate-500">
+                                {t('Create Board', { ns: 'dashboard' })}
+                              </Text>
+                            </Flex>
                           </Flex>
-                        </>
-                      )}
-                    </SimpleBar>
-                  )
-                }}
-              </AutoSize>
-            )}
+                        )}
+                        <Flex
+                          className="flex items-center justify-center w-full h-full"
+                          style={{ height }}
+                        >
+                          <Text className="animate-in fade-in duration-600 text-slate-300 text-xs bg-slate-100 rounded-full px-3 dark:text-slate-600 dark:bg-slate-900">
+                            {!tabs.length
+                              ? t('No Tabs or Boards', { ns: 'dashboard' })
+                              : t('No Boards', { ns: 'dashboard' })}
+                          </Text>
+                        </Flex>
+                      </>
+                    )}
+                  </SimpleBar>
+                )
+              }}
+            </AutoSize>
           </Panel>
         </PanelGroup>
       </SortableContext>
