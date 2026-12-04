@@ -206,6 +206,11 @@ i18n.on('languageChanged', async function (lng) {
 })
 
 let latestSwitch = 0
+let loadingLanguage: string | undefined
+
+/** The language that this page has, or will have as soon as its texts are loaded */
+export const getWantedLanguage = () =>
+  loadingLanguage ?? settingsStore.getState().userSelectedLanguage
 
 // One load for each language. A second i18n.loadLanguages() for a language that is still loading
 // does not always finish, so a second request would wait for ever.
@@ -227,10 +232,12 @@ export async function switchLanguage(language: string | undefined) {
     return
   }
   const request = ++latestSwitch
+  loadingLanguage = language
   await loadLanguage(language).catch(() => {})
   if (request !== latestSwitch) {
     return
   }
+  loadingLanguage = undefined
   if (languageLoaders[language] && !i18n.hasResourceBundle(language, 'common')) {
     console.error(`The texts of the language ${language} could not be loaded`)
     return
