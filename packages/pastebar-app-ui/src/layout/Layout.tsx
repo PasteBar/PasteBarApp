@@ -27,6 +27,7 @@ import {
   resetPassCodeNumberOfTried,
   resetTimeModalInterval,
   settingsStoreAtom,
+  shouldKeyboardNavigationBeDisabled,
   showClipFindKeyPressed,
   showLargeViewHistoryId,
   showUpdateAppIsLatest,
@@ -220,7 +221,12 @@ const Container: React.ForwardRefRenderFunction<HTMLDivElement, MainContainerPro
 
   useEffect(() => {
     if (!location.pathname.startsWith('/history')) {
-      return listenToFindOnOtherPage(() => navigate('/history', { replace: true }))
+      return listenToFindOnOtherPage(() => {
+        // What is being edited would be lost
+        if (!shouldKeyboardNavigationBeDisabled.value) {
+          navigate('/history-index', { replace: true })
+        }
+      })
     }
   }, [location.pathname])
 

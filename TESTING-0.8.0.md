@@ -551,6 +551,10 @@ is different.
       letter: the first found item is selected. Arrow up and down move, and up from the first one goes back to the search.
       Enter copies, Alt+Enter (Cmd+Enter on a Mac) pastes. After that, the search is empty and the whole history is back. The same
       after a double click, and after a click with "Single Click Copy/Paste". With "Special Copy" in the menu of an item too.
+- [ ] R62. **Typing starts a search.** Select a history item with Arrow down and type a word quickly: it is in "Find in history", with all
+      letters, also when that search is hidden. Arrow down into the found items and type on: the letters are added. Press Tab to go to
+      the boards, and type: the global search opens with the word. Without a selected item, typing does nothing. Space still marks an
+      item, and "/" still opens the global search. While a clip name or a text is edited, typing goes there.
 - [ ] R31. (9) "Hide the title bar": the bar is gone at once. Move the mouse to the top edge and wait a moment: it is there.
       Open View, and move down into the menu: both stay. Drag the window by the bar, minimize, maximize and close it. Resize
       the window at its top edge. The same in the separate history window, and with a maximized window.

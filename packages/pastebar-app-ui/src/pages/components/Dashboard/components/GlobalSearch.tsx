@@ -15,11 +15,13 @@ import {
 import clsx from 'clsx'
 import { useAtomValue } from 'jotai/react'
 import { Search, Settings } from 'lucide-react'
+import { flushSync } from 'react-dom'
 import { useHotkeys } from 'react-hotkeys-hook'
 import { useTranslation } from 'react-i18next'
 import { useNavigate } from 'react-router-dom'
 
 import { trackSearchUsed } from '~/lib/analytics'
+import { listenToGlobalSearchTyping } from '~/lib/type-to-search'
 
 import mergeRefs from '~/components/atoms/merge-refs'
 import SimpleBar from '~/components/libs/simplebar-react'
@@ -118,13 +120,26 @@ export function GlobalSearch({ isDark }: { isDark: boolean }) {
   const toggleSearch = (e: Event) => {
     e.preventDefault()
     e.stopPropagation()
-    setShowSearchModal(show => {
-      const newShow = !show
-      resetKeyboardNavigation()
-      return newShow
-    })
+    resetKeyboardNavigation()
+    setShowSearchModal(show => !show)
     searchHistoryInputRef.current?.focus()
   }
+
+  useEffect(
+    () =>
+      listenToGlobalSearchTyping(letter => {
+        resetKeyboardNavigation()
+        // At once, so that the next letters are in the field too
+        flushSync(() => {
+          setShowSearchModal(true)
+          setSearchTerm(letter)
+        })
+        const input = searchHistoryInputRef.current as HTMLInputElement | undefined
+        input?.focus()
+        input?.setSelectionRange(letter.length, letter.length)
+      }),
+    []
+  )
 
   const hasSearch = useMemo(() => {
     return debouncedSearchTerm.length > 1

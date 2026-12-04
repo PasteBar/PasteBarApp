@@ -38,7 +38,7 @@ function extra({ multiple, settings = {}, items = [] }) {
         announcementShownIn: t(window.__version), isBottomBarHidden: s(false), ...settings } }))
     }
     if (m.cmd === 'tauri' && m.message?.data?.cmd?.type === 'innerSize') return window[`_${m.callback}`]?.({ width: 1500, height: 900 })
-    if (commands[m.cmd]) { await new Promise(r => setTimeout(r, 10)); return window[`_${m.callback}`]?.(JSON.parse(JSON.stringify(commands[m.cmd](m)))) }
+    if (commands[m.cmd]) { await new Promise(r => setTimeout(r, (m.cmd.startsWith('find_') && window.__searchDelay) || 10)); return window[`_${m.callback}`]?.(JSON.parse(JSON.stringify(commands[m.cmd](m)))) }
     return base(m)
   }
   const inv = window.__TAURI_INVOKE__
@@ -54,6 +54,7 @@ async function start(multiple, { settings = {}, items = [], pinned = 0, viewport
   await page.addInitScript(() => { window.__TAURI_METADATA__ = { __windows: [{ label: 'main' }], __currentWindow: { label: 'main' } } })
   await page.addInitScript(extra, { multiple, settings, items })
   await page.addInitScript(tauri2.shim, tauri2.options())
+  if (system.startsWith('Mac')) await page.addInitScript(() => Object.assign(window.__TAURI_OS_PLUGIN_INTERNALS__, { os_type: 'macos', platform: 'macos', version: '14.0.0', family: 'unix' }))
   await page.goto(URL + '/history')
   await page.waitForTimeout(3500)
   const skip = page.getByText('Skip All Tours')
