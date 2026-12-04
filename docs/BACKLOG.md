@@ -137,6 +137,9 @@ Branch `v2/sync-client-data-db-level-encryption` (also the tag `archive/*`), las
 - The tray menu and the list mask words that overlap each other in different ways.
 - A Quick Paste window that is open while the language changes keeps its language. The next one has the new one.
 - macOS: an "Always on Top" window comes back above a floating window of another app that was above it.
+- macOS: switching to another app in the 200 ms before Cmd+V, or while a large image is copied, pastes into that app. Remember the app from before Quick Paste, and check it before the keys are sent (`quickpaste_hide_paste_close`).
+- macOS: locking PasteBar in the moment in which Quick Paste opens can skip its clean-up, because `open_window` sets `Phase::Open` before the close handler exists.
+- macOS: joining and splitting the windows while Quick Paste is open gives the new history window the place of the old one.
 - A search shows at most 100 results. If the last one is selected and another match is copied, the one before it is selected. Keep the selected ID.
 - With auto-update off, loading older history gets slower after thousands of new copies. Load after the last shown item (`updated_date`, ID) instead of by position.
 

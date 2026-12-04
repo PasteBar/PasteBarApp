@@ -365,6 +365,12 @@ Run by an agent (Claude) on Windows 10 with the real program, real hotkeys and m
       not lost: it can be behind the app on this space now. Write down where it is. The history window stays on its space.
 - [ ] QM17. **F8:** repeat the test "Replacement (F6)" with the main window open: it comes back when Quick Paste closes.
 - [ ] QM18. F7 as before: the steps under "What to check on a Mac (F7)" again, because the code was changed.
+- [ ] QM19. **F9, new after the fixes of F7 (`34b7dc76`), not tested on a Mac:** Quick Paste that is opened again at once, while
+      macOS still hides PasteBar and shows it again, found PasteBar hidden, and left all its windows hidden when it closed. Now it opens
+      only after they are back (`CHANGE` in the `Destroyed` handler of `quick_paste.rs`). Main and history window open next to TextEdit:
+      press the hotkey 6 times as fast as you can, and then until Quick Paste is closed. Repeat it 10 times. Both windows are back, TextEdit
+      has the focus, and the log has no "PasteBar was not hidden in time" or "not shown in time". Then open Quick Paste 1 second
+      after a close: it opens as fast as before.
 
 ## Part 2: Windows
 
