@@ -215,6 +215,7 @@ Use new location: 使用新位置
 User Preferences: 使用者偏好設定
 Web Scraping and Parsing: 網頁擷取與解析
 Words or sentences listed below will not be captured in clipboard history if found in the copied text. Case insensitive.: 如果在複製的文字中找到以下列出的詞語或句子，將不會記錄在剪貼簿歷史中。不區分大小寫。
+copy: 複製
 none: 無
 passcode reset: 密碼重設
 password reset: 密碼重設

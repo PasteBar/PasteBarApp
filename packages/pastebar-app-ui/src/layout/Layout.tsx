@@ -45,6 +45,7 @@ import { Trans, useTranslation } from 'react-i18next'
 import { Outlet, useLocation, useNavigate } from 'react-router-dom'
 
 import { trackTourCompleted } from '~/lib/analytics'
+import { findInPage, shownOpenClips } from '~/lib/find-in-page'
 import { getSelectedText } from '~/lib/utils'
 
 import { Toaster } from '~/components/ui/toaster'
@@ -87,8 +88,13 @@ const Container: React.ForwardRefRenderFunction<HTMLDivElement, MainContainerPro
   } | null>(null)
   const location = useLocation()
   const shareButtonRef = useRef<HTMLButtonElement>(null)
-  const { isScrolling, isSwapPanels, isSplitPanelView, toggleIsSplitPanelView } =
-    useAtomValue(uiStoreAtom)
+  const {
+    isMacOSX,
+    isScrolling,
+    isSwapPanels,
+    isSplitPanelView,
+    toggleIsSplitPanelView,
+  } = useAtomValue(uiStoreAtom)
   const { historyListSimpleBar, clipboardHistory } = useAtomValue(
     clipboardHistoryStoreAtom
   )
@@ -215,6 +221,18 @@ const Container: React.ForwardRefRenderFunction<HTMLDivElement, MainContainerPro
   useHotkeys(
     ['meta+f', 'ctrl+f'],
     e => {
+      const isMouseOnHistory = document.querySelector('#side-panel_tour:hover')
+      if (shownOpenClips.size === 0 || isMouseOnHistory) {
+        // Not behind a question or the lock screen. On a Mac, Ctrl+F moves the cursor in a text.
+        if (
+          !isAppLocked.value &&
+          document.body.style.pointerEvents !== 'none' &&
+          (e.metaKey || !isMacOSX)
+        ) {
+          findInPage(isSplitPanelView)
+        }
+        return
+      }
       showClipFindKeyPressed.value = e.type === 'keydown'
       setTimeout(() => {
         if (showClipFindKeyPressed.value) {

@@ -9,11 +9,13 @@ const check = (name, found) => { all++; if (!found.length) pass++; console.log(`
 
 const files = (dir, type) => fs.readdirSync(dir, { withFileTypes: true }).flatMap(e => e.isDirectory() ? files(path.join(dir, e.name), type) : type.test(e.name) ? [path.join(dir, e.name)] : [])
 const flat = (o, p = '') => Object.entries(o ?? {}).flatMap(([k, v]) => v && typeof v === 'object' ? flat(v, p + k + ':::') : [[p + k, v]])
-const languages = fs.readdirSync(LANG).filter(l => fs.statSync(path.join(LANG, l)).isDirectory())
+// The ones that can be chosen
+const languages = [...fs.readFileSync(path.join(SRC, 'locales/languges.ts'), 'utf8').matchAll(/code: '(\w+)'/g)].map(m => m[1])
 const broken = []
 const texts = {}
 for (const l of languages) {
   texts[l] = {}
+  if (!fs.existsSync(path.join(LANG, l))) { broken.push(`${l}: not there`); continue }
   for (const f of files(path.join(LANG, l), /\.yaml$/)) {
     try { texts[l][path.basename(f, '.yaml')] = new Map(flat(yaml.load(fs.readFileSync(f, 'utf8')))) } catch (e) { broken.push(`${l}/${path.basename(f)}: ${String(e).split('\n')[0]}`) }
   }
@@ -28,7 +30,11 @@ for (const c of code) {
   for (const m of c.matchAll(/\bt\(\s*(?:\/\/.*\n\s*)?(['"`])((?:\\.|(?!\1)[\s\S])*)\1\s*,?\s*(?:\/\/.*\n\s*)?(?:\{[^}]*?\bns:\s*['"](\w+)['"])?/g)) if (!m[2].includes('${')) used.set(`${m[3] ?? 'common'}|${m[2].replace(/\\(.)/g, '$1')}`, true)
   for (const m of c.matchAll(/<Trans\b[^>]*?i18nKey="([^"]+)"/g)) { const ns = c.slice(m.index, m.index + m[0].length + 600).match(/\bns="(\w+)"/)?.[1]; if (ns) used.set(`${ns}|${m[1]}`, true) }
 }
-const has = (l, ns, k) => { const t = texts[l][ns]; return Boolean(t) && ['', '_other', '_many'].some(end => String(t.get(k + end) ?? '') !== '') }
+// Texts that are not written out where they are used: the operation in the question of the database
+used.set('settings|copy', true)
+// One text for all numbers, or one for each form of the language. Not "many" of es, fr and it, which is for millions
+const forms = l => new Intl.PluralRules(l.slice(0, 2)).resolvedOptions().pluralCategories.filter(f => f !== 'other' || !['ru', 'uk'].includes(l)).filter(f => f !== 'many' || ['ru', 'uk'].includes(l))
+const has = (l, ns, k) => { const is = end => String(texts[l][ns]?.get(k + end) ?? '') !== ''; return is('') || forms(l).every(f => is(`_${f}`)) }
 const keys = [...used.keys()].map(u => { const i = u.indexOf('|'); return [u.slice(0, i), u.slice(i + 1)] })
 for (const l of languages) check(`${l}: all ${keys.length} texts are there`, keys.filter(([ns, k]) => !has(l, ns, k)).map(([ns, k]) => `${ns}: ${k}`))
 

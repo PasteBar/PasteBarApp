@@ -215,6 +215,7 @@ Use new location: Neuen Standort verwenden
 User Preferences: Benutzereinstellungen
 Web Scraping and Parsing: Web-Scraping und -Parsing
 Words or sentences listed below will not be captured in clipboard history if found in the copied text. Case insensitive.: Wörter oder Sätze unten werden nicht im Zwischenablage-Verlauf erfasst, wenn sie im kopierten Text gefunden werden. Groß-/Kleinschreibung wird ignoriert.
+copy: kopieren
 none: keine
 passcode reset: Passcode zurücksetzen
 password reset: Passwort zurücksetzen

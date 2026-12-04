@@ -12,6 +12,8 @@ import { applyTransform, TEXT_TRANSFORMS } from '~/lib/text-transforms'
 export const specialCopiedItem = signal<UniqueIdentifier>('')
 export const specialPastedItem = signal<UniqueIdentifier>('')
 export const specialPastedItemCountDown = signal<number>(0)
+/** How many items were copied or pasted this way */
+export const specialCopyCount = signal<number>(0)
 
 interface UseSpecialCopyPasteOptions {
   delay?: number
@@ -49,6 +51,7 @@ export const useSpecialCopyPasteHistoryItem = ({
               trackHistoryCopy()
               requestAnimationFrame(() => {
                 specialCopiedItem.value = ''
+                specialCopyCount.value += 1
               })
             } else {
               specialCopiedItem.value = ''
@@ -143,6 +146,7 @@ export const useSpecialCopyPasteHistoryItem = ({
         requestAnimationFrame(() => {
           specialPastedItem.value = ''
           specialPastedItemCountDown.value = 0
+          specialCopyCount.value += 1
         })
       }, delay)
     } catch (error) {

@@ -208,5 +208,6 @@ Disable capturing and storing images from clipboard: Deshabilitar la captura y a
 Custom Database Location: Ubicación de base de datos personalizada
 Selected new data folder: Carpeta de datos seleccionada
 Set a recovery password to easily reset your lock screen passcode if forgotten. Your password will be securely stored in your device's OS storage.: Establece una contraseña de recuperación para restablecer fácilmente tu código de pantalla bloqueada si lo olvidas. Tu contraseña se almacenará de forma segura en el almacenamiento del sistema operativo de tu dispositivo.
+copy: copiar
 none: ninguna
 'Password is incorrect': 'La contraseña es incorrecta'

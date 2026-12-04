@@ -24,6 +24,7 @@ import {
   currentBoardIndex,
   currentNavigationContext,
   hoveringHistoryRowId,
+  isAppLocked,
   isKeyAltPressed,
   keyboardIndexSelectedPinnedClip,
   keyboardSelectedBoardId,
@@ -62,6 +63,7 @@ import {
 } from 'lucide-react'
 import { OverlayScrollbarsComponent } from 'overlayscrollbars-react'
 import { Prism } from 'prism-react-renderer'
+import { flushSync } from 'react-dom'
 import { useHotkeys } from 'react-hotkeys-hook'
 import { useTranslation } from 'react-i18next'
 import { useLocation, useNavigate } from 'react-router-dom'
@@ -70,6 +72,7 @@ import InfiniteLoader from 'react-window-infinite-loader'
 import useResizeObserver from 'use-resize-observer'
 
 import { trackSearchUsed } from '~/lib/analytics'
+import { listenToFindInHistory } from '~/lib/find-in-page'
 import {
   BatchProcessor,
   calculateDynamicOverscan,
@@ -139,6 +142,7 @@ import useKeyboardDeleteConfirmation from '~/hooks/use-keyboard-delete-confirmat
 import { useSignal } from '~/hooks/use-signal'
 import {
   specialCopiedItem,
+  specialCopyCount,
   specialPastedItem,
   specialPastedItemCountDown,
 } from '~/hooks/use-special-copypaste-history-item'
@@ -254,11 +258,26 @@ export default function ClipboardHistoryPage() {
     )
   )
 
-  const [copiedItem, setCopiedItem, runSequenceCopy] = useCopyPasteHistoryItem({})
+  // The search is over when a found item is copied or pasted, unless somebody types another one until then
+  const searchTermAtCopyRef = useRef<string>()
+  const rememberSearchAtCopy = () => {
+    searchTermAtCopyRef.current = searchHistoryInputRef.current?.value
+  }
+  const [copiedItem, copyHistoryItem, runSequenceCopy] = useCopyPasteHistoryItem({
+    onCopied: () => leaveSearchAfterCopy(),
+  })
+  const setCopiedItem: typeof copyHistoryItem = historyId => {
+    rememberSearchAtCopy()
+    copyHistoryItem(historyId)
+  }
   const [, handleCopyClipItem] = useCopyClipItem({}) // Destructure to get handleCopyClipItem
   const [, , handlePasteClipItem] = usePasteClipItem({})
-  const [pastedItem, pastingCountDown, setPastedItem, runSequencePaste] =
-    usePasteHistoryItem({})
+  const [pastedItem, pastingCountDown, pasteHistoryItem, runSequencePaste] =
+    usePasteHistoryItem({ onPasted: () => leaveSearchAfterCopy() })
+  const setPastedItem: typeof pasteHistoryItem = (historyId, delayInSec) => {
+    rememberSearchAtCopy()
+    pasteHistoryItem(historyId, delayInSec)
+  }
 
   const [savingItem, setSavingItem] = useState<UniqueIdentifier | null>(null)
   const { updateItemValueByHistoryId } = useUpdateItemValueByHistoryId()
@@ -442,6 +461,7 @@ export default function ClipboardHistoryPage() {
     clipboardHistory: allClipboardHistory,
     newClipboardHistoryCount,
     foundClipboardHistory,
+    setClipboardHistory,
   } = useAtomValue(clipboardHistoryStoreAtom)
 
   const [searchTerm, setSearchTerm] = useState('')
@@ -464,6 +484,9 @@ export default function ClipboardHistoryPage() {
   }, [debouncedSearchTerm, historyFilters])
 
   const [isSearchFocused, setIsSearchFocused] = useState(false)
+  const [isGoingToList, setIsGoingToList] = useState(false)
+  /** What the found items are for */
+  const [foundTerm, setFoundTerm] = useState('')
   const isSearchAboveList = useIsSearchAboveList(
     !isHistorySearchHidden ||
       isSearchFocused ||
@@ -472,6 +495,30 @@ export default function ClipboardHistoryPage() {
       Boolean(openOnBoardingTourName.value)
   )
   const extraListHeight = extraBottomHeight + (isSearchAboveList ? 0 : 52)
+
+  useEffect(() => {
+    return listenToFindInHistory(() => {
+      const input = searchHistoryInputRef.current
+      // Not while an item is dragged, and not behind a question or the lock screen
+      if (!input || isAppLocked.value || document.body.style.pointerEvents === 'none') {
+        return false
+      }
+      // A hidden search cannot have the focus, so it is shown first
+      flushSync(() => setIsSearchFocused(isHistorySearchHidden))
+      input.focus()
+      input.select()
+      return true
+    })
+  }, [isHistorySearchHidden])
+
+  // Not while the mouse is pressed: the list is built again, and the click would miss its item
+  const leaveSearchField = () => {
+    if (document.documentElement.matches(':active')) {
+      setTimeout(leaveSearchField, 50)
+    } else if (document.activeElement !== searchHistoryInputRef.current) {
+      setIsSearchFocused(false)
+    }
+  }
 
   const isKeyAltPressedValue = useMemo(
     () => isKeyAltPressed.value,
@@ -693,6 +740,58 @@ export default function ClipboardHistoryPage() {
     resetKeyboardNavigation()
     keyboardIndexSelectedPinnedItem.value = -1
   }
+
+  const clearSearch = () => {
+    setSearchTerm('')
+    setHistoryFilters([])
+    setCodeFilters([])
+    setAppFilters([])
+  }
+
+  const leaveSearchAfterCopy = () => {
+    const input = searchHistoryInputRef.current
+    const searchTermAtCopy = searchTermAtCopyRef.current
+    searchTermAtCopyRef.current = undefined
+    if (!input || !searchTermAtCopy || input.value !== searchTermAtCopy) {
+      return
+    }
+    clearSearch()
+    input.blur()
+    if (currentNavigationContext.value === 'history') {
+      exitKeyboardNavigation()
+    }
+    scrollToTopHistoryList(true)
+  }
+
+  useEffect(() => {
+    if (specialCopiedItem.value || specialPastedItem.value) {
+      rememberSearchAtCopy()
+    }
+  }, [specialCopiedItem.value, specialPastedItem.value])
+
+  useEffect(() => {
+    if (specialCopyCount.value) {
+      leaveSearchAfterCopy()
+    }
+  }, [specialCopyCount.value])
+
+  // Arrow down in the search goes to the found items, when the ones for the typed text are there
+  useEffect(() => {
+    if (
+      !isGoingToList ||
+      searchTerm !== debouncedSearchTerm ||
+      (debouncedSearchTerm.length > 1 && foundTerm !== debouncedSearchTerm)
+    ) {
+      return
+    }
+    setIsGoingToList(false)
+    const firstItem = clipboardHistory[0]
+    if (firstItem && !shouldKeyboardNavigationBeDisabled.value) {
+      searchHistoryInputRef.current?.blur()
+      currentNavigationContext.value = 'history'
+      keyboardSelectedItemId.value = firstItem.historyId
+    }
+  }, [isGoingToList, searchTerm, debouncedSearchTerm, foundTerm, clipboardHistory])
 
   // Helper function to reset to history context
   const resetToHistory = () => {
@@ -1228,6 +1327,12 @@ export default function ClipboardHistoryPage() {
             showLargeViewHistoryId.value = prevItem.historyId
           }
         } else {
+          // At the first found item, back to the search
+          if (searchTerm) {
+            searchHistoryInputRef.current?.focus()
+            return
+          }
+
           // At the first history item, navigate to pinned items if they exist
           if (pinnedClipboardHistory.length > 0 && !hasSearchOrFilter) {
             // Track if we're auto-opening the panel
@@ -1744,11 +1849,20 @@ export default function ClipboardHistoryPage() {
       appFilters.length > 0 ||
       codeFilters.length > 0
     ) {
-      refetchFindClipboardHistory()
+      let isCurrent = true
+      refetchFindClipboardHistory().then(({ data }) => {
+        if (!isCurrent) return
+        if (Array.isArray(data)) setClipboardHistory(data, true, true)
+        setFoundTerm(debouncedSearchTerm)
+      })
       // Reset pinned navigation when search/filter is active
       keyboardIndexSelectedPinnedItem.value = -1
       pinnedPanelAutoOpenedByKeyboard.value = false
+      return () => {
+        isCurrent = false
+      }
     }
+    setFoundTerm('')
   }, [debouncedSearchTerm, historyFilters, codeFilters, appFilters])
 
   useEffect(() => {
@@ -2154,14 +2268,23 @@ export default function ClipboardHistoryPage() {
                                 key="search-history"
                                 type="search"
                                 onFocus={() => {
-                                  setIsSearchFocused(true)
+                                  setIsSearchFocused(isHistorySearchHidden)
                                   // A selected row would take focus back while typing
                                   exitKeyboardNavigation()
                                 }}
                                 onBlur={() => {
-                                  setIsSearchFocused(false)
+                                  setTimeout(leaveSearchField)
+                                  setIsGoingToList(false)
                                 }}
                                 onKeyDown={e => {
+                                  if (
+                                    e.key === 'ArrowDown' &&
+                                    !e.altKey &&
+                                    !e.nativeEvent.isComposing
+                                  ) {
+                                    e.preventDefault()
+                                    setIsGoingToList(true)
+                                  }
                                   if (
                                     isHistorySearchHidden &&
                                     e.key === 'Escape' &&
@@ -2174,6 +2297,7 @@ export default function ClipboardHistoryPage() {
                                 }}
                                 onChange={e => {
                                   setSearchTerm(e.target.value)
+                                  setIsGoingToList(false)
                                   // Emptied with its button or Escape, and not by typing
                                   if (
                                     isHistorySearchHidden &&
