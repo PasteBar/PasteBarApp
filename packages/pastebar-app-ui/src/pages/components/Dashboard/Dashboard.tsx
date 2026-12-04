@@ -978,7 +978,7 @@ function DashboardComponent({
                 // It ends below the edge of the window on Windows, which is transparent
                 const height =
                   isWindows && (isSimplifiedLayout || isSplitPanelView)
-                    ? fullHeight - 7
+                    ? fullHeight - 5
                     : fullHeight
                 return (
                   <SimpleBar style={{ height }}>
