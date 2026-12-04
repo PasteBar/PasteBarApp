@@ -18,7 +18,7 @@ export function useBarOnHover({
 }: {
   isEnabled: boolean
   isShownFirst?: boolean
-  barRef: RefObject<HTMLElement>
+  barRef: RefObject<HTMLElement | null>
   /** Must not change */
   getPlace: (event: PointerEvent) => Place
 }) {
