@@ -301,3 +301,30 @@ WHATS_NEW_0_8_TOUR:
       description: 'Speichern Sie Ihre Einstellungen in einer Datei und verwenden Sie sie auf einem anderen Computer. Ihre Clips und Ihr Verlauf sind <b>nicht</b> in dieser Datei.'
       alignment: center
       prefferedSide: top
+
+WHATS_NEW_0_8_FIXES:
+  heading: 'In dieser Version auch behoben'
+  quickPaste:
+    title: 'Schnelleres Quick Paste'
+    text: 'Es öffnet sich viel schneller, behält sofort getippte Buchstaben und erscheint auf dem richtigen Monitor.'
+  hotkeys:
+    title: 'Zuverlässige Tastenkombinationen'
+    text: 'Globale Tastenkombinationen funktionieren mit allen Tastaturlayouts, und PasteBar sagt Ihnen, wenn eine andere App eine davon schon verwendet.'
+  dragging:
+    title: 'Flüssiges Ziehen'
+    text: 'Clips bewegen sich sofort, auch auf Boards mit vielen Clips.'
+  windows:
+    title: 'Fenster bleiben, wie sie waren'
+    text: 'PasteBar öffnet sich nicht mehr sehr klein, an der falschen Stelle oder jedes Mal etwas höher.'
+  lock:
+    title: 'Sicherer Sperrbildschirm'
+    text: 'Quick Paste und das Verlaufsfenster lassen sich nicht mehr verwenden, während PasteBar gesperrt ist.'
+  data:
+    title: 'Daten verschieben'
+    text: 'Das Verschieben oder Kopieren der PasteBar-Daten in einen anderen Ordner funktioniert jetzt auch mit Bildern.'
+  copyOnWindows:
+    title: 'Kopieren in anderen Apps'
+    text: 'Es schlägt nicht mehr fehl, weil PasteBar gleichzeitig die Zwischenablage liest.'
+  tahoe:
+    title: 'macOS 26 Tahoe'
+    text: 'PasteBar stürzt nach der Verwendung von Quick Paste nicht mehr ab.'

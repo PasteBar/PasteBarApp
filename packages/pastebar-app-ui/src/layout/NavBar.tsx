@@ -1639,7 +1639,7 @@ export function NavBar() {
                           </Badge>
                         ) : (
                           <Badge variant="outline" className="ml-1.5 !font-normal">
-                            8
+                            9
                           </Badge>
                         )}
                       </MenubarItem>

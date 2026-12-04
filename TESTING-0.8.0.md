@@ -607,9 +607,11 @@ is different.
       At the end, remove the line from `.env`.
 - [ ] R63. **What's new.** With data from 0.7.0 or a test build before this one, the main window asks once after the start whether you
       want a short tour of the new features. With an announcement, only after that is closed. "Later" asks again after the next start.
-      "Start Tour" goes through 8 steps: the search, the bar below the history and the button for separate windows, then five places
+      "Start Tour" goes through 8 steps and a list of fixes: the search, the bar below the history and the button for separate windows, then five places
       in the settings. The frame is around the right place each time, and the text does not cover it. Go back with "Previous" and the
-      arrow keys too, also from the settings to the main window. After "Done", the main window is back, and a restart does not ask.
+      arrow keys too, also from the settings to the main window. The last screen is the
+      list, over the main window. On a Mac, its last line is about macOS 26 Tahoe, and on Windows about copying in other apps.
+      After "Done", the main window is back, and a restart does not ask.
       Also: Escape and "Skip Tour" end it, and then it is not offered again. Help > App Guided Tours > "What's New Tour" starts it again.
       Try it in a second language, in dark mode, and in a small window.
 - [ ] R64. The same with separate windows: they stay separate, the question is only in the main window, and the two steps about the

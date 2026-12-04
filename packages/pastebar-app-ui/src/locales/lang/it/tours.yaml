@@ -301,3 +301,30 @@ WHATS_NEW_0_8_TOUR:
       description: 'Salva le impostazioni in un file e usale su un altro computer. Le clip e la cronologia <b>non</b> sono in questo file.'
       alignment: center
       prefferedSide: top
+
+WHATS_NEW_0_8_FIXES:
+  heading: 'Corretto anche in questa versione'
+  quickPaste:
+    title: 'Quick Paste più veloce'
+    text: 'Si apre molto più in fretta, conserva le lettere scritte subito e si apre sul monitor giusto.'
+  hotkeys:
+    title: 'Tasti di scelta rapida affidabili'
+    text: 'I tasti di scelta rapida globali funzionano con tutti i layout di tastiera, e PasteBar ti avvisa quando un''altra app ne usa già uno.'
+  dragging:
+    title: 'Trascinamento fluido'
+    text: 'Le clip si muovono subito, anche nelle bacheche con molte clip.'
+  windows:
+    title: 'Le finestre restano come le hai lasciate'
+    text: 'PasteBar non si apre più molto piccolo, nel posto sbagliato o un po'' più alto ogni volta.'
+  lock:
+    title: 'Schermata di blocco più sicura'
+    text: 'Quick Paste e la finestra della cronologia non si possono più usare mentre PasteBar è bloccato.'
+  data:
+    title: 'Spostare i dati'
+    text: 'Spostare o copiare i dati di PasteBar in un''altra cartella ora funziona anche con le immagini.'
+  copyOnWindows:
+    title: 'Copiare in altre app'
+    text: 'La copia non fallisce più perché PasteBar legge gli appunti nello stesso momento.'
+  tahoe:
+    title: 'macOS 26 Tahoe'
+    text: 'PasteBar non si arresta più in modo anomalo dopo l''uso di Quick Paste.'

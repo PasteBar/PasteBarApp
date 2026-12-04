@@ -43,5 +43,9 @@ const isExample = k => k.startsWith('Use double curly brackets for {{field name}
 const parts = t => [...new Set(String(t).match(/\{\{\s*\w+/g) ?? [])].map(p => p.replace(/\s/g, '')).sort().join()
 for (const l of languages.filter(l => l !== 'en')) check(`${l}: the parts of the texts are the same`, Object.entries(texts.en).flatMap(([ns, t]) => [...t].filter(([k, v]) => { const own = texts[l][ns]?.get(k); return own && !isExample(k) && !/_(zero|one|two)$/.test(k) && parts(own) !== parts(v) }).map(([k]) => `${ns}: ${k}`)))
 
+// The tours ask for a whole list of steps at once
+const tour = l => [...texts[l].tours].filter(([k, v]) => k.startsWith('WHATS_NEW') && v).map(([k, v]) => /(title|description|text|heading)$/.test(k) ? k : `${k}=${v}`)
+for (const l of languages.filter(l => l !== 'en')) check(`${l}: the tour of the new features has the same steps`, [...tour('en').filter(k => !tour(l).includes(k)), ...tour(l).filter(k => !tour('en').includes(k))])
+
 console.log(`${pass} of ${all} passed`)
 process.exit(pass === all ? 0 : 1)

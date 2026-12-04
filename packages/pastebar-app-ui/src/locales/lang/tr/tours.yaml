@@ -301,3 +301,30 @@ WHATS_NEW_0_8_TOUR:
       description: 'Ayarlarınızı bir dosyaya kaydedin ve başka bir bilgisayarda kullanın. Klipleriniz ve geçmişiniz bu dosyada <b>yoktur</b>.'
       alignment: center
       prefferedSide: top
+
+WHATS_NEW_0_8_FIXES:
+  heading: 'Bu sürümde ayrıca düzeltilenler'
+  quickPaste:
+    title: 'Daha hızlı Quick Paste'
+    text: 'Çok daha hızlı açılır, hemen yazdığınız harfleri korur ve doğru monitörde açılır.'
+  hotkeys:
+    title: 'Güvenilir kısayol tuşları'
+    text: 'Genel kısayol tuşları tüm klavye düzenlerinde çalışır ve başka bir uygulama birini zaten kullanıyorsa PasteBar size bildirir.'
+  dragging:
+    title: 'Akıcı sürükleme'
+    text: 'Klipler, çok sayıda klip içeren panolarda bile hemen hareket eder.'
+  windows:
+    title: 'Pencereler bıraktığınız gibi kalır'
+    text: 'PasteBar artık çok küçük, yanlış yerde veya her seferinde biraz daha uzun açılmaz.'
+  lock:
+    title: 'Daha güvenli kilit ekranı'
+    text: 'PasteBar kilitliyken Quick Paste ve geçmiş penceresi artık kullanılamaz.'
+  data:
+    title: 'Verilerinizi taşıma'
+    text: 'PasteBar verilerini başka bir klasöre taşımak veya kopyalamak artık resimler olduğunda da çalışır.'
+  copyOnWindows:
+    title: 'Diğer uygulamalarda kopyalama'
+    text: 'PasteBar aynı anda panoyu okuduğu için artık başarısız olmaz.'
+  tahoe:
+    title: 'macOS 26 Tahoe'
+    text: 'PasteBar, Quick Paste kullanıldıktan sonra artık çökmez.'

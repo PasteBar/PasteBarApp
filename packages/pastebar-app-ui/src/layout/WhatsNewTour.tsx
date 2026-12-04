@@ -17,6 +17,8 @@ import { Boarding } from '~/components/libs/boarding-js/lib'
 import { BoardingStepDefinition } from '~/components/libs/boarding-js/lib/types/boarding-types'
 import { Box, Button } from '~/components/ui'
 
+import WhatsNewFixes from './WhatsNewFixes'
+
 const HOME = '/history'
 const STYLES = '/assets/styles/boarding.css'
 const MAX_WAIT = 3000
@@ -44,7 +46,7 @@ async function findElement(selector: string) {
   return document.querySelector(selector)
 }
 
-/** The new features, in the main window and then on the pages of the settings */
+/** The new features, in the main window and then on the pages of the settings, and a list of fixes */
 export default function WhatsNewTour() {
   const { t } = useTranslation()
   const navigate = useNavigate()
@@ -60,7 +62,11 @@ export default function WhatsNewTour() {
   const { isSplitPanelView } = useAtomValue(uiStoreAtom)
   // Where the button is at the current step, which it must not cover. null: not started yet
   const [buttonClass, setButtonClass] = useState<string | null>(null)
+  // The number of screens, while the last one is open
+  const [lastScreen, setLastScreen] = useState<number | null>(null)
   const skipRef = useRef(() => {})
+  const doneRef = useRef(() => {})
+  const previousRef = useRef(() => {})
 
   const end = (isFinished: boolean) => {
     openOnBoardingTourName.value = null
@@ -92,6 +98,7 @@ export default function WhatsNewTour() {
   useEffect(() => {
     let isClosed = false
     let styles: HTMLLinkElement | undefined
+    let steps: BoardingStepDefinition[] = []
 
     const goTo = async ({ element, meta }: BoardingStepDefinition) => {
       const path = meta?.path ?? HOME
@@ -106,13 +113,20 @@ export default function WhatsNewTour() {
       padding: 8,
       allowClose: false,
       scrollIntoViewOptions: 'no-scroll',
-      doneBtnText: t('Done', { ns: 'help' }),
+      // The list of fixes comes after the last step
+      doneBtnText: t('Next', { ns: 'help' }),
       closeBtnText: 'x',
       nextBtnText: t('Next', { ns: 'help' }),
       prevBtnText: t('Previous', { ns: 'help' }),
       showButtons: true,
       keyboardControl: true,
-      onReset: (_element, reason) => close(reason === 'finish'),
+      onReset: (_element, reason) => {
+        if (isClosed) return
+        if (reason !== 'finish') return close(false)
+        setButtonClass(null)
+        setLastScreen(steps.length + 1)
+        navigate(HOME, { replace: true })
+      },
     })
 
     const close = (isFinished: boolean) => {
@@ -123,6 +137,12 @@ export default function WhatsNewTour() {
     }
     // Also while it is still starting
     skipRef.current = () => close(false)
+    doneRef.current = () => close(true)
+    previousRef.current = async () => {
+      setLastScreen(null)
+      await goTo(steps[steps.length - 1])
+      if (!isClosed) boarding.start(steps.length - 1)
+    }
 
     const start = async () => {
       if (window.location.pathname !== HOME) navigate(HOME, { replace: true })
@@ -136,7 +156,7 @@ export default function WhatsNewTour() {
       styles = link
       if (isClosed) return link.remove()
 
-      const steps = (
+      steps = (
         t(WHATS_NEW_TOUR, {
           returnObjects: true,
           defaultValue: [],
@@ -144,9 +164,15 @@ export default function WhatsNewTour() {
         }) as BoardingStepDefinition[]
       )
         .filter(step => step.meta?.path || document.querySelector(step.element as string))
-        .map(step => ({
+        .map((step, index, { length }) => ({
           ...step,
-          onHighlighted: () => setButtonClass(step.meta?.closeTourCssPosition ?? ''),
+          onHighlighted: element => {
+            setButtonClass(step.meta?.closeTourCssPosition ?? '')
+            // The list of fixes counts too
+            const counter = element.getPopover()?.getPopoverElements()
+              ?.popoverFooterCounter
+            if (counter) counter.innerText = `${index + 1}/${length + 1}`
+          },
           prepareElement: (initiator: string) => {
             if (initiator === 'init') return
             boarding.preventMove()
@@ -173,11 +199,22 @@ export default function WhatsNewTour() {
 
   useEffect(() => {
     const skip = (event: KeyboardEvent) => {
-      if (event.key === 'Escape') skipRef.current()
+      if (event.key === 'Escape') (lastScreen ? doneRef : skipRef).current()
+      if (event.key === 'ArrowLeft' && lastScreen) previousRef.current()
     }
     window.addEventListener('keydown', skip)
     return () => window.removeEventListener('keydown', skip)
-  }, [])
+  }, [lastScreen])
+
+  if (lastScreen) {
+    return (
+      <WhatsNewFixes
+        step={`${lastScreen}/${lastScreen}`}
+        onPrevious={() => previousRef.current()}
+        onDone={() => doneRef.current()}
+      />
+    )
+  }
 
   return buttonClass !== null ? (
     <Button

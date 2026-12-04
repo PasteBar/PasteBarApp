@@ -45,6 +45,8 @@ const STEPS = [
   ['Take Your Settings with You', '/app-settings/backup-restore'],
 ]
 
+const FIXES = ['Faster Quick Paste', 'Reliable hotkeys', 'Smooth dragging', 'Windows stay as you left them', 'Safer lock screen', 'Moving your data', 'Copying in other apps']
+
 ;(async () => {
   // After an update
   let t = await open()
@@ -61,6 +63,17 @@ const STEPS = [
     if (pictures) await t.page.screenshot({ path: path.join(pictures, `step-${i + 1}.png`) })
     await t.popover.locator('.boarding-next-btn').click(); await t.wait(1700)
   }
+  const fixes = t.page.getByRole('dialog', { name: 'Also Fixed in This Version' })
+  const list = async () => (await fixes.count()) ? fixes.locator('li > div > div:first-child').allInnerTexts() : null
+  check('last, the fixes, over the main window', [await t.title(), await list(), await t.path(), await fixes.getByText('9/9').count(), await t.page.getByRole('button', { name: 'Skip Tour' }).count()], [null, FIXES, '/history', 1, 0])
+  check('the page behind it is dark', await fixes.evaluate(e => getComputedStyle(e.parentElement).backgroundColor), 'rgba(0, 0, 0, 0.65)')
+  check('it is not completed before that', await t.saved('appToursCompletedList'), null)
+  if (pictures) await t.page.screenshot({ path: path.join(pictures, 'fixes.png') })
+  await fixes.getByRole('button', { name: 'Previous' }).click(); await t.wait(2000)
+  check('Previous goes back to the last step', [await t.title(), await t.path(), await t.place(), await t.popover.getByText('8/9').count()], [...STEPS[7], 'shown shown free', 1])
+  await t.page.keyboard.press('ArrowRight'); await t.wait(1500)
+  check('and arrow right to the fixes again, where Done has the keyboard', [await list(), await t.page.evaluate(() => document.activeElement.innerText)], [FIXES, 'Done'])
+  await t.page.keyboard.press('Enter'); await t.wait(1200)
   check('the end: saved as completed, and back in the main window', [await t.title(), await t.saved('appToursCompletedList'), await t.path(), await t.page.getByText('Tour Completed').count()], [null, TOUR, '/history', 1])
   if (pictures) await t.page.screenshot({ path: path.join(pictures, 'end.png') })
   check('no errors', t.errors.filter(e => /boarding|WhatsNew|Maximum update/i.test(e)), [])
@@ -138,10 +151,18 @@ const STEPS = [
   }
   await t.page.evaluate(() => { history.pushState({}, '', '/app-settings/security'); dispatchEvent(new PopStateEvent('popstate', { state: {} })) }); await t.wait()
   await fromMenu(); await t.wait(2500)
-  check('from the settings, it has the steps of the history too', [await t.title(), await t.path(), await t.popover.getByText('1/8').count()], [STEPS[0][0], '/history', 1])
+  check('from the settings, it has the steps of the history too', [await t.title(), await t.path(), await t.popover.getByText('1/9').count()], [STEPS[0][0], '/history', 1])
   await t.page.keyboard.press('Escape'); await t.wait()
   await fromMenu(); await t.page.waitForTimeout(60); await t.page.keyboard.press('Escape'); await t.wait(2500)
   check('Escape while it is starting', await t.title(), null)
+  await t.browser.close()
+
+  t = await open({}, { system: 'Macintosh; Intel Mac OS X 10_15_7' })
+  if (await t.offer()) {
+    await t.page.getByRole('button', { name: 'Start Tour' }).click(); await t.wait(2000)
+    for (let i = 0; i < 8; i++) { await t.page.keyboard.press('ArrowRight'); await t.wait(1500) }
+    check('on a Mac, the fix for Macs', (await t.page.getByRole('dialog').locator('li > div > div:first-child').allInnerTexts()).slice(-2), ['Moving your data', 'macOS 26 Tahoe'])
+  } else check('offered on a Mac', false, true)
   await t.browser.close()
 
   t = await open({ isShowNavBarItemsOnHoverOnly: bool(true) })
@@ -174,6 +195,15 @@ const STEPS = [
     if (pictures) await t.page.screenshot({ path: path.join(pictures, `small-${language}-${i + 1}.png`) })
     await t.popover.locator('.boarding-next-btn').click(); await t.wait(1700)
   }
+  const last = t.page.getByRole('dialog')
+  const isWhole = () => t.page.evaluate(() => { const r = document.querySelector('[role=dialog]').getBoundingClientRect(); const b = [...document.querySelectorAll('[role=dialog] button')].pop().getBoundingClientRect(); return [r.top >= 0 && r.bottom <= innerHeight && r.left >= 0 && r.right <= innerWidth, b.bottom < innerHeight] })
+  check('small window: the fixes', [await last.locator('li').count(), await isWhole()], [7, [true, true]])
+  if (pictures) await t.page.screenshot({ path: path.join(pictures, `small-${language}-9.png`) })
+  await t.page.setViewportSize({ width: 320, height: 400 }); await t.wait()
+  check('and in the smallest one', await isWhole(), [true, true])
+  if (pictures) await t.page.screenshot({ path: path.join(pictures, `smallest-${language}.png`) })
+  await t.page.keyboard.press('Escape'); await t.wait()
+  check('Escape on the last screen: completed', [await last.count(), await t.saved('appToursCompletedList')], [0, TOUR])
   await t.browser.close()
 
   console.log(`${pass} of ${all} passed`)

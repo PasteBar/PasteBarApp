@@ -90,8 +90,9 @@ export function useWhatsNewTour(canShow: boolean) {
     if (!isDue || !canShow || sessionStorage.getItem(ANSWERED_KEY)) return
 
     let isWithdrawn = false
-    // No id of its own: the message that is closed by a lock is removed later, and not the next one with it
+    // Another id each time: one that is closed by a lock is removed later, and not the next one with it
     const offer = toast({
+      id: `whats-new-tour-${Date.now()}`,
       title: <OfferTitle />,
       duration: Infinity,
       description: <Offer onClose={() => offer.dismiss()} />,

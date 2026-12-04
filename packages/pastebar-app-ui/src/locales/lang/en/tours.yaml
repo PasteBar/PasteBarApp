@@ -301,3 +301,30 @@ WHATS_NEW_0_8_TOUR:
       description: 'Save your settings to a file and use them on another computer. Your clips and your history are <b>not</b> in this file.'
       alignment: center
       prefferedSide: top
+
+WHATS_NEW_0_8_FIXES:
+  heading: 'Also Fixed in This Version'
+  quickPaste:
+    title: 'Faster Quick Paste'
+    text: 'It opens much faster, keeps the letters you type right away, and opens on the right monitor.'
+  hotkeys:
+    title: 'Reliable hotkeys'
+    text: 'Global hotkeys work with all keyboard layouts, and PasteBar tells you when another app already uses one.'
+  dragging:
+    title: 'Smooth dragging'
+    text: 'Clips start moving right away, even on boards with many clips.'
+  windows:
+    title: 'Windows stay as you left them'
+    text: 'PasteBar no longer opens very small, in the wrong place, or a little taller each time.'
+  lock:
+    title: 'Safer lock screen'
+    text: 'Quick Paste and the history window can no longer be used while PasteBar is locked.'
+  data:
+    title: 'Moving your data'
+    text: 'Moving or copying PasteBar''s data to another folder now works when you have images.'
+  copyOnWindows:
+    title: 'Copying in other apps'
+    text: 'It no longer fails because PasteBar is reading the clipboard at the same time.'
+  tahoe:
+    title: 'macOS 26 Tahoe'
+    text: 'PasteBar no longer crashes after you use Quick Paste.'

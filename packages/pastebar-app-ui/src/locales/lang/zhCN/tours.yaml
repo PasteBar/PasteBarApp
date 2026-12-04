@@ -301,3 +301,30 @@ WHATS_NEW_0_8_TOUR:
       description: '将设置保存到文件，在另一台电脑上使用。此文件<b>不包含</b>您的剪辑和历史记录。'
       alignment: center
       prefferedSide: top
+
+WHATS_NEW_0_8_FIXES:
+  heading: '此版本还修复了'
+  quickPaste:
+    title: '更快的 Quick Paste'
+    text: '打开速度快得多，会保留您立即输入的字母，并在正确的显示器上打开。'
+  hotkeys:
+    title: '可靠的热键'
+    text: '全局热键适用于所有键盘布局；如果其他应用已占用某个热键，PasteBar 会告诉您。'
+  dragging:
+    title: '流畅的拖动'
+    text: '即使面板上有很多剪辑，拖动时也会立即移动。'
+  windows:
+    title: '窗口保持原样'
+    text: 'PasteBar 不再以极小的尺寸打开、出现在错误的位置，或每次都变高一点。'
+  lock:
+    title: '更安全的锁定屏幕'
+    text: 'PasteBar 锁定时，无法再使用 Quick Paste 和历史窗口。'
+  data:
+    title: '移动您的数据'
+    text: '有图片时，现在也能将 PasteBar 的数据移动或复制到其他文件夹。'
+  copyOnWindows:
+    title: '在其他应用中复制'
+    text: '不再因为 PasteBar 同时读取剪贴板而失败。'
+  tahoe:
+    title: 'macOS 26 Tahoe'
+    text: '使用 Quick Paste 后，PasteBar 不再崩溃。'

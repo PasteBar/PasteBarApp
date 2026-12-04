@@ -297,3 +297,30 @@ WHATS_NEW_0_8_TOUR:
       description: 'Enregistrez vos réglages dans un fichier et utilisez-les sur un autre ordinateur. Vos clips et votre historique ne sont <b>pas</b> dans ce fichier.'
       alignment: center
       prefferedSide: top
+
+WHATS_NEW_0_8_FIXES:
+  heading: 'Également corrigé dans cette version'
+  quickPaste:
+    title: 'Quick Paste plus rapide'
+    text: 'Il s''ouvre beaucoup plus vite, garde les lettres tapées aussitôt et s''ouvre sur le bon écran.'
+  hotkeys:
+    title: 'Raccourcis fiables'
+    text: 'Les raccourcis globaux fonctionnent avec toutes les dispositions de clavier, et PasteBar vous prévient quand une autre application en utilise déjà un.'
+  dragging:
+    title: 'Glisser-déposer fluide'
+    text: 'Les clips bougent tout de suite, même sur les tableaux qui en contiennent beaucoup.'
+  windows:
+    title: 'Les fenêtres restent comme vous les avez laissées'
+    text: 'PasteBar ne s''ouvre plus en tout petit, au mauvais endroit ou un peu plus haut à chaque fois.'
+  lock:
+    title: 'Écran de verrouillage plus sûr'
+    text: 'Quick Paste et la fenêtre d''historique ne sont plus utilisables quand PasteBar est verrouillé.'
+  data:
+    title: 'Déplacer vos données'
+    text: 'Déplacer ou copier les données de PasteBar vers un autre dossier fonctionne maintenant avec des images.'
+  copyOnWindows:
+    title: 'Copier dans d''autres applications'
+    text: 'La copie n''échoue plus parce que PasteBar lit le presse-papiers au même moment.'
+  tahoe:
+    title: 'macOS 26 Tahoe'
+    text: 'PasteBar ne plante plus après l''utilisation de Quick Paste.'
