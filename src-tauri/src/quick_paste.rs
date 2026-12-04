@@ -64,7 +64,7 @@ static IS_REPLACED: AtomicBool = AtomicBool::new(false);
 
 /// Where the windows of PasteBar were before Quick Paste opened (macOS)
 #[cfg(target_os = "macos")]
-static WINDOW_ORDER: Mutex<Vec<crate::window_order::Place>> = Mutex::new(Vec::new());
+static WINDOW_ORDER: Mutex<Option<crate::window_order::Saved>> = Mutex::new(None);
 
 pub fn is_main_hidden() -> bool {
   IS_MAIN_HIDDEN.load(Ordering::SeqCst)
@@ -265,7 +265,7 @@ pub fn spawn_open(app: &AppHandle) {
 
 async fn open(app_handle: AppHandle, title: String) -> Result<(), String> {
   let is_prepared = phase() == Phase::Prepared;
-  show(&app_handle, &title).await?;
+  show(&app_handle, &title, false).await?;
 
   if is_prepared && phase() == Phase::Open && !has_page_started().await {
     eprintln!("The prepared Quick Paste window does not answer");
@@ -274,7 +274,8 @@ async fn open(app_handle: AppHandle, title: String) -> Result<(), String> {
       IS_REPLACED.store(true, Ordering::SeqCst);
       window.destroy().map_err(|e| e.to_string())?;
       wait_until_gone(&app_handle).await;
-      return show(&app_handle, &title).await;
+      // The windows of PasteBar are still where the first one left them
+      return show(&app_handle, &title, true).await;
     }
   }
   Ok(())
@@ -388,7 +389,9 @@ async fn open_window(
   Ok(quickpaste_window)
 }
 
-async fn show(app_handle: &AppHandle, title: &str) -> Result<(), String> {
+/// `is_replacement`: for a prepared window that did not answer, so the order of the windows from
+/// before is kept.
+async fn show(app_handle: &AppHandle, title: &str, is_replacement: bool) -> Result<(), String> {
   // Quick Paste has no lock screen. The main window asks for the passcode.
   if app_lock::is_locked(app_handle) {
     return app_windows::open(app_handle.clone(), OpenWindows::MAIN).await;
@@ -416,8 +419,18 @@ async fn show(app_handle: &AppHandle, title: &str) -> Result<(), String> {
 
   // Before the main window is hidden. Empty when no window of PasteBar is on the screen.
   #[cfg(target_os = "macos")]
-  {
-    let order = crate::window_order::save(app_handle, LABEL);
+  if !is_replacement {
+    let (sender, receiver) = tokio::sync::oneshot::channel();
+    let app = app_handle.clone();
+    let order = match app_handle.run_on_main_thread(move || {
+      let _ = sender.send(crate::window_order::save(&app, LABEL));
+    }) {
+      Ok(()) => receiver.await.ok(),
+      Err(e) => {
+        eprintln!("Failed to save the order of the windows: {}", e);
+        None
+      }
+    };
     *WINDOW_ORDER.lock().unwrap_or_else(PoisonError::into_inner) = order;
   }
 
@@ -493,6 +506,11 @@ async fn show(app_handle: &AppHandle, title: &str) -> Result<(), String> {
 
         #[cfg(target_os = "macos")]
         if !IS_REPLACED.swap(false, Ordering::SeqCst) {
+          let saved = WINDOW_ORDER
+            .lock()
+            .unwrap_or_else(PoisonError::into_inner)
+            .take()
+            .unwrap_or_default();
           if skip_hide_on_close.load(Ordering::SeqCst) {
             // PasteBar is not hidden, so the main window can simply be shown
             show_hidden_main(&app_handle_clone);
@@ -500,17 +518,15 @@ async fn show(app_handle: &AppHandle, title: &str) -> Result<(), String> {
             if let Err(e) = return_focus_to_previous_window(&app_handle_clone) {
               eprintln!("Failed to return focus to previous window: {}", e);
             }
-            // Its windows back where they were, without taking the focus. After the hide,
-            // which can still be on its way to the main thread.
-            let saved = std::mem::take(
-              &mut *WINDOW_ORDER
-                .lock()
-                .unwrap_or_else(PoisonError::into_inner),
-            );
+            // Its windows back where they were, without taking the focus
             let app_handle = app_handle_clone.clone();
-            let _ = app_handle_clone.run_on_main_thread(move || {
-              let is_main_back = IS_MAIN_HIDDEN.swap(false, Ordering::SeqCst);
-              crate::window_order::restore(&app_handle, &saved, is_main_back);
+            tauri::async_runtime::spawn(async move {
+              crate::window_order::show_again(&app_handle, &saved).await;
+              let app = app_handle.clone();
+              let _ = app_handle.run_on_main_thread(move || {
+                let is_main_back = IS_MAIN_HIDDEN.swap(false, Ordering::SeqCst);
+                crate::window_order::restore(&app, &saved, is_main_back);
+              });
             });
           }
         }
