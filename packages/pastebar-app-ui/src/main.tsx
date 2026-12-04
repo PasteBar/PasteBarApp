@@ -2,6 +2,7 @@ import { StrictMode } from 'react'
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import { ReactQueryDevtools } from '@tanstack/react-query-devtools'
 import { MAX_RETRIES, REACTQUERY_DEVTOOLS } from '~/constants'
+import { i18nReady } from '~/locales'
 import { createRoot } from 'react-dom/client'
 import type { ErrorPayload } from 'vite'
 
@@ -51,15 +52,18 @@ const queryClient = new QueryClient({
   },
 })
 
-createRoot(document.getElementById('root') as HTMLElement).render(
-  <StrictMode>
-    <QueryClientProvider client={queryClient}>
-      <RouterProvider router={router} />
-      {REACTQUERY_DEVTOOLS && (
-        <ReactQueryDevtools initialIsOpen={false} position="bottom" />
-      )}
-    </QueryClientProvider>
-  </StrictMode>
+// After the texts of the language are loaded. Also if that fails: then in English
+i18nReady.finally(() =>
+  createRoot(document.getElementById('root') as HTMLElement).render(
+    <StrictMode>
+      <QueryClientProvider client={queryClient}>
+        <RouterProvider router={router} />
+        {REACTQUERY_DEVTOOLS && (
+          <ReactQueryDevtools initialIsOpen={false} position="bottom" />
+        )}
+      </QueryClientProvider>
+    </StrictMode>
+  )
 )
 
 if (import.meta.env.DEV) {

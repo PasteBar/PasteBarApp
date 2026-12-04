@@ -3,7 +3,7 @@ import { relaunch } from '@tauri-apps/plugin-process'
 import { check } from '@tauri-apps/plugin-updater'
 import { rememberAnalyticsChoice, trackUpdateAvailable } from '~/lib/analytics'
 import { semverCompare } from '~/libs/utils'
-import i18n from '~/locales'
+import i18n, { switchLanguage } from '~/locales'
 import {
   NOTE_ICON_TYPES,
   NoteIconType,
@@ -1361,7 +1361,7 @@ export const listenToSettingsStoreEvents = listenToWindows('settings-store-sync'
       settingsStore.getState().userSelectedLanguage !== value &&
       typeof value === 'string'
     ) {
-      i18n.changeLanguage(value)
+      switchLanguage(value)
       return
     }
     if (isOptionName(setting)) {

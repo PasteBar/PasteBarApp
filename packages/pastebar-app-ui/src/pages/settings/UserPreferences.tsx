@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react'
 import { invoke } from '@tauri-apps/api/core'
 import { confirm } from '@tauri-apps/plugin-dialog'
 import { CopyComponent } from '~/libs/bbcode'
-import i18n from '~/locales'
+import i18n, { switchLanguage } from '~/locales'
 import { LANGUAGES } from '~/locales/languges'
 import {
   clipNotesDelays,
@@ -618,7 +618,7 @@ export default function UserPreferences() {
                               key={code}
                               variant="ghost"
                               onClick={() => {
-                                i18n.changeLanguage(code)
+                                switchLanguage(code)
                               }}
                               className={`text-sm font-normal bg-slate-50 dark:bg-slate-950 ${
                                 i18n.language === code

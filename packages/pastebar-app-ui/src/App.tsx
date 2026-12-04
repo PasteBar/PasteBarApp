@@ -7,6 +7,7 @@ import { type } from '@tauri-apps/plugin-os'
 import { NavBar } from '~/layout/NavBar'
 import { useAtomValue } from 'jotai'
 import { useTranslation } from 'react-i18next'
+import { switchLanguage } from '~/locales'
 import { Outlet, useLocation, useNavigate } from 'react-router-dom'
 
 import LanguageSelectionModal from '~/components/organisms/modals/language-selection-modal'
@@ -143,14 +144,14 @@ function App() {
           settings.userSelectedLanguage?.valueText !== '' &&
           i18n.language !== settings.userSelectedLanguage?.valueText
         ) {
-          i18n.changeLanguage(settings.userSelectedLanguage.valueText)
+          switchLanguage(settings.userSelectedLanguage.valueText)
         }
 
         if (
           settings.userSelectedLanguage?.valueText === '' &&
           i18n.resolvedLanguage !== 'en'
         ) {
-          i18n.changeLanguage(i18n.resolvedLanguage)
+          switchLanguage(i18n.resolvedLanguage)
         }
 
         settingsStore.initSettings({

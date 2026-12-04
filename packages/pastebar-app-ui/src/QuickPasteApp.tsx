@@ -3,7 +3,7 @@ import { useQueryClient } from '@tanstack/react-query'
 import { invoke } from '@tauri-apps/api/core'
 import { listen } from '@tauri-apps/api/event'
 import { type } from '@tauri-apps/plugin-os'
-import i18n from '~/locales'
+import i18n, { switchLanguage } from '~/locales'
 import { useAtomValue } from 'jotai'
 
 import { ThemeProvider } from '~/components/theme-provider'
@@ -65,14 +65,14 @@ function QuickPasteApp() {
           settings.userSelectedLanguage?.valueText !== '' &&
           i18n.language !== settings.userSelectedLanguage?.valueText
         ) {
-          i18n.changeLanguage(settings.userSelectedLanguage.valueText)
+          switchLanguage(settings.userSelectedLanguage.valueText)
         }
 
         if (
           settings.userSelectedLanguage?.valueText === '' &&
           i18n.resolvedLanguage !== 'en'
         ) {
-          i18n.changeLanguage(i18n.resolvedLanguage)
+          switchLanguage(i18n.resolvedLanguage)
         }
 
         // @ts-expect-error

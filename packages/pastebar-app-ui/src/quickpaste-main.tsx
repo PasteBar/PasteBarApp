@@ -4,7 +4,7 @@ import { ReactQueryDevtools } from '@tanstack/react-query-devtools'
 import { invoke } from '@tauri-apps/api/core'
 import { listen } from '@tauri-apps/api/event'
 import { MAX_RETRIES, REACTQUERY_DEVTOOLS } from '~/constants'
-import i18n from '~/locales'
+import i18n, { i18nReady, switchLanguage } from '~/locales'
 import { createRoot } from 'react-dom/client'
 import type { ErrorPayload } from 'vite'
 
@@ -58,13 +58,15 @@ async function startWhenOpened() {
     if (isStarted) return
     isStarted = true
 
+    // The texts of the language that the page started with
+    await i18nReady.catch(() => {})
     // They were read when the page was loaded
     uiStore.persist?.rehydrate()
     themeStore.persist?.rehydrate()
     // Only when it was changed, because that also saves it
     const language = localStorage.getItem('i18nextLng')
     if (language && language !== i18n.language) {
-      await i18n.changeLanguage(language)
+      await switchLanguage(language)
     }
     start()
   }
@@ -78,7 +80,8 @@ async function startWhenOpened() {
 if (window.isQuickPastePrepared) {
   startWhenOpened()
 } else {
-  start()
+  // After the texts of the language are loaded. Also if that fails: then in English
+  i18nReady.finally(start)
 }
 
 if (import.meta.env.DEV) {

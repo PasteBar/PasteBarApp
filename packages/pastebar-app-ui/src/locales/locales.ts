@@ -1,6 +1,6 @@
 import { invoke } from '@tauri-apps/api/core'
 import { settingsStore } from '~/store'
-import i18n from 'i18next'
+import i18n, { type BackendModule } from 'i18next'
 import LanguageDetector from 'i18next-browser-languagedetector'
 import TimeAgo from 'javascript-time-ago'
 import deTimeAgo from 'javascript-time-ago/locale/de'
@@ -15,7 +15,7 @@ import zhHantTimeAgo from 'javascript-time-ago/locale/zh-Hant'
 import { initReactI18next } from 'react-i18next'
 // @ts-expect-error - Vite plugin
 // eslint-disable-next-line import/no-unresolved
-import resources from 'virtual:i18next-loader'
+import resources, { loaders, namespaces } from 'virtual:i18next-loader'
 
 import { DEFAULT_LOCALE, LANGUAGES } from './languges'
 import { missingKeys, saveMissingKeysDevOnly } from './translation-utils'
@@ -45,6 +45,30 @@ const timeAgoInstancesCache = {
 
 export let missingKeyInterval: NodeJS.Timeout | undefined
 
+type LanguageModule = { default: Record<string, Record<string, unknown>> }
+const languageLoaders = loaders as Record<string, () => Promise<LanguageModule>>
+
+/**
+ * English is in the bundle. The language of the user is loaded with it, and another one when the
+ * user switches to it, so a page does not load the texts of all ten languages.
+ */
+const lazyLanguages: BackendModule = {
+  type: 'backend',
+  init() {},
+  read(language, namespace, callback) {
+    const load = languageLoaders[language]
+    if (!load) {
+      callback(null, {})
+      return
+    }
+    // Asked for each namespace: the module is loaded once
+    load().then(
+      module => callback(null, (module.default[namespace] ?? {}) as never),
+      error => callback(error, null)
+    )
+  },
+}
+
 const isDev = import.meta.env.DEV
 const fallbackLng = !isDev
   ? DEFAULT_LOCALE
@@ -57,13 +81,18 @@ if (isDev) {
   console.log('Translations', resources)
 }
 
-i18n
+/** Wait for it before the first render: then the texts of the language are there. */
+export const i18nReady = i18n
   .use(LanguageDetector)
+  .use(lazyLanguages)
   .use(initReactI18next)
   .init(
     {
       debug: false,
       resources,
+      // Only English is bundled, the others come from lazyLanguages
+      partialBundledLanguages: true,
+      ns: namespaces,
       fallbackLng,
       detection: {
         order: ['localStorage', 'cookie', 'navigator'],
@@ -102,7 +131,11 @@ i18n
 
         const resources = i18n.services.resourceStore.data[languages[0] ?? DEFAULT_LOCALE]
         const checkNs = namespace ?? 'common'
-        const keys = resources[checkNs] ? Object.keys(resources[checkNs]) : []
+        // Not for a language whose texts are not loaded (yet): nothing is missing there
+        if (!resources?.[checkNs]) {
+          return
+        }
+        const keys = Object.keys(resources[checkNs])
 
         const key = keys.find(key => key === translationKey)
         if (key) {
@@ -139,6 +172,8 @@ i18n
         }
       },
       react: {
+        // Changing the language loads it first, so the texts are always there
+        useSuspense: false,
         transSupportBasicHtmlNodes: true, // allow <br/> and simple html elements in translations
         transKeepBasicHtmlNodesFor: ['br', 'strong', 'b', 'i'], // don't convert to <1></1> if simple react elements
       },
@@ -151,14 +186,57 @@ i18n
     }
   )
 
+// The language a page starts with is not a choice of the user, so it is not saved or sent. Before
+// the texts were loaded later, the start was over before this listener existed.
+let isStarted = false
+i18nReady.finally(() => {
+  isStarted = true
+})
+
 i18n.on('languageChanged', async function (lng) {
   window.__locale__ = lng
+  // eslint-disable-next-line sonarjs/no-empty-collection
+  timeAgoCache.clear()
+  if (!isStarted) {
+    return
+  }
   settingsStore.getState().setUserSelectedLanguage(lng)
   invoke('change_menu_language', { language: lng })
   invoke('build_system_menu')
-  // eslint-disable-next-line sonarjs/no-empty-collection
-  timeAgoCache.clear()
 })
+
+let latestSwitch = 0
+
+// One load for each language. A second i18n.loadLanguages() for a language that is still loading
+// does not always finish, so a second request would wait for ever.
+const loading: Record<string, Promise<unknown>> = {}
+function loadLanguage(language: string) {
+  loading[language] ??= i18n.loadLanguages(language).catch(error => {
+    delete loading[language]
+    throw error
+  })
+  return loading[language]
+}
+
+/**
+ * Changes the language after its texts are loaded. Use it instead of i18n.changeLanguage(): only
+ * the latest request is applied, and a language whose texts could not be loaded is not applied.
+ */
+export async function switchLanguage(language: string | undefined) {
+  if (!language) {
+    return
+  }
+  const request = ++latestSwitch
+  await loadLanguage(language).catch(() => {})
+  if (request !== latestSwitch) {
+    return
+  }
+  if (languageLoaders[language] && !i18n.hasResourceBundle(language, 'common')) {
+    console.error(`The texts of the language ${language} could not be loaded`)
+    return
+  }
+  await i18n.changeLanguage(language)
+}
 
 export const timeAgoInstance = () => {
   let lang =

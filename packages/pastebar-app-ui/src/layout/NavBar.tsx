@@ -64,6 +64,7 @@ import { useTheme } from 'next-themes'
 import { OverlayScrollbarsComponent } from 'overlayscrollbars-react'
 import { useHotkeys } from 'react-hotkeys-hook'
 import { useTranslation } from 'react-i18next'
+import { switchLanguage } from '~/locales'
 import { useNavigate } from 'react-router-dom'
 
 import {
@@ -1213,7 +1214,7 @@ export function NavBar() {
                       checked={i18n.language === code}
                       className={`pr-6 ${i18n.language === code ? 'font-semibold' : ''}`}
                       onClick={() => {
-                        i18n.changeLanguage(code)
+                        switchLanguage(code)
                       }}
                     >
                       <LanguageFlag flag={flag} flagSrc={flagSrc} className="mr-3" /> {name}
