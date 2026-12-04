@@ -35,6 +35,7 @@ import {
   uiStoreAtom,
   WHATS_NEW_NOT_OFFERED,
   WHATS_NEW_TOUR,
+  WHATS_NEW_VERSION,
 } from '~/store'
 import dayjs from 'dayjs'
 import { useAtomValue } from 'jotai'
@@ -446,7 +447,8 @@ export function NavBar() {
   const isShowNavBarItems =
     !isShowNavBarItemsOnHoverOnly ||
     isNavBarHovering.value ||
-    openOnBoardingTourName.value === WHATS_NEW_TOUR
+    // A tour can point at them
+    openOnBoardingTourName.value !== null
 
   useEffect(() => {
     if (showInvalidTrackWarningAddSong.value) {
@@ -1620,7 +1622,7 @@ export function NavBar() {
                           openOnBoardingTourName.value = WHATS_NEW_TOUR
                         }}
                       >
-                        {t("What's New Tour", { ns: 'help' })}
+                        {t("What's New in {{version}}", { ns: 'help', version: WHATS_NEW_VERSION })}
                         {appToursCompletedList.includes(WHATS_NEW_TOUR) ? (
                           <Badge
                             variant="outline"
@@ -1781,7 +1783,7 @@ export function NavBar() {
                           </Badge>
                         ) : (
                           <Badge variant="outline" className="ml-1.5 !font-normal">
-                            6
+                            7
                           </Badge>
                         )}
                       </MenubarItem>

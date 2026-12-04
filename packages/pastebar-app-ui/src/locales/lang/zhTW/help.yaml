@@ -87,6 +87,8 @@ WelcomeTourCanSkip: 或者，若您偏好自行探索，可以<i>略過導覽</i
 WelcomeTourDescription: 透過本導覽了解這個應用程式區塊的功能與特性。
 You have completed the tour: 您已完成導覽
 What's New in PasteBar: 'PasteBar 新功能'
-What's New Tour: '新功能導覽'
+What's New in {{version}}: '{{version}} 新功能'
 WhatsNewTourDescription: 'PasteBar 已更新。要快速認識一下新功能嗎？'
 WhatsNewTourEnded: '您可以從「說明 > 應用程式導覽教學」選單再次開始此導覽。'
+Find a Setting: '尋找設定'
+Backup and Restore Settings: '備份與還原'

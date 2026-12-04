@@ -87,6 +87,8 @@ WelcomeTourCanSkip: 或者，如果您更喜欢自己探索，可以<i>跳过教
 WelcomeTourDescription: 了解本应用程序的这一部分的功能和特性。
 You have completed the tour: 您已完成教程
 What's New in PasteBar: 'PasteBar 新功能'
-What's New Tour: '新功能教程'
+What's New in {{version}}: '{{version}} 新功能'
 WhatsNewTourDescription: 'PasteBar 已更新。要快速了解一下新功能吗？'
 WhatsNewTourEnded: '您可以从“帮助 > 应用引导教程”菜单再次开始本教程。'
+Find a Setting: '查找设置'
+Backup and Restore Settings: '备份和恢复'

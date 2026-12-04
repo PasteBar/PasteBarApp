@@ -62,6 +62,8 @@ function Offer({ onClose }: { onClose: () => void }) {
 // The browser keeps this until PasteBar is closed, also when the page is loaded again
 const ANSWERED_KEY = 'isWhatsNewTourAnswered'
 
+let offers = 0
+
 /**
  * Offers the tour of the new features after an update, once after each start until it is taken or
  * skipped. `canShow`: nothing that comes first is open, such as the announcement.
@@ -92,7 +94,7 @@ export function useWhatsNewTour(canShow: boolean) {
     let isWithdrawn = false
     // Another id each time: one that is closed by a lock is removed later, and not the next one with it
     const offer = toast({
-      id: `whats-new-tour-${Date.now()}`,
+      id: `whats-new-tour-${++offers}`,
       title: <OfferTitle />,
       duration: Infinity,
       description: <Offer onClose={() => offer.dismiss()} />,

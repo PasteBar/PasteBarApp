@@ -87,6 +87,8 @@ You have completed the tour: Ви завершили тур
 Next Tour: Наступний тур
 TourCanSkip: Тур можна пропустити
 What's New in PasteBar: 'Що нового в PasteBar'
-What's New Tour: 'Тур по нових функціях'
+What's New in {{version}}: 'Що нового в {{version}}'
 WhatsNewTourDescription: 'PasteBar оновлено. Бажаєте пройти короткий тур по нових функціях?'
 WhatsNewTourEnded: 'Цей тур можна знову запустити в меню «Допомога» > «Екскурсії додатком».'
+Find a Setting: 'Пошук налаштувань'
+Backup and Restore Settings: 'Резервне копіювання та відновлення'

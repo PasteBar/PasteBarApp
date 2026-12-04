@@ -72,6 +72,12 @@ const FIXES = ['Faster Quick Paste', 'Reliable hotkeys', 'Smooth dragging', 'Win
   await fixes.getByRole('button', { name: 'Previous' }).click(); await t.wait(2000)
   check('Previous goes back to the last step', [await t.title(), await t.path(), await t.place(), await t.popover.getByText('8/9').count()], [...STEPS[7], 'shown shown free', 1])
   await t.page.keyboard.press('ArrowRight'); await t.wait(1500)
+  const inside = []
+  for (const key of ['Tab', 'Tab', 'Tab', 'Tab', 'Shift+Tab']) { await t.page.keyboard.press(key); inside.push(await t.page.evaluate(() => Boolean(document.activeElement.closest('[role=dialog]')))) }
+  check('Tab stays in the list of fixes', inside, [true, true, true, true, true])
+  await t.page.keyboard.down('ArrowLeft'); await t.wait(1800); await t.page.keyboard.up('ArrowLeft'); await t.wait(1800)
+  check('a long press of arrow left goes back once', await t.title(), STEPS[7][0])
+  await t.page.keyboard.press('ArrowRight'); await t.wait(1500)
   check('and arrow right to the fixes again, where Done has the keyboard', [await list(), await t.page.evaluate(() => document.activeElement.innerText)], [FIXES, 'Done'])
   await t.page.keyboard.press('Enter'); await t.wait(1200)
   check('the end: saved as completed, and back in the main window', [await t.title(), await t.saved('appToursCompletedList'), await t.path(), await t.page.getByText('Tour Completed').count()], [null, TOUR, '/history', 1])
@@ -100,7 +106,7 @@ const FIXES = ['Faster Quick Paste', 'Reliable hotkeys', 'Smooth dragging', 'Win
   // Over the first menu to the second one, as with the mouse
   await t.page.keyboard.press('ArrowRight'); await t.wait(400)
   if (pictures) await t.page.screenshot({ path: path.join(pictures, 'menu.png') })
-  check('it is the first one in the Help menu', await t.page.evaluate(() => document.activeElement.innerText.trim()), "What's New Tour")
+  check('it is the first one in the Help menu', await t.page.evaluate(() => document.activeElement.innerText.trim()), "What's New in 0.8.0")
   await t.page.keyboard.press('Enter'); await t.wait(2000)
   check('from the Help menu', await t.title(), 'Find with the Keyboard')
   await t.page.getByRole('button', { name: 'Skip Tour' }).click(); await t.wait()
@@ -150,7 +156,7 @@ const FIXES = ['Faster Quick Paste', 'Reliable hotkeys', 'Smooth dragging', 'Win
     await t.page.keyboard.press('ArrowRight'); await t.wait(300); await t.page.keyboard.press('Enter')
   }
   await t.page.evaluate(() => { history.pushState({}, '', '/app-settings/security'); dispatchEvent(new PopStateEvent('popstate', { state: {} })) }); await t.wait()
-  await fromMenu(); await t.wait(2500)
+  await t.page.locator('#app-settings-whats-new').click(); await t.wait(2500)
   check('from the settings, it has the steps of the history too', [await t.title(), await t.path(), await t.popover.getByText('1/9').count()], [STEPS[0][0], '/history', 1])
   await t.page.keyboard.press('Escape'); await t.wait()
   await fromMenu(); await t.page.waitForTimeout(60); await t.page.keyboard.press('Escape'); await t.wait(2500)

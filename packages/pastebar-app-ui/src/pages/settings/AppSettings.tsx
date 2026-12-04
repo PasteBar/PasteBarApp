@@ -1,7 +1,13 @@
 import { useEffect } from 'react'
-import { settingsStoreAtom, uiStoreAtom } from '~/store'
+import {
+  openOnBoardingTourName,
+  settingsStoreAtom,
+  uiStoreAtom,
+  WHATS_NEW_TOUR,
+  WHATS_NEW_VERSION,
+} from '~/store'
 import { useAtomValue } from 'jotai'
-import { Settings } from 'lucide-react'
+import { Settings, Sparkles } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
 import { NavLink, Outlet, useLocation } from 'react-router-dom'
 
@@ -148,16 +154,32 @@ export default function AppSettingsPage() {
                   <Separator decorative className="bg-gray-300 dark:bg-gray-600" />
                 </Flex>
                 <Spacer h={6} />
-                <NavLink to={returnRoute} replace id="app-settings-back_tour">
-                  <Box className="pr-5 font-right text-right py-3 text-md animate fade-in transition-fonts duration-100">
-                    <Button
-                      variant="secondary"
-                      className="text-sm bg-slate-200 dark:bg-slate-700 dark:text-slate-200"
-                    >
-                      {t('Back', { ns: 'common' })}
-                    </Button>
-                  </Box>
-                </NavLink>
+                <Flex className="justify-between">
+                  <Button
+                    variant="link"
+                    id="app-settings-whats-new"
+                    className="px-2 text-sm font-normal text-slate-500 hover:text-slate-700 dark:text-slate-400 dark:hover:text-slate-200"
+                    onClick={() => {
+                      openOnBoardingTourName.value = WHATS_NEW_TOUR
+                    }}
+                  >
+                    <Sparkles className="mr-1.5 h-4 w-4 shrink-0" />
+                    {t("What's New in {{version}}", {
+                      ns: 'help',
+                      version: WHATS_NEW_VERSION,
+                    })}
+                  </Button>
+                  <NavLink to={returnRoute} replace id="app-settings-back_tour">
+                    <Box className="pr-5 font-right text-right py-3 text-md animate fade-in transition-fonts duration-100">
+                      <Button
+                        variant="secondary"
+                        className="text-sm bg-slate-200 dark:bg-slate-700 dark:text-slate-200"
+                      >
+                        {t('Back', { ns: 'common' })}
+                      </Button>
+                    </Box>
+                  </NavLink>
+                </Flex>
               </Box>
             </Box>
           </SplitPanePrimary>

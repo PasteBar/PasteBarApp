@@ -87,6 +87,8 @@ WelcomeTourCanSkip: Oder Sie können die <i>Tour überspringen</i>, wenn Sie lie
 WelcomeTourDescription: Machen Sie eine Tour durch diesen Anwendungsbereich, um mehr über seine Funktionen und Funktionalitäten zu erfahren.
 You have completed the tour: Sie haben die Tour abgeschlossen
 What's New in PasteBar: 'Neu in PasteBar'
-What's New Tour: 'Tour: Neue Funktionen'
+What's New in {{version}}: 'Neu in {{version}}'
 WhatsNewTourDescription: 'PasteBar wurde aktualisiert. Möchten Sie eine kurze Tour durch die neuen Funktionen machen?'
 WhatsNewTourEnded: 'Sie können diese Tour im Menü Hilfe > App-Führungen erneut starten.'
+Find a Setting: 'Einstellung finden'
+Backup and Restore Settings: 'Sichern und Wiederherstellen'

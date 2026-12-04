@@ -48,6 +48,8 @@ export const APP_TOURS = {
  * there: the name is saved as completed or skipped, and then it is not offered again.
  */
 export const WHATS_NEW_TOUR = 'WHATS_NEW_0_8_TOUR'
+/** In its name in the menu and in the settings */
+export const WHATS_NEW_VERSION = '0.8.0'
 /** Its last screen, in `tours.yaml` too */
 export const WHATS_NEW_FIXES = 'WHATS_NEW_0_8_FIXES'
 /** Saved with the skipped tours by a new installation. It is in the menu there, but not offered. */

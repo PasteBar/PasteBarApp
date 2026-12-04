@@ -7,7 +7,7 @@ HISTORY_PANEL_TOUR:
   - element: '#history-find_tour'
     popover:
       title: Buscar y Filtrar Historial
-      description: Usa la búsqueda para encontrar elementos específicos en tu historial. Filtra por tipo (texto, imágenes o enlaces) para localizar fácilmente lo que necesitas. Copia de nuevo un elemento encontrado o guárdalo en el tablero.
+      description: Usa la búsqueda para encontrar elementos específicos en tu historial. Filtra por tipo (texto, imágenes o enlaces) para localizar fácilmente lo que necesitas. Copia de nuevo un elemento encontrado o guárdalo en el tablero. Pulsa <b>Ctrl+F</b> (<b>Cmd+F</b> en Mac) para buscar, o empieza a escribir cuando haya un elemento seleccionado con el teclado.
       prefferedSide: bottom
       alignment: center
   - element: '#history-list_tour .history-item'
@@ -20,7 +20,7 @@ HISTORY_PANEL_TOUR:
       closeTourCssPosition: hidden
     popover:
       title: Pestañas de Navegación
-      description: Alterna entre vistas de Historial y Menú de Pegado para fácil gestión y acceso a tu contenido.
+      description: Alterna entre vistas de Historial y Menú de Pegado para fácil gestión y acceso a tu contenido. Esta barra puede ocultarse hasta que muevas el ratón a la <b>parte inferior del historial</b>. Puedes cambiarlo en las preferencias de usuario.
       alignment: center
       prefferedSide: top
   - element: '#history-menu-button_tour'
@@ -180,7 +180,7 @@ NAVBAR_TOUR:
   - element: '#navbar-toggle-history-split'
     popover:
       title: Alternar Ventana de Historial Dividida
-      description: Clic para abrir o cerrar el historial en una ventana separada. Usa esta función para gestionar tu historial independientemente de la ventana principal.
+      description: Clic para abrir o cerrar el historial en una ventana separada. Usa esta función para gestionar tu historial independientemente de la ventana principal. Las ventanas siguen separadas hasta que las unas, y cada una recuerda su tamaño y posición.
       alignment: center
       preferredSide: bottom
   - element: '#navbar-search_tour'
@@ -209,10 +209,16 @@ NAVBAR_TOUR:
       prefferedSide: bottom
 
 SETTINGS_TOUR:
+  - element: '#app-settings-find_tour'
+    popover:
+      title: 'Buscar un ajuste'
+      description: 'Escribe una palabra para encontrar cualquier ajuste, en inglés o en tu idioma. <b>Haz clic</b> en un resultado para ir al ajuste.'
+      alignment: start
+      prefferedSide: right
   - element: '#app-settings-history_tour'
     popover:
       title: Ajustes del Historial
-      description: Ajusta la configuración del historial para personalizar cómo PasteBar captura y gestiona tu contenido copiado. Activa o desactiva funciones como actualización automática, auto-estrella, vista previa de enlaces y detección de lenguaje para una experiencia personalizada.
+      description: Ajusta la configuración del historial para personalizar cómo PasteBar captura y gestiona tu contenido copiado. Activa o desactiva funciones como actualización automática, auto-estrella, vista previa de enlaces y detección de lenguaje para una experiencia personalizada. También puedes limitar cuántos elementos guarda el historial.
       alignment: start
       prefferedSide: right
   - element: '#app-settings-collections_tour'
@@ -224,7 +230,13 @@ SETTINGS_TOUR:
   - element: '#app-settings-preferences_tour'
     popover:
       title: Preferencias de Usuario
-      description: Ajusta tamaño de fuente, cambia temas de color, modifica el idioma de la interfaz y configura opciones de inicio automático. Cambia diseños de paneles, muestra nombres de colecciones en la barra y gestiona ventanas emergentes de notas de clips.
+      description: Ajusta tamaño de fuente, cambia temas de color, modifica el idioma de la interfaz y configura opciones de inicio automático. Cambia diseños de paneles, muestra nombres de colecciones en la barra y gestiona ventanas emergentes de notas de clips. Ahorra espacio con las opciones de ventana compacta e incluye la fecha y la hora actuales en tus clips.
+      alignment: start
+      prefferedSide: right
+  - element: '#app-settings-backup-restore_tour'
+    popover:
+      title: 'Copia de seguridad y restauración'
+      description: 'Crea una copia de seguridad de tus clips y tu historial, y restáurala cuando la necesites. También puedes guardar solo tus ajustes en un archivo y usarlos en otro ordenador.'
       alignment: start
       prefferedSide: right
   - element: '#app-settings-security_tour'

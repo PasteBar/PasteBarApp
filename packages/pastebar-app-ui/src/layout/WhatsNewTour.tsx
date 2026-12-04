@@ -200,10 +200,17 @@ export default function WhatsNewTour() {
   useEffect(() => {
     const skip = (event: KeyboardEvent) => {
       if (event.key === 'Escape') (lastScreen ? doneRef : skipRef).current()
+    }
+    // When it is released, as in the steps. They would take the same press again.
+    const goBack = (event: KeyboardEvent) => {
       if (event.key === 'ArrowLeft' && lastScreen) previousRef.current()
     }
     window.addEventListener('keydown', skip)
-    return () => window.removeEventListener('keydown', skip)
+    window.addEventListener('keyup', goBack)
+    return () => {
+      window.removeEventListener('keydown', skip)
+      window.removeEventListener('keyup', goBack)
+    }
   }, [lastScreen])
 
   if (lastScreen) {

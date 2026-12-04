@@ -7,7 +7,7 @@ HISTORY_PANEL_TOUR:
   - element: '#history-find_tour'
     popover:
       title: 查找和筛选历史
-      description: 使用搜索功能快速找到剪贴板历史中的特定项目。按项目类型（如文本、图像或链接）筛选结果，轻松定位所需内容。再次复制找到的项目或将其保存到面板。
+      description: 使用搜索功能快速找到剪贴板历史中的特定项目。按项目类型（如文本、图像或链接）筛选结果，轻松定位所需内容。再次复制找到的项目或将其保存到面板。按 <b>Ctrl+F</b>（Mac 上按 <b>Cmd+F</b>）开始搜索，或在用键盘选中项目时直接输入。
       prefferedSide: bottom
       alignment: center
   - element: '#history-list_tour .history-item'
@@ -20,7 +20,7 @@ HISTORY_PANEL_TOUR:
       closeTourCssPosition: hidden
     popover:
       title: 历史/菜单导航标签
-      description: 在剪贴板历史和粘贴菜单之间切换，轻松管理和访问您的内容。
+      description: 在剪贴板历史和粘贴菜单之间切换，轻松管理和访问您的内容。此栏可以隐藏，将鼠标移到<b>历史记录底部</b>时才显示。您可以在用户偏好设置中更改。
       alignment: center
       prefferedSide: top
   - element: '#history-menu-button_tour'
@@ -180,7 +180,7 @@ NAVBAR_TOUR:
   - element: '#navbar-toggle-history-split'
     popover:
       title: 切换剪贴板历史的分割窗口
-      description: 点击此图标以在单独的窗口中打开或关闭剪贴板历史。使用此功能可以独立于主窗口管理您的剪贴板历史。
+      description: 点击此图标以在单独的窗口中打开或关闭剪贴板历史。使用此功能可以独立于主窗口管理您的剪贴板历史。窗口会保持分开，直到您将其合并，每个窗口都会记住自己的大小和位置。
       alignment: center
       preferredSide: bottom
   - element: '#navbar-search_tour'
@@ -209,10 +209,16 @@ NAVBAR_TOUR:
       prefferedSide: bottom
 
 SETTINGS_TOUR:
+  - element: '#app-settings-find_tour'
+    popover:
+      title: '查找设置'
+      description: '输入一个词即可查找任何设置，可以用英语或您的语言。<b>点击</b>结果即可前往该设置。'
+      alignment: start
+      prefferedSide: right
   - element: '#app-settings-history_tour'
     popover:
       title: 剪贴板历史记录设置
-      description: 调整剪贴板历史设置以自定义 PasteBar 如何捕获和管理您复制的内容。启用或禁用自动更新、自动星标、链接预览、停用词列表、编程语言自动检测等功能，以获得个性化体验。
+      description: 调整剪贴板历史设置以自定义 PasteBar 如何捕获和管理您复制的内容。启用或禁用自动更新、自动星标、链接预览、停用词列表、编程语言自动检测等功能，以获得个性化体验。您还可以限制历史记录保留的项目数量。
       alignment: start
       prefferedSide: right
   - element: '#app-settings-collections_tour'
@@ -224,7 +230,13 @@ SETTINGS_TOUR:
   - element: '#app-settings-preferences_tour'
     popover:
       title: 用户首选项
-      description: 调整字体大小，切换颜色主题，更改界面语言，并配置自动启动选项。交换面板布局，在导航栏上显示收藏名称，并管理剪辑注释弹出窗口。
+      description: 调整字体大小，切换颜色主题，更改界面语言，并配置自动启动选项。交换面板布局，在导航栏上显示收藏名称，并管理剪辑注释弹出窗口。使用紧凑窗口选项节省空间，并在剪辑中填入当前日期和时间。
+      alignment: start
+      prefferedSide: right
+  - element: '#app-settings-backup-restore_tour'
+    popover:
+      title: '备份和恢复'
+      description: '为您的剪辑和历史记录创建备份，并在需要时恢复。您也可以只将设置保存到文件，在另一台电脑上使用。'
       alignment: start
       prefferedSide: right
   - element: '#app-settings-security_tour'

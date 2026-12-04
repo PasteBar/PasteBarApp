@@ -87,6 +87,8 @@ WelcomeTourCanSkip: Veya kendi başınıza keşfetmeyi tercih ederseniz <i>Tur A
 WelcomeTourDescription: Özellikleri ve işlevleri hakkında bilgi edinmek için bu uygulama bölümünü inceleyin.
 You have completed the tour: Turu tamamladınız
 What's New in PasteBar: 'PasteBar''daki yenilikler'
-What's New Tour: 'Yenilikler turu'
+What's New in {{version}}: '{{version}} yenilikleri'
 WhatsNewTourDescription: 'PasteBar güncellendi. Yeni özellikler için kısa bir tura katılmak ister misiniz?'
 WhatsNewTourEnded: 'Bu turu Yardım > Uygulama Rehberli Turlar menüsünden yeniden başlatabilirsiniz.'
+Find a Setting: 'Ayar bulma'
+Backup and Restore Settings: 'Yedekleme ve geri yükleme'

@@ -7,7 +7,7 @@ HISTORY_PANEL_TOUR:
   - element: '#history-find_tour'
     popover:
       title: Find and Filter History
-      description: Use the search to quickly find specific items in your clipboard history. Filter results by type (text, images, or links) to easily locate what you need. Copy a found item again or save it to the board.
+      description: Use the search to quickly find specific items in your clipboard history. Filter results by type (text, images, or links) to easily locate what you need. Copy a found item again or save it to the board. Press <b>Ctrl+F</b> (<b>Cmd+F</b> on a Mac) to start a search, or just start typing when an item is selected with the keyboard.
       prefferedSide: bottom
       alignment: center
   - element: '#history-list_tour .history-item'
@@ -20,7 +20,7 @@ HISTORY_PANEL_TOUR:
       closeTourCssPosition: hidden
     popover:
       title: History/Menu Navigation Tabs
-      description: Switch between Clipboard History and Paste Menu views for easy management and access of your content.
+      description: Switch between Clipboard History and Paste Menu views for easy management and access of your content. This bar can hide until you move the mouse to the <b>bottom of the history</b>. You can change that in the User Preferences.
       alignment: center
       prefferedSide: top
   - element: '#history-menu-button_tour'
@@ -180,7 +180,7 @@ NAVBAR_TOUR:
   - element: '#navbar-toggle-history-split'
     popover:
       title: Toggle History Window
-      description: Click this icon to open or close the clipboard history in a separate window. Use this feature to manage your clipboard history independently from the main window.
+      description: Click this icon to open or close the clipboard history in a separate window. Use this feature to manage your clipboard history independently from the main window. The windows stay separate until you join them, and each one remembers its size and position.
       alignment: center
       preferredSide: bottom
   - element: '#navbar-search_tour'
@@ -209,10 +209,16 @@ NAVBAR_TOUR:
       prefferedSide: bottom
 
 SETTINGS_TOUR:
+  - element: '#app-settings-find_tour'
+    popover:
+      title: 'Find a Setting'
+      description: 'Type a word to find any setting, in English or in your language. <b>Click</b> a result to go to the setting.'
+      alignment: start
+      prefferedSide: right
   - element: '#app-settings-history_tour'
     popover:
       title: Clipboard History Settings
-      description: Adjust your clipboard history settings to customize how PasteBar captures and manages your copied content. Enable or disable features like auto-update, auto-star, link preview, stop words list, and programming language auto-detection for a personalized experience.
+      description: Adjust your clipboard history settings to customize how PasteBar captures and manages your copied content. Enable or disable features like auto-update, auto-star, link preview, stop words list, and programming language auto-detection for a personalized experience. You can also limit how many items the history keeps.
       alignment: start
       prefferedSide: right
   - element: '#app-settings-collections_tour'
@@ -224,7 +230,13 @@ SETTINGS_TOUR:
   - element: '#app-settings-preferences_tour'
     popover:
       title: User Preferences
-      description: Adjust font size, switch color themes, change the interface language, and configure auto-start options. Swap panel layouts, show collection names on the navbar, and manage clip note popups.
+      description: Adjust font size, switch color themes, change the interface language, and configure auto-start options. Swap panel layouts, show collection names on the navbar, and manage clip note popups. Save space with the Compact Window options, and fill in the current date and time in your clips.
+      alignment: start
+      prefferedSide: right
+  - element: '#app-settings-backup-restore_tour'
+    popover:
+      title: 'Backup and Restore Settings'
+      description: 'Create a backup of your clips and history, and restore it when you need it. You can also save only your settings to a file and use them on another computer.'
       alignment: start
       prefferedSide: right
   - element: '#app-settings-security_tour'

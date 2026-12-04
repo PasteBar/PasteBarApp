@@ -87,6 +87,8 @@ WelcomeTourCanSkip: Or you can <i>Skip Tour</i> if you prefer to explore it on y
 WelcomeTourDescription: Take a tour of this application section to learn about its features and functionality.
 You have completed the tour: You have completed the tour
 What's New in PasteBar: 'What''s New in PasteBar'
-What's New Tour: 'What''s New Tour'
+What's New in {{version}}: 'What''s New in {{version}}'
 WhatsNewTourDescription: 'PasteBar was updated. Would you like to take a short tour of the new features?'
 WhatsNewTourEnded: 'You can start this tour again from the Help > App Guided Tours menu.'
+Find a Setting: 'Find a Setting'
+Backup and Restore Settings: 'Backup and Restore Settings'

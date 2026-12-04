@@ -28,6 +28,7 @@ node run.js
 - `dates-run.cjs`: `{{date}}` and `{{time}}` in clips, and their setting
 - `whats-new-run.cjs`: the tour of the new features, when it is offered and all its steps. `PICTURES=<folder>` saves pictures, and
   `LANGUAGE=<code>` goes through them in another language.
+- `tours-run.cjs`: the regular tours that say more since 0.8.0. The same `PICTURES` and `LANGUAGE`.
 - `announcement-run.cjs`: the announcement after an update, and the files of each one. With `PICTURES=<folder>` it saves pictures of
   the newest one in all languages
 - `split-run.cjs`: history and boards in two windows

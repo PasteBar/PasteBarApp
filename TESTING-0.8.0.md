@@ -44,7 +44,7 @@ because the packages are new.
 and menus once with the console open (right click > Inspect), and report new warnings, and everything that feels slower.
 Dragging on a large board starts later with `npm start` than in a test installer, so judge the speed there.
 
-**New since the last Mac test:** R30, and R54 to R64 in [Part 5](#part-5-requests-from-users).
+**New since the last Mac test:** R30, and R54 to R65 in [Part 5](#part-5-requests-from-users).
 
 **To compare with the old version,** run the test installer and `npm start` of `test/0.7.1` next to
 each other.
@@ -612,11 +612,15 @@ is different.
       arrow keys too, also from the settings to the main window. The last screen is the
       list, over the main window. On a Mac, its last line is about macOS 26 Tahoe, and on Windows about copying in other apps.
       After "Done", the main window is back, and a restart does not ask.
-      Also: Escape and "Skip Tour" end it, and then it is not offered again. Help > App Guided Tours > "What's New Tour" starts it again.
+      Also: Escape and "Skip Tour" end it, and then it is not offered again. Help > App Guided Tours > "What's New in 0.8.0" starts it again,
+      and so does "What's New in 0.8.0" at the bottom left in the settings.
       Try it in a second language, in dark mode, and in a small window.
 - [ ] R64. The same with separate windows: they stay separate, the question is only in the main window, and the two steps about the
       history are left out. With "Hide the title bar" and "Hide the search above the clipboard history": both are shown during the tour,
       and are hidden again after it. In a new installation, the welcome tour is offered, and not this one.
+- [ ] R65. **The regular tours** (Help > App Guided Tours) say more: "Clipboard History Tour" about searching with the keyboard and about the bar
+      that can hide, "Navigation Bar Tour" about the separate windows, and "PasteBar Settings Tour" about the limit, the compact window and
+      the date. The settings tour has two new steps, "Find a Setting" and "Backup and Restore Settings", so 7 in all.
 
 **Find settings.** The field at the top of the sidebar in the settings. It is always there, without a switch. *The same code
 runs on a Mac, and only the Dock icon is in the list there and not the tray of Windows.*
