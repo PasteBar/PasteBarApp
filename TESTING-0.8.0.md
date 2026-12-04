@@ -173,7 +173,7 @@ only the 4 gates removed, not the fixes below):
 | QM9 | QM1, QM2, QM4, QM5, QM6 pass. QM3: no letter lost, but in about 1 of 4 runs the letters came in the wrong order ("acdeb"). Fixed (F4) |
 | QM10 | Pass. 60 letters typed into TextEdit over 5 s while the window was being prepared: all arrived in order, PasteBar never came to the front. Also with TextEdit in full screen |
 | QM11 | Pass. The waiting window is not on the screen, not in the Dock menu (only "PasteBar" and "PasteBar History") and not in Mission Control |
-| QM12 | Pass after 30 minutes without use (with the screen kept awake): the list was there after 75 ms, and "The prepared Quick Paste window does not answer" was never printed. A first try failed only because macOS locked the screen. **Not tested:** after the Mac was asleep |
+| QM12 | Pass after 30 minutes without use (with the screen kept awake): the list was there after 75 ms, and "The prepared Quick Paste window does not answer" was never printed. A first try failed only because macOS locked the screen. **Not tested:** after the Mac was asleep. After the Mac was asleep: passed, tested by the owner with the prepared window on (`c3420b2d`) |
 | QM13 | Pass. Quit from the menu bar icon while a window waited: the process and its three WebKit processes ended |
 | QM14 | The window was empty for 167 to 325 ms before the list came without a prepared window (typically 190 ms), and for 33 to 58 ms with one (typically 45 ms). Memory could not be compared well in a debug build |
 
@@ -198,7 +198,7 @@ with `npm start`:
 | F1 | Closing Quick Paste with its red button keeps `main,history` |
 | Replacement (F6) | Forced by setting `START_TIMEOUT` to 1 ms for the test only: 3 of 3 openings were replaced ("does not answer" in the log). Quick Paste showed its list, the main window stayed hidden while it was open, Escape went back to TextEdit, both windows came back, `lastOpenWindows` unchanged |
 
-**Not tested:** QM12 after the Mac has been asleep (it passed after 30 minutes awake). Please check it once.
+**QM12 after the Mac has been asleep:** passed, tested by the owner. With that, Task 2 is complete.
 
 ### Changes after the Mac run: what to review
 
@@ -259,6 +259,40 @@ search and type: nothing is added; JSON with `my\u0073ecret` and the masked word
 - QM13 says "Quit PasteBar from its menu": the app menu has no Quit, use the menu bar icon's menu.
 - The menu bar icon opens its menu only with a real click; an Accessibility "press" does nothing
   (only matters for automated tests).
+
+### Changes after the second Mac run: for the Windows agent to review and test
+
+Two commits on `feat/tauri-v2`, apart from each other and from the fixes above, so either can be
+taken back on its own: L1 `e9171582`, F7 `29a5d672`. Each has a changeset. F7 tested on the Mac by the
+owner.
+
+| | Problem | Change | Systems |
+|---|---|---|---|
+| L1 | Every page (main window, history window, Quick Paste) loaded the texts of all ten languages, about half of what Quick Paste loads | `lib/i18n-vite-loaded/loader.ts`: `virtual:i18next-loader` has only English; each other language is its own module `virtual:i18next-loader/<lang>`, loaded with `import()`. `locales/locales.ts`: a small i18next backend loads a language when it is needed; `i18nReady` is the start; `main.tsx`, `history-main.tsx` and `quickpaste-main.tsx` render after it (a prepared Quick Paste window before it starts). `switchLanguage()` replaces every `i18n.changeLanguage()`: it loads the texts first, applies only the latest request, and keeps the language if its texts could not be loaded. The language a page starts with is no longer saved or sent to the menu (it is not the user's choice). The dev-only missing-key handler skips a language whose texts are not loaded | All |
+| F7 | Quick Paste hides the main window while it is open (macOS). When it closed, it hid PasteBar to give the focus back, and then showed the main window. A hidden app shows no window, so the main window stayed closed until PasteBar was opened again. Other open PasteBar windows (the history window) were hidden the same way | New `window_order.rs` (macOS only): before the main window is hidden, the place of each PasteBar window in the order on the screen is saved (the window of any app right above it). After Quick Paste has hidden PasteBar, PasteBar is shown again without being activated (`unhideWithoutActivation`), and each window is put below the window that was above it, or else below the front window of the app that has the focus. The app from before keeps the focus, so the paste still goes there. If PasteBar could not give the focus back (the "copied only" case), the main window is shown as before | macOS only. On Windows Quick Paste does not hide the main window, so nothing changed there |
+
+**What to check on Windows**
+- L1, code: read `loader.ts`, `locales.ts` and the three entry files. Build (`npm run build` in
+  `packages/pastebar-app-ui`): `dist-ui/assets` has one chunk for each language except English, and
+  `quickpaste-index.html` loads no language chunk itself.
+- L1, tests: `node tests/ui/run.js`. On the Mac: `find-run` 35/35, `quickpaste-run` 33/33.
+  `links-run` has the same 8 failures with and without L1 (Ctrl+click, the Mac). `delete-run` 2
+  failures, compared with the code before L1 still to do.
+- L1, by hand: interface in another language (for example Russian), restart. The main window, the
+  history window and Quick Paste show that language from the first frame. Change the language in the
+  main window with Quick Paste open: it changes too. Close Quick Paste, change the language, open it
+  with the hotkey (prepared window): the new language. Find settings: a word in that language and an
+  English word both find the setting. Restart: the language chosen stays. Quick Paste still opens as
+  fast as before (P-timing of Part 2).
+- F7, code: only `quick_paste.rs` (`WINDOW_ORDER`, the `Destroyed` handler) and `window_order.rs`.
+  Check that every new line is macOS-only and that the Windows build has no new warning.
+
+**What to check on a Mac (F7)** main window open next to another app (also behind it), open Quick
+Paste with the hotkey, then paste, or close it with Esc: the app keeps the focus, the paste goes into
+it, and the main window is back where it was, in front of or behind that app as before. The same in
+the split view (both windows back), with PasteBar in front when the hotkey is pressed (the main window
+comes back behind the app that gets the focus), and with PasteBar hidden (Cmd+H) before: it stays
+hidden.
 
 ## Part 2: Windows
 
