@@ -1,4 +1,10 @@
-import { forwardRef, useEffect, useImperativeHandle, useMemo, useRef } from 'react'
+import {
+  forwardRef,
+  useEffect,
+  useImperativeHandle,
+  useLayoutEffect,
+  useRef,
+} from 'react'
 import CodeMirror, { fromTextArea } from 'codemirror'
 
 import 'codemirror/addon/scroll/simplescrollbars.js'
@@ -152,7 +158,8 @@ const ReactCodeMirror = forwardRef<CodeMirror.Editor, ReactCodeMirrorProps>(
       }
     }, [textareaRef.current])
 
-    useMemo(() => {
+    // Not while rendering: it calls onChange, which changes the parent
+    useLayoutEffect(() => {
       if (!editor.current) return
       const val = editor.current.getValue()
       if (value !== undefined && value !== val) {
@@ -160,12 +167,12 @@ const ReactCodeMirror = forwardRef<CodeMirror.Editor, ReactCodeMirrorProps>(
       }
     }, [value, editor])
 
-    useMemo(() => {
+    useLayoutEffect(() => {
       if (!editor.current) return
       editor.current.setSize(width, height)
     }, [width, height, editor])
 
-    useMemo(() => {
+    useLayoutEffect(() => {
       if (!editor.current) return
       setOptions(editor.current, { ...defaultOptions, ...options })
     }, [editor, options])
