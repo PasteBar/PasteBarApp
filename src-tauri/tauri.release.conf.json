@@ -5,7 +5,7 @@
     "shortDescription": "Limitless Clipboard Manager",
     "createUpdaterArtifacts": "v1Compatible",
     "windows": {
-      "certificateThumbprint": "EE33202C716E13EDF250B69C7E61E15624DDB1F0",
+      "certificateThumbprint": "95978945C634F533B8C4B73D83A8ECA88D897417",
       "digestAlgorithm": "sha256",
       "timestampUrl": "http://time.certum.pl"
     }

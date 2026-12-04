@@ -365,6 +365,13 @@ Run by an agent (Claude) on Windows 10 with the real program, real hotkeys and m
       not lost: it can be behind the app on this space now. Write down where it is. The history window stays on its space.
 - [ ] QM17. **F8:** repeat the test "Replacement (F6)" with the main window open: it comes back when Quick Paste closes.
 - [ ] QM18. F7 as before: the steps under "What to check on a Mac (F7)" again, because the code was changed.
+- [ ] QM19. **F9, new after the fixes of F7 (`34b7dc76`), not tested on a Mac:** Quick Paste that is opened again at once, while
+      macOS still hides PasteBar and shows it again, found PasteBar hidden, and left all its windows hidden when it closed. Now it opens
+      only after they are back (`CHANGE` in the `Destroyed` handler of `quick_paste.rs`). Main and history window open next to TextEdit:
+      press the hotkey 6 times as fast as you can, and then until Quick Paste is closed. Repeat it 10 times. Both windows are back, TextEdit
+      has the focus, and the log has no "PasteBar was not hidden in time" or "not shown in time". Then open Quick Paste 1 second
+      after a close: it opens as fast as before.
+      The same fast presses with PasteBar hidden (Cmd+H) before: it stays hidden.
 
 **Merged with F7 (`34b7dc76`), and tested on a Mac (2026-12-04).** F8 and the later F7 fixes changed
 `window_order.rs` at the same time. The merge keeps both: the positions of F8 (on top, on another
@@ -611,6 +618,14 @@ Then try these in this order, and stop at the first one that passes all tests. E
 - [ ] R49. With a French or Belgian keyboard: Ctrl+ù has its name in the settings and works.
 
 ## Before the release
+
+Signing:
+
+- **Windows:** the Certum certificate in `src-tauri/tauri.release.conf.json` is the new one, valid until 2028-01-08. The one before
+  expired on 2026-11-09. SimplySign Desktop has to be connected at the end of the build, when the files are signed. "No certificates
+  were found" means that it is not.
+- **Updates:** Tauri 2 reads `TAURI_SIGNING_PRIVATE_KEY` and `TAURI_SIGNING_PRIVATE_KEY_PASSWORD`, and no longer `TAURI_PRIVATE_KEY`. It
+  has to be the key that signed 0.7.0, with the ID `97F13C09D32E8491`. Set the password also when it is empty.
 
 These need the real keys, so only the owner can do them:
 

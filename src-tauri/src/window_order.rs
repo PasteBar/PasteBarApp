@@ -96,10 +96,11 @@ fn save_on_main_thread(app: &AppHandle, except: &str) -> Saved {
 /// After Quick Paste hid PasteBar: shows it again without activating it, unless it was hidden
 /// before. macOS hides and shows an app a moment after it is asked to, so this waits for each.
 pub async fn show_again(app: &AppHandle, saved: &Saved) {
+  // Also when it stays hidden: Quick Paste that opens next has to find it hidden
+  wait_until_hidden(app, true).await;
   if saved.was_hidden {
     return;
   }
-  wait_until_hidden(app, true).await;
   // Also with no window open before: one the user opened meanwhile is shown again
   on_main_thread(app, || unsafe {
     let ns_app: id = msg_send![class!(NSApplication), sharedApplication];

@@ -417,6 +417,9 @@ async fn show(app_handle: &AppHandle, title: &str, is_replacement: bool) -> Resu
 
   let is_main_window_visible = main_window.is_visible().unwrap();
 
+  #[cfg(not(target_os = "macos"))]
+  let _ = is_replacement;
+
   // Before the main window is hidden. Empty when no window of PasteBar is open. Not again for a
   // window that replaces one that did not answer: the main window is already hidden then.
   #[cfg(target_os = "macos")]
@@ -512,9 +515,13 @@ async fn show(app_handle: &AppHandle, title: &str, is_replacement: bool) -> Resu
             // Its windows back where they were, without taking the focus
             let app_handle = app_handle_clone.clone();
             tauri::async_runtime::spawn(async move {
+              // Quick Paste opens again only after that. Else it would find PasteBar hidden, and
+              // leave it hidden when it closes.
+              let change = CHANGE.lock().await;
               crate::window_order::show_again(&app_handle, &saved).await;
               let app = app_handle.clone();
               let _ = app_handle.run_on_main_thread(move || {
+                let _change = change;
                 let is_main_back = IS_MAIN_HIDDEN.swap(false, Ordering::SeqCst);
                 crate::window_order::restore(&app, &saved, is_main_back);
               });
