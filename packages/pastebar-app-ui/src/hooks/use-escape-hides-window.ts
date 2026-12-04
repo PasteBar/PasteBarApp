@@ -68,8 +68,9 @@ export function useEscapeHidesWindow(hide: () => void) {
     let canHide = false
     let isMouseDown = false
     const handleMouse = (event: PointerEvent) => {
-      // Moving the window ends without a pointerup
-      isMouseDown = event.buttons !== 0
+      if (event.type === 'pointerdown') isMouseDown = true
+      // Moving the window can end without a pointerup
+      else if (event.type !== 'pointermove' || event.buttons === 0) isMouseDown = false
     }
 
     // Before the page closes what is open

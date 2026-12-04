@@ -286,8 +286,8 @@ is different.
       Drag the window by the space between the history and the boards, and by an empty place in both panels: it moves. The grip
       in the middle of that space still resizes the panels. Dragging history items, clips, boards and tabs is as before, and so
       is the bar below the pinned clips. With the switch off, the whole space resizes the panels.
-      *On a Mac, the window starts to move after the first few pixels. Check that it follows the mouse and does not jump, and
-      that the next click works.*
+      *On a Mac, moving starts with the press, as macOS wants it. Check that the window follows the mouse, and that the next
+      click works. Click an empty place without moving: an open menu closes, and a text field is no longer active.*
 - [ ] R32. (10) "Hide the window with Escape": Escape hides the window, and the hotkey or the tray icon opens it again. With a
       text in the search, an open menu, a large view or a clip that is being edited, Escape does not hide the window.
       While an item is dragged, Escape only ends that. *On a Mac, check that the app before it gets the focus back.*

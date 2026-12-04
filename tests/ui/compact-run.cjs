@@ -102,7 +102,7 @@ async function open(settings, options = {}) {
 
   // Moving the window by an empty place
   const drags = () => t.page.evaluate(() => window.__plugin.splice(0).filter(c => c.cmd === 'plugin:window|start_dragging').length)
-  const drag = async (x, y) => { await drags(); await t.page.mouse.move(x, y); await t.page.mouse.down(); await t.page.mouse.move(x + 2, y + 1); const early = await drags(); await t.page.mouse.move(x + 12, y + 12, { steps: 3 }); await t.page.mouse.up(); await t.page.waitForTimeout(250); return early ? 'too early' : await drags() }
+  const drag = async (x, y, distance = 12) => { await drags(); await t.page.mouse.move(x, y); await t.page.mouse.down(); await t.page.mouse.move(x + 2, y + 1); const early = await drags(); await t.page.mouse.move(x + distance, y + 12, { steps: 3 }); await t.page.mouse.up(); await t.page.waitForTimeout(250); return early ? 'too early' : await drags() }
   const places = async () => {
     const handle = await t.box(t.page.locator('[data-split-view-resize-handle]'))
     const x = handle.x + handle.width / 2
@@ -110,10 +110,12 @@ async function open(settings, options = {}) {
     const clip = await t.box(t.page.getByText('clip11', { exact: true }))
     const width = async () => Math.round((await t.box(t.page.locator('[data-split-pane=primary]'))).width)
     const before = await width()
-    const result = { between: await drag(x, 120) }
+    const result = { between: await drag(x, 120, 40) }
     result.resized = (await width()) !== before
-    result.grip = await drag(x, handle.y + handle.height / 2)
-    result.gripResized = (await width()) !== before
+    const after = await width()
+    const now = await t.box(t.page.locator('[data-split-view-resize-handle]'))
+    result.grip = await drag(now.x + now.width / 2, now.y + now.height / 2, 40)
+    result.gripResized = (await width()) !== after
     result.panel = await drag(item.x + 100, (await t.box(t.page.locator('#side-panel_tour'))).y - 8)
     result.below = await drag(1200, 840)
     result.item = await drag(item.x + 60, item.y + 12)
@@ -126,6 +128,10 @@ async function open(settings, options = {}) {
   await t.browser.close()
   t = await open(on('isTitleBarHidden', 'isEscapeHidesWindow'))
   check('hidden: empty places move the window, and the grip resizes the panels', await places(), { between: 1, resized: false, grip: 0, gripResized: true, panel: 1, below: 1, item: 0, clip: 0, search: 0 })
+  // Windows takes over, and the page does not see the release
+  await t.page.mouse.move(1100, 700); await t.page.mouse.down(); await t.page.mouse.move(1120, 700, { steps: 3 }); await t.hidden()
+  check('Escape right after moving the window hides it', await t.escape(), 1)
+  await t.page.mouse.up()
   await t.page.mouse.move(1100, 700); await picture(t.page, 'no-title-space')
   const b = await t.box(t.page.locator('[data-split-view-resize-handle]')); await t.page.mouse.move(b.x + 7, 300); await t.page.waitForTimeout(600); await picture(t.page, 'no-title-grip')
   await t.browser.close()

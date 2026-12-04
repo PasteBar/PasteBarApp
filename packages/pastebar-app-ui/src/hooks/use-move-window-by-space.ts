@@ -1,4 +1,6 @@
 import { useEffect } from 'react'
+import { uiStoreAtom } from '~/store'
+import { useAtomValue } from 'jotai'
 
 import { appWindow } from '~/lib/window'
 
@@ -11,6 +13,7 @@ const RESIZE_HANDLE = '[data-split-view-resize-handle]'
 const OCCUPIED = [
   '.history-item',
   '.simplebar-track',
+  '.os-scrollbar',
   '[data-panel-resize-handle-id]',
   '.simplebar-large-view',
   '[data-keeps-mouse]',
@@ -42,8 +45,16 @@ function isSpace(target: EventTarget | null) {
   )
 }
 
+function moveWindow() {
+  // The page does not see that the button is released
+  window.dispatchEvent(new PointerEvent('pointercancel'))
+  appWindow.startDragging().catch(console.error)
+}
+
 /** Without a title bar, the window can be moved by the empty places in it */
 export function useMoveWindowBySpace(isEnabled: boolean) {
+  const { isMacOSX } = useAtomValue(uiStoreAtom)
+
   useEffect(() => {
     if (!isEnabled) return
 
@@ -52,9 +63,11 @@ export function useMoveWindowBySpace(isEnabled: boolean) {
     const handleDown = (event: MouseEvent) => {
       start = undefined
       if (event.button !== 0 || !isSpace(event.target)) return
-      start = { x: event.clientX, y: event.clientY }
       // The panels would be resized too
       if ((event.target as Element).matches(RESIZE_HANDLE)) event.stopPropagation()
+      // macOS only moves a window with the event of the press
+      if (isMacOSX) moveWindow()
+      else start = { x: event.clientX, y: event.clientY }
     }
     const handleMove = (event: MouseEvent) => {
       if (!start) return
@@ -64,7 +77,7 @@ export function useMoveWindowBySpace(isEnabled: boolean) {
         Math.hypot(event.clientX - start.x, event.clientY - start.y) >= DISTANCE
       ) {
         start = undefined
-        appWindow.startDragging().catch(console.error)
+        moveWindow()
       }
     }
     const handleSelect = (event: Event) => {
@@ -79,5 +92,5 @@ export function useMoveWindowBySpace(isEnabled: boolean) {
       window.removeEventListener('mousemove', handleMove, true)
       document.removeEventListener('selectstart', handleSelect)
     }
-  }, [isEnabled])
+  }, [isEnabled, isMacOSX])
 }
