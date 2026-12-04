@@ -6,7 +6,7 @@ Written on 2026-12-03, so that the research does not have to be repeated. The st
 | | Topic | Size | Why not in 0.8.0 |
 |---|---|---|---|
 | 1 | Pasting into the right app, reliably | medium | Needs tests with the real clipboard and many apps |
-| 2 | Quick Paste opens at once on a Mac too | small | Done for Windows. Needs tests on a Mac |
+| 2 | Quick Paste opens at once on a Mac too | small | Done for Windows and macOS (`c3420b2d`). Left: a test after the Mac has been asleep |
 | 3 | Pasting from the main window | small, after 1 | Uses the same code as 1 |
 | 4 | Sync between devices | large | Unfinished, and its database changes break older versions |
 | 5 | Requests from users | small to large | New features |
@@ -61,7 +61,7 @@ A ready-made library for the keys is `enigo`. With it, always send V by its code
 
 ## 2. Quick Paste opens at once on a Mac too
 
-**Done for Windows in 0.8.0** (`quick_paste.rs`): the next window is made in the background and stays hidden. Its page has only loaded its program, and starts when the window opens. Measured on a fast PC with the release build and 500 history items, from the command to the list:
+**Done for Windows and, since `c3420b2d`, macOS in 0.8.0** (`quick_paste.rs`): the next window is made in the background and stays hidden. Its page has only loaded its program, and starts when the window opens. Measured on a fast PC with the release build and 500 history items, from the command to the list:
 
 | | Time |
 |---|---|
@@ -71,7 +71,7 @@ A ready-made library for the keys is `enigo`. With it, always send V by its code
 
 The first one is prepared 5 seconds after the start if Quick Paste has a hotkey, otherwise after the first use.
 
-**For the Mac,** call `spawn_prepare` there too. To check first: a hidden window must not bring PasteBar to the front, the app is hidden to give the focus back (`return_focus_to_previous_window`), and hidden pages can be put to sleep. `open` already makes another window if the page does not answer within a second.
+**For the Mac** this is done (see TESTING-0.8.0.md, Results on a Mac). Checked there: the hidden window does not bring PasteBar to the front while the user types elsewhere, the app is still hidden to give the focus back (`return_focus_to_previous_window`), and a page that does not answer within a second is replaced without hiding PasteBar or showing the main window (`IS_REPLACED`). Left: hidden pages after the Mac has been asleep.
 
 **Even smaller:** half of the 1.9 MB that Quick Paste loads are the texts of all ten languages.
 

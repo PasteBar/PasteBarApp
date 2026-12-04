@@ -60,7 +60,7 @@ These are on purpose:
 | 10 | If PasteBar could not start, nothing was shown | A message, and a log |
 | 11 | Moving the data to another folder failed when there were images, and could leave the history behind | It works, and nothing is lost if it fails |
 | 12 | A click on the tray icon opened the menu, and a double click opened PasteBar (Windows) | A click shows or hides PasteBar, and a right click opens the menu. Who changed one of these settings before keeps the choice |
-| 13 | Quick Paste was empty for a moment before the list came | On Windows, the list is there at once from the second time on, or from the first time if it has a hotkey. On a Mac it is a little faster |
+| 13 | Quick Paste was empty for a moment before the list came | On Windows and macOS the list is there at once from the second time on, or from the first time if it has a hotkey. Letters typed right after the hotkey are kept |
 | 14 | Masked words were masked only in copied text | Also in copied code |
 
 The log is `%LOCALAPPDATA%\app.anothervision.pasteBar\logs\pastebar.log` on Windows and
@@ -95,9 +95,10 @@ The log is `%LOCALAPPDATA%\app.anothervision.pasteBar\logs\pastebar.log` on Wind
 
 ### Quick Paste on a Mac
 
-Quick Paste got new code on 3 December. On Windows, the next window is prepared hidden in the background. **On a Mac
-this is switched off**, because nobody has tested it there. So there are two tasks: check that Quick Paste still works as
-it is, and then try the prepared window.
+Quick Paste got new code on 3 December. On Windows, the next window is prepared hidden in the background. On a Mac
+this was switched off until it was tested. **Since `c3420b2d` it is on for macOS too** (see
+[Results on a Mac](#results-on-a-mac-2026-12-03)). Task 1 and Task 2 below are done; to test the current code, run
+QM1 to QM14 with `npm start` of `feat/tauri-v2`, without removing anything.
 
 **Task 1: as it is now.** Use `npm start`, with a hotkey for Quick Paste. Have an app with a text field in front, such
 as Notes.
@@ -181,8 +182,23 @@ only the 4 gates removed, not the fixes below):
 hotkey went wrong now and then before them). QM1 8/8, QM10 2/2, QM5 pass. Without the prepared window,
 letters in the first 150 ms are still lost, because the page has not loaded yet.
 
-**Recommendation:** switch the prepared window on for macOS too. It is faster, and it is the only way to
-keep the letters typed right after the hotkey.
+**Switched on for macOS** in `c3420b2d` (the 4 gates removed, plus F6 below), and tested again on the Mac
+with `npm start`:
+
+| | Result |
+|---|---|
+| QM1 | Pass, 10 of 10 |
+| QM2 | Pass, 3 of 3 |
+| QM3 | 12 of 14: all letters in order at 20 to 300 ms. The 2 misses were at 0 ms (keys sent in the same instant as the hotkey, which a person cannot do) |
+| QM4, QM5, QM6 | Pass. QM5 in the split view: both windows as they were, `lastOpenWindows` unchanged |
+| QM10 | 8 of 8 runs: all 60 letters in TextEdit in order, also with TextEdit in full screen. In 1 run System Events reported PasteBar as the front app for 0.2 s, but no letter was lost, so it was most likely not really in front |
+| QM11 | Pass: only "PasteBar" and "PasteBar History" in the Dock menu; the waiting window is never on the screen |
+| QM13 | Pass: the app and its 4 WebKit processes end on Quit |
+| QM14 | The list came 42 to 75 ms after the window (typically 58 ms), compared with about 190 ms before |
+| F1 | Closing Quick Paste with its red button keeps `main,history` |
+| Replacement (F6) | Forced by setting `START_TIMEOUT` to 1 ms for the test only: 3 of 3 openings were replaced ("does not answer" in the log). Quick Paste showed its list, the main window stayed hidden while it was open, Escape went back to TextEdit, both windows came back, `lastOpenWindows` unchanged |
+
+**Not tested:** QM12 after the Mac has been asleep (it passed after 30 minutes awake). Please check it once.
 
 ### Changes after the Mac run: what to review
 
@@ -195,6 +211,7 @@ All are commits on `feat/tauri-v2`, not pushed. Each has a changeset.
 | F3 | `b2d8ec84` | While a sheet such as the folder picker is open, macOS shows the window buttons over the logo | `window_ext::update_title_bar()` hides each button too, not only the title bar container | macOS |
 | F4 | `9abbe00b`, `c98236a4` | Quick Paste search: letters that came while the search field opened were lost, or the cursor was put after the first letter, so the rest came in the wrong order | `ClipboardHistoryQuickPastePage.tsx`: from the letter that opens the search until its field has the focus, letters are added to the search (not while an input method composes, not after the user moved the focus away). The cursor goes to the end of what is in the field, at once and again after the next frame | All. Check P8 on Windows again |
 | F5 | `2979c642`, `bf6a0770` | Masked words were only checked in text, so a password in copied code was shown | `history_service.rs`: masked words are checked in code too, in the value that is saved (JSON is saved formatted) | All |
+| F6 | `c3420b2d` | The prepared window was switched off on macOS. When one is opened and does not answer, it is closed and replaced; on macOS its close hid PasteBar and showed the main window again while the new one opened | The 4 `#[cfg(target_os = "windows")]` gates of Task 2 removed. `quick_paste.rs`: `IS_REPLACED` (macOS), set before a window that does not answer is closed, makes its close skip hiding PasteBar and showing the main window | macOS. Windows already had the prepared window and is unchanged |
 
 How to test them on a Mac (on Windows the same, without F3):
 - **F1:** split view, both windows open. Open Quick Paste, close it with its red button. `lastOpenWindows`
