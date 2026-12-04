@@ -249,6 +249,8 @@ export default function ClipboardHistoryQuickPastePage() {
   const listRef = useRef(null)
   const rowHeights = useRef<{ [key: string]: number }>({})
   const searchHistoryInputRef = useRef<HTMLInputElement | null>(null)
+  // From the letter that opens the search until its field has the focus
+  const isSearchOpeningRef = useRef(false)
 
   const debouncedSearchTerm = useDebounce(searchTerm, 300)
 
@@ -469,8 +471,12 @@ export default function ClipboardHistoryQuickPastePage() {
   }
 
   useEffect(() => {
+    if (!isShowSearch.value) {
+      isSearchOpeningRef.current = false
+    }
     if (searchHistoryInputRef?.current && isShowSearch.value) {
       searchHistoryInputRef?.current?.focus()
+      isSearchOpeningRef.current = false
       // Set cursor position to end when search is activated with initial text. The end of what
       // is in the field now: more letters can have come since the first one. At once, for a
       // letter that comes before the next frame, and again after React has set a newer value.
@@ -614,9 +620,13 @@ export default function ClipboardHistoryQuickPastePage() {
       isKeyCtrlPressed.value = true
     }
 
+    // Text that an input method is still composing is not a typed letter
+    const isComposing = event.isComposing || event.keyCode === 229
+
     // Auto-activate search when typing letters or numbers
     if (
       !isShowSearch.value &&
+      !isComposing &&
       !event.ctrlKey &&
       !event.metaKey &&
       !event.altKey &&
@@ -625,14 +635,19 @@ export default function ClipboardHistoryQuickPastePage() {
     ) {
       event.preventDefault()
       isShowSearch.value = true
+      isSearchOpeningRef.current = true
       setSearchTerm(event.key)
       // Focus will be handled by the useEffect that watches searchHistoryInputRef
       return
     }
 
-    // The next letters can come before the search field has the focus. Without this they were lost
+    // The next letters can come before the search field has the focus. Without this they were lost.
+    // Only then: later the user can have moved the focus away on purpose.
     if (
+      isSearchOpeningRef.current &&
       isShowSearch.value &&
+      !isComposing &&
+      !event.defaultPrevented &&
       document.activeElement !== searchHistoryInputRef?.current &&
       !event.ctrlKey &&
       !event.metaKey &&
