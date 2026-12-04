@@ -33,7 +33,7 @@ function extra({ multiple, settings = {}, items = [] }) {
       const s = v => ({ valueBool: v })
       const t = v => ({ valueText: v })
       return window[`_${m.callback}`]?.(JSON.stringify({ constants: { app_detect_languages_supported: ['sql', 'rust'] }, permissionstrusted: true, settings: {
-        isMultipleClipsOpenEnabled: s(multiple), isHistoryEnabled: s(true), isHistoryAutoUpdateOnCaputureEnabled: s(true), userSelectedLanguage: t('en'), isAppToursCompletedList: t(''), isFirstRun: s(false), isFirstRunAfterUpdate: s(false), appToursSkippedList: t('historyTour'), isAutoStartPromptSkipped: s(true), isKeyboardNavigationEnabled: s(true), historyDetectLanguagesEnabledList: t('sql,rust'), historyDetectLanguagesPrioritizedList: t(''), historyDetectLanguageMinLines: { valueInt: 3 }, autoClearSettingsDuration: { valueInt: 1 }, autoClearSettingsDurationType: t('months'), isKeepPinnedOnClearEnabled: s(true),
+        isMultipleClipsOpenEnabled: s(multiple), isHistoryEnabled: s(true), isHistoryAutoUpdateOnCaputureEnabled: s(true), userSelectedLanguage: t('en'), isAppToursCompletedList: t(''), isFirstRun: s(false), isFirstRunAfterUpdate: s(false), appToursSkippedList: t('historyTour,WHATS_NEW_0_8_TOUR'), isAutoStartPromptSkipped: s(true), isKeyboardNavigationEnabled: s(true), historyDetectLanguagesEnabledList: t('sql,rust'), historyDetectLanguagesPrioritizedList: t(''), historyDetectLanguageMinLines: { valueInt: 3 }, autoClearSettingsDuration: { valueInt: 1 }, autoClearSettingsDurationType: t('months'), isKeepPinnedOnClearEnabled: s(true),
         // Answered, or it would cover the page
         announcementShownIn: t(window.__version), isBottomBarHidden: s(false), ...settings } }))
     }

@@ -1,0 +1,88 @@
+import { useEffect, useRef } from 'react'
+import { openOnBoardingTourName, settingsStoreAtom, WHATS_NEW_TOUR } from '~/store'
+import { useAtomValue } from 'jotai'
+import { useTranslation } from 'react-i18next'
+
+import { useToast } from '~/components/ui/use-toast'
+import { Button, Flex } from '~/components/ui'
+
+// Components, because the language can be loaded after the question is shown
+
+function OfferTitle() {
+  const { t } = useTranslation()
+  return <>{t("What's New in PasteBar", { ns: 'help' })} 🎉</>
+}
+
+function Offer({ onClose }: { onClose: () => void }) {
+  const { t } = useTranslation()
+  const { appToursSkippedList, setAppToursSkippedList } = useAtomValue(settingsStoreAtom)
+
+  return (
+    <>
+      {t('WhatsNewTourDescription', { ns: 'help' })}
+      <Flex className="justify-between">
+        <Button
+          className="bg-blue-500 dark:bg-blue-700 dark:hover:bg-blue-800 hover:bg-blue-600 px-4 mt-3 text-white"
+          onClick={() => {
+            onClose()
+            openOnBoardingTourName.value = WHATS_NEW_TOUR
+          }}
+        >
+          {t('Start Tour', { ns: 'help' })}
+        </Button>
+        <Flex className="gap-3">
+          <Button
+            variant="light"
+            className="text-gray-800 px-4 mt-3 dark:bg-slate-800 dark:text-gray-400 hover:dark:text-gray-300"
+            onClick={onClose}
+          >
+            {t('Later', { ns: 'help' })}
+          </Button>
+          <Button
+            variant="outline"
+            className="text-gray-800 px-4 mt-3"
+            onClick={() => {
+              onClose()
+              setAppToursSkippedList([...appToursSkippedList, WHATS_NEW_TOUR])
+            }}
+          >
+            {t('Skip Tour', { ns: 'help' })}
+          </Button>
+        </Flex>
+      </Flex>
+    </>
+  )
+}
+
+/**
+ * Offers the tour of the new features after an update, once after each start until it is taken or
+ * skipped. `canShow`: nothing that comes first is open, such as the announcement.
+ * Returns whether it is offered in this session. Then the welcome tour waits for the next one.
+ */
+export function useWhatsNewTour(canShow: boolean) {
+  const { isAppReady, isFirstRun, isNotTourCompletedOrSkipped } =
+    useAtomValue(settingsStoreAtom)
+  const { toast } = useToast()
+  const isOfferedRef = useRef(false)
+
+  // For somebody who starts with this version, nothing is new
+  const isDue =
+    isAppReady &&
+    window.isMainWindow &&
+    !isFirstRun &&
+    isNotTourCompletedOrSkipped(WHATS_NEW_TOUR)
+
+  useEffect(() => {
+    if (!isDue || !canShow || isOfferedRef.current) return
+    isOfferedRef.current = true
+
+    const offer = toast({
+      title: <OfferTitle />,
+      id: 'whats-new-tour',
+      duration: 0, // Stays until dismissed
+      description: <Offer onClose={() => offer.dismiss()} />,
+    })
+  }, [isDue, canShow])
+
+  return isDue || isOfferedRef.current
+}

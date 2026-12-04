@@ -239,3 +239,65 @@ SETTINGS_TOUR:
       description: Click to return from settings to the main application view.
       alignment: start
       prefferedSide: right
+
+WHATS_NEW_0_8_TOUR:
+  - element: '#history-find_tour'
+    popover:
+      title: 'Find with the Keyboard'
+      description: 'Press <b>Ctrl+F</b> (<b>Cmd+F</b> on a Mac) to search your history. Or select an item with the keyboard and just start typing. Go through the found items with the <b>arrow keys</b> and press <b>Enter</b> to use one. The search is then cleared.'
+      alignment: center
+      prefferedSide: bottom
+  - element: '#tabs-history_tour'
+    meta:
+      closeTourCssPosition: hidden
+    popover:
+      title: 'More Space for Your History'
+      description: 'This bar can now hide until you move the mouse to the <b>bottom of the history</b>. You can change that in the User Preferences, and also hide the search at the top.'
+      alignment: center
+      prefferedSide: top
+  - element: '#navbar-toggle-history-split'
+    popover:
+      title: 'Separate Windows'
+      description: 'Open your history and your boards in separate windows. They now <b>stay separate until you join them</b>, and each window remembers its size and position. You can also open them from the menu of the PasteBar icon.'
+      alignment: center
+      prefferedSide: bottom
+  - element: '#app-settings-find_tour'
+    meta:
+      path: /app-settings/history
+    popover:
+      title: 'Find a Setting'
+      description: 'Type a word to find any setting, in English or in your language. <b>Click</b> a result to go to the setting.'
+      alignment: start
+      prefferedSide: right
+  - element: '[data-setting="isHistoryLimitEnabled"]'
+    meta:
+      path: /app-settings/history
+    popover:
+      title: 'Limit Your History'
+      description: 'Choose how many items your history keeps. When there are more, the <b>oldest items are deleted</b>. This is off until you turn it on.'
+      alignment: center
+      prefferedSide: bottom
+  - element: '[data-setting="Compact Window"]'
+    meta:
+      path: /app-settings/preferences
+    popover:
+      title: 'Compact Window'
+      description: 'These options save space. Hide the title bar or the times, close the window with <b>Escape</b>, or allow a smaller window.'
+      alignment: center
+      prefferedSide: top
+  - element: '[data-setting="isDatePlaceholdersEnabled"]'
+    meta:
+      path: /app-settings/preferences
+    popover:
+      title: 'Date and Time in Clips'
+      description: 'Put the <b>current date and time</b> into clips, templates, and menu items. PasteBar fills them in when you copy or paste.'
+      alignment: center
+      prefferedSide: bottom
+  - element: '[data-setting="Export and Import Settings"]'
+    meta:
+      path: /app-settings/backup-restore
+    popover:
+      title: 'Take Your Settings with You'
+      description: 'Save your settings to a file and use them on another computer. Your clips and your history are <b>not</b> in this file.'
+      alignment: center
+      prefferedSide: top

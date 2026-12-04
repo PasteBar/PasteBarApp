@@ -16,6 +16,7 @@ import { ThemeProvider } from '~/components/theme-provider'
 
 import { useAnalyticsTracking } from '~/hooks/use-analytics'
 import { useAnnouncement } from '~/hooks/use-announcement'
+import { useWhatsNewTour } from '~/hooks/use-whats-new-tour'
 import { useHotkeyAlert } from '~/hooks/use-hotkey-alert'
 import useKeyPressAlt from '~/hooks/use-keypress-alt'
 import { useSignal } from '~/hooks/use-signal'
@@ -32,6 +33,7 @@ import { keepFirstClipboardHistoryPage } from './hooks/queries/use-history-items
 import { copiedItem, pastedItem } from './hooks/use-copypaste-history-item'
 import { NavBarHistoryWindow } from './layout/NavBarHistoryWindow'
 import { TitleBar } from './layout/TitleBar'
+import WhatsNewTour from './layout/WhatsNewTour'
 import { appReady, splitWindows } from './lib/commands'
 import { appWindow } from './lib/window'
 import { emitToWindows, listenToWindows } from './lib/window-events'
@@ -50,6 +52,7 @@ import {
   settingsStoreAtom,
   themeStoreAtom,
   uiStoreAtom,
+  WHATS_NEW_TOUR,
 } from './store'
 
 const appIdleEvents = ['mousemove', 'keydown', 'scroll', 'keypress', 'mousedown']
@@ -87,10 +90,27 @@ function App() {
       !isAppLocked.value
   )
 
+  const isWhatsNewOffered = useWhatsNewTour(
+    permissionsTrustedSignal.value === true &&
+      !openOSXSystemPermissionsModal.value &&
+      openOnBoardingTourName.value === null &&
+      !isAnnouncementWaiting &&
+      !isAppLocked.value
+  )
+
+  // The tour of the new features is only for people who update
+  const endFirstRun = async () => {
+    await settingsStore.setAppToursCompletedList([
+      ...settingsStore.appToursCompletedList,
+      WHATS_NEW_TOUR,
+    ])
+    settingsStore.updateSetting('isFirstRun', false)
+  }
+
   const handleLanguageSelected = useCallback(
     (languageCode: string) => {
       settingsStore.updateSetting('userSelectedLanguage', languageCode)
-      settingsStore.updateSetting('isFirstRun', false)
+      endFirstRun()
       showLanguageSelectionModal.value = false
       trackOnboardingCompleted(languageCode)
     },
@@ -615,7 +635,8 @@ function App() {
       permissionsTrustedSignal.value === null ||
       (settingsStore.isFirstRun && showLanguageSelectionModal.value) ||
       openOSXSystemPermissionsModal.value === true ||
-      isAnnouncementWaiting
+      isAnnouncementWaiting ||
+      isWhatsNewOffered
     ) {
       return () => {
         welcomeTourToast?.dismiss()
@@ -666,7 +687,7 @@ function App() {
                     className="text-gray-800 px-4 mt-3"
                     onClick={() => {
                       welcomeTourToast?.dismiss()
-                      const tours = Object.values(APP_TOURS)
+                      const tours = [...Object.values(APP_TOURS), WHATS_NEW_TOUR]
                       settingsStore.setAppToursSkippedList([...tours])
                     }}
                   >
@@ -690,6 +711,7 @@ function App() {
     permissionsTrustedSignal.value,
     openOSXSystemPermissionsModal.value, // Added dependency
     isAnnouncementWaiting,
+    isWhatsNewOffered,
     settingsStore.appToursCompletedList,
     settingsStore.appToursSkippedList,
     settingsStore, // For setAppToursSkippedList and accessing properties
@@ -726,11 +748,12 @@ function App() {
             open={showLanguageSelectionModal.value}
             onClose={() => {
               showLanguageSelectionModal.value = false
-              settingsStore.updateSetting('isFirstRun', false)
+              endFirstRun()
             }}
             onLanguageSelected={handleLanguageSelected}
           />
         )}
+        {openOnBoardingTourName.value === WHATS_NEW_TOUR && <WhatsNewTour />}
         {announcement && (
           <AnnouncementOverlay announcement={announcement} onClose={closeAnnouncement} />
         )}

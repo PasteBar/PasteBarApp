@@ -52,7 +52,7 @@ const SETTINGS = {
   hotKeysShowHideMainAppWindow: '',
   hotKeysShowHideQuickPasteWindow: '',
   isAutoClearSettingsEnabled: false,
-  appToursSkippedList: 'HISTORY_PANEL_TOUR,MENU_TOUR,DASHBOARD_CLIPS_TOUR,NAVBAR_TOUR,SETTINGS_TOUR',
+  appToursSkippedList: 'HISTORY_PANEL_TOUR,MENU_TOUR,DASHBOARD_CLIPS_TOUR,NAVBAR_TOUR,SETTINGS_TOUR,WHATS_NEW_0_8_TOUR',
   isAutoGenerateLinkCardsEnabled: false,
   isAutoPreviewLinkCardsEnabled: false,
   copyPasteDelay: 2,

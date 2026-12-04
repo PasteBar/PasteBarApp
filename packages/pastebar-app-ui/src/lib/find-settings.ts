@@ -206,6 +206,19 @@ function highlightAfterScroll(element: Element, lastTop?: number, tries = 30) {
   element.addEventListener('animationend', end)
 }
 
+/** Not with scrollIntoView, which also moves the sidebar and the title of the page */
+export function scrollToSetting(element: Element, behavior: ScrollBehavior) {
+  const page = element.closest('.simplebar-content-wrapper')
+  if (page) {
+    const { top: pageTop, height } = page.getBoundingClientRect()
+    const space = Math.max((height - element.clientHeight) / 2, 16)
+    page.scrollBy({
+      top: element.getBoundingClientRect().top - pageTop - space,
+      behavior,
+    })
+  }
+}
+
 /** Scrolls to a setting on the page that is opening, and highlights it */
 export function showSetting(targets: string[]) {
   clearTimeout(timer)
@@ -229,16 +242,7 @@ export function showSetting(targets: string[]) {
       return
     }
 
-    // Not with scrollIntoView, which also moves the sidebar and the title of the page
-    const page = element.closest('.simplebar-content-wrapper')
-    if (page) {
-      const { top: pageTop, height } = page.getBoundingClientRect()
-      const space = Math.max((height - element.clientHeight) / 2, 16)
-      page.scrollBy({
-        top: element.getBoundingClientRect().top - pageTop - space,
-        behavior: 'smooth',
-      })
-    }
+    scrollToSetting(element, 'smooth')
     // The next Tab goes to its switch, if the user has not gone somewhere else
     if (element instanceof HTMLElement && document.activeElement === document.body) {
       element.tabIndex = -1

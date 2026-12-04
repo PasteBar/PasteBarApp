@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react'
 import { invoke } from '@tauri-apps/api/core'
+import { switchLanguage } from '~/locales'
 import { LANGUAGES } from '~/locales/languges'
 import { GlobalSearch } from '~/pages/components/Dashboard/components/GlobalSearch'
 import {
@@ -32,6 +33,7 @@ import {
   showUpdateInstalling,
   themeStoreAtom,
   uiStoreAtom,
+  WHATS_NEW_TOUR,
 } from '~/store'
 import dayjs from 'dayjs'
 import { useAtomValue } from 'jotai'
@@ -64,8 +66,10 @@ import { useTheme } from 'next-themes'
 import { OverlayScrollbarsComponent } from 'overlayscrollbars-react'
 import { useHotkeys } from 'react-hotkeys-hook'
 import { useTranslation } from 'react-i18next'
-import { switchLanguage } from '~/locales'
 import { useNavigate } from 'react-router-dom'
+
+import { hideWindow, quitApp } from '~/lib/commands'
+import { appWindow } from '~/lib/window'
 
 import {
   Menubar,
@@ -82,8 +86,6 @@ import {
   MenubarSubTrigger,
   MenubarTrigger,
 } from '~/components/ui/menubar'
-import { hideWindow, quitApp } from '~/lib/commands'
-import { appWindow } from '~/lib/window'
 import { useToast } from '~/components/ui/use-toast'
 import { LanguageFlag } from '~/components/atoms/language-flag'
 import ToolTip from '~/components/atoms/tooltip'
@@ -1217,7 +1219,8 @@ export function NavBar() {
                         switchLanguage(code)
                       }}
                     >
-                      <LanguageFlag flag={flag} flagSrc={flagSrc} className="mr-3" /> {name}
+                      <LanguageFlag flag={flag} flagSrc={flagSrc} className="mr-3" />{' '}
+                      {name}
                     </MenubarCheckboxItem>
                   )
                 )}
@@ -1610,6 +1613,35 @@ export function NavBar() {
                     <MenubarSubContent className="dark:text-slate-300">
                       <MenubarItem
                         onClick={() => {
+                          openOnBoardingTourName.value = WHATS_NEW_TOUR
+                        }}
+                      >
+                        {t("What's New Tour", { ns: 'help' })}
+                        {appToursCompletedList.includes(WHATS_NEW_TOUR) ? (
+                          <Badge
+                            variant="outline"
+                            title={t('Tour completed', { ns: 'help' })}
+                            className="ml-1.5 !font-normal bg-green-50 border-green-200 text-green-600 dark:bg-green-900 dark:border-green-800 dark:text-green-200"
+                          >
+                            <Check className="w-3 h-3" />
+                          </Badge>
+                        ) : appToursSkippedList.includes(WHATS_NEW_TOUR) ? (
+                          <Badge
+                            variant="outline"
+                            title={t('Tour skipped', { ns: 'help' })}
+                            className="ml-1.5 !font-normal bg-yellow-50 border-yellow-400 text-yellow-600 dark:bg-yellow-900 dark:border-yellow-800 dark:text-yellow-200"
+                          >
+                            <X className="w-3 h-3" />
+                          </Badge>
+                        ) : (
+                          <Badge variant="outline" className="ml-1.5 !font-normal">
+                            8
+                          </Badge>
+                        )}
+                      </MenubarItem>
+                      <MenubarSeparator />
+                      <MenubarItem
+                        onClick={() => {
                           openOnBoardingTourName.value = APP_TOURS.historyPanelTour
                         }}
                       >
@@ -1757,7 +1789,7 @@ export function NavBar() {
                         <MenubarSubContent className="dark:text-slate-300">
                           <MenubarItem
                             onClick={() => {
-                              const tours = Object.values(APP_TOURS)
+                              const tours = [...Object.values(APP_TOURS), WHATS_NEW_TOUR]
                               setAppToursCompletedList([...tours])
                             }}
                           >
@@ -1765,7 +1797,8 @@ export function NavBar() {
                           </MenubarItem>
                           <MenubarItem
                             onClick={() => {
-                              setAppToursCompletedList([])
+                              // Nothing is new any more
+                              setAppToursCompletedList([WHATS_NEW_TOUR])
                               setAppToursSkippedList([])
                             }}
                           >

@@ -235,3 +235,65 @@ SETTINGS_TOUR:
       description: Cliquez pour revenir des paramètres à la vue principale de l'application.
       alignment: start
       prefferedSide: right
+
+WHATS_NEW_0_8_TOUR:
+  - element: '#history-find_tour'
+    popover:
+      title: 'Rechercher au clavier'
+      description: 'Appuyez sur <b>Ctrl+F</b> (<b>Cmd+F</b> sur Mac) pour chercher dans l''historique. Ou sélectionnez un élément au clavier et commencez à taper. Parcourez les résultats avec les <b>touches fléchées</b> et appuyez sur <b>Entrée</b> pour en utiliser un. La recherche est ensuite effacée.'
+      alignment: center
+      prefferedSide: bottom
+  - element: '#tabs-history_tour'
+    meta:
+      closeTourCssPosition: hidden
+    popover:
+      title: 'Plus de place pour l''historique'
+      description: 'Cette barre peut maintenant rester masquée jusqu''à ce que vous placiez la souris en <b>bas de l''historique</b>. Vous pouvez changer cela dans les préférences utilisateur, et aussi masquer la recherche en haut.'
+      alignment: center
+      prefferedSide: top
+  - element: '#navbar-toggle-history-split'
+    popover:
+      title: 'Fenêtres séparées'
+      description: 'Ouvrez l''historique et les tableaux dans des fenêtres séparées. Elles <b>restent maintenant séparées jusqu''à ce que vous les réunissiez</b>, et chaque fenêtre garde sa taille et sa position. Vous pouvez aussi les ouvrir depuis le menu de l''icône PasteBar.'
+      alignment: center
+      prefferedSide: bottom
+  - element: '#app-settings-find_tour'
+    meta:
+      path: /app-settings/history
+    popover:
+      title: 'Trouver un réglage'
+      description: 'Tapez un mot pour trouver un réglage, en anglais ou dans votre langue. <b>Cliquez</b> sur un résultat pour aller au réglage.'
+      alignment: start
+      prefferedSide: right
+  - element: '[data-setting="isHistoryLimitEnabled"]'
+    meta:
+      path: /app-settings/history
+    popover:
+      title: 'Limiter l''historique'
+      description: 'Choisissez combien d''éléments l''historique conserve. Au-delà, les <b>plus anciens sont supprimés</b>. Cette option est désactivée tant que vous ne l''activez pas.'
+      alignment: center
+      prefferedSide: bottom
+  - element: '[data-setting="Compact Window"]'
+    meta:
+      path: /app-settings/preferences
+    popover:
+      title: 'Fenêtre compacte'
+      description: 'Ces options font gagner de la place. Masquez la barre de titre ou les heures, fermez la fenêtre avec <b>Échap</b>, ou autorisez une fenêtre plus petite.'
+      alignment: center
+      prefferedSide: top
+  - element: '[data-setting="isDatePlaceholdersEnabled"]'
+    meta:
+      path: /app-settings/preferences
+    popover:
+      title: 'Date et heure dans les clips'
+      description: 'Ajoutez la <b>date et l''heure actuelles</b> aux clips, aux modèles et aux éléments de menu. PasteBar les remplit quand vous copiez ou collez.'
+      alignment: center
+      prefferedSide: bottom
+  - element: '[data-setting="Export and Import Settings"]'
+    meta:
+      path: /app-settings/backup-restore
+    popover:
+      title: 'Emportez vos réglages'
+      description: 'Enregistrez vos réglages dans un fichier et utilisez-les sur un autre ordinateur. Vos clips et votre historique ne sont <b>pas</b> dans ce fichier.'
+      alignment: center
+      prefferedSide: top

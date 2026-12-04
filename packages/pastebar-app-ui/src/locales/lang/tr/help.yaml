@@ -86,3 +86,7 @@ WelcomeTour: Panoya ait geçmiş panelini inceleyerek başlayalım.
 WelcomeTourCanSkip: Veya kendi başınıza keşfetmeyi tercih ederseniz <i>Tur Atlama</i> seçeneğini kullanabilirsiniz. Tüm turlara her zaman gezinme çubuğundaki <strong>Yardım > Uygulama Rehberli Turlar</strong> menüsünden erişebilirsiniz.
 WelcomeTourDescription: Özellikleri ve işlevleri hakkında bilgi edinmek için bu uygulama bölümünü inceleyin.
 You have completed the tour: Turu tamamladınız
+What's New in PasteBar: 'PasteBar''daki yenilikler'
+What's New Tour: 'Yenilikler turu'
+WhatsNewTourDescription: 'PasteBar güncellendi. Yeni özellikler için kısa bir tura katılmak ister misiniz?'
+WhatsNewTourEnded: 'Bu turu Yardım > Uygulama Rehberli Turlar menüsünden yeniden başlatabilirsiniz.'

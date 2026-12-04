@@ -239,3 +239,65 @@ SETTINGS_TOUR:
       description: Clicca per tornare dalle impostazioni alla vista principale dell'applicazione.
       alignment: start
       prefferedSide: right
+
+WHATS_NEW_0_8_TOUR:
+  - element: '#history-find_tour'
+    popover:
+      title: 'Cercare con la tastiera'
+      description: 'Premi <b>Ctrl+F</b> (<b>Cmd+F</b> su Mac) per cercare nella cronologia. Oppure seleziona un elemento con la tastiera e inizia a scrivere. Scorri i risultati con i <b>tasti freccia</b> e premi <b>Invio</b> per usarne uno. Poi la ricerca viene svuotata.'
+      alignment: center
+      prefferedSide: bottom
+  - element: '#tabs-history_tour'
+    meta:
+      closeTourCssPosition: hidden
+    popover:
+      title: 'Più spazio per la cronologia'
+      description: 'Questa barra ora può restare nascosta finché non sposti il mouse <b>in fondo alla cronologia</b>. Puoi cambiarlo nelle preferenze utente, e nascondere anche la ricerca in alto.'
+      alignment: center
+      prefferedSide: top
+  - element: '#navbar-toggle-history-split'
+    popover:
+      title: 'Finestre separate'
+      description: 'Apri la cronologia e le bacheche in finestre separate. Ora <b>restano separate finché non le unisci</b>, e ogni finestra ricorda dimensione e posizione. Puoi aprirle anche dal menu dell''icona di PasteBar.'
+      alignment: center
+      prefferedSide: bottom
+  - element: '#app-settings-find_tour'
+    meta:
+      path: /app-settings/history
+    popover:
+      title: 'Trovare un''impostazione'
+      description: 'Scrivi una parola per trovare un''impostazione, in inglese o nella tua lingua. <b>Fai clic</b> su un risultato per andare all''impostazione.'
+      alignment: start
+      prefferedSide: right
+  - element: '[data-setting="isHistoryLimitEnabled"]'
+    meta:
+      path: /app-settings/history
+    popover:
+      title: 'Limitare la cronologia'
+      description: 'Scegli quanti elementi conserva la cronologia. Quando sono di più, i <b>più vecchi vengono eliminati</b>. È disattivato finché non lo attivi.'
+      alignment: center
+      prefferedSide: bottom
+  - element: '[data-setting="Compact Window"]'
+    meta:
+      path: /app-settings/preferences
+    popover:
+      title: 'Finestra compatta'
+      description: 'Queste opzioni fanno risparmiare spazio. Nascondi la barra del titolo o gli orari, chiudi la finestra con <b>Esc</b> o consenti una finestra più piccola.'
+      alignment: center
+      prefferedSide: top
+  - element: '[data-setting="isDatePlaceholdersEnabled"]'
+    meta:
+      path: /app-settings/preferences
+    popover:
+      title: 'Data e ora nelle clip'
+      description: 'Inserisci la <b>data e l''ora attuali</b> in clip, modelli ed elementi del menu. PasteBar le compila quando copi o incolli.'
+      alignment: center
+      prefferedSide: bottom
+  - element: '[data-setting="Export and Import Settings"]'
+    meta:
+      path: /app-settings/backup-restore
+    popover:
+      title: 'Porta con te le impostazioni'
+      description: 'Salva le impostazioni in un file e usale su un altro computer. Le clip e la cronologia <b>non</b> sono in questo file.'
+      alignment: center
+      prefferedSide: top

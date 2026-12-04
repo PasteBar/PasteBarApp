@@ -86,3 +86,7 @@ WelcomeTour: 让我们从探索剪贴板历史面板开始。
 WelcomeTourCanSkip: 或者，如果您更喜欢自己探索，可以<i>跳过教程</i>。您随时可以从导航栏的<strong>帮助 > 应用引导教程</strong>菜单中访问所有教程。
 WelcomeTourDescription: 了解本应用程序的这一部分的功能和特性。
 You have completed the tour: 您已完成教程
+What's New in PasteBar: 'PasteBar 新功能'
+What's New Tour: '新功能教程'
+WhatsNewTourDescription: 'PasteBar 已更新。要快速了解一下新功能吗？'
+WhatsNewTourEnded: '您可以从“帮助 > 应用引导教程”菜单再次开始本教程。'

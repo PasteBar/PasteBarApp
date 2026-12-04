@@ -35,6 +35,7 @@ import {
   uiStore,
   uiStoreAtom,
   visibilityCopyPopup,
+  WHATS_NEW_TOUR,
 } from '~/store'
 import { clsx } from 'clsx'
 import { useAtomValue } from 'jotai'
@@ -437,6 +438,10 @@ const Container: React.ForwardRefRenderFunction<HTMLDivElement, MainContainerPro
     }
   }, [location.pathname])
 
+  // The other one goes through several pages, and is in App
+  const pageTourName =
+    openOnBoardingTourName.value === WHATS_NEW_TOUR ? null : openOnBoardingTourName.value
+
   return (
     <div
       ref={mergeRefs(ref, mainContentRef)}
@@ -633,9 +638,9 @@ const Container: React.ForwardRefRenderFunction<HTMLDivElement, MainContainerPro
           }}
         />
       )}
-      {openOnBoardingTourName.value && (
+      {pageTourName && (
         <Tour
-          tourName={openOnBoardingTourName.value}
+          tourName={pageTourName}
           isSplitPanelView={isSplitPanelView}
           toggleIsSplitPanelView={toggleIsSplitPanelView}
           onCompleted={tourName => {

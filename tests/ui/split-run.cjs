@@ -29,13 +29,13 @@ function splitBackend({ settings, label, storedSplit }) {
     return base(m)
   }
 }
-async function start({ label = 'main', settings = {}, storedSplit }) {
+async function start({ label = 'main', settings = {}, storedSplit, options = {} }) {
   const browser = await chromium.launch({ channel: 'chrome', headless: true })
   const page = await browser.newPage({ viewport: { width: label === 'main' ? 1300 : 450, height: 850 } })
   page.on('pageerror', e => console.log('   page error:', String(e).slice(0, 160)))
   await page.addInitScript(fakeTauri, { total: 20, pinned: 0, autoUpdate: true })
   await page.addInitScript(l => { window.__TAURI_METADATA__ = { __windows: [{ label: 'main' }, { label: 'history' }], __currentWindow: { label: l } } }, label)
-  await page.addInitScript(extraInit, { multiple: false })
+  await page.addInitScript(extraInit, { multiple: false, settings: options })
   await page.addInitScript(splitBackend, { settings, label, storedSplit })
   await page.addInitScript(tauri2.shim, tauri2.options())
   // Tauri serves the page without the extension
@@ -97,6 +97,17 @@ const toggle = page => page.locator('#navbar-toggle-history-split')
   await browser.close()
   ;({ browser, page } = await start({ label: 'history', settings: { isSplitView: true, isAppLocked: true } }))
   check('history window opened while locked: never says unlocked', await page.evaluate(() => [(window.__lockEvents || []).includes(false), (window.__locks || []).includes(false)]), [false, false])
+  await browser.close()
+  // The tour of the new features leaves them separate, and leaves out what is in the other window
+  ;({ browser, page } = await start({ settings: { isSplitView: true }, options: { appToursSkippedList: { valueText: 'HISTORY_PANEL_TOUR' } } }))
+  const step = () => page.evaluate(() => document.querySelector('.boarding-popover-title')?.innerText ?? null)
+  await cmds(page); await page.getByRole('button', { name: 'Start Tour' }).click(); await page.waitForTimeout(2200)
+  const steps = [await step()]; await page.keyboard.press('ArrowRight'); await page.waitForTimeout(1800); steps.push(await step())
+  await page.keyboard.press('Escape'); await page.waitForTimeout(900)
+  check("What's new with separate windows", [steps, await step(), await view(page), await cmds(page)], [['Separate Windows', 'Find a Setting'], null, 'boards', []])
+  await browser.close()
+  ;({ browser, page } = await start({ label: 'history', settings: { isSplitView: true }, options: { appToursSkippedList: { valueText: 'HISTORY_PANEL_TOUR' } } }))
+  check('it is not offered in the history window', await page.getByText("What's New in PasteBar").count(), 0)
   await browser.close()
   ;({ browser, page } = await start({ settings: { isSplitView: false } }))
   await cmds(page); await page.keyboard.press('Control+q'); await page.waitForTimeout(300)

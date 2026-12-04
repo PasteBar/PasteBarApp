@@ -42,6 +42,13 @@ export const APP_TOURS = {
   settingsTour: 'SETTINGS_TOUR',
 } as const
 
+/**
+ * What is new in this version, for people who update. Not one of the tours for new users.
+ * Its steps are in `tours.yaml` in all languages. New ones for another version need a new name here and
+ * there: the name is saved as completed or skipped, and then it is not offered again.
+ */
+export const WHATS_NEW_TOUR = 'WHATS_NEW_0_8_TOUR'
+
 export const APP_TOURS_NAMES = {
   [APP_TOURS.historyPanelTour]: 'Clipboard History Tour',
   [APP_TOURS.dashboardClipsTour]: 'Boards and Clips Tour',
@@ -91,7 +98,7 @@ export const DEFAULT_SPECIAL_PASTE_OPERATIONS = [
   'urlEncode',
   'urlDecode',
   'htmlEncode',
-  'htmlDecode',  
+  'htmlDecode',
   // Text Tools
   'reverseText',
   'addCurrentDateTime',

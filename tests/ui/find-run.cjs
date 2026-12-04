@@ -8,7 +8,7 @@ const picture = async (page, name) => process.env.PICTURES && page.screenshot({ 
 const everything = { isHistoryDetectLanguageEnabled: bool(true), historyDetectLanguagesPrioritizedList: { valueText: 'sql,rust' } }
 
 async function open(language, settings = {}, { mac = false, viewport } = {}) {
-  const t = await start(false, { viewport, settings: { userSelectedLanguage: { valueText: language }, appToursSkippedList: { valueText: 'historyTour,settingsTour,menuTour' }, isAppToursCompletedList: { valueText: 'historyTour,settingsTour,menuTour' }, ...settings } })
+  const t = await start(false, { viewport, settings: { userSelectedLanguage: { valueText: language }, appToursSkippedList: { valueText: 'historyTour,settingsTour,menuTour,WHATS_NEW_0_8_TOUR' }, isAppToursCompletedList: { valueText: 'historyTour,settingsTour,menuTour' }, ...settings } })
   const { page } = t
   // The page only asks for the system when it starts
   if (mac) { await page.addInitScript(() => { window.__TAURI_OS_PLUGIN_INTERNALS__.os_type = 'macos' }); await page.reload(); await page.waitForTimeout(3000) }

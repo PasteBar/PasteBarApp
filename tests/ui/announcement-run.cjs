@@ -16,7 +16,8 @@ const LANGUAGES = [...fs.readFileSync(path.join(SRC, 'locales/languges.ts'), 'ut
 const FOLDER = path.join(SRC, 'announcement')
 const FILES = fs.readdirSync(FOLDER).filter(name => !['README.md', 'index.ts', 'example'].includes(name))
 const VERSION = require('../announcement.cjs')
-const NEW = { announcementShownIn: text(''), appToursSkippedList: text('') }
+const NEW = { announcementShownIn: text(''), appToursSkippedList: text(''), appToursCompletedList: text('WHATS_NEW_0_8_TOUR') }
+const UPDATED = { appToursCompletedList: text(''), appToursSkippedList: text('HISTORY_PANEL_TOUR') }
 
 // trusted: the permission on a Mac
 async function start({ example = true, label = 'main', settings = {}, trusted = true, focus = true, viewport = { width: 1105, height: 710 }, colorScheme = 'light', locale = 'en-US' } = {}) {
@@ -103,6 +104,14 @@ async function takePictures() {
   t = await start()
   await t.overlay.getByRole('button', { name: 'Try it for free' }).click(); await t.wait()
   check('the button: opens the page, gone, remembered', [await t.opened(), await t.title(), await t.saved()], [['https://www.example.com/?lang=en'], null, VERSION])
+  await t.browser.close()
+
+  t = await start({ settings: UPDATED })
+  // The screen reader gets the text too, for a moment
+  const news = async () => (await t.page.getByText("What's New in PasteBar").count()) > 0
+  const early = await news()
+  await t.overlay.getByRole('button', { name: 'Skip' }).click(); await t.wait()
+  check('after an update, the tour of the new features comes after it', [early, await t.title(), await news(), await t.tour()], [false, null, true, false])
   await t.browser.close()
 
   t = await start()

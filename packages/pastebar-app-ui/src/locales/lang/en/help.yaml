@@ -86,3 +86,7 @@ WelcomeTour: Let's begin by exploring the clipboard history panel.
 WelcomeTourCanSkip: Or you can <i>Skip Tour</i> if you prefer to explore it on your own. You can always access all tours from the <strong>Help > App Guided Tours</strong> menu in the navigation bar.
 WelcomeTourDescription: Take a tour of this application section to learn about its features and functionality.
 You have completed the tour: You have completed the tour
+What's New in PasteBar: 'What''s New in PasteBar'
+What's New Tour: 'What''s New Tour'
+WhatsNewTourDescription: 'PasteBar was updated. Would you like to take a short tour of the new features?'
+WhatsNewTourEnded: 'You can start this tour again from the Help > App Guided Tours menu.'

@@ -239,3 +239,65 @@ SETTINGS_TOUR:
       description: Klicken Sie, um von den Einstellungen zur Hauptanwendungsansicht zurückzukehren.
       alignment: start
       prefferedSide: right
+
+WHATS_NEW_0_8_TOUR:
+  - element: '#history-find_tour'
+    popover:
+      title: 'Suchen mit der Tastatur'
+      description: 'Drücken Sie <b>Strg+F</b> (<b>Cmd+F</b> auf dem Mac), um Ihren Verlauf zu durchsuchen. Oder wählen Sie einen Eintrag mit der Tastatur aus und tippen Sie einfach los. Gehen Sie mit den <b>Pfeiltasten</b> durch die Treffer und drücken Sie <b>Enter</b>, um einen zu verwenden. Danach wird die Suche geleert.'
+      alignment: center
+      prefferedSide: bottom
+  - element: '#tabs-history_tour'
+    meta:
+      closeTourCssPosition: hidden
+    popover:
+      title: 'Mehr Platz für Ihren Verlauf'
+      description: 'Diese Leiste kann jetzt ausgeblendet bleiben, bis Sie die Maus an das <b>untere Ende des Verlaufs</b> bewegen. Das können Sie in den Benutzereinstellungen ändern und dort auch die Suche oben ausblenden.'
+      alignment: center
+      prefferedSide: top
+  - element: '#navbar-toggle-history-split'
+    popover:
+      title: 'Getrennte Fenster'
+      description: 'Öffnen Sie Ihren Verlauf und Ihre Boards in getrennten Fenstern. Sie <b>bleiben jetzt getrennt, bis Sie sie zusammenführen</b>, und jedes Fenster merkt sich seine Größe und Position. Sie können sie auch über das Menü des PasteBar-Symbols öffnen.'
+      alignment: center
+      prefferedSide: bottom
+  - element: '#app-settings-find_tour'
+    meta:
+      path: /app-settings/history
+    popover:
+      title: 'Einstellung finden'
+      description: 'Geben Sie ein Wort ein, um eine Einstellung zu finden, auf Englisch oder in Ihrer Sprache. <b>Klicken</b> Sie auf einen Treffer, um zur Einstellung zu gehen.'
+      alignment: start
+      prefferedSide: right
+  - element: '[data-setting="isHistoryLimitEnabled"]'
+    meta:
+      path: /app-settings/history
+    popover:
+      title: 'Verlauf begrenzen'
+      description: 'Legen Sie fest, wie viele Einträge Ihr Verlauf behält. Sind es mehr, werden die <b>ältesten Einträge gelöscht</b>. Das ist aus, bis Sie es einschalten.'
+      alignment: center
+      prefferedSide: bottom
+  - element: '[data-setting="Compact Window"]'
+    meta:
+      path: /app-settings/preferences
+    popover:
+      title: 'Kompaktes Fenster'
+      description: 'Diese Optionen sparen Platz. Blenden Sie die Titelleiste oder die Zeiten aus, schließen Sie das Fenster mit <b>Escape</b>, oder erlauben Sie ein kleineres Fenster.'
+      alignment: center
+      prefferedSide: top
+  - element: '[data-setting="isDatePlaceholdersEnabled"]'
+    meta:
+      path: /app-settings/preferences
+    popover:
+      title: 'Datum und Uhrzeit in Clips'
+      description: 'Fügen Sie <b>das aktuelle Datum und die Uhrzeit</b> in Clips, Vorlagen und Menüeinträge ein. PasteBar setzt sie beim Kopieren oder Einfügen ein.'
+      alignment: center
+      prefferedSide: bottom
+  - element: '[data-setting="Export and Import Settings"]'
+    meta:
+      path: /app-settings/backup-restore
+    popover:
+      title: 'Einstellungen mitnehmen'
+      description: 'Speichern Sie Ihre Einstellungen in einer Datei und verwenden Sie sie auf einem anderen Computer. Ihre Clips und Ihr Verlauf sind <b>nicht</b> in dieser Datei.'
+      alignment: center
+      prefferedSide: top

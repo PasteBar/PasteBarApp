@@ -44,7 +44,7 @@ because the packages are new.
 and menus once with the console open (right click > Inspect), and report new warnings, and everything that feels slower.
 Dragging on a large board starts later with `npm start` than in a test installer, so judge the speed there.
 
-**New since the last Mac test:** R30, and R54 to R62 in [Part 5](#part-5-requests-from-users).
+**New since the last Mac test:** R30, and R54 to R64 in [Part 5](#part-5-requests-from-users).
 
 **To compare with the old version,** run the test installer and `npm start` of `test/0.7.1` next to
 each other.
@@ -605,6 +605,16 @@ is different.
 - [ ] R57. The same in a new installation: the language, then on a Mac the question for the permissions, then the announcement in that
       language (German, or English for the others), then the welcome tour. Locked with a passcode screen, it waits for the unlocking.
       At the end, remove the line from `.env`.
+- [ ] R63. **What's new.** With data from 0.7.0 or a test build before this one, the main window asks once after the start whether you
+      want a short tour of the new features. With an announcement, only after that is closed. "Later" asks again after the next start.
+      "Start Tour" goes through 8 steps: the search, the bar below the history and the button for separate windows, then five places
+      in the settings. The frame is around the right place each time, and the text does not cover it. Go back with "Previous" and the
+      arrow keys too, also from the settings to the main window. After "Done", the main window is back, and a restart does not ask.
+      Also: Escape and "Skip Tour" end it, and then it is not offered again. Help > App Guided Tours > "What's New Tour" starts it again.
+      Try it in a second language, in dark mode, and in a small window.
+- [ ] R64. The same with separate windows: they stay separate, the question is only in the main window, and the two steps about the
+      history are left out. With "Hide the title bar" and "Hide the search above the clipboard history": both are shown during the tour,
+      and are hidden again after it. In a new installation, the welcome tour is offered, and not this one.
 
 **Find settings.** The field at the top of the sidebar in the settings. It is always there, without a switch. *The same code
 runs on a Mac, and only the Dock icon is in the list there and not the tray of Windows.*

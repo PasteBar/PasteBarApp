@@ -9,14 +9,14 @@ import { emitToWindows, listenToWindows } from '~/lib/window-events'
 
 import { CreateDashboardItemType, CreateMenuItem } from '~/types/menu'
 
-import { ACTION_TYPE_COMFIRMATION_MODAL, APP_TOURS } from './constants'
+import { ACTION_TYPE_COMFIRMATION_MODAL, APP_TOURS, WHATS_NEW_TOUR } from './constants'
 import { Song, SongSourceType } from './playerStore'
 
 import { settingsStore } from './settingsStore'
 
 type ValueOf<T> = T[keyof T]
 export type ActionType = ValueOf<typeof ACTION_TYPE_COMFIRMATION_MODAL>
-export type AppTourType = ValueOf<typeof APP_TOURS>
+export type AppTourType = ValueOf<typeof APP_TOURS> | typeof WHATS_NEW_TOUR
 
 export const visibilityCopyPopup = signal(false)
 export const openAddSelectedTextModal = signal(false)

@@ -239,3 +239,65 @@ SETTINGS_TOUR:
       description: 點擊以從設定返回主應用程式檢視。
       alignment: start
       prefferedSide: right
+
+WHATS_NEW_0_8_TOUR:
+  - element: '#history-find_tour'
+    popover:
+      title: '用鍵盤尋找'
+      description: '按 <b>Ctrl+F</b>（Mac 上按 <b>Cmd+F</b>）搜尋歷史記錄。也可以用鍵盤選取一個項目，然後直接輸入。用<b>方向鍵</b>瀏覽找到的項目，按 <b>Enter</b> 使用其中一個，之後搜尋會被清空。'
+      alignment: center
+      prefferedSide: bottom
+  - element: '#tabs-history_tour'
+    meta:
+      closeTourCssPosition: hidden
+    popover:
+      title: '為歷史記錄留出更多空間'
+      description: '現在此列可以隱藏，將滑鼠移到<b>歷史記錄底部</b>時才顯示。您可以在使用者偏好設定中變更，也可以隱藏頂部的搜尋。'
+      alignment: center
+      prefferedSide: top
+  - element: '#navbar-toggle-history-split'
+    popover:
+      title: '獨立視窗'
+      description: '在獨立視窗中開啟歷史記錄和看板。現在它們會<b>保持分開，直到您將其合併</b>，每個視窗都會記住自己的大小和位置。您也可以從 PasteBar 圖示的選單中開啟它們。'
+      alignment: center
+      prefferedSide: bottom
+  - element: '#app-settings-find_tour'
+    meta:
+      path: /app-settings/history
+    popover:
+      title: '尋找設定'
+      description: '輸入一個詞即可尋找任何設定，可以用英文或您的語言。<b>點擊</b>結果即可前往該設定。'
+      alignment: start
+      prefferedSide: right
+  - element: '[data-setting="isHistoryLimitEnabled"]'
+    meta:
+      path: /app-settings/history
+    popover:
+      title: '限制歷史記錄數量'
+      description: '選擇歷史記錄保留多少個項目。超出時會<b>刪除最舊的項目</b>。此功能預設關閉，由您決定是否開啟。'
+      alignment: center
+      prefferedSide: bottom
+  - element: '[data-setting="Compact Window"]'
+    meta:
+      path: /app-settings/preferences
+    popover:
+      title: '精簡視窗'
+      description: '這些選項可以節省空間：隱藏標題列或時間、用 <b>Escape</b> 關閉視窗，或允許更小的視窗。'
+      alignment: center
+      prefferedSide: top
+  - element: '[data-setting="isDatePlaceholdersEnabled"]'
+    meta:
+      path: /app-settings/preferences
+    popover:
+      title: '片段中的日期和時間'
+      description: '在片段、範本和選單項目中加入<b>目前的日期和時間</b>。PasteBar 會在您複製或貼上時自動填入。'
+      alignment: center
+      prefferedSide: bottom
+  - element: '[data-setting="Export and Import Settings"]'
+    meta:
+      path: /app-settings/backup-restore
+    popover:
+      title: '帶走您的設定'
+      description: '將設定儲存到檔案，在另一台電腦上使用。此檔案<b>不包含</b>您的片段和歷史記錄。'
+      alignment: center
+      prefferedSide: top

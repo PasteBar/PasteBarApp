@@ -116,7 +116,11 @@ export function FindSettings() {
   return (
     <Popover open={isOpen} onOpenChange={setIsOpen}>
       <PopoverAnchor asChild>
-        <Box ref={fieldRef} className="ml-auto mr-5 mb-3 w-[230px]">
+        <Box
+          ref={fieldRef}
+          id="app-settings-find_tour"
+          className="ml-auto mr-5 mb-3 w-[230px]"
+        >
           <Input
             ref={inputRef}
             type="search"
