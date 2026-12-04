@@ -1,8 +1,8 @@
 //! The Quick Paste window. Each one is opened once, and gone when it closes.
 //!
-//! On Windows, the next one is already made in the background. It is hidden, and its page has only
-//! loaded its program: it starts when the window opens. So it opens faster, and is as new as any
-//! other: it has no history before, and nothing old to show.
+//! The next one is already made in the background. It is hidden, and its page has only loaded its
+//! program: it starts when the window opens. So it opens faster, and is as new as any other: it has
+//! no history before, and nothing old to show. It also gets the letters typed right after the hotkey.
 
 use std::sync::atomic::{AtomicBool, Ordering};
 use std::sync::{Mutex, PoisonError};
@@ -56,6 +56,11 @@ fn set_phase(phase: Phase) {
 /// Set while Quick Paste has hidden the main window (macOS). It counts as open then, and Quick
 /// Paste shows it again when it closes, unless the user opened or hid it in the meantime.
 static IS_MAIN_HIDDEN: AtomicBool = AtomicBool::new(false);
+
+/// A prepared window that does not answer is closed and replaced by a new one. Its close must not
+/// hide PasteBar or show the main window again (macOS): the new one opens at once.
+#[cfg(target_os = "macos")]
+static IS_REPLACED: AtomicBool = AtomicBool::new(false);
 
 pub fn is_main_hidden() -> bool {
   IS_MAIN_HIDDEN.load(Ordering::SeqCst)
@@ -261,6 +266,8 @@ async fn open(app_handle: AppHandle, title: String) -> Result<(), String> {
   if is_prepared && phase() == Phase::Open && !has_page_started().await {
     eprintln!("The prepared Quick Paste window does not answer");
     if let Some(window) = app_handle.get_webview_window(LABEL) {
+      #[cfg(target_os = "macos")]
+      IS_REPLACED.store(true, Ordering::SeqCst);
       window.destroy().map_err(|e| e.to_string())?;
       wait_until_gone(&app_handle).await;
       return show(&app_handle, &title).await;
@@ -328,7 +335,6 @@ fn build_window(
 }
 
 /// Makes the next window, so that it opens faster.
-#[cfg(target_os = "windows")]
 pub fn spawn_prepare(app: &AppHandle, delay: Duration) {
   let app = app.clone();
   tauri::async_runtime::spawn(async move {
@@ -475,7 +481,7 @@ async fn show(app_handle: &AppHandle, title: &str) -> Result<(), String> {
         }
 
         #[cfg(target_os = "macos")]
-        {
+        if !IS_REPLACED.swap(false, Ordering::SeqCst) {
           if !skip_hide_on_close.load(Ordering::SeqCst) {
             if let Err(e) = return_focus_to_previous_window(&app_handle_clone) {
               eprintln!("Failed to return focus to previous window: {}", e);
@@ -489,7 +495,6 @@ async fn show(app_handle: &AppHandle, title: &str) -> Result<(), String> {
           .unwrap_or_else(|e| eprintln!("Failed to emit window closed event: {}", e));
 
         // Not at once, because the user is pasting now
-        #[cfg(target_os = "windows")]
         spawn_prepare(&app_handle_clone, Duration::from_secs(1));
       }
       _ => {}
