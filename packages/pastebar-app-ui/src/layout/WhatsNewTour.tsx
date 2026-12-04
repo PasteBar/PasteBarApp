@@ -15,7 +15,7 @@ import { scrollToSetting } from '~/lib/find-settings'
 import { useToast } from '~/components/ui/use-toast'
 import { Boarding } from '~/components/libs/boarding-js/lib'
 import { BoardingStepDefinition } from '~/components/libs/boarding-js/lib/types/boarding-types'
-import { Box, Button } from '~/components/ui'
+import { Box } from '~/components/ui'
 
 import WhatsNewFixes from './WhatsNewFixes'
 
@@ -60,8 +60,6 @@ export default function WhatsNewTour() {
     isSavedClipsPanelVisibleOnly,
   } = useAtomValue(settingsStoreAtom)
   const { isSplitPanelView } = useAtomValue(uiStoreAtom)
-  // Where the button is at the current step, which it must not cover. null: not started yet
-  const [buttonClass, setButtonClass] = useState<string | null>(null)
   // The number of screens, while the last one is open
   const [lastScreen, setLastScreen] = useState<number | null>(null)
   const skipRef = useRef(() => {})
@@ -123,7 +121,6 @@ export default function WhatsNewTour() {
       onReset: (_element, reason) => {
         if (isClosed) return
         if (reason !== 'finish') return close(false)
-        setButtonClass(null)
         setLastScreen(steps.length + 1)
         navigate(HOME, { replace: true })
       },
@@ -167,7 +164,6 @@ export default function WhatsNewTour() {
         .map((step, index, { length }) => ({
           ...step,
           onHighlighted: element => {
-            setButtonClass(step.meta?.closeTourCssPosition ?? '')
             // The list of fixes counts too
             const counter = element.getPopover()?.getPopoverElements()
               ?.popoverFooterCounter
@@ -223,12 +219,5 @@ export default function WhatsNewTour() {
     )
   }
 
-  return buttonClass !== null ? (
-    <Button
-      className={`boarding-highlighted-element fixed bottom-4 z-[10001] ${buttonClass}`}
-      onClick={() => skipRef.current()}
-    >
-      {t('Skip Tour', { ns: 'help' })}
-    </Button>
-  ) : null
+  return null
 }

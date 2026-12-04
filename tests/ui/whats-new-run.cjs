@@ -61,6 +61,11 @@ const FIXES = ['Faster Quick Paste', 'Reliable hotkeys', 'Smooth dragging', 'Win
   for (const [i, [title, page]] of STEPS.entries()) {
     check(`step ${i + 1}`, [await t.title(), await t.path(), await t.place()], [title, page, 'shown shown free'])
     if (pictures) await t.page.screenshot({ path: path.join(pictures, `step-${i + 1}.png`) })
+    if (title === 'Find a Setting') {
+      const r = await t.page.locator('#app-settings-find').boundingBox()
+      await t.page.mouse.click(r.x + r.width / 2, r.y + r.height / 2); await t.page.keyboard.type('date'); await t.wait(500)
+      check('the search can not be used during its step', [await t.page.locator('#app-settings-find').inputValue(), await t.page.getByRole('option').count(), await t.title()], ['', 0, title])
+    }
     await t.popover.locator('.boarding-next-btn').click(); await t.wait(1700)
   }
   const fixes = t.page.getByRole('dialog', { name: 'Also Fixed in This Version' })
@@ -109,8 +114,8 @@ const FIXES = ['Faster Quick Paste', 'Reliable hotkeys', 'Smooth dragging', 'Win
   check('it is the first one in the Help menu', await t.page.evaluate(() => document.activeElement.innerText.trim()), "What's New in 0.8.0")
   await t.page.keyboard.press('Enter'); await t.wait(2000)
   check('from the Help menu', await t.title(), 'Find with the Keyboard')
-  await t.page.getByRole('button', { name: 'Skip Tour' }).click(); await t.wait()
-  check('Skip Tour in the tour', [await t.title(), await t.saved('appToursSkippedList')], [null, `${OLD},${TOUR}`])
+  await t.popover.locator('.boarding-close-btn').first().click(); await t.wait()
+  check('the X in the tour skips it', [await t.title(), await t.saved('appToursSkippedList')], [null, `${OLD},${TOUR}`])
   await t.browser.close()
 
   // Not for everybody
@@ -161,6 +166,18 @@ const FIXES = ['Faster Quick Paste', 'Reliable hotkeys', 'Smooth dragging', 'Win
   await t.page.keyboard.press('Escape'); await t.wait()
   await fromMenu(); await t.page.waitForTimeout(60); await t.page.keyboard.press('Escape'); await t.wait(2500)
   check('Escape while it is starting', await t.title(), null)
+  await t.browser.close()
+
+  // The settings ask about their own tour
+  t = await open({ appToursSkippedList: text(OLD.replace(',SETTINGS_TOUR', '') + ',' + TOUR) })
+  await t.page.evaluate(() => { history.pushState({}, '', '/app-settings/security'); dispatchEvent(new PopStateEvent('popstate', { state: {} })) }); await t.wait(1500)
+  const asked = () => t.page.getByText('Welcome to PasteBar Settings').count()
+  const wasAsked = await asked()
+  await t.page.locator('#app-settings-whats-new').click(); await t.wait(2500)
+  check('that question goes when this tour is started', [wasAsked > 0, await asked(), await t.title()], [true, 0, STEPS[0][0]])
+  check('no button of its own, as in the other tours', await t.page.getByRole('button', { name: 'Skip Tour' }).count(), 0)
+  await t.popover.locator('.boarding-close-btn').first().click(); await t.wait()
+  check('the X ends it', await t.title(), null)
   await t.browser.close()
 
   t = await open({}, { system: 'Macintosh; Intel Mac OS X 10_15_7' })

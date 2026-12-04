@@ -206,6 +206,7 @@ NAVBAR_TOUR:
       prefferedSide: bottom
 SETTINGS_TOUR:
   - element: '#app-settings-find_tour'
+    strictClickHandling: block-all
     popover:
       title: 'Trouver un réglage'
       description: 'Tapez un mot pour trouver un réglage, en anglais ou dans votre langue. <b>Cliquez</b> sur un résultat pour aller au réglage.'
@@ -256,8 +257,6 @@ WHATS_NEW_0_8_TOUR:
       alignment: center
       prefferedSide: bottom
   - element: '#tabs-history_tour'
-    meta:
-      closeTourCssPosition: hidden
     popover:
       title: 'Plus de place pour l''historique'
       description: 'Cette barre peut maintenant rester masquée jusqu''à ce que vous placiez la souris en <b>bas de l''historique</b>. Vous pouvez changer cela dans les préférences utilisateur, et aussi masquer la recherche en haut.'
@@ -270,6 +269,7 @@ WHATS_NEW_0_8_TOUR:
       alignment: center
       prefferedSide: bottom
   - element: '#app-settings-find_tour'
+    strictClickHandling: block-all
     meta:
       path: /app-settings/history
     popover:

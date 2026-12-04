@@ -29,11 +29,11 @@ const TOURS = [
       const now = await page.evaluate(() => {
         const p = document.querySelector('#boarding-popover-item'), e = document.querySelector('.boarding-highlighted-element:not(button.fixed)')
         if (!p || !e || getComputedStyle(p).display === 'none') return null
-        const r = p.getBoundingClientRect(); let o = 1
+        const r = p.getBoundingClientRect(), b = e.getBoundingClientRect(); let o = 1
         // The handle between the panels is only visible under the mouse
         const isHandle = /resize|separator|gutter|sash/i.test(`${e.id} ${e.className} ${e.getAttribute('role')}`)
         for (let x = e; x; x = x.parentElement) o *= getComputedStyle(x).opacity
-        return { id: `#${e.id}`, text: p.innerText, isShown: (o > 0.9 || isHandle) && r.left >= -1 && r.top >= -1 && r.right <= innerWidth + 1 && r.bottom <= innerHeight + 1 }
+        return { id: `#${e.id}`, text: p.innerText, isShown: (o > 0.9 || isHandle) && b.width > 0 && b.height > 0 && b.left < innerWidth && b.right > 0 && b.top < innerHeight && b.bottom > 0 && r.left >= -1 && r.top >= -1 && r.right <= innerWidth + 1 && r.bottom <= innerHeight + 1 }
       })
       if (!now || seen.some(s => s.text === now.text)) break
       seen.push(now)

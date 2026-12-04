@@ -612,7 +612,7 @@ is different.
       arrow keys too, also from the settings to the main window. The last screen is the
       list, over the main window. On a Mac, its last line is about macOS 26 Tahoe, and on Windows about copying in other apps.
       After "Done", the main window is back, and a restart does not ask.
-      Also: Escape and "Skip Tour" end it, and then it is not offered again. Help > App Guided Tours > "What's New in 0.8.0" starts it again,
+      Also: Escape and the X of a step end it, and then it is not offered again. Help > App Guided Tours > "What's New in 0.8.0" starts it again,
       and so does "What's New in 0.8.0" at the bottom left in the settings.
       Try it in a second language, in dark mode, and in a small window.
 - [ ] R64. The same with separate windows: they stay separate, the question is only in the main window, and the two steps about the

@@ -210,6 +210,7 @@ NAVBAR_TOUR:
 
 SETTINGS_TOUR:
   - element: '#app-settings-find_tour'
+    strictClickHandling: block-all
     popover:
       title: 'Buscar un ajuste'
       description: 'Escribe una palabra para encontrar cualquier ajuste, en inglés o en tu idioma. <b>Haz clic</b> en un resultado para ir al ajuste.'
@@ -260,8 +261,6 @@ WHATS_NEW_0_8_TOUR:
       alignment: center
       prefferedSide: bottom
   - element: '#tabs-history_tour'
-    meta:
-      closeTourCssPosition: hidden
     popover:
       title: 'Más espacio para el historial'
       description: 'Esta barra ahora puede ocultarse hasta que muevas el ratón a la <b>parte inferior del historial</b>. Puedes cambiarlo en las preferencias de usuario, y también ocultar la búsqueda de arriba.'
@@ -274,6 +273,7 @@ WHATS_NEW_0_8_TOUR:
       alignment: center
       prefferedSide: bottom
   - element: '#app-settings-find_tour'
+    strictClickHandling: block-all
     meta:
       path: /app-settings/history
     popover:

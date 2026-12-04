@@ -438,6 +438,11 @@ const Container: React.ForwardRefRenderFunction<HTMLDivElement, MainContainerPro
     }
   }, [location.pathname])
 
+  // A tour was started from elsewhere, so the question about another one goes
+  useEffect(() => {
+    if (openOnBoardingTourName.value) toatTourRef.current?.dismiss()
+  }, [openOnBoardingTourName.value])
+
   // The other one goes through several pages, and is in App
   const pageTourName =
     openOnBoardingTourName.value === WHATS_NEW_TOUR ? null : openOnBoardingTourName.value

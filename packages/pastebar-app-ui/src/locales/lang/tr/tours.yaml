@@ -210,6 +210,7 @@ NAVBAR_TOUR:
 
 SETTINGS_TOUR:
   - element: '#app-settings-find_tour'
+    strictClickHandling: block-all
     popover:
       title: 'Ayar bulma'
       description: 'Herhangi bir ayarı İngilizce veya kendi dilinizde bulmak için bir kelime yazın. Ayara gitmek için bir sonuca <b>tıklayın</b>.'
@@ -260,8 +261,6 @@ WHATS_NEW_0_8_TOUR:
       alignment: center
       prefferedSide: bottom
   - element: '#tabs-history_tour'
-    meta:
-      closeTourCssPosition: hidden
     popover:
       title: 'Geçmiş için daha fazla yer'
       description: 'Bu çubuk artık fareyi <b>geçmişin altına</b> götürene kadar gizli kalabilir. Bunu kullanıcı tercihlerinde değiştirebilir, üstteki aramayı da gizleyebilirsiniz.'
@@ -274,6 +273,7 @@ WHATS_NEW_0_8_TOUR:
       alignment: center
       prefferedSide: bottom
   - element: '#app-settings-find_tour'
+    strictClickHandling: block-all
     meta:
       path: /app-settings/history
     popover:

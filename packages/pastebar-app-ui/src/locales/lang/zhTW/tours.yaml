@@ -210,6 +210,7 @@ NAVBAR_TOUR:
 
 SETTINGS_TOUR:
   - element: '#app-settings-find_tour'
+    strictClickHandling: block-all
     popover:
       title: '尋找設定'
       description: '輸入一個詞即可尋找任何設定，可以用英文或您的語言。<b>點擊</b>結果即可前往該設定。'
@@ -260,8 +261,6 @@ WHATS_NEW_0_8_TOUR:
       alignment: center
       prefferedSide: bottom
   - element: '#tabs-history_tour'
-    meta:
-      closeTourCssPosition: hidden
     popover:
       title: '為歷史記錄留出更多空間'
       description: '現在此列可以隱藏，將滑鼠移到<b>歷史記錄底部</b>時才顯示。您可以在使用者偏好設定中變更，也可以隱藏頂部的搜尋。'
@@ -274,6 +273,7 @@ WHATS_NEW_0_8_TOUR:
       alignment: center
       prefferedSide: bottom
   - element: '#app-settings-find_tour'
+    strictClickHandling: block-all
     meta:
       path: /app-settings/history
     popover:
