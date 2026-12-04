@@ -736,8 +736,11 @@ export function ClipCard({
           >
             <CardHeaderWithRef
               title={titleText}
-              {...longPressHandlers}
+              {...(isEditing ? {} : longPressHandlers)}
               onClickCapture={e => {
+                // Clicks in the title and note fields belong to the editor
+                if (isEditing) return
+
                 if (e.shiftKey) {
                   e.preventDefault()
                   e.stopPropagation()
@@ -792,7 +795,7 @@ export function ClipCard({
               className={`overflow-hidden px-2.5 pr-1 py-1 break-words whitespace-pre-wrap flex gap-2 items-center justify-start flex-row ${
                 canReorangeClips ? 'cursor-grab' : 'cursor-pointer'
               } ${isLargeView ? 'min-h-[30px]' : ''}`}
-              {...(canReorangeClips ? listeners : {})}
+              {...(canReorangeClips && !isEditing ? listeners : {})}
             >
               {!isClipEdit ? (
                 isSearch.value && clip.value?.trim() ? (

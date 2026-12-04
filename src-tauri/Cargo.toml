@@ -50,13 +50,41 @@ reqwest = "0.11.12"
 nanoid = "0.4.0"
 anyhow = "1.0.66"
 serde = { version = "1.0", features = ["derive"] }
-tauri = { version = "1.8.3", features = [ "api-all", "system-tray", "icon-png", "clipboard", "updater", "reqwest-client"] }
+tauri = { version = "1.8.3", features = [
+  "clipboard-read-text",
+  "dialog-confirm",
+  "dialog-message",
+  "dialog-open",
+  "global-shortcut-all",
+  "http-request",
+  "path-all",
+  "process-relaunch",
+  "protocol-asset",
+  "shell-open",
+  "window-center",
+  "window-close",
+  "window-create",
+  "window-hide",
+  "window-maximize",
+  "window-minimize",
+  "window-set-always-on-top",
+  "window-set-cursor-visible",
+  "window-set-focus",
+  "window-set-size",
+  "window-show",
+  "window-start-dragging",
+  "window-unmaximize",
+  "os-all",
+  "system-tray",
+  "icon-png",
+  "updater",
+  "reqwest-client"
+] }
 tokio = { version = "1.28.2", features = ["full"] } 
-#single-instance = "0.3.3"
 
 inputbot = { path = "libs/inputbot" }
 window-state = { path = "libs/window-state" }
-tauri-plugin-single-instance = { git = "https://github.com/kurdin/tauri-plugin-single-instance", branch = "dev" }
+tauri-plugin-single-instance = { path = "libs/tauri-plugin-single-instance" }
 tauri-plugin-deep-link = { path = "libs/deep-link", version = "0.1.2" }
 
 tracing = "0.1.37"
@@ -80,7 +108,6 @@ image = "0.24.9"
 tempfile = "3"
 base64 = "0.22.0"
 clipboard-master = "3.1.3"
-clipboard-rs = "0.2.4"
 img_hash = "3.2.0"
 sha-1 = "0.10.1"
 regex = "1.9.3"
@@ -99,7 +126,7 @@ html-escape = "0.2.13"
 zip = "0.6"
 
 [target.'cfg(target_os = "macos")'.dependencies]
-macos-accessibility-client = { git = "https://github.com/kurdin/macos-accessibility-client", branch = "master", version = "0.0.1" } 
+macos-accessibility-client = { path = "libs/macos-accessibility-client" } 
 objc = "0.2.7"
 cocoa = "0.26.1"
 
