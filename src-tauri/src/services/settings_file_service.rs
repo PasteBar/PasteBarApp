@@ -82,6 +82,7 @@ const SETTINGS: &[(&str, Kind)] = &[
   ("isHideCollectionsOnNavBar", Bool),
   ("isHideMacOSDockIcon", Bool),
   ("isHistoryAutoTrimOnCaputureEnabled", Bool),
+  ("isHistorySearchHidden", Bool),
   ("isHistoryAutoUpdateOnCaputureEnabled", Bool),
   ("isHistoryDetectLanguageEnabled", Bool),
   ("isHistoryEnabled", Bool),

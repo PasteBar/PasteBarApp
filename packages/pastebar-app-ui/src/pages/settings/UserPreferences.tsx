@@ -834,6 +834,17 @@ export default function UserPreferences() {
                   )}
                 />
 
+                <OptionSwitchCard
+                  name="isHistorySearchHidden"
+                  title={t('Hide the search above the clipboard history', {
+                    ns: 'settings2',
+                  })}
+                  description={t(
+                    'Move the mouse to the top of the history to show it. It stays while you search, and is hidden again when the search is empty.',
+                    { ns: 'settings2' }
+                  )}
+                />
+
                 <CompactWindowSettings />
 
                 <Box className="animate-in fade-in max-w-xl mt-4">
