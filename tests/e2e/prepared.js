@@ -43,7 +43,7 @@ async function main() {
   await app.start()
   await app.setting('isHistoryEnabled', false)
   await app.setting('isAnonymousAnalyticsEnabled', false)
-  await app.setting('announcementAnsweredIn', require('../announcement.cjs'))
+  await app.setting('announcementShownIn', require('../announcement.cjs'))
   await app.setting('isFirstRun', false)
   await app.setting('isSkipAutoStartPrompt', true)
 

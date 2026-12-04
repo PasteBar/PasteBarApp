@@ -10,17 +10,18 @@ import { useAtomValue } from 'jotai'
 import { useTranslation } from 'react-i18next'
 
 /**
- * The announcement, once after each update and in a new installation. The user has answered it in no
- * version or in another one then, so this needs to know nothing about updates.
+ * The announcement, once after each update and in a new installation. It was shown in no version or
+ * in another one then, so this needs to know nothing about updates.
  * `canShow`: nothing else that comes first is open
  */
 export function useAnnouncement(canShow: boolean) {
-  const { isAppReady, announcementAnsweredIn, setOption } =
-    useAtomValue(settingsStoreAtom)
+  const { isAppReady, announcementShownIn, setOption } = useAtomValue(settingsStoreAtom)
   const { i18n } = useTranslation()
   const language = i18n.resolvedLanguage ?? i18n.language
   const [loaded, setLoaded] = useState<Announcement | null>(null)
-  // Answered, or it could not be loaded. Also when that cannot be saved.
+  // Saved as shown, but still open
+  const [isSeen, setIsSeen] = useState(false)
+  // Closed, or it could not be loaded. Also when that cannot be saved.
   const [isDone, setIsDone] = useState(false)
 
   const isWaiting =
@@ -28,7 +29,7 @@ export function useAnnouncement(canShow: boolean) {
     window.isMainWindow &&
     !isDone &&
     hasAnnouncement &&
-    (isAnnouncementForced || APP_VERSION !== announcementAnsweredIn)
+    (isSeen || isAnnouncementForced || APP_VERSION !== announcementShownIn)
   const announcement = isWaiting && canShow ? loaded : null
   const isOpen = announcement !== null
 
@@ -54,13 +55,25 @@ export function useAnnouncement(canShow: boolean) {
     }
   }, [isOpen])
 
+  useEffect(() => {
+    if (!isOpen || isSeen) return
+    const save = () => {
+      setIsSeen(true)
+      setOption('announcementShownIn', APP_VERSION)
+    }
+    // PasteBar can start without showing its window
+    if (document.hasFocus()) return save()
+    window.addEventListener('focus', save)
+    return () => window.removeEventListener('focus', save)
+  }, [isOpen, isSeen])
+
   return {
     announcement,
     /** It is open, or will be. What comes after it has to wait. */
     isWaiting,
     close: () => {
       setIsDone(true)
-      setOption('announcementAnsweredIn', APP_VERSION)
+      if (!isSeen) setOption('announcementShownIn', APP_VERSION)
     },
   }
 }
