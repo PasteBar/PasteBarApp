@@ -602,6 +602,14 @@ Then try these in this order, and stop at the first one that passes all tests. E
 
 ## Before the release
 
+Signing:
+
+- **Windows:** the Certum certificate in `src-tauri/tauri.release.conf.json` is the new one, valid until 2028-01-08. The one before
+  expired on 2026-11-09. SimplySign Desktop has to be connected at the end of the build, when the files are signed. "No certificates
+  were found" means that it is not.
+- **Updates:** Tauri 2 reads `TAURI_SIGNING_PRIVATE_KEY` and `TAURI_SIGNING_PRIVATE_KEY_PASSWORD`, and no longer `TAURI_PRIVATE_KEY`. It
+  has to be the key that signed 0.7.0, with the ID `97F13C09D32E8491`. Set the password also when it is empty.
+
 These need the real keys, so only the owner can do them:
 
 - [ ] U1. Update from an installed 0.7.0 to a signed 0.8.0: on Windows x64, Windows ARM64 and both Macs.
