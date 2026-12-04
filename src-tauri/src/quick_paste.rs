@@ -414,10 +414,11 @@ async fn show(app_handle: &AppHandle, title: &str) -> Result<(), String> {
 
   let is_main_window_visible = main_window.is_visible().unwrap();
 
-  // Before the main window is hidden. Empty when no window of PasteBar is on the screen.
+  // Before the main window is hidden. Empty when no window of PasteBar is open. Not again for a
+  // window that replaces one that did not answer: the main window is already hidden then.
   #[cfg(target_os = "macos")]
-  {
-    let order = crate::window_order::save(app_handle, LABEL);
+  if !is_main_hidden() {
+    let order = crate::window_order::save(app_handle, LABEL).await;
     *WINDOW_ORDER.lock().unwrap_or_else(PoisonError::into_inner) = order;
   }
 
