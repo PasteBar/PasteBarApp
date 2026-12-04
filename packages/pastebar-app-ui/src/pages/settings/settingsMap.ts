@@ -418,6 +418,17 @@ export const SETTINGS_PAGES: { path: string; title: TextKey; settings: Setting[]
         },
       ]),
       {
+        id: 'isBottomBarHidden',
+        title: ['settings2', 'Hide the bar below the clipboard history'],
+        texts: [
+          [
+            'settings2',
+            'Move the mouse to the bottom of the history to show it. It also comes back while you drag or select items.',
+          ],
+        ],
+        words: 'bottom footer tabs compact',
+      },
+      {
         title: ['settings2', 'Compact Window'],
         texts: [['settings2', 'Saves space in the window']],
         words: 'small minimal',
@@ -433,17 +444,6 @@ export const SETTINGS_PAGES: { path: string; title: TextKey; settings: Setting[]
           title: ['settings2', 'Show the number of hidden lines on the right'],
           texts: [['settings2', 'So that it does not cover the start of the last line']],
           words: 'more',
-        },
-        {
-          id: 'isBottomBarHidden',
-          title: ['settings2', 'Hide the bar below the clipboard history'],
-          texts: [
-            [
-              'settings2',
-              'It comes back while you drag or select items. Paste Menu is also in the View menu.',
-            ],
-          ],
-          words: 'bottom footer tabs',
         },
         {
           id: 'isTitleBarHidden',

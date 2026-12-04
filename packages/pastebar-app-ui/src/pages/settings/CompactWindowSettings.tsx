@@ -31,14 +31,6 @@ export function CompactWindowSettings() {
       }),
     },
     {
-      name: 'isBottomBarHidden',
-      title: t('Hide the bar below the clipboard history', { ns: 'settings2' }),
-      description: t(
-        'It comes back while you drag or select items. Paste Menu is also in the View menu.',
-        { ns: 'settings2' }
-      ),
-    },
-    {
       name: 'isTitleBarHidden',
       title: t('Hide the title bar', { ns: 'settings2' }),
       description: t(

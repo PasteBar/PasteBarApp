@@ -1,5 +1,5 @@
 /**
- * Options that change nothing until somebody turns them on.
+ * Options that change nothing until somebody turns them on. Only `isBottomBarHidden` is on.
  *
  * This is the only place with their defaults. The main, history and Quick Paste windows read them
  * here, and changes reach all open windows at once. A name must not change, because it is saved in
@@ -18,10 +18,11 @@ export const defaultOptions = {
   /** The card "Compact Window". `isSmallWindowAllowed` is read in Rust. */
   isHistoryTimeHidden: false,
   isMoreLinesOnRight: false,
-  isBottomBarHidden: false,
   isTitleBarHidden: false,
   isEscapeHidesWindow: false,
   isSmallWindowAllowed: false,
+  /** The bar below the history is shown when the mouse is at the bottom */
+  isBottomBarHidden: true,
   /** These three are read in Rust, when a clip is copied */
   isDatePlaceholdersEnabled: false,
   datePlaceholderFormat: 'YYYY-MM-DD',

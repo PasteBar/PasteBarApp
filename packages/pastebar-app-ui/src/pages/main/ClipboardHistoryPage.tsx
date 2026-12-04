@@ -150,6 +150,7 @@ import {
   ClipboardHistoryRow,
   TrashHistory,
 } from '../components/ClipboardHistory'
+import { BottomBar } from '../components/ClipboardHistory/BottomBar'
 import { ClipboardHistoryWindowIcons } from '../components/ClipboardHistory/ClipboardHistoryWindowIcons'
 import { Dashboard } from '../components/Dashboard'
 import { ClipCardLargeView } from '../components/Dashboard/components/ClipCardLargeView'
@@ -336,7 +337,7 @@ export default function ClipboardHistoryPage() {
     Boolean(openOnBoardingTourName.value)
   // Hidden, it leaves a small space below the list. In the layouts that fill the window, the list
   // is too high for the bar, and pushes it closer to the edge than on the page of the paste menu.
-  const isFullHeight = isSimplifiedLayout || isHistoryPanelVisibleOnly
+  const isFullHeight = isSplitPanelView || isHistoryPanelVisibleOnly || isSimplifiedLayout
   const extraListHeight = !isBottomBarVisible ? 40 : isFullHeight ? -5 : 0
 
   const { t } = useTranslation()
@@ -2056,7 +2057,7 @@ export default function ClipboardHistoryPage() {
           >
             <Box
               className={`${
-                isSplitPanelView || isHistoryPanelVisibleOnly || isSimplifiedLayout
+                isFullHeight
                   ? 'h-[calc(100vh-var(--title-bar))]'
                   : 'h-[calc(100vh-var(--title-bar)-30px)] shadow-sm rounded-xl'
               } flex flex-col ${
@@ -2072,7 +2073,7 @@ export default function ClipboardHistoryPage() {
                   height > 0 && (
                     <Box
                       className={`flex flex-col ${
-                        isSimplifiedLayout
+                        isFullHeight
                           ? 'h-[calc(100vh-var(--title-bar)-30px)]'
                           : 'h-[calc(100vh-var(--title-bar)-55px)]'
                       } relative`}
@@ -3135,113 +3136,117 @@ export default function ClipboardHistoryPage() {
                         </DragOverlay>
                       </Portal>
 
-                      {isMainWindow && (
-                        <Tabs
-                          className={`min-w-full flex flex-row justify-center h-10 items-center gap-2 mt-2 ${
-                            isBottomBarVisible ? '' : 'hidden'
-                          }`}
-                          value={location.pathname}
-                          onValueChange={pathname => {
-                            navigate(pathname, { replace: true })
-                          }}
-                        >
-                          {!activeDragId && (
-                            <ClipboardHistoryIconMenu
-                              isDeleting={isMenuDeleting}
-                              isDark={isDark}
-                              setIsDeleting={setIsMenuDeleting}
-                              setSelectHistoryItem={setSelectHistoryItem}
-                              onDelete={(clearSearchAndFilter = false) => {
-                                if (clearSearchAndFilter) {
-                                  setSearchTerm('')
-                                  setHistoryFilters([])
-                                  setCodeFilters([])
-                                  setAppFilters([])
-                                  if (
-                                    searchHistoryInputRef?.current &&
-                                    searchHistoryInputRef.current.value
-                                  ) {
-                                    searchHistoryInputRef.current.value = ''
-                                    searchHistoryInputRef?.current?.focus()
-                                  }
-                                }
-                                doRefetchFindClipboardHistory()
-                              }}
-                              showSelectHistoryItems={showSelectHistoryItems}
-                              setSelectedHistoryItems={setSelectedHistoryItems}
-                              setShowSelectHistoryItems={setShowSelectHistoryItems}
-                              selectedHistoryItems={selectedHistoryItems}
-                            />
-                          )}
-                          <TabsList
-                            className="self-center bg-transparent"
-                            id="tabs-history_tour"
+                      <BottomBar
+                        isBelowList={isBottomBarVisible}
+                        isFullHeight={isFullHeight}
+                        isShownFirst={Boolean(location.state?.isMouseOnTabs)}
+                      >
+                        {isMainWindow && (
+                          <Tabs
+                            className="min-w-full flex flex-row justify-center h-10 items-center gap-2 mt-2"
+                            value={location.pathname}
+                            onValueChange={pathname => {
+                              navigate(pathname, { replace: true })
+                            }}
                           >
-                            {!activeDragId ? (
-                              <>
-                                <TabsTrigger
-                                  value="/history"
-                                  className="min-w-[90px] data-[state=active]:bg-gray-100 dark:data-[state=active]:bg-gray-600"
-                                >
-                                  {panelSize < getDefaultPanelWidth()
-                                    ? t('History', { ns: 'common' })
-                                    : t('Clipboard History', { ns: 'common' })}
-                                </TabsTrigger>
-                                <TabsTrigger
-                                  value="/menu"
-                                  className="min-w-[90px] data-[state=active]:bg-gray-100 dark:data-[state=active]:bg-gray-600"
-                                >
-                                  {panelSize < getDefaultPanelWidth()
-                                    ? t('Menu', { ns: 'common' })
-                                    : t('Paste Menu', { ns: 'common' })}
-                                </TabsTrigger>
-                              </>
-                            ) : (
-                              <TabsTrigger value="" className="p-0.5">
-                                <TrashHistory id={TRASH_ID} />
-                              </TabsTrigger>
-                            )}
-                          </TabsList>
-                        </Tabs>
-                      )}
-                      {isHistoryWindow && (
-                        <Box className={`flex-1 mt-1 ${isBottomBarVisible ? '' : 'hidden'}`}>
-                          <Flex className="justify-center items-center">
-                            {!activeDragId ? (
-                              <Box className={isWindows ? 'mt-0' : 'mt-1'}>
-                                <ClipboardHistoryWindowIcons
-                                  isDeleting={isMenuDeleting}
-                                  isDark={isDark}
-                                  setIsDeleting={setIsMenuDeleting}
-                                  setSelectHistoryItem={setSelectHistoryItem}
-                                  onDelete={(clearSearchAndFilter = false) => {
-                                    if (clearSearchAndFilter) {
-                                      setSearchTerm('')
-                                      setHistoryFilters([])
-                                      setCodeFilters([])
-                                      setAppFilters([])
-                                      if (
-                                        searchHistoryInputRef?.current &&
-                                        searchHistoryInputRef.current.value
-                                      ) {
-                                        searchHistoryInputRef.current.value = ''
-                                        searchHistoryInputRef?.current?.focus()
-                                      }
+                            {!activeDragId && (
+                              <ClipboardHistoryIconMenu
+                                isDeleting={isMenuDeleting}
+                                isDark={isDark}
+                                setIsDeleting={setIsMenuDeleting}
+                                setSelectHistoryItem={setSelectHistoryItem}
+                                onDelete={(clearSearchAndFilter = false) => {
+                                  if (clearSearchAndFilter) {
+                                    setSearchTerm('')
+                                    setHistoryFilters([])
+                                    setCodeFilters([])
+                                    setAppFilters([])
+                                    if (
+                                      searchHistoryInputRef?.current &&
+                                      searchHistoryInputRef.current.value
+                                    ) {
+                                      searchHistoryInputRef.current.value = ''
+                                      searchHistoryInputRef?.current?.focus()
                                     }
-                                    doRefetchFindClipboardHistory()
-                                  }}
-                                  showSelectHistoryItems={showSelectHistoryItems}
-                                  setSelectedHistoryItems={setSelectedHistoryItems}
-                                  setShowSelectHistoryItems={setShowSelectHistoryItems}
-                                  selectedHistoryItems={selectedHistoryItems}
-                                />
-                              </Box>
-                            ) : (
-                              <TrashHistory id={TRASH_ID} />
+                                  }
+                                  doRefetchFindClipboardHistory()
+                                }}
+                                showSelectHistoryItems={showSelectHistoryItems}
+                                setSelectedHistoryItems={setSelectedHistoryItems}
+                                setShowSelectHistoryItems={setShowSelectHistoryItems}
+                                selectedHistoryItems={selectedHistoryItems}
+                              />
                             )}
-                          </Flex>
-                        </Box>
-                      )}
+                            <TabsList
+                              className="self-center bg-transparent"
+                              id="tabs-history_tour"
+                            >
+                              {!activeDragId ? (
+                                <>
+                                  <TabsTrigger
+                                    value="/history"
+                                    className="min-w-[90px] data-[state=active]:bg-gray-100 dark:data-[state=active]:bg-gray-600"
+                                  >
+                                    {panelSize < getDefaultPanelWidth()
+                                      ? t('History', { ns: 'common' })
+                                      : t('Clipboard History', { ns: 'common' })}
+                                  </TabsTrigger>
+                                  <TabsTrigger
+                                    value="/menu"
+                                    className="min-w-[90px] data-[state=active]:bg-gray-100 dark:data-[state=active]:bg-gray-600"
+                                  >
+                                    {panelSize < getDefaultPanelWidth()
+                                      ? t('Menu', { ns: 'common' })
+                                      : t('Paste Menu', { ns: 'common' })}
+                                  </TabsTrigger>
+                                </>
+                              ) : (
+                                <TabsTrigger value="" className="p-0.5">
+                                  <TrashHistory id={TRASH_ID} />
+                                </TabsTrigger>
+                              )}
+                            </TabsList>
+                          </Tabs>
+                        )}
+                        {isHistoryWindow && (
+                          <Box className="flex-1 mt-1">
+                            <Flex className="justify-center items-center">
+                              {!activeDragId ? (
+                                <Box className={isWindows ? 'mt-0' : 'mt-1'}>
+                                  <ClipboardHistoryWindowIcons
+                                    isDeleting={isMenuDeleting}
+                                    isDark={isDark}
+                                    setIsDeleting={setIsMenuDeleting}
+                                    setSelectHistoryItem={setSelectHistoryItem}
+                                    onDelete={(clearSearchAndFilter = false) => {
+                                      if (clearSearchAndFilter) {
+                                        setSearchTerm('')
+                                        setHistoryFilters([])
+                                        setCodeFilters([])
+                                        setAppFilters([])
+                                        if (
+                                          searchHistoryInputRef?.current &&
+                                          searchHistoryInputRef.current.value
+                                        ) {
+                                          searchHistoryInputRef.current.value = ''
+                                          searchHistoryInputRef?.current?.focus()
+                                        }
+                                      }
+                                      doRefetchFindClipboardHistory()
+                                    }}
+                                    showSelectHistoryItems={showSelectHistoryItems}
+                                    setSelectedHistoryItems={setSelectedHistoryItems}
+                                    setShowSelectHistoryItems={setShowSelectHistoryItems}
+                                    selectedHistoryItems={selectedHistoryItems}
+                                  />
+                                </Box>
+                              ) : (
+                                <TrashHistory id={TRASH_ID} />
+                              )}
+                            </Flex>
+                          </Box>
+                        )}
+                      </BottomBar>
                     </Box>
                   )
                 }
