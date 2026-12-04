@@ -334,8 +334,10 @@ export default function ClipboardHistoryPage() {
     selectedHistoryItems.length > 0 ||
     isMenuDeleting ||
     Boolean(openOnBoardingTourName.value)
-  // Leaves a small space below the list
-  const hiddenBarHeight = isBottomBarVisible ? 0 : 40
+  // Hidden, it leaves a small space below the list. In the layouts that fill the window, the list
+  // is too high for the bar, and pushes it closer to the edge than on the page of the paste menu.
+  const isFullHeight = isSimplifiedLayout || isHistoryPanelVisibleOnly
+  const extraListHeight = !isBottomBarVisible ? 40 : isFullHeight ? -5 : 0
 
   const { t } = useTranslation()
 
@@ -2734,7 +2736,7 @@ export default function ClipboardHistoryPage() {
                           style={{
                             height:
                               height +
-                              hiddenBarHeight -
+                              extraListHeight -
                               (hasSearchOrFilter
                                 ? 115
                                 : pinnedClipboardHistory.length === 0
@@ -2898,7 +2900,7 @@ export default function ClipboardHistoryPage() {
                                         overscanCount={10}
                                         height={
                                           height +
-                                          hiddenBarHeight -
+                                          extraListHeight -
                                           (hasSearchOrFilter ? 60 : 85)
                                         }
                                         itemCount={clipboardHistory.length}
