@@ -8,6 +8,8 @@ async function open(settings = {}, options = {}) {
   const t = await start(false, { settings, ...options })
   const { page } = t
   await page.evaluate(() => window.addEventListener('keydown', e => setTimeout(() => { window.__prevented = e.defaultPrevented })))
+  const warnings = []
+  page.on('console', m => /Cannot update a component/.test(m.text()) && warnings.push(m.text().slice(0, 200)))
   const wait = ms => page.waitForTimeout(ms)
   const press = async (key, ms = 350) => { await page.keyboard.press(key); await wait(ms) }
   // The field with the cursor, and whether the browser did nothing
@@ -20,7 +22,7 @@ async function open(settings = {}, options = {}) {
   const rows = () => page.locator('#history-list_tour .history-item').count()
   const go = async path => { await page.evaluate(p => { history.pushState({}, '', p); dispatchEvent(new PopStateEvent('popstate', { state: {} })) }, path); await wait(1200) }
   await calls()
-  return { ...t, wait, press, focus, find, calls, term, selected, found, rows, go }
+  return { ...t, warnings, wait, press, focus, find, calls, term, selected, found, rows, go }
 }
 
 const HISTORY = 'Find in history...'
@@ -61,12 +63,18 @@ const HISTORY = 'Find in history...'
   // A filter is chosen, and the answer is not there yet
   await t.find(); await t.page.keyboard.type('item 1'); await t.wait(700)
   await t.page.locator('#history-find_tour button').last().click(); await t.wait(400)
-  await t.page.evaluate(() => { window.__searchDelay = 1500 })
+  const old = (await t.page.locator('#history-list_tour .history-item').first().innerText()).match(/item \d+/)[0]
+  await t.page.evaluate(async () => {
+    window.__searchDelay = 1500
+    const items = await window.__TAURI_INTERNALS__.invoke('get_clipboard_history', { limit: 100, offset: 0 })
+    // With a filter, the first one is not found
+    window.__commands.find_clipboard_histories_by_value_or_filters = ({ query, filters }) => { const found = items.filter(i => i.value.includes(query)); return filters.length ? found.slice(1) : found }
+  })
   await t.page.locator('[role=menu]').getByText('Text', { exact: true }).first().click(); await t.press('Escape', 300)
   await t.page.getByPlaceholder(HISTORY).focus(); await t.press('ArrowDown', 200)
   const early = await t.selected(); await t.wait(1800)
-  check('arrow down right after choosing a filter: waits for the answer', [early, Boolean(await t.selected())], [null, true])
-  await t.page.evaluate(() => { window.__searchDelay = 0 })
+  check('arrow down right after choosing a filter: waits for the answer', [early, Boolean(await t.selected()), await t.selected() !== old], [null, true, true])
+  await t.page.evaluate(() => { window.__searchDelay = 0; delete window.__commands.find_clipboard_histories_by_value_or_filters })
   await t.press('Enter', 1700)
   check('Enter: the filter is off too', [await t.term(), await t.found()], ['', 0])
 
@@ -91,6 +99,30 @@ const HISTORY = 'Find in history...'
   await t.press('ArrowDown'); const one = await t.selected(); await t.press('ArrowDown')
   check('without a search: the arrow keys as before', [Boolean(one), await t.selected() !== one], [true, true])
   await t.press('Escape')
+
+  // Typing while an item is selected, as in Quick Paste
+  const global = () => t.page.locator('#global-search').inputValue()
+  await t.page.keyboard.type('abc'); await t.wait(200)
+  check('typing without keyboard navigation: nothing', [await t.term(), await global(), await t.focus()], ['', '', null])
+  await t.press('ArrowDown'); await t.page.keyboard.type('item 1'); await t.wait(700)
+  check('typing in the history: all letters are in its search', [await t.term(), await t.focus(), await t.found(), await t.selected()], ['item 1', HISTORY, 1, null])
+  await t.press('ArrowDown'); await t.page.keyboard.type('2'); await t.wait(700)
+  check('typing in the found items goes on with the text', [await t.term(), await t.focus()], ['item 12', HISTORY])
+  await t.press('ArrowDown'); await t.calls(); await t.press('Enter', 1700)
+  check('and Enter copies', [(await t.calls()).length, await t.term()], [1, ''])
+  await t.press('ArrowDown'); await t.press('Shift+A')
+  check('a capital letter', await t.term(), 'A')
+  await t.page.keyboard.press('Control+a'); await t.press('Backspace', 600); await t.page.mouse.click(900, 860); await t.wait(200)
+  await t.press('ArrowDown'); const marked = await t.selected(); await t.press('Space')
+  check('Space still marks the item, and goes to the next one', [await t.term(), await t.selected() !== marked, Boolean(await t.selected())], ['', true, true])
+  await t.press('Alt+s'); await t.press('Escape')
+  await t.press('ArrowDown'); await t.press('Tab'); await t.press('ArrowDown')
+  await t.page.keyboard.type('clip2'); await t.wait(700)
+  check('typing on the boards: all letters are in the global search', [await global(), await t.focus() !== HISTORY, await t.term(), await t.page.locator('[data-radix-popper-content-wrapper]').getByText('clip21').count() > 0], ['clip2', true, '', true])
+  await t.press('Escape', 600)
+  check('Escape closes it', [await global(), await t.page.locator('[data-radix-popper-content-wrapper]').count()], ['', 0])
+  await t.press('/'); check('"/" still opens it', await t.page.evaluate(() => document.activeElement.id), 'global-search'); await t.press('Escape', 600)
+  check('no warnings of React', t.warnings, [])
 
   // Other pages
   await t.go('/app-settings/preferences')
@@ -119,8 +151,18 @@ const HISTORY = 'Find in history...'
   check('a click copies, and it is hidden again', [(await t.calls()).map(c => c.split(' ')[0]), await input.inputValue(), await input.isVisible()], [['copy_history_item'], '', false])
   await t.find(); await t.page.keyboard.type('item 1'); await t.wait(700); await t.press('ArrowDown')
   check('arrow down: stays while there are found items', [Boolean(await t.selected()), await input.isVisible()], [true, true])
-  await t.press('Enter', 2600)
+  await t.page.keyboard.type('2'); await t.wait(500)
+  check('typing: in the search', await input.inputValue(), 'item 12')
+  await t.press('ArrowDown'); await t.press('Enter', 2600)
   check('Enter: hidden again', [await input.inputValue(), await input.isVisible()], ['', false])
+  await t.press('ArrowDown'); await t.page.keyboard.type('item 1'); await t.wait(300)
+  check('typing in the history shows the hidden search, with all letters', [await input.inputValue(), await input.isVisible()], ['item 1', true])
+  await t.browser.close()
+
+  // The global search in a hidden title bar
+  t = await open({ isTitleBarHidden: bool(true) })
+  await t.press('ArrowDown'); await t.press('Tab'); await t.page.keyboard.type('clip2'); await t.wait(700)
+  check('typing on the boards without a title bar', [await t.page.locator('#global-search').inputValue(), (await t.page.locator('#global-search').boundingBox()).y >= 0], ['clip2', true])
   await t.browser.close()
 
   // One click, and the search is always there
@@ -132,7 +174,10 @@ const HISTORY = 'Find in history...'
 
   // On a Mac, Ctrl+F moves the cursor
   t = await open({}, { system: 'Macintosh; Intel Mac OS X 10_15_7' })
-  check('Mac: no search of the browser with Cmd+F, and Ctrl+F is left to the text', [(await t.find('Meta+f'))[1], (await t.find('Control+f'))[1]], [true, false])
+  check('Mac: Ctrl+F does nothing of PasteBar', await t.find('Control+f'), [null, false])
+  check('Mac: Cmd+F', await t.find('Meta+f'), [HISTORY, true])
+  await t.page.keyboard.type('item 1'); await t.wait(600); await t.find('Control+f'); await t.page.keyboard.type('0'); await t.wait(100)
+  check('Mac: Ctrl+F in the search is left to the text', await t.term(), 'item 10')
   await t.browser.close()
 
   // The history is in its own window

@@ -73,6 +73,7 @@ import useResizeObserver from 'use-resize-observer'
 
 import { trackSearchUsed } from '~/lib/analytics'
 import { listenToFindInHistory } from '~/lib/find-in-page'
+import { getTypedLetter, typeInGlobalSearch } from '~/lib/type-to-search'
 import {
   BatchProcessor,
   calculateDynamicOverscan,
@@ -517,6 +518,36 @@ export default function ClipboardHistoryPage() {
       input.select()
       return true
     })
+  }, [isHistorySearchHidden])
+
+  // Typing while an item is selected with the keyboard starts a search, as in Quick Paste
+  useEffect(() => {
+    const handleKeyDown = (event: KeyboardEvent) => {
+      const letter = getTypedLetter(event)
+      const context = currentNavigationContext.value
+      if (!letter || shouldKeyboardNavigationBeDisabled.value) {
+        return
+      }
+
+      const input = searchHistoryInputRef.current
+      const isOnBoards = context === 'board' || context === 'pinnedClips'
+      const isOnHistory = context === 'pinned' || Boolean(keyboardSelectedItemId.value)
+      if (isOnBoards) {
+        event.preventDefault()
+        typeInGlobalSearch(letter)
+      } else if (isOnHistory && input) {
+        event.preventDefault()
+        // At once, so that the next letters are in the field too
+        flushSync(() => {
+          setIsSearchFocused(isHistorySearchHidden)
+          setSearchTerm(term => term + letter)
+        })
+        input.focus()
+        input.setSelectionRange(input.value.length, input.value.length)
+      }
+    }
+    window.addEventListener('keydown', handleKeyDown)
+    return () => window.removeEventListener('keydown', handleKeyDown)
   }, [isHistorySearchHidden])
 
   // Not while the mouse is pressed: the list is built again, and the click would miss its item
@@ -1862,8 +1893,8 @@ export default function ClipboardHistoryPage() {
     ) {
       let isCurrent = true
       refetchFindClipboardHistory().then(({ data }) => {
-        if (!isCurrent) return
-        if (Array.isArray(data)) setClipboardHistory(data, true, true)
+        if (!isCurrent || !Array.isArray(data)) return
+        setClipboardHistory(data, true, true)
         setFoundKey(searchKey)
       })
       // Reset pinned navigation when search/filter is active
