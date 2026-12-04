@@ -194,7 +194,11 @@ export default function ManageCollectionsSection({
                 </Link>
               </Box>
               <Spacer h={3} />
-              <SimpleBar style={{ maxHeight: height - 85 }} autoHide={true}>
+              <SimpleBar
+                className="settings-cards"
+                style={{ maxHeight: height - 73 }}
+                autoHide={true}
+              >
                 <Box className="grid gap-4 md:grid-cols-1 lg:grid-cols-2 animate-in fade-in">
                   <NewCollectionCard showAddNewCollection={showAddNewCollection} />
                   {collections.map(({ collectionId, title, description, isEnabled }) => {

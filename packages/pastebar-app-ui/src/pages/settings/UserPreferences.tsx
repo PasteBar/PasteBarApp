@@ -218,7 +218,11 @@ export default function UserPreferences() {
               </Box>
               <Spacer h={3} />
 
-              <SimpleBar style={{ maxHeight: height - 85 }} autoHide={true}>
+              <SimpleBar
+                className="settings-cards"
+                style={{ maxHeight: height - 73 }}
+                autoHide={true}
+              >
                 <Box className="animate-in fade-in max-w-xl">
                   <Card
                     data-setting="Application Auto Start"

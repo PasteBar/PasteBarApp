@@ -406,7 +406,11 @@ export default function BackupRestoreSettings() {
                 </Link>
               </Box>
               <Spacer h={3} />
-              <SimpleBar style={{ maxHeight: height - 85 }} autoHide={true}>
+              <SimpleBar
+                className="settings-cards"
+                style={{ maxHeight: height - 73 }}
+                autoHide={true}
+              >
                 <Box className="animate-in fade-in max-w-xl mt-4">
                   {/* Create Backup Section */}
                   <Card data-setting="Create Backup">
