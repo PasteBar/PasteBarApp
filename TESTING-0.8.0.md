@@ -543,7 +543,7 @@ is different.
 - [ ] R55. Type a search and press Enter and then at once Escape: nothing is pasted. One letter and Enter takes the first item, as before.
 - [ ] R56. **Announcement**, with `npm start` and data of your own (`README.md` in `packages/pastebar-app-ui/src/announcement`). Without changes: no
       announcement, and the welcome tour as before. Then run `localStorage.setItem('exampleAnnouncement', '1')` in the console and restart:
-      "Meet Example App" covers the whole main window, the window buttons of a Mac stay usable, and the window moves by its upper edge.
+      "Meet Example App" covers the whole main window, with its buttons, and the window moves by the upper edge.
       "Try it for free" opens example.com in the browser. After that, or after "Skip", it does not come again after a restart.
 - [ ] R57. The same in a new installation: the language, then on a Mac the question for the permissions, then the announcement in that
       language (German, or English for the others), then the welcome tour. Locked with a passcode screen, it waits for the unlocking.

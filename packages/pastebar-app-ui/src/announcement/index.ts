@@ -76,7 +76,11 @@ async function toHtml(text: string) {
   const { ready } = window.markdown as {
     ready: Promise<{ parse: (text: string) => string }>
   }
-  const markdown = await ready
+  const markdown = await Promise.race([
+    ready,
+    // It never fails, also when its file cannot be loaded
+    new Promise<never>((_, reject) => setTimeout(reject, 5000, 'Markdown did not start')),
+  ])
   return DOMPurify.sanitize(markdown.parse(text), {
     USE_PROFILES: { html: true },
   }) as string

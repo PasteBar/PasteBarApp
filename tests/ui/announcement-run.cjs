@@ -147,6 +147,24 @@ async function takePictures() {
     const inside = [...o.querySelectorAll('button')].every(b => { const r = b.getBoundingClientRect(); return r.left >= 0 && r.right <= innerWidth && r.bottom <= innerHeight })
     return [inside, [...o.querySelectorAll('*')].every(e => e.scrollWidth <= e.clientWidth + 1 || getComputedStyle(e).display === 'inline')]
   }), [true, true])
+  const end = t.overlay.getByText('Read more about it')
+  const isInView = () => end.evaluate(e => { const r = e.getBoundingClientRect(), b = e.closest('.announcement-body').getBoundingClientRect(); return r.top >= b.top && r.bottom <= b.bottom + 1 })
+  const before = await isInView()
+  await t.overlay.locator('.announcement-body').hover(); await t.page.mouse.wheel(0, 2000); await t.wait()
+  check('the rest of the text can be scrolled to', [before, await isInView()], [false, true])
+  await t.browser.close()
+
+  // What goes wrong
+  t = await start()
+  await t.page.evaluate(() => { window.__commands.update_setting = () => { throw new Error('read-only') } })
+  await t.overlay.getByRole('button', { name: 'Skip' }).click(); await t.wait()
+  check('it goes also when that cannot be saved', await t.title(), null)
+  await t.browser.close()
+
+  t = await start()
+  await t.page.evaluate(() => { const invoke = window.__TAURI_INTERNALS__.invoke; window.__TAURI_INTERNALS__.invoke = (cmd, ...rest) => cmd === 'plugin:opener|open_url' ? Promise.reject('no browser') : invoke(cmd, ...rest) })
+  await t.overlay.getByRole('button', { name: 'Try it for free' }).click(); await t.wait()
+  check('it stays when the browser cannot be opened', [await t.title(), await t.saved()], ['Meet Example App', null])
   await t.browser.close()
 
   if (process.env.PICTURES) await takePictures()

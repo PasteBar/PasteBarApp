@@ -331,6 +331,10 @@ div.note-content.release-notes {
 }
 
 /* An announcement, see src/announcement */
+.announcement-body {
+  /* Not with overflow-y-auto, which does not scroll while a dialog is open */
+  overflow-y: auto;
+}
 .announcement-text {
   font-size: 1.0625rem;
   line-height: 1.6;

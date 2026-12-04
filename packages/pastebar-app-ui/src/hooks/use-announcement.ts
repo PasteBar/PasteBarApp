@@ -14,12 +14,13 @@ export function useAnnouncement(canShow: boolean) {
   const { i18n } = useTranslation()
   const language = i18n.resolvedLanguage ?? i18n.language
   const [loaded, setLoaded] = useState<Announcement | null>(null)
-  const [isFailed, setIsFailed] = useState(false)
+  // Answered, or it could not be loaded. Also when that cannot be saved.
+  const [isDone, setIsDone] = useState(false)
 
   const isWaiting =
     isAppReady &&
     window.isMainWindow &&
-    !isFailed &&
+    !isDone &&
     announcementTitle !== undefined &&
     announcementTitle !== shownAnnouncement
   const announcement = isWaiting && canShow ? loaded : null
@@ -32,7 +33,7 @@ export function useAnnouncement(canShow: boolean) {
       result => isCurrent && setLoaded(result),
       error => {
         console.error('The announcement could not be loaded', error)
-        if (isCurrent) setIsFailed(true)
+        if (isCurrent) setIsDone(true)
       }
     )
     return () => {
@@ -52,6 +53,7 @@ export function useAnnouncement(canShow: boolean) {
     /** It is open, or will be. What comes after it has to wait. */
     isWaiting,
     close: () => {
+      setIsDone(true)
       if (announcementTitle) setOption('shownAnnouncement', announcementTitle)
     },
   }

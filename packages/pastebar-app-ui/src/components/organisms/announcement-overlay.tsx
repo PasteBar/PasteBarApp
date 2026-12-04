@@ -13,8 +13,7 @@ type Props = {
   onClose: () => void
 }
 
-const open = (url: string) =>
-  openUrl(url).catch(error => console.error('Failed to open the link', error))
+const logError = (error: unknown) => console.error('Failed to open the link', error)
 
 /** Covers the whole window, until the user opens what it is about or skips it */
 export function AnnouncementOverlay({ announcement, onClose }: Props) {
@@ -42,7 +41,7 @@ export function AnnouncementOverlay({ announcement, onClose }: Props) {
         >
           {/* It covers the title bar, which moves the window */}
           <div className="h-10 flex-none" data-tauri-drag-region />
-          <div className="flex-1 min-h-0 overflow-y-auto flex">
+          <div className="announcement-body flex-1 min-h-0 flex">
             <div className="m-auto w-full max-w-2xl px-6 py-2">
               {image && (
                 <img
@@ -61,7 +60,7 @@ export function AnnouncementOverlay({ announcement, onClose }: Props) {
                   if (link) {
                     // Not in the window of PasteBar
                     event.preventDefault()
-                    open(link.href)
+                    openUrl(link.href).catch(logError)
                   }
                 }}
                 dangerouslySetInnerHTML={{ __html: html }}
@@ -78,10 +77,8 @@ export function AnnouncementOverlay({ announcement, onClose }: Props) {
             </Button>
             <Button
               className="px-8 bg-blue-500 hover:bg-blue-600 dark:bg-blue-600 dark:hover:bg-blue-700 text-white"
-              onClick={() => {
-                open(url)
-                onClose()
-              }}
+              // It stays when the browser could not be opened
+              onClick={() => openUrl(url).then(onClose, logError)}
             >
               {button}
             </Button>

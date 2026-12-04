@@ -28,6 +28,10 @@ async function main() {
 
   let failed = 0
   const names = ['quickpaste-run', 'links-run', 'clips-run', 'drag-run', 'delete-run', 'dates-run', 'limit-run', 'compact-run', 'settings-file-run', 'find-run', 'languages-run', 'split-run', 'announcement-run', 'tauri2-run']
+  if (process.argv[3] && !names.includes(process.argv[3])) {
+    console.error(`Unknown. There are: ${names.join(', ')}`)
+    process.exit(1)
+  }
   for (const name of names.filter(name => !process.argv[3] || name === process.argv[3])) {
     console.log(`== ${name}`)
     const page = ['quickpaste-run', 'links-run'].includes(name) ? `${url}/quickpaste-index.html` : url
