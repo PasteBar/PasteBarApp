@@ -28,3 +28,8 @@ Submenu: Submenú
 Toggle inactive menu items: Alternar elementos inactivos del menú
 active: activos
 menu items in: elementos del menú en
+'Are you sure you want to remove image from the menu?': '¿Seguro que quieres eliminar la imagen del menú?'
+'Clip value can''t edit': 'El valor del clip no se puede editar'
+'Menu is a link to Clip. You can''t edit the label directly': 'El menú es un enlace a un clip. No puedes editar la etiqueta directamente'
+'Menu label cannot be empty.': 'La etiqueta del menú no puede estar vacía.'
+'Menu label is too long. Max length is': 'La etiqueta del menú es demasiado larga. La longitud máxima es'

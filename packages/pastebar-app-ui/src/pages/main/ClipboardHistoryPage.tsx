@@ -2167,6 +2167,8 @@ export default function ClipboardHistoryPage() {
                                     e.key === 'Escape' &&
                                     !e.currentTarget.value
                                   ) {
+                                    // Only the next one hides the window
+                                    e.preventDefault()
                                     e.currentTarget.blur()
                                   }
                                 }}

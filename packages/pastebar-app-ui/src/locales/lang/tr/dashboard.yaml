@@ -82,6 +82,7 @@ Delete field: Alanı sil
 Delete tab: Sekmeyi sil
 Detect Template Fields: Şablon Alanlarını Algıla
 Detect for Template Fields: Şablon Alanları için Algılama
+Disabled field {{name}}: Etkisiz alan {{name}}
 Disabled field {{name}} has been found in the template: Etkisiz Alan {{name}} şablonda bulundu
 Done Create Clip: Klip Oluşturma Tamamlandı
 Done Edit: Düzenleme Tamamlandı
@@ -92,7 +93,7 @@ Drop To Add: Eklemek İçin Bırak
 Drop image file here, or use a separate window for drag and drop.: Resim dosyasını buraya bırakın veya sürükleyip bırakmak için ayrı bir pencere kullanın.
 Drop to Pin: Sabitlemeye bırak
 Edit Note: Notu düzenle
-Edit Template: Edit Template
+Edit Template: 'Şablonu Düzenle'
 Edit subtitle: Altyazıyı düzenle
 Edit tab name: Sekme adını düzenle
 Enable / Disable: Etkili / Etkisiz
@@ -127,6 +128,8 @@ Errors:
   Please verify your path for any errors, or confirm to save as is.: Lütfen yolunuzu herhangi bir hataya karşı kontrol edin veya olduğu gibi kaydetmeyi onaylayın.
   Your command runs with errors, confirm you want to save as is.: Komutunuz hatalarla çalışıyor, olduğu gibi kaydetmek istediğinizi onaylayın.
   Your request runs with errors, confirm you want to save as is.: İsteğiniz hatalarla çalışıyor, olduğu gibi kaydetmek istediğinizi onaylayın.
+  'Your template has errors, confirm you want to save as is.': 'Şablonunuzda hatalar var, olduğu gibi kaydetmek istediğinizi onaylayın.'
+  'Your request has filters error, confirm you want to save as is.': 'İsteğinizde filtre hatası var, olduğu gibi kaydetmek istediğinizi onaylayın.'
 FILTERED_TYPES:
   Dot Path: Nokta Yolu
   JSON Path: JSON Yolu
@@ -181,6 +184,7 @@ Press: Bas
 RETURN_POSITION_TYPES:
   First Only: Sadece Ilk
   Last Only: Sadece Son
+  'All': 'Tümü'
 RULES_TYPES:
   CSS Selector: CSS Seçici
   RegEx Find: RegEx Bul
@@ -265,3 +269,40 @@ template: şablon
 '{{type}} Field': '{{type}} Alan'
 '{{type}} field': '{{type}} alan'
 HTML: HTML
+'Request error': 'İstek hatası'
+'Error': 'Hata'
+'Filters': 'Filtreler'
+'{{count}} fields found in template but missing from fields definition.': 'Şablonda {{count}} alan bulundu ancak alan tanımlarında yok.'
+'Label Offset': 'Etiket Kaydırması'
+'Request url might not be valid': 'İstek URL''si geçerli olmayabilir'
+'Request url is valid': 'İstek URL''si geçerli'
+'API Key''s Value': 'API Anahtarının Değeri'
+'Remove all double quotes': 'Tüm çift tırnakları kaldır'
+'Replace Value': 'Değeri Değiştir'
+'Full Body Response': 'Tam Yanıt Gövdesi'
+'Full': 'Tam'
+'Filtered Response': 'Filtrelenmiş Yanıt'
+'Filtered': 'Filtrelenmiş'
+'No body returned for response': 'Yanıt gövdesi dönmedi'
+'Scrapping Rules': 'Ayrıştırma Kuralları'
+'Confirm to remove rules': 'Kuralları kaldırmayı onayla'
+'Remove': 'Kaldır'
+'Return Result As': 'Sonucu Şu Biçimde Döndür'
+'Return Type': 'Dönüş Türü'
+ReturnType:
+  'Array': 'Dizi'
+  'Text': 'Metin'
+'Return Count Limit': 'Sonuç Sayısı Sınırı'
+'Limit': 'Sınır'
+'All (No Limit)': 'Tümü (Sınırsız)'
+'First Only': 'Yalnızca İlk'
+'Last Only': 'Yalnızca Son'
+'Text Separator': 'Metin Ayırıcı'
+ReturnSeparator:
+  'Space': 'Boşluk'
+  'Pipe': 'Dikey çizgi'
+  'Semicolon': 'Noktalı virgül'
+  'Comma': 'Virgül'
+  'Tab': 'Sekme'
+  'New Line': 'Yeni Satır'
+'Found {{foundCount}} results': '{{foundCount}} sonuç bulundu'

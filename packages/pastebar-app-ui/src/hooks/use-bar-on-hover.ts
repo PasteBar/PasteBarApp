@@ -69,6 +69,7 @@ export function useBarOnHover({
     const handleDown = (event: PointerEvent) => {
       if (event.pointerType !== 'touch') return
       place = getPlace(event)
+      stopShowing()
       if (place === 'edge') show()
       else if (place === 'outside') hide()
     }

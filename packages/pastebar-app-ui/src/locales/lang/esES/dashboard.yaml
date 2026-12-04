@@ -82,6 +82,7 @@ Delete field: Eliminar campo
 Delete tab: Eliminar pestaña
 Detect Template Fields: Detectar Campos de Plantilla
 Detect for Template Fields: Detectar Campos de Plantilla
+Disabled field {{name}}: Campo deshabilitado {{name}}
 Disabled field {{name}} has been found in the template: Se ha encontrado el campo deshabilitado {{name}} en la plantilla
 Done Create Clip: Clip Creado
 Done Edit: Edición Completada
@@ -127,6 +128,8 @@ Errors:
   Please verify your path for any errors, or confirm to save as is.: Verifica errores en tu ruta o confirma guardar como está.
   Your command runs with errors, confirm you want to save as is.: Tu comando se ejecuta con errores, confirma si quieres guardar así.
   Your request runs with errors, confirm you want to save as is.: Tu solicitud se ejecuta con errores, confirma si quieres guardar así.
+  'Your template has errors, confirm you want to save as is.': 'Tu plantilla tiene errores, confirma que quieres guardarla tal cual.'
+  'Your request has filters error, confirm you want to save as is.': 'Tu solicitud tiene errores en los filtros, confirma que quieres guardarla tal cual.'
 FILTERED_TYPES:
   Dot Path: Ruta de Puntos
   JSON Path: Ruta JSON
@@ -182,6 +185,7 @@ Press: Presionar
 RETURN_POSITION_TYPES:
   First Only: Solo Primero
   Last Only: Solo Último
+  'All': 'Todos'
 RULES_TYPES:
   CSS Selector: Selector CSS
   RegEx Find: Buscar RegEx
@@ -265,3 +269,40 @@ template: plantilla
 '{{count}} fields not found in the template._other': '{{count}} campos no encontrados en la plantilla.'
 '{{type}} Field': 'Campo {{type}}'
 '{{type}} field': 'campo {{type}}'
+'Request error': 'Error de solicitud'
+'Error': 'Error'
+'Filters': 'Filtros'
+'{{count}} fields found in template but missing from fields definition.': '{{count}} campos encontrados en la plantilla, pero no definidos.'
+'Label Offset': 'Desplazamiento de la etiqueta'
+'Request url might not be valid': 'La URL de la solicitud podría no ser válida'
+'Request url is valid': 'La URL de la solicitud es válida'
+'API Key''s Value': 'Valor de la clave de API'
+'Remove all double quotes': 'Eliminar todas las comillas dobles'
+'Replace Value': 'Reemplazar valor'
+'Full Body Response': 'Cuerpo completo de la respuesta'
+'Full': 'Completo'
+'Filtered Response': 'Respuesta filtrada'
+'Filtered': 'Filtrado'
+'No body returned for response': 'La respuesta no tiene contenido'
+'Scrapping Rules': 'Reglas de extracción'
+'Confirm to remove rules': 'Confirmar la eliminación de las reglas'
+'Remove': 'Eliminar'
+'Return Result As': 'Devolver resultado como'
+'Return Type': 'Tipo de resultado'
+ReturnType:
+  'Array': 'Lista'
+  'Text': 'Texto'
+'Return Count Limit': 'Límite de resultados'
+'Limit': 'Límite'
+'All (No Limit)': 'Todos (sin límite)'
+'First Only': 'Solo el primero'
+'Last Only': 'Solo el último'
+'Text Separator': 'Separador de texto'
+ReturnSeparator:
+  'Space': 'Espacio'
+  'Pipe': 'Barra vertical'
+  'Semicolon': 'Punto y coma'
+  'Comma': 'Coma'
+  'Tab': 'Tabulador'
+  'New Line': 'Nueva línea'
+'Found {{foundCount}} results': '{{foundCount}} resultados encontrados'

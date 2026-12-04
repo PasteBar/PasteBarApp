@@ -56,3 +56,5 @@ Restoring...: 恢复中...
 'Settings file': '设置文件'
 'This replaces your settings with the ones in the file and restarts PasteBar.': '这会用文件中的设置替换您的设置，并重新启动 PasteBar。'
 'With these settings, old clipboard history items are deleted automatically.': '使用这些设置时，旧的剪贴板历史记录会自动删除。'
+'Could not determine backup folder location from path {{path}}': '无法根据路径 {{path}} 确定备份文件夹的位置'
+'Failed to derive a valid backup folder location.': '无法获取有效的备份文件夹位置。'

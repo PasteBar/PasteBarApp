@@ -82,6 +82,7 @@ Delete field: Supprimer le champ
 Delete tab: Supprimer l'onglet
 Detect Template Fields: Détecter les champs du modèle
 Detect for Template Fields: Détecter les champs du modèle
+Disabled field {{name}}: Champ désactivé {{name}}
 Disabled field {{name}} has been found in the template: Le champ désactivé {{name}} a été trouvé dans le modèle
 Done Create Clip: Création du clip terminée
 Done Edit: Édition terminée
@@ -127,6 +128,8 @@ Errors:
   Please verify your path for any errors, or confirm to save as is.: Veuillez vérifier votre chemin pour d'éventuelles erreurs, ou confirmer pour enregistrer tel quel.
   Your command runs with errors, confirm you want to save as is.: Votre commande s'exécute avec des erreurs, confirmez que vous voulez l'enregistrer telle quelle.
   Your request runs with errors, confirm you want to save as is.: Votre requête s'exécute avec des erreurs, confirmez que vous voulez l'enregistrer telle quelle.
+  'Your template has errors, confirm you want to save as is.': 'Votre modèle contient des erreurs. Confirmez que vous voulez l''enregistrer tel quel.'
+  'Your request has filters error, confirm you want to save as is.': 'Votre requête contient une erreur de filtre. Confirmez que vous voulez l''enregistrer telle quelle.'
 FILTERED_TYPES:
   Dot Path: Chemin par points
   JSON Path: Chemin JSON
@@ -182,6 +185,7 @@ Press: Appuyer
 RETURN_POSITION_TYPES:
   First Only: Premier seulement
   Last Only: Dernier seulement
+  'All': 'Tous'
 RULES_TYPES:
   CSS Selector: Sélecteur CSS
   RegEx Find: Recherche par expression régulière
@@ -260,3 +264,42 @@ filled template: modèle rempli
 new clips: nouveaux clips
 template: modèle
 '{{type}} Field': 'Champ {{type}}'
+'{{count}} fields found in template but missing from fields definition._one': '{{count}} champ trouvé dans le modèle mais absent de la définition des champs.'
+'{{count}} fields found in template but missing from fields definition._other': '{{count}} champs trouvés dans le modèle mais absents de la définition des champs.'
+'Request error': 'Erreur de requête'
+'Error': 'Erreur'
+'Filters': 'Filtres'
+'{{count}} fields found in template but missing from fields definition.': '{{count}} champs trouvés dans le modèle mais absents de la définition des champs.'
+'Label Offset': 'Décalage du libellé'
+'Request url might not be valid': 'L''URL de la requête est peut-être invalide'
+'Request url is valid': 'L''URL de la requête est valide'
+'API Key''s Value': 'Valeur de la clé API'
+'Remove all double quotes': 'Supprimer tous les guillemets doubles'
+'Replace Value': 'Remplacer la valeur'
+'Full Body Response': 'Corps complet de la réponse'
+'Full': 'Complet'
+'Filtered Response': 'Réponse filtrée'
+'Filtered': 'Filtré'
+'No body returned for response': 'La réponse ne contient aucun corps'
+'Scrapping Rules': 'Règles d''extraction'
+'Confirm to remove rules': 'Confirmer la suppression des règles'
+'Remove': 'Supprimer'
+'Return Result As': 'Renvoyer le résultat sous forme de'
+'Return Type': 'Type de retour'
+ReturnType:
+  'Array': 'Tableau'
+  'Text': 'Texte'
+'Return Count Limit': 'Nombre maximal de résultats'
+'Limit': 'Limite'
+'All (No Limit)': 'Tous (sans limite)'
+'First Only': 'Premier uniquement'
+'Last Only': 'Dernier uniquement'
+'Text Separator': 'Séparateur de texte'
+ReturnSeparator:
+  'Space': 'Espace'
+  'Pipe': 'Barre verticale'
+  'Semicolon': 'Point-virgule'
+  'Comma': 'Virgule'
+  'Tab': 'Tabulation'
+  'New Line': 'Nouvelle ligne'
+'Found {{foundCount}} results': '{{foundCount}} résultats trouvés'

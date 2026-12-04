@@ -210,3 +210,4 @@ Disable capturing and storing images from clipboard: 禁用从剪贴板捕获和
 Custom Database Location: 自定义数据库位置
 Selected new data folder: 选定的新数据文件夹用于更改
 none: 无
+'Password is incorrect': '密码不正确'

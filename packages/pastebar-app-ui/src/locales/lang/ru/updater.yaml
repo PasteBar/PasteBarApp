@@ -27,3 +27,4 @@ Update Install Error: Ошибка установки
 'Update: Permission Denied': 'Обновление: Недостаточно прав доступа'
 Version {{newVersion}} is available: Доступна версия {{newVersion}}
 View Changes: Посмотреть изменения
+'Download Error! Try again': 'Ошибка загрузки! Попробуйте ещё раз'

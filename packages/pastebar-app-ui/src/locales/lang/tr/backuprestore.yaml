@@ -55,3 +55,5 @@ Restoring...: Geri yükleniyor...
 'Settings file': 'Ayar dosyası'
 'This replaces your settings with the ones in the file and restarts PasteBar.': 'Bu işlem ayarlarınızı dosyadakilerle değiştirir ve PasteBar''ı yeniden başlatır.'
 'With these settings, old clipboard history items are deleted automatically.': 'Bu ayarlarla eski pano geçmişi öğeleri otomatik olarak silinir.'
+'Could not determine backup folder location from path {{path}}': '{{path}} yolundan yedekleme klasörünün konumu belirlenemedi'
+'Failed to derive a valid backup folder location.': 'Geçerli bir yedekleme klasörü konumu elde edilemedi.'

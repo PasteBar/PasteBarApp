@@ -34,7 +34,7 @@ Clear Tracks: Takipleri temizle
 Clear found results and filters: Arama sonuçlarını ve filtreleri temizle
 Click to Confirm: Onaylamak için tıklayın
 Clip: Klip
-Clip Boards: Clip Boards
+Clip Boards: 'Klip Panoları'
 Clipboard: Pano
 Clipboard History: Pano Geçmişi
 Clipboard History Only: Tek Pano Geçmişi
@@ -100,6 +100,10 @@ Errors:
   Error loading link: Bağlantıyı yüklerken hata oluştu
   Cant save to file: Dosyayı kaydedemiyoruz
   Something went wrong! {{err}} Please try again.: Bir şeyler ters gitti! {{err}} Lütfen tekrar deneyin.
+  'Failed to save file': 'Dosya kaydedilemedi'
+  'Cant save file': 'Dosya kaydedilemiyor'
+  'Failed to save image file': 'Resim dosyası kaydedilemedi'
+  'Cant save image file': 'Resim dosyası kaydedilemiyor'
 Expand Edit: Düzenlemeyi genişlet
 Expires on {{proExpiresOn}}: Sona erme tarihi {{proExpiresOn}}
 Field <b>{{Clipboard}}</b> has been found in the template. This allows you to copy text to the clipboard, and it will be inserted into the template: Şablonda <b>{{Clipboard}}</b> alanı bulundu. Bu, metni panoya kopyalamanıza olanak tanır ve şablona eklenir
@@ -292,6 +296,8 @@ Type:
   Video: Video
   Web Request (HTTP): Web Isteği (HTTP)
   Web Scraper / Parser: Web kazıyıcı / ayrıştırıcı
+  'Separator': 'Ayırıcı'
+  'Image Base64': 'Base64 Resim'
 TypeMenu:
   Clip Type: Klip Türü
   Code Snippet: Kod Parçacığı
@@ -352,3 +358,18 @@ Confirm Add To Protected Collections: Korumalı koleksiyonlara eklemeyi onayla
 Confirm Disable PIN Protection: PIN korumasını devre dışı bırakmayı onayla
 Confirm Remove From Protected Collections: Korumalı koleksiyonlardan çıkarmayı onayla
 Confirm Enable PIN Protection: PIN korumasını etkinleştirmeyi onayla
+' This permission ensures PasteBar can access the clipboard and perform copy and paste operations across applications.': ' Bu izin, PasteBar''ın panoya erişebilmesini ve uygulamalar arasında kopyalama ve yapıştırma yapabilmesini sağlar.'
+'Error': 'Hata'
+'Clear found results': 'Bulunan sonuçları temizle'
+'System Preferences -> Security & Privacy -> Accessibility': 'Sistem Tercihleri -> Güvenlik ve Gizlilik -> Erişilebilirlik'
+'Something goes wrong! Please try again.': 'Bir şeyler ters gitti! Lütfen tekrar deneyin.'
+'Found Masked Words': 'Maskelenmiş Kelimeler Bulundu'
+'New': 'Yeni'
+'Starred': 'Favorilenmiş'
+'Run in {{pastingCountDown}}...': '{{pastingCountDown}} içinde çalıştırılacak...'
+'Provided link {{clipValue}} might be invalid!': 'Verilen bağlantı {{clipValue}} geçersiz olabilir!'
+'Provided path {{clipValue}} might be invalid!': 'Verilen yol {{clipValue}} geçersiz olabilir!'
+'Rule Type': 'Kural Türü'
+'Found': 'Bulundu'
+'Delay': 'Gecikme'
+'None': 'Yok'

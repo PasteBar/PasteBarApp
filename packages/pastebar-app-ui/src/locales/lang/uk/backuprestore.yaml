@@ -56,3 +56,5 @@ Restoring...: Відновлення...
 'Settings file': 'Файл налаштувань'
 'This replaces your settings with the ones in the file and restarts PasteBar.': 'Ваші налаштування буде замінено налаштуваннями з файлу, і PasteBar перезапуститься.'
 'With these settings, old clipboard history items are deleted automatically.': 'З цими налаштуваннями старі записи історії буфера обміну видаляються автоматично.'
+'Could not determine backup folder location from path {{path}}': 'Не вдалося визначити папку резервних копій за шляхом {{path}}'
+'Failed to derive a valid backup folder location.': 'Не вдалося отримати допустиме розташування папки резервних копій.'

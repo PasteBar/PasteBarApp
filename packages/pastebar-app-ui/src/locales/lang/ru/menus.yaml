@@ -28,3 +28,8 @@ Submenu: Подменю
 Toggle inactive menu items: Переключить неактивные элементы меню
 active: активные
 menu items in: элементы меню в
+'Are you sure you want to remove image from the menu?': 'Вы действительно хотите удалить изображение из меню?'
+'Clip value can''t edit': 'Значение клипа нельзя изменить'
+'Menu is a link to Clip. You can''t edit the label directly': 'Это меню связано с клипом. Название нельзя изменить напрямую'
+'Menu label cannot be empty.': 'Название меню не может быть пустым.'
+'Menu label is too long. Max length is': 'Название меню слишком длинное. Максимальная длина:'

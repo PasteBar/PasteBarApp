@@ -27,3 +27,4 @@ Update Install Error: Помилка встановлення
 'Update: Permission Denied': 'Оновлення: Недостатньо прав доступу'
 Version {{newVersion}} is available: Доступна версія {{newVersion}}
 View Changes: Переглянути зміни
+'Download Error! Try again': 'Помилка завантаження! Спробуйте ще раз'

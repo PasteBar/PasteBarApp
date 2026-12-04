@@ -56,3 +56,5 @@ Restoring...: Restaurando...
 'Settings file': 'Archivo de configuración'
 'This replaces your settings with the ones in the file and restarts PasteBar.': 'Esto reemplaza su configuración por la del archivo y reinicia PasteBar.'
 'With these settings, old clipboard history items are deleted automatically.': 'Con esta configuración, los elementos antiguos del historial del portapapeles se eliminan automáticamente.'
+'Could not determine backup folder location from path {{path}}': 'No se pudo determinar la ubicación de la carpeta de copias de seguridad a partir de la ruta {{path}}'
+'Failed to derive a valid backup folder location.': 'No se pudo obtener una ubicación válida para la carpeta de copias de seguridad.'

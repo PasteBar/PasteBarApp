@@ -28,3 +28,8 @@ Submenu: 子菜单
 Toggle inactive menu items: 切换非活动菜单项
 active: 活动
 menu items in: 菜单项在
+'Are you sure you want to remove image from the menu?': '确定要从菜单中删除图片吗？'
+'Clip value can''t edit': '无法编辑剪辑的值'
+'Menu is a link to Clip. You can''t edit the label directly': '该菜单链接到剪辑，无法直接编辑标签'
+'Menu label cannot be empty.': '菜单标签不能为空。'
+'Menu label is too long. Max length is': '菜单标签太长。最大长度为'

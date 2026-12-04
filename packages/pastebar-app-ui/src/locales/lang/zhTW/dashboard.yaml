@@ -82,6 +82,7 @@ Delete field: 刪除欄位
 Delete tab: 刪除分頁
 Detect Template Fields: 偵測範本欄位
 Detect for Template Fields: 偵測範本欄位
+Disabled field {{name}}: 已停用的欄位 {{name}}
 Disabled field {{name}} has been found in the template: 在範本中發現已停用的欄位 {{name}}
 Done Create Clip: 片段建立完成
 Done Edit: 編輯完成

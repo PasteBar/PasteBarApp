@@ -105,6 +105,10 @@ Errors:
   Error loading link: Erreur lors du chargement du lien
   Cant save to file: Impossible d'enregistrer dans le fichier
   Something went wrong! {{err}} Please try again.: Quelque chose s'est mal passé ! {{err}} Veuillez réessayer.
+  'Failed to save file': 'Échec de l''enregistrement du fichier'
+  'Cant save file': 'Impossible d''enregistrer le fichier'
+  'Failed to save image file': 'Échec de l''enregistrement du fichier image'
+  'Cant save image file': 'Impossible d''enregistrer le fichier image'
 Expand Edit: Étendre l'édition
 Expires on {{proExpiresOn}}: Expire le {{proExpiresOn}}
 Field <b>{{Clipboard}}</b> has been found in the template. This allows you to copy text to the clipboard, and it will be inserted into the template: Le champ <b>{{Clipboard}}</b> a été trouvé dans le modèle. Cela vous permet de copier du texte dans le presse-papiers, et il sera inséré dans le modèle
@@ -297,6 +301,8 @@ Type:
   Video: Vidéo
   Web Request (HTTP): Requête Web (HTTP)
   Web Scraper / Parser: Extracteur / Analyseur Web
+  'Separator': 'Séparateur'
+  'Image Base64': 'Image Base64'
 TypeMenu:
   Clip Type: Type de clip
   Code Snippet: Extrait de code
@@ -353,3 +359,17 @@ seconds: secondes
 show less: afficher moins
 www.site: www.pastebar.app
 Size: Taille
+'Error': 'Erreur'
+'Clear found results': 'Effacer les résultats trouvés'
+'System Preferences -> Security & Privacy -> Accessibility': 'Préférences Système -> Sécurité et confidentialité -> Accessibilité'
+'Something goes wrong! Please try again.': 'Une erreur s''est produite ! Veuillez réessayer.'
+'Found Masked Words': 'Mots masqués trouvés'
+'New': 'Nouveau'
+'Starred': 'Favori'
+'Run in {{pastingCountDown}}...': 'Exécution dans {{pastingCountDown}}...'
+'Provided link {{clipValue}} might be invalid!': 'Le lien fourni {{clipValue}} est peut-être invalide !'
+'Provided path {{clipValue}} might be invalid!': 'Le chemin fourni {{clipValue}} est peut-être invalide !'
+'Rule Type': 'Type de règle'
+'Found': 'Trouvé'
+'Delay': 'Délai'
+'None': 'Aucun'

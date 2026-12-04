@@ -90,6 +90,10 @@ pub async fn update_translation_keys(translations: Vec<Translation>) -> Result<S
         .entry(parent_key.to_string())
         .or_insert_with(|| serde_yaml::Value::Mapping(Mapping::new()));
       if let serde_yaml::Value::Mapping(map) = entry {
+        if map.contains_key(sub_key) {
+          println!("Not changed, it is already translated: {}", translation.key);
+          continue;
+        }
         let mut sub_map: BTreeMap<String, serde_yaml::Value> = map
           .iter()
           .map(|(k, v)| (k.as_str().unwrap().to_string(), v.clone()))
@@ -106,6 +110,11 @@ pub async fn update_translation_keys(translations: Vec<Translation>) -> Result<S
           .collect();
       }
     } else {
+      // The page can ask with older texts than those in the file, such as after a git pull
+      if file_map.contains_key(&translation.key) {
+        println!("Not changed, it is already translated: {}", translation.key);
+        continue;
+      }
       // Directly insert the key-value pair for keys without subkeys
       file_map.insert(
         translation.key.clone(),
@@ -138,4 +147,39 @@ pub async fn update_translation_keys(translations: Vec<Translation>) -> Result<S
   }
 
   Ok("Added".to_string())
+}
+
+#[cfg(test)]
+mod tests {
+  use super::*;
+
+  #[test]
+  fn a_translated_text_is_not_replaced() {
+    let folder = std::env::temp_dir().join(format!("pastebar-texts-{}", std::process::id()));
+    std::fs::create_dir_all(folder.join("ru")).unwrap();
+    let file = folder.join("ru/settings.yaml");
+    std::fs::write(&file, "Back: Назад\nType:\n  Link: Ссылка\n").unwrap();
+    std::env::set_var("MISSING_TRANSLATION_SAVE_PATH", &folder);
+
+    let text = |key: &str, text: &str| Translation {
+      key: key.into(),
+      namespace: "settings".into(),
+      language: "ru".into(),
+      text: text.into(),
+    };
+    tauri::async_runtime::block_on(update_translation_keys(vec![
+      text("Back", "Back"),
+      text("Type:::Link", "Type:::Link"),
+      text("Next", "Next"),
+      text("Type:::File", "Type:::File"),
+    ]))
+    .unwrap();
+
+    let saved = std::fs::read_to_string(&file).unwrap();
+    std::fs::remove_dir_all(&folder).unwrap();
+    assert_eq!(
+      saved,
+      "Back: Назад\nNext: Next\nType:\n  File: File\n  Link: Ссылка\n"
+    );
+  }
 }

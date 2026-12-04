@@ -71,3 +71,4 @@ iNVERT cASE: 反转大小写
 kebab-case: kebab-case
 lower case: 小写
 snake_case: snake_case
+'None': '无'
