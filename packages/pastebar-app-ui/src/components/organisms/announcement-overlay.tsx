@@ -1,4 +1,4 @@
-import { useRef } from 'react'
+import { useRef, useState } from 'react'
 import * as Dialog from '@radix-ui/react-dialog'
 import { openUrl } from '@tauri-apps/plugin-opener'
 import { Announcement } from '~/announcement'
@@ -20,6 +20,7 @@ export function AnnouncementOverlay({ announcement, onClose }: Props) {
   const { t } = useTranslation()
   const { isMacOSX } = useAtomValue(uiStoreAtom)
   const contentRef = useRef<HTMLDivElement>(null)
+  const [isOpening, setIsOpening] = useState(false)
   const { title, button, url, html, image } = announcement
 
   return (
@@ -77,8 +78,15 @@ export function AnnouncementOverlay({ announcement, onClose }: Props) {
             </Button>
             <Button
               className="px-8 bg-blue-500 hover:bg-blue-600 dark:bg-blue-600 dark:hover:bg-blue-700 text-white"
-              // It stays when the browser could not be opened
-              onClick={() => openUrl(url).then(onClose, logError)}
+              disabled={isOpening}
+              onClick={() => {
+                setIsOpening(true)
+                openUrl(url).then(onClose, error => {
+                  // It stays, to try again or to skip it
+                  logError(error)
+                  setIsOpening(false)
+                })
+              }}
             >
               {button}
             </Button>

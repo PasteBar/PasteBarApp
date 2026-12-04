@@ -38,5 +38,13 @@ There is one announcement at a time. **Without `en.md` in this folder, there is 
 
 **It comes again with every version until these files are deleted.**
 
-The folder `example` is not part of the app. To see it in the development version, run this in the console and reload the page:
-`localStorage.setItem('exampleAnnouncement', '1')`.
+## Seeing it in development
+
+Add this line to `packages/pastebar-app-ui/.env` and run `npm start`:
+
+```
+VITE_SHOW_ANNOUNCEMENT=true
+```
+
+It is then shown at each start, also when it was answered before. Without a real announcement, it is the one in the folder `example`.
+Installers ignore this line, and the folder `example` is not in them.

@@ -1,5 +1,10 @@
 import { useEffect, useState } from 'react'
-import { Announcement, hasAnnouncement, loadAnnouncement } from '~/announcement'
+import {
+  Announcement,
+  hasAnnouncement,
+  isAnnouncementForced,
+  loadAnnouncement,
+} from '~/announcement'
 import { isAnnouncementOpen, settingsStoreAtom } from '~/store'
 import { useAtomValue } from 'jotai'
 import { useTranslation } from 'react-i18next'
@@ -23,7 +28,7 @@ export function useAnnouncement(canShow: boolean) {
     window.isMainWindow &&
     !isDone &&
     hasAnnouncement &&
-    APP_VERSION !== announcementAnsweredIn
+    (isAnnouncementForced || APP_VERSION !== announcementAnsweredIn)
   const announcement = isWaiting && canShow ? loaded : null
   const isOpen = announcement !== null
 
