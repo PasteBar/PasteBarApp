@@ -149,7 +149,8 @@ function DashboardComponent({
   useGetCollections()
 
   const { t } = useTranslation()
-  const { isShowPinned, setIsShowPinned, isSplitPanelView } = useAtomValue(uiStoreAtom)
+  const { isShowPinned, setIsShowPinned, isSplitPanelView, isWindows } =
+    useAtomValue(uiStoreAtom)
   const [dragOverPinnedId, setDragOverPinnedId] = useState<UniqueIdentifier | null>(null)
   // Read here, because changes are not noticed inside the render functions below
   const openBoardClips = openClipIds.value
@@ -970,7 +971,12 @@ function DashboardComponent({
           >
             {panelHeight > 0 && (
               <AutoSize disableWidth defaultHeight={panelHeight - 20}>
-                {({ height }: { height: number }) => {
+                {({ height: fullHeight }: { height: number }) => {
+                  // It ends below the edge of the window on Windows, which is transparent
+                  const height =
+                    isWindows && (isSimplifiedLayout || isSplitPanelView)
+                      ? fullHeight - 7
+                      : fullHeight
                   return (
                     <SimpleBar style={{ height }}>
                       {!expandedBoard ? (
