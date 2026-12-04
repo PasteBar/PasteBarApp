@@ -17,7 +17,8 @@ const env = {
 async function main() {
   const vite = spawn(
     process.execPath,
-    [path.join(root, 'node_modules/vite/bin/vite.js'), '--port', port, '--strictPort'],
+    // With another mode than "npm start", because Vite allows only one server for each
+    [path.join(root, 'node_modules/vite/bin/vite.js'), '--port', port, '--strictPort', '--mode', 'checks'],
     { cwd: ui, env, stdio: 'ignore' }
   )
   process.on('exit', () => vite.kill())
