@@ -151,6 +151,7 @@ const scenarios = {
     await run('38 nothing when nothing is found', [], 15, async page => { await type(page, 'zzz'); await page.keyboard.press('Enter') })
     await run('39 nothing when more is typed, or after Escape', [], 400, async page => { await type(page, 'item 2'); await page.keyboard.press('Enter'); await type(page, '3'); await page.waitForTimeout(900); await page.keyboard.press('Backspace'); await page.keyboard.press('Enter'); await page.keyboard.press('Escape') })
     await run('42 nothing after a click or in another program', [], 700, async page => { await type(page, 'item 23'); await page.keyboard.press('Enter'); await page.evaluate(() => window.dispatchEvent(new Event('blur'))) })
+    await run('45 nothing when the cursor is moved to change the search', [], 700, async page => { await type(page, 'item 23'); await page.keyboard.press('Enter'); await page.keyboard.press('ArrowLeft') })
     await run('43 nothing when it takes very long', [], 3200, async page => { await type(page, 'item 23'); await page.keyboard.press('Enter') })
     await run('44 a search from before: what was copied since then', ['h301'], 300, async page => {
       await type(page, 'text')

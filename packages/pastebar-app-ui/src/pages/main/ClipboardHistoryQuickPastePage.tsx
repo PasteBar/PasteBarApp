@@ -680,10 +680,6 @@ export default function ClipboardHistoryQuickPastePage() {
   }, [isSearchCurrent, isSearching, clipboardHistory, searchTerm])
 
   function handleKeyDown(event: KeyboardEvent) {
-    // Any other key takes a waiting Enter back
-    if (!keyEnter.includes(event.key)) {
-      forgetWaitingEnter()
-    }
     if (hasAltKey(event)) {
       isKeyAltPressed.value = true
     }
@@ -904,6 +900,14 @@ export default function ClipboardHistoryQuickPastePage() {
     const onKeyDown = (event: KeyboardEvent) => keyHandlersRef.current.downHandler(event)
     const onKeyUp = (event: KeyboardEvent) => keyHandlersRef.current.upHandler(event)
 
+    // Any other key takes a waiting Enter back, also one that the search field keeps to itself
+    const onAnyKeyDown = (event: KeyboardEvent) => {
+      if (!keyEnter.includes(event.key)) {
+        forgetWaitingEnter()
+      }
+    }
+
+    window.addEventListener('keydown', onAnyKeyDown, true)
     window.addEventListener('keydown', onKeyDown)
     window.addEventListener('keyup', onKeyUp)
     window.addEventListener('focus', focusHandler)
@@ -911,6 +915,7 @@ export default function ClipboardHistoryQuickPastePage() {
     window.addEventListener('pointerdown', forgetWaitingEnter, true)
 
     return () => {
+      window.removeEventListener('keydown', onAnyKeyDown, true)
       window.removeEventListener('keydown', onKeyDown)
       window.removeEventListener('keyup', onKeyUp)
       window.removeEventListener('focus', focusHandler)
