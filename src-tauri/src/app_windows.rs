@@ -157,17 +157,14 @@ fn is_open(app: &AppHandle, label: &str) -> bool {
 
 fn open_windows(app: &AppHandle) -> OpenWindows {
   OpenWindows {
-    main: is_open(app, MAIN),
+    // On macOS Quick Paste hides it while it is open, and shows it again after
+    main: is_open(app, MAIN) || crate::quick_paste::is_main_hidden(),
     history: is_open(app, HISTORY),
   }
 }
 
 /// When the last one is closed, the one before stays remembered, so that it opens again.
 pub fn remember_open_windows(app: &AppHandle) {
-  // On macOS Quick Paste hides the main window while it is open, and shows it again after
-  if crate::quick_paste::is_open() {
-    return;
-  }
   let open = open_windows(app);
   if is_split(app) && open.any() && open != last_open_windows(app) {
     debug_output(|| println!("Windows open last: {:?}", open));
@@ -195,6 +192,7 @@ fn show_main(app: &AppHandle) -> Result<(), String> {
     .get_webview_window(MAIN)
     .ok_or("Main window not found")?;
   open_window(&window).map_err(|e| e.to_string())?;
+  crate::quick_paste::forget_hidden_main();
   emit_window_event(app, "main-window-show");
   Ok(())
 }
@@ -203,6 +201,7 @@ fn hide_label(app: &AppHandle, label: &str) -> Result<(), String> {
   if let Some(window) = app.get_webview_window(label) {
     window.hide().map_err(|e| e.to_string())?;
     if label == MAIN {
+      crate::quick_paste::forget_hidden_main();
       emit_window_event(app, "main-window-hide");
     }
   }

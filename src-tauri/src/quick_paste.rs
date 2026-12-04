@@ -53,9 +53,25 @@ fn set_phase(phase: Phase) {
   *PHASE.lock().unwrap_or_else(PoisonError::into_inner) = phase;
 }
 
-/// Shown, not only prepared
-pub fn is_open() -> bool {
-  phase() == Phase::Open
+/// Set while Quick Paste has hidden the main window (macOS). It counts as open then, and Quick
+/// Paste shows it again when it closes, unless the user opened or hid it in the meantime.
+static IS_MAIN_HIDDEN: AtomicBool = AtomicBool::new(false);
+
+pub fn is_main_hidden() -> bool {
+  IS_MAIN_HIDDEN.load(Ordering::SeqCst)
+}
+
+/// The user opened or hid the main window, so Quick Paste must not show it again
+pub fn forget_hidden_main() {
+  IS_MAIN_HIDDEN.store(false, Ordering::SeqCst);
+}
+
+fn show_hidden_main(app: &AppHandle) {
+  if IS_MAIN_HIDDEN.swap(false, Ordering::SeqCst) {
+    if let Some(main_window) = app.get_webview_window("main") {
+      let _ = main_window.show().map_err(|e| eprintln!("Failed to show the main window: {}", e));
+    }
+  }
 }
 
 /// Not a prepared one, which shows nothing.
@@ -329,6 +345,39 @@ pub fn spawn_prepare(app: &AppHandle, delay: Duration) {
   });
 }
 
+/// The prepared window, or a new one, with its title, and told that it opens
+async fn open_window(
+  app_handle: &AppHandle,
+  title: &str,
+  (width, height): (f64, f64),
+) -> Result<WebviewWindow, String> {
+  let prepared_window = app_handle
+    .get_webview_window(LABEL)
+    .filter(|_| phase() == Phase::Prepared);
+  let quickpaste_window = match prepared_window {
+    Some(window) => {
+      window
+        .set_size(LogicalSize::new(width, height))
+        .map_err(|e| e.to_string())?;
+      window
+    }
+    None => {
+      wait_until_gone(app_handle).await;
+      build_window(app_handle, (width, height), false)?
+    }
+  };
+  set_phase(Phase::Open);
+  quickpaste_window
+    .set_title(title)
+    .map_err(|e| e.to_string())?;
+
+  // Before it is placed, because the page needs a moment to start
+  app_handle
+    .emit_to(LABEL, "quickpaste-opened", ())
+    .map_err(|e| e.to_string())?;
+  Ok(quickpaste_window)
+}
+
 async fn show(app_handle: &AppHandle, title: &str) -> Result<(), String> {
   // Quick Paste has no lock screen. The main window asks for the passcode.
   if app_lock::is_locked(app_handle) {
@@ -357,33 +406,25 @@ async fn show(app_handle: &AppHandle, title: &str) -> Result<(), String> {
 
   if is_main_window_visible {
     #[cfg(target_os = "macos")]
-    main_window.hide().map_err(|e| e.to_string())?;
+    {
+      // First, so that a save in between counts it as open
+      IS_MAIN_HIDDEN.store(true, Ordering::SeqCst);
+      if let Err(e) = main_window.hide() {
+        IS_MAIN_HIDDEN.store(false, Ordering::SeqCst);
+        return Err(e.to_string());
+      }
+    }
   }
 
-  let prepared_window = app_handle
-    .get_webview_window(LABEL)
-    .filter(|_| phase() == Phase::Prepared);
-  let quickpaste_window = match prepared_window {
-    Some(window) => {
-      window
-        .set_size(LogicalSize::new(window_width, window_height))
-        .map_err(|e| e.to_string())?;
-      window
-    }
-    None => {
-      wait_until_gone(app_handle).await;
-      build_window(app_handle, (window_width, window_height), false)?
-    }
-  };
-  set_phase(Phase::Open);
-  quickpaste_window
-    .set_title(title)
-    .map_err(|e| e.to_string())?;
-
-  // Before it is placed, because the page needs a moment to start
-  app_handle
-    .emit_to(LABEL, "quickpaste-opened", ())
-    .map_err(|e| e.to_string())?;
+  let quickpaste_window =
+    match open_window(app_handle, title, (window_width, window_height)).await {
+      Ok(window) => window,
+      Err(e) => {
+        // Nothing will show it again
+        show_hidden_main(app_handle);
+        return Err(e);
+      }
+    };
 
   if let Some(target) = target {
     if let Err(e) = target.move_window(&quickpaste_window) {
@@ -440,13 +481,7 @@ async fn show(app_handle: &AppHandle, title: &str) -> Result<(), String> {
               eprintln!("Failed to return focus to previous window: {}", e);
             }
           }
-          if is_main_window_visible {
-            let _ = app_handle_clone
-              .get_webview_window("main")
-              .unwrap()
-              .show()
-              .map_err(|e| e.to_string());
-          }
+          show_hidden_main(&app_handle_clone);
         }
 
         app_handle_clone
