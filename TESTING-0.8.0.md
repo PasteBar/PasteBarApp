@@ -39,6 +39,13 @@ a hotkey.
 **From the code,** as in TESTING-0.7.1.md, with the branch `feat/tauri-v2`. Run `npm install` again,
 because the packages are new.
 
+**The interface is now built with React 19 and Vite 8,** on the same branch. Vite 8 needs Node 20.19, 22.12 or newer. Stop
+`npm start`, pull, run `npm install`, and start it again. Nothing should look or work differently. So go through all pages
+and menus once with the console open (right click > Inspect), and report new warnings, and everything that feels slower.
+Dragging on a large board starts later with `npm start` than in a test installer, so judge the speed there.
+
+**New since the last Mac test:** R30, and R54 to R62 in [Part 5](#part-5-requests-from-users).
+
 **To compare with the old version,** run the test installer and `npm start` of `test/0.7.1` next to
 each other.
 
