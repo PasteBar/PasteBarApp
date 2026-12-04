@@ -522,6 +522,17 @@ export default function ClipboardHistoryQuickPastePage() {
 
   useHotkeys(['ctrl+f', 'meta+f', 'ctrl+k', 'meta+k', '/'], toggleSearch)
 
+  // The main window opens it with these
+  const closeWithKey = (e: KeyboardEvent) => {
+    e.preventDefault()
+    // Still held from opening it
+    if (!e.repeat) {
+      appWindow.destroy()
+    }
+  }
+  useHotkeys(['ctrl+p', 'meta+p'], closeWithKey, { enableOnFormTags: ['input'] })
+  useHotkeys('alt+p', closeWithKey)
+
   useEffect(() => {
     const listenToClipboardUnlisten = listen(
       'clipboard://clipboard-monitor/update',
@@ -1349,8 +1360,9 @@ const SearchInput = React.memo(
         classNameInput="w-full pr-0"
         className="text-md ring-offset-0 bg-slate-100 dark:bg-slate-700 border-r-0 border-t-0 border-b-0"
         onKeyDown={e => {
-          // Allow navigation keys and Escape to bubble up
+          // Allow navigation keys, Escape and Ctrl+P to bubble up
           if (
+            !((e.ctrlKey || e.metaKey) && e.code === 'KeyP') &&
             !keyEscape.includes(e.key) &&
             !keyUp.includes(e.key) &&
             !keyDown.includes(e.key) &&

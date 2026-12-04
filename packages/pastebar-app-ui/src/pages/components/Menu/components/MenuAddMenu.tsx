@@ -190,78 +190,79 @@ export default function MenuAddMenu({
 
   return (
     <DropdownMenu modal={false} defaultOpen={isFistItemsCreateMenu}>
-      <DropdownMenuTrigger
-        asChild
-        disabled={
-          Boolean(createMenuItemFromHistoryId.value) ||
-          Boolean(createMenuItemFromClipId.value) ||
-          Boolean(addSelectedTextToMenu.value)
-        }
-      >
-        {isMainCreateMenu ? (
-          <>
-            {!isCreatingMenuItem.value ? (
-              <>
-                {!showEditMenuItemId.value ? (
-                  <ButtonGhost
-                    className="bg-slate-200 dark:bg-slate-700 dark:hover:bg-slate-700/80 p-1.5 text-slate-500 dark:text-slate-300 rounded-sm flex items-center group absolute top-1 right-1"
-                    id="add-menu-item__tour"
-                    onClick={() => {
-                      isCreatingMenuItem.value = true
-                    }}
+      {/* The main one has its own actions, and does not open the menu */}
+      {isMainCreateMenu ? (
+        <>
+          {!isCreatingMenuItem.value ? (
+            <>
+              {!showEditMenuItemId.value ? (
+                <ButtonGhost
+                  className="bg-slate-200 dark:bg-slate-700 dark:hover:bg-slate-700/80 p-1.5 text-slate-500 dark:text-slate-300 rounded-sm flex items-center group absolute top-1 right-1"
+                  id="add-menu-item__tour"
+                  onClick={() => {
+                    isCreatingMenuItem.value = true
+                  }}
+                >
+                  <ToolTip
+                    asChild
+                    side="bottom"
+                    isCompact
+                    sideOffset={12}
+                    text={t('Add item', {
+                      ns: 'menus',
+                    })}
                   >
-                    <ToolTip
-                      asChild
-                      side="bottom"
-                      isCompact
-                      sideOffset={12}
-                      text={t('Add item', {
-                        ns: 'menus',
-                      })}
-                    >
-                      <Plus
-                        size={20}
-                        className="transition-colors group-hover:text-slate-400"
-                      />
-                    </ToolTip>
-                  </ButtonGhost>
-                ) : (
-                  <ButtonGhost
-                    variant="light"
-                    size="mini"
-                    className="px-3 bg-yellow-200 hover:bg-yellow-200/80 dark:bg-yellow-700 dark:hover:bg-yellow-700/80 py-1.5 absolute top-1 right-1 rounded-sm"
-                    onClick={() => {
-                      DoneEditOrAdd()
-                    }}
-                  >
-                    <Text className="whitespace-nowrap">
-                      {t('Done Edit', { ns: 'common' })}
-                    </Text>
-                    <div className="ml-auto pl-1.5">
-                      <Check size={15} />
-                    </div>
-                  </ButtonGhost>
-                )}
-              </>
-            ) : (
-              <Button
-                variant="light"
-                size="mini"
-                className="px-3 bg-yellow-200 hover:bg-yellow-200/80 dark:bg-yellow-700 dark:hover:bg-yellow-700/80 py-1.5 absolute top-1 right-1 rounded-sm"
-                onClick={() => {
-                  DoneEditOrAdd()
-                }}
-              >
-                <Text className="whitespace-nowrap">
-                  {t('Done Adding', { ns: 'common' })}
-                </Text>
-                <div className="ml-auto pl-1.5">
-                  <Check size={15} />
-                </div>
-              </Button>
-            )}
-          </>
-        ) : (
+                    <Plus
+                      size={20}
+                      className="transition-colors group-hover:text-slate-400"
+                    />
+                  </ToolTip>
+                </ButtonGhost>
+              ) : (
+                <ButtonGhost
+                  variant="light"
+                  size="mini"
+                  className="px-3 bg-yellow-200 hover:bg-yellow-200/80 dark:bg-yellow-700 dark:hover:bg-yellow-700/80 py-1.5 absolute top-1 right-1 rounded-sm"
+                  onClick={() => {
+                    DoneEditOrAdd()
+                  }}
+                >
+                  <Text className="whitespace-nowrap">
+                    {t('Done Edit', { ns: 'common' })}
+                  </Text>
+                  <div className="ml-auto pl-1.5">
+                    <Check size={15} />
+                  </div>
+                </ButtonGhost>
+              )}
+            </>
+          ) : (
+            <Button
+              variant="light"
+              size="mini"
+              className="px-3 bg-yellow-200 hover:bg-yellow-200/80 dark:bg-yellow-700 dark:hover:bg-yellow-700/80 py-1.5 absolute top-1 right-1 rounded-sm"
+              onClick={() => {
+                DoneEditOrAdd()
+              }}
+            >
+              <Text className="whitespace-nowrap">
+                {t('Done Adding', { ns: 'common' })}
+              </Text>
+              <div className="ml-auto pl-1.5">
+                <Check size={15} />
+              </div>
+            </Button>
+          )}
+        </>
+      ) : (
+        <DropdownMenuTrigger
+          asChild
+          disabled={
+            Boolean(createMenuItemFromHistoryId.value) ||
+            Boolean(createMenuItemFromClipId.value) ||
+            Boolean(addSelectedTextToMenu.value)
+          }
+        >
           <Box
             id="add-menu-item__tour"
             className="flex group flex-row items-center cursor-pointer justify-center border-2 border-dashed rounded-md p-1.5 hover:border-blue-400 hover:dark:border-blue-500 bg-slate-100 dark:bg-slate-700 text-slate-500 dark:border-slate-500 dark:text-slate-300"
@@ -321,8 +322,8 @@ export default function MenuAddMenu({
               className="group-hover:text-blue-400 dark:group-hover:text-blue-300 text-slate-400"
             />
           </Box>
-        )}
-      </DropdownMenuTrigger>
+        </DropdownMenuTrigger>
+      )}
       <DropdownMenuContent align="center" sideOffset={isFistItemsCreateMenu ? 12 : 0}>
         <DropdownMenuItem
           disabled

@@ -386,6 +386,37 @@ const scenarios = {
       await browser.close()
     }
   },
+  async 'Ctrl+P closes it, and never prints'() {
+    for (const [number, name, keys, want] of [
+      [46, 'closes it', ['Control+p'], [1, true]],
+      [47, 'also while searching', ['Control+f', 'a', 'Control+p'], [1, true]],
+      [48, 'Alt+P, as in the main window', ['Alt+p'], [1, true]],
+      [49, 'Ctrl+Shift+P: only not printed', ['Control+Shift+P'], [0, true]],
+    ]) {
+      const { browser, page } = await open()
+      await page.evaluate(() => {
+        window.__closed = 0
+        const invoke = window.__TAURI_INTERNALS__.invoke
+        window.__TAURI_INTERNALS__.invoke = (cmd, ...rest) => cmd === 'plugin:window|destroy' ? (window.__closed++, Promise.resolve()) : invoke(cmd, ...rest)
+        window.addEventListener('keydown', e => setTimeout(() => { window.__prevented = e.defaultPrevented }))
+      })
+      for (const key of keys) { await page.keyboard.press(key); await page.waitForTimeout(250) }
+      const got = await page.evaluate(() => [window.__closed, window.__prevented])
+      check(`${number} Ctrl+P ${name}`, String(got) === String(want), got)
+      await browser.close()
+    }
+    const { browser, page } = await open()
+    const got = await page.evaluate(() => {
+      window.__closed = 0
+      const invoke = window.__TAURI_INTERNALS__.invoke
+      window.__TAURI_INTERNALS__.invoke = (cmd, ...rest) => cmd === 'plugin:window|destroy' ? (window.__closed++, Promise.resolve()) : invoke(cmd, ...rest)
+      const e = new KeyboardEvent('keydown', { key: 'p', code: 'KeyP', ctrlKey: true, repeat: true, bubbles: true, cancelable: true })
+      document.body.dispatchEvent(e)
+      return [window.__closed, e.defaultPrevented]
+    })
+    check('50 Ctrl+P still held from opening it: stays open', String(got) === '0,true', got)
+    await browser.close()
+  },
 }
 
 ;(async () => {
