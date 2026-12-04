@@ -55,10 +55,17 @@ async function open(settings, options = {}) {
   await more(t.page).click(); await t.page.waitForTimeout(400)
   check('the label still opens the item', await t.list.getByText('line 12').count() > 0, true)
   await t.page.keyboard.press('Alt+s'); await t.page.waitForTimeout(400)
-  check('selecting: the bottom bar is back', Boolean(await t.box(tabs(t.page))), true)
+  const boxes = t.list.getByRole('checkbox')
+  const select = async () => { if (!await boxes.count()) { await t.page.keyboard.press('Alt+s'); await t.page.waitForTimeout(400) } for (const i of [1, 2]) { await boxes.nth(i).click(); await t.page.waitForTimeout(200) } return Boolean(await t.box(tabs(t.page))) }
+  const menuItem = async name => { await t.page.locator('#history-menu-button_tour').click(); await t.page.waitForTimeout(400); await t.page.getByRole('menuitem', { name }).click(); await t.page.waitForTimeout(900); return Boolean(await t.box(tabs(t.page))) }
+  check('selecting, and nothing is selected yet: hidden', [await boxes.count() > 0, Boolean(await t.box(tabs(t.page)))], [true, false])
+  check('items are selected: the bottom bar is back', await select(), true)
   await picture(t.page, 'selecting')
-  await t.page.keyboard.press('Alt+s'); await t.page.waitForTimeout(400)
-  check('selecting ended: it is hidden again', Boolean(await t.box(tabs(t.page))), false)
+  check('Deselect All: hidden at once, and selecting goes on', [await menuItem('Deselect All'), await boxes.count() > 0], [false, true])
+  await select(); for (const i of [1, 2]) { await boxes.nth(i).click(); await t.page.waitForTimeout(200) }
+  check('each one is deselected: hidden', Boolean(await t.box(tabs(t.page))), false)
+  check('Add to Board: hidden at once, and selecting is over', [await select(), await menuItem('Add to Board'), await boxes.count()], [true, false, 0])
+  await t.page.keyboard.press('Escape'); await t.page.waitForTimeout(500)
   const item = await t.box(t.list.locator('.history-item').nth(2))
   await t.page.mouse.move(item.x + 60, item.y + 12); await t.page.waitForTimeout(300)
   await t.page.mouse.down(); await t.page.waitForTimeout(500)
@@ -92,8 +99,8 @@ async function open(settings, options = {}) {
   await t.page.locator('#history-menu-button_tour').click(); await t.page.waitForTimeout(400); await point(300)
   check('its menu is open: stays', [await t.page.locator('[role=menu]').count(), await seen()], [1, true])
   await picture(t.page, 'bar-menu')
-  await t.page.keyboard.press('Escape'); await t.page.waitForTimeout(300); await point(310)
-  check('the menu is closed: hidden', await seen(), false)
+  await t.page.keyboard.press('Escape'); await t.page.waitForTimeout(500)
+  check('the menu is closed, and the mouse does not move: hidden', await seen(), false)
   await point(2); await point(30)
   await t.page.getByRole('tab', { name: 'Paste Menu' }).click(); await t.page.waitForTimeout(800)
   check('its tab opens the Paste Menu', await t.page.evaluate(() => location.pathname), '/menu')
@@ -101,6 +108,8 @@ async function open(settings, options = {}) {
   check('back: it stays under the mouse', [await t.page.evaluate(() => location.pathname), await seen()], ['/history', true])
   await point(200)
   check('the mouse leaves it: hidden', await seen(), false)
+  const tap = async above => { const y = (await end()) - above; await t.page.evaluate(y => { for (const type of ['pointerdown', 'pointerup', 'pointerleave']) (type === 'pointerleave' ? document.documentElement : document.elementFromPoint(150, y)).dispatchEvent(new PointerEvent(type, { pointerType: 'touch', bubbles: type !== 'pointerleave', clientX: 150, clientY: y })) }, y); await t.page.waitForTimeout(900); return seen() }
+  check('a finger: a tap at the bottom shows it, and one on the list hides it', [await tap(2), await tap(200)], [true, false])
   await t.browser.close()
 
   // The title bar

@@ -32,6 +32,7 @@ export function useBarOnHover({
 
     let showTimer: ReturnType<typeof setTimeout> | undefined
     let hideTimer: ReturnType<typeof setTimeout> | undefined
+    let place: Place | undefined
     const stopShowing = () => {
       clearTimeout(showTimer)
       showTimer = undefined
@@ -44,33 +45,58 @@ export function useBarOnHover({
     const hide = () => {
       if (!isInUse()) setIsShown(false)
     }
+    const show = () => {
+      // Not over a question or the lock screen, where it cannot be clicked
+      if (document.body.style.pointerEvents !== 'none') {
+        showTimer ??= setTimeout(() => setIsShown(true), SHOW_DELAY)
+      }
+    }
 
     const handleMove = (event: PointerEvent) => {
       clearTimeout(hideTimer)
-      const place = getPlace(event)
+      place = getPlace(event)
       if (place === 'outside') {
         stopShowing()
         hide()
       } else if (place === 'bar' || event.buttons) {
         // Also while something is dragged to the edge
         stopShowing()
-      } else if (document.body.style.pointerEvents !== 'none') {
-        // Not over a question or the lock screen, where it cannot be clicked
-        showTimer ??= setTimeout(() => setIsShown(true), SHOW_DELAY)
+      } else {
+        show()
       }
     }
-    const handleLeave = () => {
+    // A finger only taps
+    const handleDown = (event: PointerEvent) => {
+      if (event.pointerType !== 'touch') return
+      place = getPlace(event)
+      if (place === 'edge') show()
+      else if (place === 'outside') hide()
+    }
+    const handleLeave = (event: PointerEvent) => {
+      if (event.pointerType === 'touch') return
+      place = 'outside'
       stopShowing()
       clearTimeout(hideTimer)
       hideTimer = setTimeout(hide, HIDE_DELAY)
     }
 
+    // A menu of it is closed, and the mouse does not move
+    const menus = new MutationObserver(() => {
+      if (place === 'outside') hide()
+    })
+    if (barRef.current) {
+      menus.observe(barRef.current, { attributeFilter: ['aria-expanded'], subtree: true })
+    }
+
     window.addEventListener('pointermove', handleMove)
+    window.addEventListener('pointerdown', handleDown)
     document.documentElement.addEventListener('pointerleave', handleLeave)
     return () => {
       stopShowing()
       clearTimeout(hideTimer)
+      menus.disconnect()
       window.removeEventListener('pointermove', handleMove)
+      window.removeEventListener('pointerdown', handleDown)
       document.documentElement.removeEventListener('pointerleave', handleLeave)
     }
   }, [isEnabled])

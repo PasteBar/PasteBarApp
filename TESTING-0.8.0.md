@@ -528,7 +528,8 @@ is different.
       Move the mouse to the bottom edge of the history and wait a moment: the bar slides in over the end of the list, and the
       list does not move. Move up: it is gone. Open its menu: it stays until the menu is closed. Click "Paste Menu", and there
       "Clipboard History": the bar is still under the mouse. Moving over the last items, or at the bottom of the boards, does
-      not show it. Drag an item: the trash is there. Alt+S for selecting: the bar is there, and the list ends above it.
+      not show it. Drag an item: the trash is there. Alt+S, and select items: the bar is there, and the list ends above it.
+      It goes away after "Deselect All", "Add to Board" and Delete. On a touch screen, tap the bottom edge.
       The same in the separate history window, with "Show History Panel Only", and with the simplified layout off.
       With the switch off, the bar is always there, as in 0.7.0.
       *On a Mac, check the last pixels of the window: the bar must also come when the mouse is at the very edge.*

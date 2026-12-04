@@ -281,6 +281,7 @@ export const ClipboardHistoryIconMenu = ({
               )
               setTimeout(() => {
                 setSelectedHistoryItems([])
+                setShowSelectHistoryItems(false)
               }, 400)
             }}
           >
