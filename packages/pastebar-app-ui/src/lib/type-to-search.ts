@@ -11,9 +11,9 @@ export function getTypedLetter(event: KeyboardEvent) {
     // Text that an input method is still composing is not a typed letter
     !event.isComposing &&
     event.keyCode !== 229 &&
-    !event.ctrlKey &&
     !event.metaKey &&
-    !event.altKey &&
+    // AltGr, which types letters as ł, is both
+    ((!event.ctrlKey && !event.altKey) || event.getModifierState('AltGraph')) &&
     /^[\p{L}\p{N}]$/u.test(event.key) &&
     // Not behind a menu or a question
     document.body.style.pointerEvents !== 'none'
