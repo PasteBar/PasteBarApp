@@ -504,12 +504,21 @@ html[data-shows-links] .plain-links [data-opens-link] {
   animation: pulseSetting 1.8s ease-in-out 0.3s 1;
 }
 
+/* The card that it is in. It can be at the left and top edge of the page, which would cut it off there. */
+.scale-setting {
+  animation: scaleSetting 1.8s ease-in-out 0.3s 1;
+  transform-origin: left top;
+}
+.pulse-setting.scale-setting {
+  animation-name: pulseSetting, scaleSetting;
+}
+
 [data-setting]:focus {
   outline: none;
 }
 
 /* A row in a card */
-.pulse-setting:not(.border) {
+.pulse-setting:not(.border, .border-2) {
   --pulse-edge: 6px;
   border-radius: 0.375rem;
 }
@@ -524,6 +533,14 @@ html[data-shows-links] .plain-links [data-opens-link] {
     opacity: 1;
     background-color: var(--pulse);
     box-shadow: 0 0 0 var(--pulse-edge, 0px) var(--pulse);
+  }
+}
+
+@keyframes scaleSetting {
+  20%,
+  60% {
+    transform: scale(1.04);
+    box-shadow: 0 8px 24px rgb(0 0 0 / 0.18);
   }
 }
 

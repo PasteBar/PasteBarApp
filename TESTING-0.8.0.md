@@ -309,8 +309,8 @@ is different.
 **Find settings.** The field at the top of the sidebar in the settings. It is always there, without a switch. *The same code
 runs on a Mac, and only the Dock icon is in the list there and not the tray of Windows.*
 - [ ] R50. Click it: all settings are listed by page. Type `hotkey`, and choose a result with the mouse. Its page opens, scrolls
-      to it, and it is yellow for a moment. The same with the arrow keys and Enter. Also search for `dark mode`, `telemetry`
-      and `base64`, which are not in a title.
+      to it, and it is yellow for a moment while its card grows a little. The same with the arrow
+      keys and Enter. Also search for `dark mode`, `telemetry` and `base64`, which are not in a title.
 - [ ] R51. Change the language of PasteBar. The search finds settings with words in that language and in English, such as
       `theme`. With an English word, the English name is below the result.
 - [ ] R52. Turn "Capture History" off and search for `trim`. The result says what to turn on first, and goes there.

@@ -196,7 +196,12 @@ export function showSetting(targets: string[]) {
       return
     }
 
-    document.querySelector('.pulse-setting')?.classList.remove('pulse-setting')
+    const clear = () => {
+      for (const name of ['pulse-setting', 'scale-setting']) {
+        document.querySelector(`.${name}`)?.classList.remove(name)
+      }
+    }
+    clear()
     // Not with scrollIntoView, which also moves the sidebar and the title of the page
     const page = element.closest('.simplebar-content-wrapper')
     if (page) {
@@ -208,6 +213,9 @@ export function showSetting(targets: string[]) {
       })
     }
     element.classList.add('pulse-setting')
+    // The whole card, also for a row in it
+    const card = element.closest('[data-setting]:is(.border, .border-2)') ?? element
+    card.classList.add('scale-setting')
     // The next Tab goes to its switch, if the user has not gone somewhere else
     if (element instanceof HTMLElement && document.activeElement === document.body) {
       element.tabIndex = -1
@@ -216,7 +224,7 @@ export function showSetting(targets: string[]) {
     const end = (event: Event) => {
       // Not when something in it has ended
       if (event.target !== element) return
-      element.classList.remove('pulse-setting')
+      clear()
       element.removeEventListener('animationend', end)
     }
     element.addEventListener('animationend', end)

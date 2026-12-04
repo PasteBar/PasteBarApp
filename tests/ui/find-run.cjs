@@ -1,8 +1,10 @@
 // "Find settings": goes to every setting in the list, and searches in English and other languages
+// PICTURES=<folder> also saves pictures
 const { start } = require('./clips.cjs')
 let pass = 0, all = 0
 const check = (name, got, want) => { all++; const ok = JSON.stringify(got) === JSON.stringify(want); if (ok) pass++; console.log(`${ok ? 'PASS' : 'FAIL'}  ${name}: ${JSON.stringify(got)}${ok ? '' : `   expected: ${JSON.stringify(want)}`}`) }
 const bool = valueBool => ({ valueBool })
+const picture = async (page, name) => process.env.PICTURES && page.screenshot({ path: `${process.env.PICTURES}/find-${name}.png` })
 const everything = { isHistoryDetectLanguageEnabled: bool(true), historyDetectLanguagesPrioritizedList: { valueText: 'sql,rust' } }
 
 async function open(language, settings = {}, { mac = false, viewport } = {}) {
@@ -28,7 +30,8 @@ async function open(language, settings = {}, { mac = false, viewport } = {}) {
       if (!found) return null
       const a = found.getBoundingClientRect()
       const b = found.closest('.simplebar-content-wrapper').getBoundingClientRect()
-      return { id: found.dataset.setting, text: found.innerText, inputs: [...found.querySelectorAll('input, label')].map(i => i.innerText || i.placeholder).join('\n'), isVisible: a.top >= b.top - 1 && (a.bottom <= b.bottom + 1 || a.top <= b.top + 20), path: location.pathname.split('/').pop() }
+      const card = document.querySelector('.scale-setting')
+      return { scaled: !!card && card.contains(found) && card.matches('.rounded-lg.shadow-sm') && new DOMMatrix(getComputedStyle(card).transform).a > 1.03, id: found.dataset.setting, text: found.innerText, inputs: [...found.querySelectorAll('input, label')].map(i => i.innerText || i.placeholder).join('\n'), isVisible: a.top >= b.top - 1 && (a.bottom <= b.bottom + 1 || a.top <= b.top + 20), path: location.pathname.split('/').pop() }
     })
   }
   return { ...t, input, options, search, shown }
@@ -46,10 +49,10 @@ async function open(language, settings = {}, { mac = false, viewport } = {}) {
     await t.options.nth(i).click()
     const got = await t.shown()
     const title = list[i][0].toLowerCase()
-    if (!got || !got.isVisible || !(got.text + got.inputs).toLowerCase().includes(title)) wrong.push([list[i][0], got && got.id, got && got.isVisible])
+    if (!got || !got.isVisible || !got.scaled || !(got.text + got.inputs).toLowerCase().includes(title)) wrong.push([list[i][0], got && got.id, got && got.isVisible])
     if (got) ids.push(`${got.path}/${got.id}`)
   }
-  check('each of them is highlighted and can be seen', wrong, [])
+  check('each of them is highlighted with its card and can be seen', wrong, [])
   check('each of them has its own place', ids.length - new Set(ids).size, 0)
   check('nothing else has moved', await where(), before)
   // Cards with a title that are not in the list
@@ -61,6 +64,17 @@ async function open(language, settings = {}, { mac = false, viewport } = {}) {
     missing.push(...(await t.page.evaluate(([p, known]) => [...document.querySelectorAll('[data-setting], .simplebar-content h3')].filter(e => e.dataset.setting ? !known.includes(`${p}/${e.dataset.setting}`) : !e.closest('[data-setting]') && !(p === 'collections' && e.innerText.startsWith('Test'))).map(e => `${p}/${e.dataset.setting ?? e.innerText}`), [path, ids])))
   }
   check(`no card is missing in the list of ${list.length}`, missing, [])
+
+  // The look
+  const field = await t.page.locator('#app-settings-find').evaluate(e => { const a = e.parentElement.getBoundingClientRect(); return [Math.round(a.width), Math.round(document.querySelector('#app-settings-security_tour > *').getBoundingClientRect().right - 20 - a.right)] })
+  check('the field is small and ends where the pages below it end', field, [200, 0])
+  await t.search(''); await picture(t.page, 'list')
+  await t.search('keep'); await picture(t.page, 'words')
+  await t.page.keyboard.press('Enter'); await t.shown()
+  await t.page.waitForTimeout(2000)
+  check('nothing stays highlighted', await t.page.locator('.pulse-setting, .scale-setting').count(), 0)
+  await t.search('application auto start'); await t.page.keyboard.press('Enter'); await t.shown(); await picture(t.page, 'card')
+  await t.search('starred items'); await t.page.keyboard.press('Enter'); await t.shown(); await picture(t.page, 'row')
 
   // Searching
   const first = async text => (await t.search(text))[0]

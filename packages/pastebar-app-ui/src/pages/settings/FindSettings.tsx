@@ -116,7 +116,7 @@ export function FindSettings() {
   return (
     <Popover open={isOpen} onOpenChange={setIsOpen}>
       <PopoverAnchor asChild>
-        <Box ref={fieldRef} className="pl-2 pr-5 pb-3">
+        <Box ref={fieldRef} className="ml-auto mr-5 mb-3 w-[200px]">
           <Input
             ref={inputRef}
             type="search"
@@ -147,8 +147,7 @@ export function FindSettings() {
       </PopoverAnchor>
       <PopoverContent
         align="start"
-        alignOffset={8}
-        sideOffset={-6}
+        sideOffset={6}
         collisionPadding={12}
         className="w-[min(380px,var(--radix-popover-content-available-width))] p-0 overflow-hidden bg-slate-50 dark:bg-slate-900"
         onOpenAutoFocus={event => event.preventDefault()}
@@ -173,10 +172,10 @@ export function FindSettings() {
             className="p-2"
           >
             {pages.map(({ path, title, settings }) => (
-              <div key={path} role="group" aria-label={title} className="pb-1">
-                <Text className="px-2 pt-2 pb-1 text-xs font-semibold text-muted-foreground">
+              <div key={path} role="group" aria-label={title} className="pb-2 last:pb-0">
+                <div className="mb-1 px-2 py-1.5 rounded-md text-base font-bold text-slate-700 bg-slate-200 dark:text-slate-200 dark:bg-slate-700">
                   {title}
-                </Text>
+                </div>
                 {settings.map(setting => {
                   const own = ++index
                   const isActive = own === activeIndex
