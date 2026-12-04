@@ -498,31 +498,44 @@ html[data-shows-links] .plain-links [data-opens-link] {
   @apply underline text-blue-700 dark:text-blue-400;
 }
 
-/* Like .pulse-clip, for a card or row in the settings. Starts when the page has scrolled to it. */
-.pulse-setting {
-  --pulse: #fef08a;
-  animation: pulseSetting 1.8s ease-in-out 0.3s 1;
+/* Room at the top and left, so that a card that grows is not cut off there */
+.settings-cards {
+  margin: -12px 0 0 -16px;
+  padding: 12px 0 0 16px;
 }
 
-/* The card that it is in. It can be at the left and top edge of the page, which would cut it off there. */
+/* A found setting is shown like a found clip. For a row in a card, the card grows and the row is yellow. */
+.pulse-setting {
+  animation: pulseSetting 1s 1;
+}
 .scale-setting {
-  animation: scaleSetting 1.8s ease-in-out 0.3s 1;
-  transform-origin: left top;
+  animation: scaleSetting 1s 1;
 }
 .pulse-setting.scale-setting {
-  animation-name: pulseSetting, scaleSetting;
+  animation: pulseClip 1s 1;
+}
+.dark .pulse-setting.scale-setting {
+  animation: pulseClipDark 1s 1;
 }
 @media (prefers-reduced-motion: reduce) {
   .scale-setting {
-    animation-name: none;
+    animation: none;
   }
-  .pulse-setting.scale-setting {
-    animation-name: pulseSetting;
+  .pulse-setting.scale-setting,
+  .dark .pulse-setting.scale-setting {
+    animation: pulseSetting 1s 1;
   }
 }
 
 [data-setting]:focus {
   outline: none;
+}
+
+.pulse-setting {
+  --pulse: theme('colors.yellow.200');
+}
+.dark .pulse-setting {
+  --pulse: theme('colors.yellow.600');
 }
 
 /* A row in a card */
@@ -531,24 +544,22 @@ html[data-shows-links] .plain-links [data-opens-link] {
   border-radius: 0.375rem;
 }
 
-.dark .pulse-setting {
-  --pulse: #854d0e;
-}
-
 @keyframes pulseSetting {
-  20%,
   60% {
-    opacity: 1;
     background-color: var(--pulse);
     box-shadow: 0 0 0 var(--pulse-edge, 0px) var(--pulse);
   }
 }
 
 @keyframes scaleSetting {
-  20%,
+  50% {
+    transform: scale(1);
+  }
   60% {
-    transform: scale(1.04);
-    box-shadow: 0 8px 24px rgb(0 0 0 / 0.18);
+    transform: scale(1.05);
+  }
+  90% {
+    transform: scale(1);
   }
 }
 

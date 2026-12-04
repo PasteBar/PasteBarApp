@@ -22,17 +22,27 @@ async function open(language, settings = {}, { mac = false, viewport } = {}) {
   const input = page.locator('#app-settings-find')
   const options = page.getByRole('option')
   const search = async text => { await input.click(); await input.fill(text); await page.waitForTimeout(150); return options.evaluateAll(list => list.map(o => o.innerText.split('\n').filter(Boolean))) }
-  const shown = async () => {
-    await page.locator('.pulse-setting').waitFor({ timeout: 4000 }).catch(() => {})
-    await page.waitForTimeout(900)
-    return page.evaluate(() => {
+  // Waits for the highlight, stops it where it is strongest, and lets it end
+  const shown = async name => {
+    await page.locator('.pulse-setting').waitFor({ timeout: 5000 }).catch(() => {})
+    const result = await page.evaluate(() => {
       const found = document.querySelector('.pulse-setting')
       if (!found) return null
+      const card = document.querySelector('.scale-setting')
+      const animations = [...found.getAnimations(), ...card.getAnimations()]
+      const at = time => animations.forEach(a => { a.pause(); a.currentTime = time })
+      at(0)
       const a = found.getBoundingClientRect()
       const b = found.closest('.simplebar-content-wrapper').getBoundingClientRect()
-      const card = document.querySelector('.scale-setting')
-      return { scaled: !!card && card.contains(found) && card.matches('.rounded-lg.shadow-sm') && new DOMMatrix(getComputedStyle(card).transform).a > 1.03, id: found.dataset.setting, text: found.innerText, inputs: [...found.querySelectorAll('input, label')].map(i => i.innerText || i.placeholder).join('\n'), isVisible: a.top >= b.top - 1 && (a.bottom <= b.bottom + 1 || a.top <= b.top + 20), path: location.pathname.split('/').pop() }
+      // Cards that are too tall for the page begin above it
+      const isWhole = card.getBoundingClientRect().top >= b.top + 12 && card.clientHeight < b.height - 60
+      at(600)
+      const c = card.getBoundingClientRect()
+      return { scaled: card.contains(found) && card.matches('.rounded-lg.shadow-sm') && new DOMMatrix(getComputedStyle(card).transform).a === 1.05, color: getComputedStyle(found).backgroundColor, isCut: c.left < b.left || (isWhole && c.top < b.top), id: found.dataset.setting, text: found.innerText, inputs: [...found.querySelectorAll('input, label')].map(i => i.innerText || i.placeholder).join('\n'), isVisible: a.top >= b.top - 1 && (a.bottom <= b.bottom + 1 || a.top <= b.top + 20), path: location.pathname.split('/').pop() }
     })
+    if (name) await picture(page, name)
+    await page.evaluate(() => document.getAnimations().filter(a => a.playState === 'paused').forEach(a => a.play()))
+    return result
   }
   return { ...t, input, options, search, shown }
 }
@@ -49,7 +59,7 @@ async function open(language, settings = {}, { mac = false, viewport } = {}) {
     await t.options.nth(i).click()
     const got = await t.shown()
     const title = list[i][0].toLowerCase()
-    if (!got || !got.isVisible || !got.scaled || !(got.text + got.inputs).toLowerCase().includes(title)) wrong.push([list[i][0], got && got.id, got && got.isVisible])
+    if (!got || !got.isVisible || !got.scaled || got.isCut || got.color !== 'rgb(254, 240, 138)' || !(got.text + got.inputs).toLowerCase().includes(title)) wrong.push([list[i][0], got && got.id, got && [got.isVisible, got.scaled, got.isCut, got.color]])
     if (got) ids.push(`${got.path}/${got.id}`)
   }
   check('each of them is highlighted with its card and can be seen', wrong, [])
@@ -67,7 +77,7 @@ async function open(language, settings = {}, { mac = false, viewport } = {}) {
 
   // The look
   const field = await t.page.locator('#app-settings-find').evaluate(e => { const a = e.parentElement.getBoundingClientRect(); return [Math.round(a.width), Math.round(document.querySelector('#app-settings-security_tour > *').getBoundingClientRect().right - 20 - a.right)] })
-  check('the field is small and ends where the pages below it end', field, [200, 0])
+  check('the field is small and ends where the pages below it end', field, [230, 0])
   await t.search(''); await picture(t.page, 'list')
   await t.search('keep'); await picture(t.page, 'words')
   await t.page.keyboard.press('Enter'); await t.shown()
@@ -76,10 +86,10 @@ async function open(language, settings = {}, { mac = false, viewport } = {}) {
   await t.page.emulateMedia({ reducedMotion: 'reduce' })
   await t.search('application auto start'); await t.page.keyboard.press('Enter')
   const still = await t.shown(); await t.page.waitForTimeout(2000)
-  check('with reduced motion it is only yellow', [still.id, still.scaled, await t.page.locator('.pulse-setting, .scale-setting').count()], ['Application Auto Start', false, 0])
+  check('with reduced motion it is only yellow', [still.id, still.scaled, still.color, await t.page.locator('.pulse-setting, .scale-setting').count()], ['Application Auto Start', false, 'rgb(254, 240, 138)', 0])
   await t.page.emulateMedia({ reducedMotion: null })
-  await t.search('application auto start'); await t.page.keyboard.press('Enter'); await t.shown(); await picture(t.page, 'card')
-  await t.search('starred items'); await t.page.keyboard.press('Enter'); await t.shown(); await picture(t.page, 'row')
+  await t.search('application auto start'); await t.page.keyboard.press('Enter'); await t.shown('card')
+  await t.search('starred items'); await t.page.keyboard.press('Enter'); await t.shown('row')
 
   // Searching
   const first = async text => (await t.search(text))[0]

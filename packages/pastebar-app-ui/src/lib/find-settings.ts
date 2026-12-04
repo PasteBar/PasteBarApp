@@ -180,6 +180,28 @@ function clearHighlight() {
   }
 }
 
+/** It is short, so it must not start while the page still scrolls */
+function highlightAfterScroll(element: Element, lastTop?: number, tries = 30) {
+  const { top } = element.getBoundingClientRect()
+  if (top !== lastTop && tries > 0) {
+    timer = setTimeout(() => highlightAfterScroll(element, top, tries - 1), 50)
+    return
+  }
+
+  element.classList.add('pulse-setting')
+  // The whole card, also for a row in it
+  const card = element.closest('[data-setting]:is(.border, .border-2)') ?? element
+  card.classList.add('scale-setting')
+
+  const end = (event: Event) => {
+    // Not when something in it has ended
+    if (event.target !== element) return
+    clearHighlight()
+    element.removeEventListener('animationend', end)
+  }
+  element.addEventListener('animationend', end)
+}
+
 /** Scrolls to a setting on the page that is opening, and highlights it */
 export function showSetting(targets: string[]) {
   clearTimeout(timer)
@@ -213,22 +235,12 @@ export function showSetting(targets: string[]) {
         behavior: 'smooth',
       })
     }
-    element.classList.add('pulse-setting')
-    // The whole card, also for a row in it
-    const card = element.closest('[data-setting]:is(.border, .border-2)') ?? element
-    card.classList.add('scale-setting')
     // The next Tab goes to its switch, if the user has not gone somewhere else
     if (element instanceof HTMLElement && document.activeElement === document.body) {
       element.tabIndex = -1
       element.focus({ preventScroll: true })
     }
-    const end = (event: Event) => {
-      // Not when something in it has ended
-      if (event.target !== element) return
-      clearHighlight()
-      element.removeEventListener('animationend', end)
-    }
-    element.addEventListener('animationend', end)
+    timer = setTimeout(() => highlightAfterScroll(element), 50)
   }
   timer = setTimeout(look, 50)
 }
