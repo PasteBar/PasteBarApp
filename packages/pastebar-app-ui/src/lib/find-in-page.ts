@@ -32,12 +32,17 @@ export async function findInPage(isSplitPanelView: boolean) {
   }
 }
 
-/** Calls it when the main window wants to find something, and this window shows another page */
-export function listenToFindOnOtherPage(goToHistory: () => void) {
+/**
+ * Calls it when the main window wants to find something, and this window shows another page. It tells
+ * whether the page is left.
+ */
+export function listenToFindOnOtherPage(goToHistory: () => boolean) {
   if (!window.isHistoryWindow) return
   const unlisten = listenToWindows(EVENT, () => {
     // The history finds out on its own then
-    if (!isVisible('#side-panel_tour #history-find_tour')) goToHistory()
+    if (!isVisible('#side-panel_tour #history-find_tour') && !goToHistory()) {
+      localStorage.removeItem(ASKED_AT)
+    }
   })
   return () => {
     unlisten.then(stop => stop())

@@ -223,9 +223,11 @@ const Container: React.ForwardRefRenderFunction<HTMLDivElement, MainContainerPro
     if (!location.pathname.startsWith('/history')) {
       return listenToFindOnOtherPage(() => {
         // What is being edited would be lost
-        if (!shouldKeyboardNavigationBeDisabled.value) {
-          navigate('/history-index', { replace: true })
+        if (shouldKeyboardNavigationBeDisabled.value) {
+          return false
         }
+        navigate('/history-index', { replace: true })
+        return true
       })
     }
   }, [location.pathname])

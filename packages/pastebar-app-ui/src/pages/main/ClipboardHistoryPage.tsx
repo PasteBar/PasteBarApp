@@ -530,10 +530,20 @@ export default function ClipboardHistoryPage() {
       }
 
       const input = searchHistoryInputRef.current
-      const isOnBoards = context === 'board' || context === 'pinnedClips'
+      // The selected clip can be on another tab than the one that is shown
+      const isOnBoards =
+        context === 'pinnedClips' ||
+        (context === 'board' &&
+          clipItems.some(
+            ({ itemId, tabId }) =>
+              tabId === currentTab &&
+              (itemId === keyboardSelectedClipId.value ||
+                itemId === keyboardSelectedBoardId.value)
+          ))
       const isOnHistory = context === 'pinned' || Boolean(keyboardSelectedItemId.value)
       if (isOnBoards) {
         event.preventDefault()
+        exitKeyboardNavigation()
         typeInGlobalSearch(letter)
       } else if (isOnHistory && input) {
         event.preventDefault()
@@ -548,7 +558,7 @@ export default function ClipboardHistoryPage() {
     }
     window.addEventListener('keydown', handleKeyDown)
     return () => window.removeEventListener('keydown', handleKeyDown)
-  }, [isHistorySearchHidden])
+  }, [isHistorySearchHidden, clipItems, currentTab])
 
   // Not while the mouse is pressed: the list is built again, and the click would miss its item
   const leaveSearchField = () => {
