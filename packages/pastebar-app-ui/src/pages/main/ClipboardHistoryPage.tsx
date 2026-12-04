@@ -151,6 +151,10 @@ import {
   TrashHistory,
 } from '../components/ClipboardHistory'
 import { BottomBar } from '../components/ClipboardHistory/BottomBar'
+import {
+  HistorySearchBar,
+  useIsSearchAboveList,
+} from '../components/ClipboardHistory/HistorySearchBar'
 import { ClipboardHistoryWindowIcons } from '../components/ClipboardHistory/ClipboardHistoryWindowIcons'
 import { Dashboard } from '../components/Dashboard'
 import { ClipCardLargeView } from '../components/Dashboard/components/ClipCardLargeView'
@@ -324,6 +328,7 @@ export default function ClipboardHistoryPage() {
     isHistoryTimeHidden,
     isMoreLinesOnRight,
     isBottomBarHidden,
+    isHistorySearchHidden,
     isEscapeHidesWindow,
   } = useAtomValue(settingsStoreAtom)
 
@@ -337,7 +342,7 @@ export default function ClipboardHistoryPage() {
   // Hidden, it leaves a small space below the list. In the layouts that fill the window, the list
   // is too high for the bar, and pushes it closer to the edge than on the page of the paste menu.
   const isFullHeight = isSplitPanelView || isHistoryPanelVisibleOnly || isSimplifiedLayout
-  const extraListHeight = !isBottomBarVisible ? 40 : isFullHeight ? -5 : 0
+  const extraBottomHeight = !isBottomBarVisible ? 40 : isFullHeight ? -5 : 0
 
   const { t } = useTranslation()
 
@@ -457,6 +462,16 @@ export default function ClipboardHistoryPage() {
   const hasSearchOrFilter = useMemo(() => {
     return debouncedSearchTerm.length > 1 || historyFilters.length > 0
   }, [debouncedSearchTerm, historyFilters])
+
+  const [isSearchFocused, setIsSearchFocused] = useState(false)
+  const isSearchAboveList = useIsSearchAboveList(
+    !isHistorySearchHidden ||
+      isSearchFocused ||
+      searchTerm.length > 0 ||
+      hasSearchOrFilter ||
+      Boolean(openOnBoardingTourName.value)
+  )
+  const extraListHeight = extraBottomHeight + (isSearchAboveList ? 0 : 52)
 
   const isKeyAltPressedValue = useMemo(
     () => isKeyAltPressed.value,
@@ -2078,103 +2093,132 @@ export default function ClipboardHistoryPage() {
                       } relative`}
                       id="side-panel_tour"
                     >
-                      <Box
-                        className="flex flex-row bg-gray-100 dark:bg-gray-700 rounded-md p-0 items-center h-[40px] mb-3"
-                        id="history-find_tour"
+                      <HistorySearchBar
+                        isAboveList={isSearchAboveList}
+                        isFullHeight={isFullHeight}
+                        isPinZone={
+                          Boolean(activeDragId) && pinnedClipboardHistory.length === 0
+                        }
                       >
-                        {activeDragId && pinnedClipboardHistory.length === 0 ? (
-                          <DropZone
-                            id="history::pinnedzone"
-                            className="w-full h-full"
-                            isActive={Boolean(activeDragId)}
-                          >
-                            <Box
-                              ref={dragOverPinnedId ? null : pinnedPanelRef}
-                              className={`${
-                                dragOverPinnedId
-                                  ? '!bg-orange-100 dark:!bg-orange-500/40'
-                                  : ''
-                              } ${
-                                activeDragId ? '' : 'animate-in fade-in'
-                              } py-1 min-h-[28px] bg-orange-50 dark:bg-orange-800/40 mt-0 my-2 rounded-md relative w-full h-full`}
+                        <Box
+                          className="flex flex-row bg-gray-100 dark:bg-gray-700 rounded-md p-0 items-center h-[40px] mb-3"
+                          id="history-find_tour"
+                        >
+                          {activeDragId && pinnedClipboardHistory.length === 0 ? (
+                            <DropZone
+                              id="history::pinnedzone"
+                              className="w-full h-full"
+                              isActive={Boolean(activeDragId)}
                             >
-                              {activeDragId && (
-                                <Box className="z-100 absolute top-1/2 left-1/2 transform -translate-x-1/2 -translate-y-1/2 h-full w-full flex items-center justify-center p-1">
-                                  <Box
-                                    className={`border-2 ${
-                                      dragOverPinnedId
-                                        ? 'border-orange-400 dark:border-orange-500'
-                                        : 'border-slate-200 dark:border-slate-500'
-                                    } border-dashed rounded-md flex items-center justify-center h-full w-full`}
-                                  >
-                                    {!dragOverPinnedId ? (
-                                      <Pin
-                                        size={18}
-                                        className="text-orange-300 dark:text-orange-500 animate-in fade-in duration-300"
-                                      />
-                                    ) : (
-                                      <Text className="!text-orange-400 dark:text-orange-500 !font-medium animate-in fade-in duration-300 text-sm">
-                                        {t('Drop to Pin', { ns: 'dashboard' })}
-                                      </Text>
-                                    )}
-                                  </Box>
-                                </Box>
-                              )}
-                            </Box>
-                          </DropZone>
-                        ) : (
-                          <>
-                            <Input
-                              placeholder={`${t('Find in history', {
-                                ns: 'dashboard',
-                              })}...`}
-                              autoFocus={searchTerm.length > 0}
-                              key="search-history"
-                              type="search"
-                              onFocus={() => {
-                                // A selected row would take focus back while typing
-                                exitKeyboardNavigation()
-                              }}
-                              onChange={e => {
-                                setSearchTerm(e.target.value)
-                              }}
-                              value={searchTerm}
-                              ref={searchHistoryInputRef}
-                              iconLeft={<Search className="h-4 w-4" />}
-                              classNameInput="w-full pr-0"
-                              className="text-md ring-offset-0 bg-gray-100 dark:bg-gray-700 border-r-0 border-t-0 border-b-0"
-                            />
-                            <ClipboardHistoryListFilter
-                              setHistoryFilters={setHistoryFilters}
-                              historyFilters={historyFilters}
-                              avaliableCodeLanguages={historyDetectLanguagesEnabledList}
-                              codeFilters={codeFilters}
-                              appFilters={appFilters}
-                              setAppFilters={setAppFilters}
-                              setCodeFilters={setCodeFilters}
-                            >
-                              <Button
-                                variant="ghost"
-                                className="relative cursor-pointer px-1 mr-2"
+                              <Box
+                                ref={dragOverPinnedId ? null : pinnedPanelRef}
+                                className={`${
+                                  dragOverPinnedId
+                                    ? '!bg-orange-100 dark:!bg-orange-500/40'
+                                    : ''
+                                } ${
+                                  activeDragId ? '' : 'animate-in fade-in'
+                                } py-1 min-h-[28px] bg-orange-50 dark:bg-orange-800/40 mt-0 my-2 rounded-md relative w-full h-full`}
                               >
-                                <ListFilter
-                                  size={20}
-                                  className={`${
-                                    !historyFilters.length
-                                      ? 'text-slate-400 hover:text-slate-400/70'
-                                      : 'text-blue-500 hover:text-blue-500/70'
-                                  } `}
-                                />
-                                {historyFilters.length > 0 && (
-                                  <Badge className="absolute right-[-10px] top-[-10px] bg-blue-500 hover:bg-blue-500">
-                                    {historyFilters.length}
-                                  </Badge>
+                                {activeDragId && (
+                                  <Box className="z-100 absolute top-1/2 left-1/2 transform -translate-x-1/2 -translate-y-1/2 h-full w-full flex items-center justify-center p-1">
+                                    <Box
+                                      className={`border-2 ${
+                                        dragOverPinnedId
+                                          ? 'border-orange-400 dark:border-orange-500'
+                                          : 'border-slate-200 dark:border-slate-500'
+                                      } border-dashed rounded-md flex items-center justify-center h-full w-full`}
+                                    >
+                                      {!dragOverPinnedId ? (
+                                        <Pin
+                                          size={18}
+                                          className="text-orange-300 dark:text-orange-500 animate-in fade-in duration-300"
+                                        />
+                                      ) : (
+                                        <Text className="!text-orange-400 dark:text-orange-500 !font-medium animate-in fade-in duration-300 text-sm">
+                                          {t('Drop to Pin', { ns: 'dashboard' })}
+                                        </Text>
+                                      )}
+                                    </Box>
+                                  </Box>
                                 )}
-                              </Button>
-                            </ClipboardHistoryListFilter>
-                          </>
-                        )}
-                      </Box>
+                              </Box>
+                            </DropZone>
+                          ) : (
+                            <>
+                              <Input
+                                placeholder={`${t('Find in history', {
+                                  ns: 'dashboard',
+                                })}...`}
+                                autoFocus={searchTerm.length > 0}
+                                key="search-history"
+                                type="search"
+                                onFocus={() => {
+                                  setIsSearchFocused(true)
+                                  // A selected row would take focus back while typing
+                                  exitKeyboardNavigation()
+                                }}
+                                onBlur={() => {
+                                  setIsSearchFocused(false)
+                                }}
+                                onKeyDown={e => {
+                                  if (
+                                    isHistorySearchHidden &&
+                                    e.key === 'Escape' &&
+                                    !e.currentTarget.value
+                                  ) {
+                                    e.currentTarget.blur()
+                                  }
+                                }}
+                                onChange={e => {
+                                  setSearchTerm(e.target.value)
+                                  // Emptied with its button or Escape, and not by typing
+                                  if (
+                                    isHistorySearchHidden &&
+                                    !e.target.value &&
+                                    !(e.nativeEvent as InputEvent).inputType
+                                  ) {
+                                    e.target.blur()
+                                  }
+                                }}
+                                value={searchTerm}
+                                ref={searchHistoryInputRef}
+                                iconLeft={<Search className="h-4 w-4" />}
+                                classNameInput="w-full pr-0"
+                                className="text-md ring-offset-0 bg-gray-100 dark:bg-gray-700 border-r-0 border-t-0 border-b-0"
+                              />
+                              <ClipboardHistoryListFilter
+                                setHistoryFilters={setHistoryFilters}
+                                historyFilters={historyFilters}
+                                avaliableCodeLanguages={historyDetectLanguagesEnabledList}
+                                codeFilters={codeFilters}
+                                appFilters={appFilters}
+                                setAppFilters={setAppFilters}
+                                setCodeFilters={setCodeFilters}
+                              >
+                                <Button
+                                  variant="ghost"
+                                  className="relative cursor-pointer px-1 mr-2"
+                                >
+                                  <ListFilter
+                                    size={20}
+                                    className={`${
+                                      !historyFilters.length
+                                        ? 'text-slate-400 hover:text-slate-400/70'
+                                        : 'text-blue-500 hover:text-blue-500/70'
+                                    } `}
+                                  />
+                                  {historyFilters.length > 0 && (
+                                    <Badge className="absolute right-[-10px] top-[-10px] bg-blue-500 hover:bg-blue-500">
+                                      {historyFilters.length}
+                                    </Badge>
+                                  )}
+                                </Button>
+                              </ClipboardHistoryListFilter>
+                            </>
+                          )}
+                        </Box>
+                      </HistorySearchBar>
                       {hasSearchOrFilter ? (
                         <Box className="cursor-pointer absolute top-[49px] animate-in fade-in fade-out flex justify-center w-full pointer-events-none">
                           <ToolTip
@@ -2194,7 +2238,7 @@ export default function ClipboardHistoryPage() {
                                 searchHistoryInputRef.current.value
                               ) {
                                 searchHistoryInputRef.current.value = ''
-                                searchHistoryInputRef?.current?.focus()
+                                if (!isHistorySearchHidden) searchHistoryInputRef.current.focus()
                               }
                             }}
                             sideOffset={10}
@@ -3165,7 +3209,7 @@ export default function ClipboardHistoryPage() {
                                       searchHistoryInputRef.current.value
                                     ) {
                                       searchHistoryInputRef.current.value = ''
-                                      searchHistoryInputRef?.current?.focus()
+                                      if (!isHistorySearchHidden) searchHistoryInputRef.current.focus()
                                     }
                                   }
                                   doRefetchFindClipboardHistory()
@@ -3228,7 +3272,7 @@ export default function ClipboardHistoryPage() {
                                           searchHistoryInputRef.current.value
                                         ) {
                                           searchHistoryInputRef.current.value = ''
-                                          searchHistoryInputRef?.current?.focus()
+                                          if (!isHistorySearchHidden) searchHistoryInputRef.current.focus()
                                         }
                                       }
                                       doRefetchFindClipboardHistory()

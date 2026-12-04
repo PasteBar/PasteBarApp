@@ -23,6 +23,8 @@ export const defaultOptions = {
   isSmallWindowAllowed: false,
   /** The bar below the history is shown when the mouse is at the bottom */
   isBottomBarHidden: true,
+  /** The search above the history is shown when the mouse is at the top */
+  isHistorySearchHidden: false,
   /** These three are read in Rust, when a clip is copied */
   isDatePlaceholdersEnabled: false,
   datePlaceholderFormat: 'YYYY-MM-DD',

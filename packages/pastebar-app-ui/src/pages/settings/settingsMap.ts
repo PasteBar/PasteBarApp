@@ -429,6 +429,17 @@ export const SETTINGS_PAGES: { path: string; title: TextKey; settings: Setting[]
         words: 'bottom footer tabs compact',
       },
       {
+        id: 'isHistorySearchHidden',
+        title: ['settings2', 'Hide the search above the clipboard history'],
+        texts: [
+          [
+            'settings2',
+            'Move the mouse to the top of the history to show it. It stays while you search, and is hidden again when the search is empty.',
+          ],
+        ],
+        words: 'find top filter compact',
+      },
+      {
         title: ['settings2', 'Compact Window'],
         texts: [['settings2', 'Saves space in the window']],
         words: 'small minimal',

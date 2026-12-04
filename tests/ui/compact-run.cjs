@@ -1,4 +1,4 @@
-// The switches of the card "Compact Window", and the bar below the history: each one off and on
+// The switches of the card "Compact Window", the bar below the history and the search above it: each one off and on
 // PICTURES=<folder> also saves pictures
 const { start } = require('./clips.cjs')
 let pass = 0, all = 0
@@ -111,6 +111,76 @@ async function open(settings, options = {}) {
   const tap = async above => { const y = (await end()) - above; await t.page.evaluate(y => { for (const type of ['pointerdown', 'pointerup', 'pointerleave']) (type === 'pointerleave' ? document.documentElement : document.elementFromPoint(150, y)).dispatchEvent(new PointerEvent(type, { pointerType: 'touch', bubbles: type !== 'pointerleave', clientX: 150, clientY: y })) }, y); await t.page.waitForTimeout(900); return seen() }
   check('a finger: a tap at the bottom shows it, and one on the list hides it', [await tap(2), await tap(200)], [true, false])
   await t.browser.close()
+
+  // The search above the history
+  for (const isTitleBarHidden of [false, true]) {
+    const name = isTitleBarHidden ? 'search, no title bar' : 'search'
+    t = await open({ ...on('isHistorySearchHidden', 'isEscapeHidesWindow'), isTitleBarHidden: { valueBool: isTitleBarHidden } })
+    const find = t.page.getByPlaceholder('Find in history...')
+    const top = (await t.box(t.page.locator('#side-panel_tour'))).y
+    const mouse = async (y, ms = 400, x = 150) => { await t.page.mouse.move(x, y); await t.page.waitForTimeout(ms) }
+    // Where it is: hidden, over the list or above it
+    const state = async () => { const f = await find.evaluate(e => getComputedStyle(e).visibility === 'visible' && e.getBoundingClientRect().top >= 0); return !f ? 'hidden' : Math.round((await scrollerBox()).y - top) >= 50 ? 'above' : 'over' }
+    const scrollerBox = () => t.box(t.list.locator('> div').first())
+    const hiddenList = await scrollerBox()
+    check(`${name}: hidden, and the list begins at the top`, [await state(), Math.round(hiddenList.y - top)], ['hidden', 0])
+    await mouse(300, 100); await mouse(top - 8, 50); await mouse(300)
+    check(`${name}: the mouse only passes: hidden`, await state(), 'hidden')
+    await mouse(top + 25)
+    check(`${name}: on the first item: hidden`, await state(), 'hidden')
+    await mouse(top - 8, 400, 900)
+    check(`${name}: at the top of the boards: hidden`, await state(), 'hidden')
+    await mouse(top - 8)
+    check(`${name}: at the top: over the list`, await state(), 'over')
+    await picture(t.page, `${name.replace(/\W+/g, '-')}-over`)
+    const input = await t.box(find)
+    await mouse(input.y + 20)
+    check(`${name}: the mouse is on it: stays`, await state(), 'over')
+    await find.click(); await t.page.waitForTimeout(300)
+    check(`${name}: clicked: above the list, and the list ends where it did`, [await state(), Math.round((await scrollerBox()).y + (await scrollerBox()).height - hiddenList.y - hiddenList.height)], ['above', 0])
+    await mouse(500, 900)
+    check(`${name}: the mouse leaves it: stays`, await state(), 'above')
+    await t.page.keyboard.type('item', { delay: 30 }); await t.page.waitForTimeout(700)
+    await picture(t.page, `${name.replace(/\W+/g, '-')}-typed`)
+    for (let i = 0; i < 4; i++) await t.page.keyboard.press('Backspace')
+    await t.page.waitForTimeout(1200)
+    check(`${name}: emptied by typing: stays, for the next word`, [await state(), await find.evaluate(e => e === document.activeElement)], ['above', true])
+    await t.page.keyboard.type('item', { delay: 30 }); await t.page.waitForTimeout(700); await t.hidden()
+    check(`${name}: emptied with Escape: hidden, the window is not`, [await t.escape(), (await t.page.waitForTimeout(1100), await state()), await find.inputValue()], [0, 'hidden', ''])
+    // Its button, with the mouse on it
+    await mouse(top - 8); await find.click(); await t.page.keyboard.type('item', { delay: 30 }); await t.page.waitForTimeout(700)
+    const typed = await t.box(find); await t.page.mouse.click(typed.x + typed.width - 8, typed.y + typed.height / 2); await t.page.waitForTimeout(1200)
+    check(`${name}: emptied with its button: ${isTitleBarHidden ? 'empty' : 'over the list while the mouse is there'}`, [await find.inputValue(), await state() !== 'above'], ['', true])
+    await mouse(500)
+    check(`${name}: and hidden when it leaves`, await state(), 'hidden')
+    // The click that ends the search
+    await mouse(top - 8); await find.click(); await t.page.waitForTimeout(300)
+    const row = await t.box(t.list.locator('.history-item').nth(3)); await t.page.mouse.move(row.x + 60, row.y + 12)
+    await t.page.mouse.down(); await t.page.waitForTimeout(80); await t.page.mouse.up(); await t.page.waitForTimeout(350)
+    check(`${name}: an item is clicked: the list waits for a second click`, (await t.box(t.list.locator('.history-item').nth(3))).y, row.y)
+    await t.page.waitForTimeout(900)
+    check(`${name}: then it is hidden`, await state(), 'hidden')
+    // Filters
+    await mouse(top - 8); await t.page.locator('#history-find_tour button').click(); await t.page.waitForTimeout(400); await mouse(500)
+    check(`${name}: the filters are open: stays`, [await t.page.locator('[role=menu]').count(), await state()], [1, 'over'])
+    await t.page.locator('[role=menu]').getByText('Text', { exact: true }).first().click(); await t.page.waitForTimeout(500); await t.page.keyboard.press('Escape'); await t.page.waitForTimeout(1200)
+    check(`${name}: with a filter: above the list`, await state(), 'above')
+    await picture(t.page, `${name.replace(/\W+/g, '-')}-filter`)
+    await t.page.locator('#side-panel_tour').getByText(/found$/i).first().click(); await mouse(500, 1200)
+    check(`${name}: the filter is cleared: hidden`, await state(), 'hidden')
+    // Pinning by dragging
+    const item = await t.box(t.list.locator('.history-item').nth(4)), listY = (await scrollerBox()).y
+    await t.page.mouse.move(item.x + 60, item.y + 12); await t.page.waitForTimeout(300); await t.page.mouse.down(); await t.page.waitForTimeout(500)
+    for (let i = 1; i <= 8; i++) { await t.page.mouse.move(item.x + 60, item.y + 12 - i * 10); await t.page.waitForTimeout(40) }
+    const zone = await t.box(t.page.locator('#history-find_tour'))
+    check(`${name}: dragging: the place to pin is there, and the list does not move`, [Boolean(zone), (await scrollerBox()).y - listY], [true, 0])
+    await t.page.mouse.move(item.x + 60, zone.y + 20, { steps: 8 }); await t.page.waitForTimeout(400)
+    await picture(t.page, `${name.replace(/\W+/g, '-')}-pin`)
+    check(`${name}: an item can be dropped there`, await t.page.locator('#history-find_tour').getByText('Drop to Pin').count(), 1)
+    await t.page.keyboard.press('Escape'); await t.page.mouse.up(); await mouse(500, 900)
+    check(`${name}: dragging ended: hidden`, await state(), 'hidden')
+    await t.browser.close()
+  }
 
   // The title bar
   t = await open(on('isTitleBarHidden'))
@@ -229,15 +299,15 @@ async function open(settings, options = {}) {
   // The card
   t = await open({ isBottomBarHidden: {} })
   await t.page.evaluate(() => { history.pushState({}, '', '/app-settings/preferences'); dispatchEvent(new PopStateEvent('popstate', { state: {} })) }); await t.page.waitForTimeout(1200)
-  const names = { isHistoryTimeHidden: 'Hide the times between history items', isMoreLinesOnRight: 'Show the number of hidden lines on the right', isBottomBarHidden: 'Hide the bar below the clipboard history', isTitleBarHidden: 'Hide the title bar', isEscapeHidesWindow: 'Hide the window with Escape', isSmallWindowAllowed: 'Allow a smaller window' }
+  const names = { isHistoryTimeHidden: 'Hide the times between history items', isMoreLinesOnRight: 'Show the number of hidden lines on the right', isBottomBarHidden: 'Hide the bar below the clipboard history', isHistorySearchHidden: 'Hide the search above the clipboard history', isTitleBarHidden: 'Hide the title bar', isEscapeHidesWindow: 'Hide the window with Escape', isSmallWindowAllowed: 'Allow a smaller window' }
   const before = [], after = []
   for (const [name, text] of Object.entries(names)) {
     const s = t.page.getByRole('switch', { name: text }); await s.scrollIntoViewIfNeeded()
     before.push(await s.getAttribute('aria-checked')); await s.click(); await t.page.waitForTimeout(250)
     after.push(await t.page.evaluate(n => window.__saved[n], name))
   }
-  check('settings: only the bar below the history is hidden by default', before, ['false', 'false', 'true', 'false', 'false', 'false'])
-  check('settings: each one is saved', after, [true, true, false, true, true, true])
+  check('settings: only the bar below the history is hidden by default', before, ['false', 'false', 'true', 'false', 'false', 'false', 'false'])
+  check('settings: each one is saved', after, [true, true, false, true, true, true, true])
   check('settings: the title bar is hidden at once', await t.bar(), false)
   await t.page.getByRole('switch', { name: names.isTitleBarHidden }).click(); await t.page.waitForTimeout(300)
   check('settings: and is back at once', await t.bar(), true)

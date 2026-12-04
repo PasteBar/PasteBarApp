@@ -533,6 +533,15 @@ is different.
       The same in the separate history window, with "Show History Panel Only", and with the simplified layout off.
       With the switch off, the bar is always there, as in 0.7.0.
       *On a Mac, check the last pixels of the window: the bar must also come when the mouse is at the very edge.*
+- [ ] R59. "Hide the search above the clipboard history" is a card below that one, and **off** by default. Turn it on: the list
+      begins at the top. Move the mouse to the narrow space above the list and wait a moment: the search slides in over the
+      start of the list. Click into it: it is above the list, as without the option, and stays there while you search, also when
+      the mouse leaves. Clear it with its X, with Escape or with a click on "found": it is hidden again (with the X, when the
+      mouse leaves it). Emptied with Backspace, it stays until you click somewhere else or press Escape. It also stays while a
+      filter is on. Click into the search, and then double-click an item: the right item is copied.
+      Drag an item while nothing is pinned: the place to pin it is at the top.
+      Do it again with "Hide the title bar" on, where both come at the same time, and in the separate history window.
+      *On a Mac, all of this is new code. Check the X in the search and Escape.*
 - [ ] R31. (9) "Hide the title bar": the bar is gone at once. Move the mouse to the top edge and wait a moment: it is there.
       Open View, and move down into the menu: both stay. Drag the window by the bar, minimize, maximize and close it. Resize
       the window at its top edge. The same in the separate history window, and with a maximized window.
