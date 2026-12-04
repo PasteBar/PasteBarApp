@@ -107,7 +107,6 @@ async function open(settings, options = {}) {
     const handle = await t.box(t.page.locator('[data-split-view-resize-handle]'))
     const x = handle.x + handle.width / 2
     const item = await t.box(t.list.locator('.history-item').nth(1))
-    const clip = await t.box(t.page.getByText('clip11', { exact: true }))
     const width = async () => Math.round((await t.box(t.page.locator('[data-split-pane=primary]'))).width)
     const before = await width()
     const result = { between: await drag(x, 120, 40) }
@@ -119,6 +118,7 @@ async function open(settings, options = {}) {
     result.panel = await drag(item.x + 100, (await t.box(t.page.locator('#side-panel_tour'))).y - 8)
     result.below = await drag(1200, 840)
     result.item = await drag(item.x + 60, item.y + 12)
+    const clip = await t.box(t.page.getByText('clip11', { exact: true }))
     result.clip = await drag(clip.x + 20, clip.y + 5)
     result.search = await drag((await t.box(t.page.getByPlaceholder('Find in history...'))).x + 40, (await t.box(t.page.getByPlaceholder('Find in history...'))).y + 8)
     return result

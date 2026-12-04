@@ -63,6 +63,8 @@ export function useMoveWindowBySpace(isEnabled: boolean) {
     const handleDown = (event: MouseEvent) => {
       start = undefined
       if (event.button !== 0 || !isSpace(event.target)) return
+      // This click closes the popup for the selected text
+      if (window.getSelection()?.isCollapsed === false) return
       // The panels would be resized too
       if ((event.target as Element).matches(RESIZE_HANDLE)) event.stopPropagation()
       // macOS only moves a window with the event of the press
