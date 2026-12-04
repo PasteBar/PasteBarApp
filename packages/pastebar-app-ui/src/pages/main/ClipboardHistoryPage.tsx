@@ -331,7 +331,6 @@ export default function ClipboardHistoryPage() {
   const isBottomBarVisible =
     !isBottomBarHidden ||
     Boolean(activeDragId) ||
-    showSelectHistoryItems ||
     selectedHistoryItems.length > 0 ||
     isMenuDeleting ||
     Boolean(openOnBoardingTourName.value)

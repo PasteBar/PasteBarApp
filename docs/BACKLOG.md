@@ -190,3 +190,4 @@ Branch `v2/sync-client-data-db-level-encryption` (also the tag `archive/*`), las
 - 408 TypeScript errors are known and hidden, because `npx tsc --noEmit` stops earlier with TS6305. Fix the project references, then lower the number step by step, and check it in pull requests.
 - The local copies `inputbot`, `auto-launch` and `mid-hardware-id` could be replaced. `inputbot` goes away with topic 1. `tray-icon` has one changed line (see `get_tray_rect`). It could be offered to its project.
 - Tauri 2.13 needs Rust 1.94.
+- Ctrl+P still opens the print dialog while a text field in the embedded support form has the focus. The page does not get its keys. It needs the setting of the webview for browser shortcuts, which also turns off zoom and others.

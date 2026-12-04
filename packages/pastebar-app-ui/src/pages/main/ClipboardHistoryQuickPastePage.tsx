@@ -1362,7 +1362,7 @@ const SearchInput = React.memo(
         onKeyDown={e => {
           // Allow navigation keys, Escape and Ctrl+P to bubble up
           if (
-            !((e.ctrlKey || e.metaKey) && e.code === 'KeyP') &&
+            !((e.ctrlKey || e.metaKey) && (e.code === 'KeyP' || e.key.toLowerCase() === 'p')) &&
             !keyEscape.includes(e.key) &&
             !keyUp.includes(e.key) &&
             !keyDown.includes(e.key) &&

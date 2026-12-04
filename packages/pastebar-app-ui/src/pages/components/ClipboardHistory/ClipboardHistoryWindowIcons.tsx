@@ -293,6 +293,7 @@ export const ClipboardHistoryWindowIcons = ({
             )
             setTimeout(() => {
               setSelectedHistoryItems([])
+              setShowSelectHistoryItems(false)
             }, 400)
           }}
           className="w-10 text-slate-400 hover:text-slate-500 hover:dark:text-slate-400 dark:text-slate-500 bg-slate-100 p-1 relative hover:bg-slate-100/70 dark:bg-slate-900 dark:hover:bg-slate-700/70"
