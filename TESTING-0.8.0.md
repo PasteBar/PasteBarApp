@@ -366,6 +366,23 @@ Run by an agent (Claude) on Windows 10 with the real program, real hotkeys and m
 - [ ] QM17. **F8:** repeat the test "Replacement (F6)" with the main window open: it comes back when Quick Paste closes.
 - [ ] QM18. F7 as before: the steps under "What to check on a Mac (F7)" again, because the code was changed.
 
+**Merged with F7 (`34b7dc76`), and tested on a Mac (2026-12-04).** F8 and the later F7 fixes changed
+`window_order.rs` at the same time. The merge keeps both: the positions of F8 (on top, on another
+space, kept for a replaced window) and the waits of F7 (PasteBar is shown again only after macOS has
+hidden it, and the windows are put back only after it is shown), the order of windows put back in the
+same pass, and "PasteBar was hidden before (Cmd+H): it stays hidden". The replaced window keeps the
+order with `show(..., is_replacement)` instead of `!is_main_hidden()`, so this also holds when only the
+history window was open.
+
+| | Result |
+|---|---|
+| QM15 | **History window pinned: pass.** Escape, paste and the hotkey: it stays on top (layer 5), TextEdit keeps the focus, the paste goes into it. **Main window pinned: not tested.** In the split view the main window has no menu bar, so "Show Always on Top" cannot be reached there; it needs the joined view |
+| QM16 | Not tested (another space cannot be set up by the test scripts) |
+| QM17 | Not tested on the merged code. The replacement was tested before F7 by setting `START_TIMEOUT` to 1 ms |
+| QM18 | **Pass.** PasteBar behind TextEdit (Escape and paste), behind TextEdit and Terminal, in front when the hotkey is pressed, hidden with Cmd+H before. Then Escape, the hotkey and the red button 15 times and 5 pastes: the order of all windows on the screen the same as before each time, the focus in TextEdit, each paste in it |
+
+Also: `cargo test` 81 passed, clippy no errors, TypeScript 408 errors as before, the UI build works.
+
 ## Part 2: Windows
 
 First look at [Changes after the Mac run](#changes-after-the-mac-run-what-to-review): four of them
