@@ -21,6 +21,7 @@ node run.js
 - `settings-file-run.cjs`: exporting and importing the settings
 - `find-run.cjs`: "Find settings". Goes to every setting in the list, and fails when a card on a page is missing in
   `settingsMap.ts`
+- `languages-run.cjs`: each page loads only English and the language of the user, and follows a change in another window
 - `links-run.cjs`: links in Quick Paste, and the setting for them
 - `dates-run.cjs`: `{{date}}` and `{{time}}` in clips, and their setting
 - `split-run.cjs`: history and boards in two windows

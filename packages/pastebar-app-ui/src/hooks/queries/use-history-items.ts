@@ -277,6 +277,7 @@ export function useFindClipboardHistory({
     refetch: refetchFindClipboardHistory,
     isLoading: isFoundClipboardHistoryLoading,
     isFetched: isFlundClipboardHistoryFetched,
+    isFetching: isFoundClipboardHistoryFetching,
     error: isFoundClipboardHistoryError,
   } = useInvokeQuery<Record<string, unknown>, ClipboardHistoryItem[]>(
     'find_clipboard_histories_by_value_or_filters',
@@ -302,6 +303,7 @@ export function useFindClipboardHistory({
 
   return {
     foundClipboardHistory,
+    isFoundClipboardHistoryFetching,
     invalidateFindClipboardHistoryQuery: () => {
       queryClient.invalidateQueries({
         queryKey: ['find_clipboard_histories_by_value_or_filters'],

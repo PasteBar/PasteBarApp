@@ -2,11 +2,11 @@ use regex::Regex;
 use serde::{Deserialize, Serialize};
 
 use crate::app_windows;
-use crate::tray;
 use crate::models::ClipboardHistory;
 use crate::services::settings_service::{auto_mask_words, AppSettings};
 use crate::services::utils::{debug_output, mask_value};
 use crate::services::{collections_service, history_service};
+use crate::tray;
 
 use crate::services::translations::translations::Translations;
 
@@ -122,11 +122,7 @@ fn build_tree(
     .collect::<Vec<AssociatedItemTree>>()
 }
 
-fn add_items_to_menu(
-  menu: &mut Vec<MenuEntry>,
-  items: &[AssociatedItemTree],
-  is_app_locked: bool,
-) {
+fn add_items_to_menu(menu: &mut Vec<MenuEntry>, items: &[AssociatedItemTree], is_app_locked: bool) {
   for item_tree in items {
     let item = &item_tree.item;
 
@@ -209,8 +205,12 @@ fn build_system_tray_menu(
   auto_mask_words_list: Vec<String>,
 ) -> Vec<MenuEntry> {
   let mut menu = Vec::new();
-  let history_entry =
-    recent_history_entry(recent_history, auto_mask_words_list, is_history_enabled, is_app_locked);
+  let history_entry = recent_history_entry(
+    recent_history,
+    auto_mask_words_list,
+    is_history_enabled,
+    is_app_locked,
+  );
 
   #[cfg(target_os = "macos")]
   {
@@ -341,6 +341,57 @@ fn recent_history_entries(
   entries
 }
 
+const TITLE_LENGTH: usize = 35;
+
+/// Looks for all words in the text as it is. A word that is masked first could hide the start of
+/// another one.
+fn mask_words(text: &str, patterns: &[Regex]) -> String {
+  let mut found: Vec<(usize, usize)> = patterns
+    .iter()
+    .flat_map(|pattern| pattern.find_iter(text).map(|m| (m.start(), m.end())))
+    .collect();
+  found.sort();
+
+  let mut result = String::new();
+  let mut shown_until = 0;
+  let mut found = found.into_iter().peekable();
+  while let Some((start, mut end)) = found.next() {
+    // Words that overlap are one
+    while let Some((_, next_end)) = found.next_if(|(next_start, _)| *next_start < end) {
+      end = end.max(next_end);
+    }
+    result += &text[shown_until..start];
+    result += &mask_value(&text[start..end]);
+    shown_until = end;
+  }
+  result + &text[shown_until..]
+}
+
+/// Masks before it cuts. Otherwise the start of a word that is cut in the middle can be read.
+fn cut_title(value: &str, words: &[String], patterns: &[Regex]) -> String {
+  let is_cut = value.chars().count() > TITLE_LENGTH;
+  let title = if words.is_empty() {
+    value.chars().take(TITLE_LENGTH).collect()
+  } else {
+    let longest = words.iter().map(|word| word.chars().count()).max();
+    let start: String = value
+      .chars()
+      .take(TITLE_LENGTH + longest.unwrap_or(0))
+      .collect();
+    let masked = mask_words(&start, patterns);
+    if is_cut {
+      masked.chars().take(TITLE_LENGTH).collect()
+    } else {
+      masked
+    }
+  };
+  if is_cut {
+    title + "..."
+  } else {
+    title
+  }
+}
+
 fn create_recent_history_items(
   recent_history: &[ClipboardHistory],
   auto_mask_words_list: Vec<String>,
@@ -364,6 +415,12 @@ fn create_recent_history_items(
         .collect::<Vec<&str>>()
         .join(" ");
 
+      let masked_words: &[String] =
+        if item.has_masked_words == Some(true) && item.is_masked != Some(true) {
+          &auto_mask_words_list
+        } else {
+          &[]
+        };
       let title = if let Some(true) = item.is_image {
         format!(
           "{} {}x{}",
@@ -371,24 +428,12 @@ fn create_recent_history_items(
           item.image_width.unwrap_or_default(),
           item.image_height.unwrap_or_default()
         )
-      } else if value.chars().count() > 35 {
-        format!("{}...", value.chars().take(35).collect::<String>())
       } else {
-        value
+        cut_title(&value, masked_words, &regex_patterns)
       };
 
       let final_title = if item.is_masked == Some(true) {
-        let mut masked_title = title.clone();
-        mask_value(&mut masked_title)
-      } else if !auto_mask_words_list.is_empty() && item.has_masked_words == Some(true) {
-        let mut title_value = title.clone();
-
-        for (word, pattern) in auto_mask_words_list.iter().zip(&regex_patterns) {
-          let masked_word = mask_value(&mut word.clone());
-          title_value = pattern.replace_all(&title_value, &masked_word).to_string();
-        }
-
-        title_value
+        mask_value(&title)
       } else {
         title
       };
@@ -490,6 +535,45 @@ mod tests {
     for line in ["  open_history", "  open", "  open_both", "  join_windows"] {
       assert!(split.iter().any(|l| l == line), "{split:?}");
     }
+  }
+
+  #[test]
+  fn masks_words_before_a_title_is_cut() {
+    let patterns_of = |words: &[String]| -> Vec<Regex> {
+      words
+        .iter()
+        .map(|word| Regex::new(&format!(r"(?i){}", regex::escape(word))).unwrap())
+        .collect()
+    };
+    let words = vec!["supersecretpassword".to_string(), "$1".to_string()];
+    let patterns = patterns_of(&words);
+
+    // It starts at the 25th letter, so the title ends in the middle of it
+    let value = "the password of this is SuperSecretPassword and more";
+    let title = cut_title(value, &words, &patterns);
+    assert_eq!(title, "the password of this is S••••••••••...");
+    assert_eq!(cut_title("costs $1", &words, &patterns), "costs $•");
+
+    // Words that overlap, in any order
+    let words = vec!["xy123".to_string(), "supersecretxy".to_string()];
+    assert_eq!(
+      cut_title("a supersecretxy123 b", &words, &patterns_of(&words)),
+      "a s••••••••••••••3 b"
+    );
+    // The second one is cut off, and the first one is still masked
+    let long_value = "1234567890123456789012 supersecretxy123";
+    assert_eq!(
+      cut_title(long_value, &words, &patterns_of(&words)),
+      "1234567890123456789012 s•••••••••••..."
+    );
+
+    // As before without words, also with letters of more than one byte
+    assert_eq!(
+      cut_title(value, &[], &[]),
+      "the password of this is SuperSecret..."
+    );
+    assert_eq!(cut_title(&"ж".repeat(35), &[], &[]), "ж".repeat(35));
+    assert_eq!(cut_title(&"ж".repeat(36), &[], &[]), "ж".repeat(35) + "...");
   }
 
   #[test]

@@ -189,6 +189,8 @@ export const i18nReady = i18n
 // The language a page starts with is not a choice of the user, so it is not saved or sent. Before
 // the texts were loaded later, the start was over before this listener existed.
 let isStarted = false
+// The choice was made in the other window, which also saves it
+let syncedLanguage: string | undefined
 i18nReady.finally(() => {
   isStarted = true
 })
@@ -200,12 +202,22 @@ i18n.on('languageChanged', async function (lng) {
   if (!isStarted) {
     return
   }
+  if (lng === syncedLanguage) {
+    // Not sent back: the other window can have a newer one by now
+    settingsStore.setState({ userSelectedLanguage: lng })
+    return
+  }
   settingsStore.getState().setUserSelectedLanguage(lng)
   invoke('change_menu_language', { language: lng })
   invoke('build_system_menu')
 })
 
 let latestSwitch = 0
+let loadingLanguage: string | undefined
+
+/** The language that this page has, or will have as soon as its texts are loaded */
+export const getWantedLanguage = () =>
+  loadingLanguage ?? settingsStore.getState().userSelectedLanguage
 
 // One load for each language. A second i18n.loadLanguages() for a language that is still loading
 // does not always finish, so a second request would wait for ever.
@@ -222,19 +234,22 @@ function loadLanguage(language: string) {
  * Changes the language after its texts are loaded. Use it instead of i18n.changeLanguage(): only
  * the latest request is applied, and a language whose texts could not be loaded is not applied.
  */
-export async function switchLanguage(language: string | undefined) {
+export async function switchLanguage(language: string | undefined, isSynced = false) {
   if (!language) {
     return
   }
   const request = ++latestSwitch
+  loadingLanguage = language
   await loadLanguage(language).catch(() => {})
   if (request !== latestSwitch) {
     return
   }
+  loadingLanguage = undefined
   if (languageLoaders[language] && !i18n.hasResourceBundle(language, 'common')) {
     console.error(`The texts of the language ${language} could not be loaded`)
     return
   }
+  syncedLanguage = isSynced ? language : undefined
   await i18n.changeLanguage(language)
 }
 

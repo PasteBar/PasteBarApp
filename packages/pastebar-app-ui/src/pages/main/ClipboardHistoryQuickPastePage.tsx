@@ -56,6 +56,7 @@ const keyPageUp = ['PageUp']
 const keyPageDown = ['PageDown']
 const keyDown = ['ArrowDown', 'Down']
 const keyEnter = ['Enter']
+const MAX_ENTER_WAIT_MS = 3000
 const keyEscape = ['Escape']
 const keyHome = ['Home']
 const navigationKeys = [...keyUp, ...keyDown, ...keyPageUp, ...keyPageDown, ...keyHome]
@@ -262,6 +263,8 @@ export default function ClipboardHistoryQuickPastePage() {
   const searchHistoryInputRef = useRef<HTMLInputElement | null>(null)
   // From the letter that opens the search until its field has the focus
   const isSearchOpeningRef = useRef(false)
+  // Enter was pressed before the results of the typed text were there
+  const waitingEnterRef = useRef<{ searchTerm: string; pressedAt: number } | null>(null)
 
   const debouncedSearchTerm = useDebounce(searchTerm, 300)
 
@@ -292,13 +295,16 @@ export default function ClipboardHistoryQuickPastePage() {
 
   const clipboardHistory = hasSearchOrFilter ? foundClipboardHistory : allClipboardHistory
 
-  const { refetchFindClipboardHistory, foundClipboardHistory: currentSearchResults } =
-    useFindClipboardHistory({
-      query: debouncedSearchTerm,
-      filters: historyFilters,
-      codeFilters,
-      appFilters,
-    })
+  const {
+    refetchFindClipboardHistory,
+    foundClipboardHistory: currentSearchResults,
+    isFoundClipboardHistoryFetching: isSearching,
+  } = useFindClipboardHistory({
+    query: debouncedSearchTerm,
+    filters: historyFilters,
+    codeFilters,
+    appFilters,
+  })
 
   const keyboardSelectedItemId = useMemo(() => {
     if (keyboardIndexSelectedItem.value >= 0) {
@@ -347,6 +353,11 @@ export default function ClipboardHistoryQuickPastePage() {
     : ''
   // Until the results of a new search arrive, the list still has the previous ones
   const isListCurrent = !hasSearchOrFilter || clipboardHistory === currentSearchResults
+  // One letter does not search
+  const isSearchCurrent =
+    isListCurrent &&
+    (searchTerm === debouncedSearchTerm ||
+      (searchTerm.length < 2 && debouncedSearchTerm.length < 2))
   const previousListRef = useRef({ searchKey, history: clipboardHistory })
 
   useEffect(() => {
@@ -629,6 +640,45 @@ export default function ClipboardHistoryQuickPastePage() {
     }
   }
 
+  // Only uses the ref, so the listeners below can keep the first one
+  function forgetWaitingEnter() {
+    waitingEnterRef.current = null
+  }
+
+  function pasteSelectedItem() {
+    const selectedItemId =
+      keyboardIndexSelectedPinnedItem.value > -1
+        ? pinnedClipboardHistory[keyboardIndexSelectedPinnedItem.value]?.historyId
+        : clipboardHistory[keyboardIndexSelectedItem.value]?.historyId
+
+    if (selectedItemId) {
+      invokeCopyPasteHistoryItem(
+        selectedItemId,
+        isQuickPasteCopyOnly,
+        isQuickPasteAutoClose,
+        handleCopyHistoryItem,
+        handlePasteHistoryItem
+      )
+    }
+  }
+
+  // After the effect that corrects the selection for a new list
+  useEffect(() => {
+    const enter = waitingEnterRef.current
+    if (!enter) return
+
+    // Later, for example after a search that failed, nobody expects it any more
+    const isValid =
+      enter.searchTerm === searchTerm && Date.now() - enter.pressedAt < MAX_ENTER_WAIT_MS
+    // While it is searching again, the list can have the results from the last time
+    if (isValid && (!isSearchCurrent || isSearching)) return
+
+    waitingEnterRef.current = null
+    if (isValid) {
+      pasteSelectedItem()
+    }
+  }, [isSearchCurrent, isSearching, clipboardHistory, searchTerm])
+
   function handleKeyDown(event: KeyboardEvent) {
     if (hasAltKey(event)) {
       isKeyAltPressed.value = true
@@ -814,21 +864,13 @@ export default function ClipboardHistoryQuickPastePage() {
       return
     }
 
-    if (keyEnter.includes(event.key)) {
+    if (keyEnter.includes(event.key) && !isComposing) {
       event.preventDefault()
-      const selectedItemId =
-        keyboardIndexSelectedPinnedItem.value > -1
-          ? pinnedClipboardHistory[keyboardIndexSelectedPinnedItem.value]?.historyId
-          : clipboardHistory[keyboardIndexSelectedItem.value]?.historyId
-
-      if (selectedItemId) {
-        invokeCopyPasteHistoryItem(
-          selectedItemId,
-          isQuickPasteCopyOnly,
-          isQuickPasteAutoClose,
-          handleCopyHistoryItem,
-          handlePasteHistoryItem
-        )
+      // The list still has the items from before: they are not what was searched for
+      if (isSearchCurrent) {
+        pasteSelectedItem()
+      } else {
+        waitingEnterRef.current = { searchTerm, pressedAt: Date.now() }
       }
     }
     return
@@ -858,14 +900,27 @@ export default function ClipboardHistoryQuickPastePage() {
     const onKeyDown = (event: KeyboardEvent) => keyHandlersRef.current.downHandler(event)
     const onKeyUp = (event: KeyboardEvent) => keyHandlersRef.current.upHandler(event)
 
+    // Any other key takes a waiting Enter back, also one that the search field keeps to itself
+    const onAnyKeyDown = (event: KeyboardEvent) => {
+      if (!keyEnter.includes(event.key)) {
+        forgetWaitingEnter()
+      }
+    }
+
+    window.addEventListener('keydown', onAnyKeyDown, true)
     window.addEventListener('keydown', onKeyDown)
     window.addEventListener('keyup', onKeyUp)
     window.addEventListener('focus', focusHandler)
+    window.addEventListener('blur', forgetWaitingEnter)
+    window.addEventListener('pointerdown', forgetWaitingEnter, true)
 
     return () => {
+      window.removeEventListener('keydown', onAnyKeyDown, true)
       window.removeEventListener('keydown', onKeyDown)
       window.removeEventListener('keyup', onKeyUp)
       window.removeEventListener('focus', focusHandler)
+      window.removeEventListener('blur', forgetWaitingEnter)
+      window.removeEventListener('pointerdown', forgetWaitingEnter, true)
     }
   }, [])
 

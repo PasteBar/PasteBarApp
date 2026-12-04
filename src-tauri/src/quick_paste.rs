@@ -417,21 +417,12 @@ async fn show(app_handle: &AppHandle, title: &str, is_replacement: bool) -> Resu
 
   let is_main_window_visible = main_window.is_visible().unwrap();
 
-  // Before the main window is hidden. Empty when no window of PasteBar is on the screen.
+  // Before the main window is hidden. Empty when no window of PasteBar is open. Not again for a
+  // window that replaces one that did not answer: the main window is already hidden then.
   #[cfg(target_os = "macos")]
   if !is_replacement {
-    let (sender, receiver) = tokio::sync::oneshot::channel();
-    let app = app_handle.clone();
-    let order = match app_handle.run_on_main_thread(move || {
-      let _ = sender.send(crate::window_order::save(&app, LABEL));
-    }) {
-      Ok(()) => receiver.await.ok(),
-      Err(e) => {
-        eprintln!("Failed to save the order of the windows: {}", e);
-        None
-      }
-    };
-    *WINDOW_ORDER.lock().unwrap_or_else(PoisonError::into_inner) = order;
+    let order = crate::window_order::save(app_handle, LABEL).await;
+    *WINDOW_ORDER.lock().unwrap_or_else(PoisonError::into_inner) = Some(order);
   }
 
   if is_main_window_visible {

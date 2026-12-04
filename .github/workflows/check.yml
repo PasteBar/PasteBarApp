@@ -86,7 +86,7 @@ jobs:
 
       # Also links and runs it, which cargo check does not
       - name: cargo test
-        if: matrix.os == 'windows-11-arm'
+        if: matrix.os != 'windows-latest'
         working-directory: src-tauri
         run: cargo test --locked
 

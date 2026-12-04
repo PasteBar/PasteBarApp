@@ -4,9 +4,10 @@
 //! activated, and each of its windows is put back where it was in the order on the screen: below
 //! the window that was right above it. A window that was behind another app stays behind it.
 
+use std::time::{Duration, Instant};
+
 use cocoa::base::{id, nil};
 use objc::runtime::{BOOL, NO};
-use std::time::{Duration, Instant};
 use tauri::{AppHandle, Manager};
 use tokio::time::sleep;
 
@@ -25,6 +26,9 @@ const BELOW: i64 = -1;
 const ABOVE: i64 = 1;
 /// Normal windows. The menu bar, the Dock and floating windows are on other layers.
 const NORMAL_LAYER: i64 = 0;
+const MAIN: &str = "main";
+/// How long macOS may take to hide or show PasteBar
+const MAX_WAIT: Duration = Duration::from_secs(1);
 
 #[derive(Clone, Copy, Debug, PartialEq)]
 struct OnScreen {
@@ -33,48 +37,62 @@ struct OnScreen {
   pid: i64,
 }
 
-/// A window of PasteBar, and the window of any app that was right above it
+#[derive(Clone, Debug, PartialEq)]
+enum Position {
+  /// The window of any app that was right above it
+  Below(Option<i64>),
+  /// Above the normal windows, with "Always on Top"
+  OnTop,
+  /// Open, but not on this screen: on another space
+  Elsewhere,
+}
+
+/// A window of PasteBar
 #[derive(Clone, Debug, PartialEq)]
 pub struct Place {
   label: String,
-  number: i64,
-  above: Option<i64>,
+  position: Position,
 }
-
-const MAIN: &str = "main";
-/// How long macOS may take to hide or show PasteBar
-const MAX_WAIT: Duration = Duration::from_secs(1);
 
 /// Where the windows of PasteBar were before Quick Paste opened
 #[derive(Clone, Debug, Default)]
 pub struct Saved {
   /// PasteBar was hidden (Cmd+H). Then it stays hidden.
   was_hidden: bool,
-  /// The front one first. Empty when none was on the screen.
+  /// The front one first. Empty when none was open.
   places: Vec<Place>,
 }
 
-/// Must be called on the main thread.
-pub fn save(app: &AppHandle, except: &str) -> Saved {
-  let was_hidden = is_app_hidden();
+/// Where the windows of PasteBar are now
+pub async fn save(app: &AppHandle, except: &'static str) -> Saved {
+  let app_handle = app.clone();
+  // Windows of AppKit are only for the main thread
+  on_main_thread(app, move || save_on_main_thread(&app_handle, except))
+    .await
+    .unwrap_or_else(|| {
+      eprintln!("Failed to save the order of the windows");
+      Saved::default()
+    })
+}
+
+fn save_on_main_thread(app: &AppHandle, except: &str) -> Saved {
   let own: Vec<(String, i64)> = app
     .webview_windows()
     .into_iter()
     .filter(|(label, _)| label != except)
     .filter_map(|(label, window)| {
       let ns_window = window.ns_window().ok()? as id;
+      let is_visible: BOOL = unsafe { msg_send![ns_window, isVisible] };
       let number: i64 = unsafe { msg_send![ns_window, windowNumber] };
-      Some((label, number))
+      (is_visible != NO).then_some((label, number))
     })
     .collect();
   Saved {
-    was_hidden,
+    was_hidden: is_app_hidden(),
     places: places(&on_screen(), std::process::id() as i64, &own),
   }
 }
 
-/// After PasteBar was hidden. Must be called on the main thread.
-/// `is_main_back`: the main window too, which Quick Paste had hidden itself.
 /// After Quick Paste hid PasteBar: shows it again without activating it, unless it was hidden
 /// before. macOS hides and shows an app a moment after it is asked to, so this waits for each.
 pub async fn show_again(app: &AppHandle, saved: &Saved) {
@@ -82,7 +100,7 @@ pub async fn show_again(app: &AppHandle, saved: &Saved) {
     return;
   }
   wait_until_hidden(app, true).await;
-  // Also with no window on the screen before: one the user opened meanwhile is shown again
+  // Also with no window open before: one the user opened meanwhile is shown again
   on_main_thread(app, || unsafe {
     let ns_app: id = msg_send![class!(NSApplication), sharedApplication];
     let _: () = msg_send![ns_app, unhideWithoutActivation];
@@ -102,6 +120,7 @@ pub fn restore(app: &AppHandle, saved: &Saved, is_main_back: bool) {
   let pid = std::process::id() as i64;
   // Not on the list of the screen yet right after they are put back
   let mut placed = Vec::new();
+  let mut last_on_top = None;
   for place in &places {
     let Some(window) = app.get_webview_window(&place.label) else {
       continue;
@@ -121,16 +140,81 @@ pub fn restore(app: &AppHandle, saved: &Saved, is_main_back: bool) {
         continue;
       }
     }
-    let (mode, relative_to) = match anchor(place, &on_screen(), pid, &placed) {
+    let number: i64 = unsafe { msg_send![ns_window, windowNumber] };
+    let above = match place.position {
+      Position::Below(above) => anchor(above, &on_screen(), pid, &placed),
+      // The front one first, and each other one below it
+      Position::OnTop => last_on_top.replace(number),
+      // Showing PasteBar again also shows it, but not the main window, which was hidden itself
+      Position::Elsewhere if place.label != MAIN => continue,
+      Position::Elsewhere => anchor(None, &on_screen(), pid, &placed),
+    };
+    let (mode, relative_to) = match above {
       Some(number) => (BELOW, number),
       None => (ABOVE, 0),
     };
     unsafe {
       let _: () = msg_send![ns_window, orderWindow: mode relativeTo: relative_to];
-      let number: i64 = msg_send![ns_window, windowNumber];
-      placed.push(number);
+    }
+    placed.push(number);
+  }
+}
+
+/// The main window also when it was not saved, so that nothing leaves it hidden
+fn to_restore(saved: &[Place], is_main_back: bool) -> Vec<Place> {
+  let mut places = saved.to_vec();
+  if is_main_back && !places.iter().any(|place| place.label == MAIN) {
+    places.push(Place {
+      label: MAIN.to_string(),
+      position: Position::Elsewhere,
+    });
+  }
+  places
+}
+
+fn places(list: &[OnScreen], pid: i64, own: &[(String, i64)]) -> Vec<Place> {
+  let mut result: Vec<Place> = Vec::new();
+  let mut above = None;
+  for window in list {
+    let is_normal = window.layer == NORMAL_LAYER;
+    let label = own
+      .iter()
+      .find(|(_, number)| window.pid == pid && *number == window.number)
+      .map(|(label, _)| label.clone());
+    if let Some(label) = label {
+      let position = if is_normal {
+        Position::Below(above)
+      } else {
+        Position::OnTop
+      };
+      result.push(Place { label, position });
+    }
+    if is_normal {
+      above = Some(window.number);
     }
   }
+  for (label, _) in own {
+    if !result.iter().any(|place| place.label == *label) {
+      result.push(Place {
+        label: label.clone(),
+        position: Position::Elsewhere,
+      });
+    }
+  }
+  result
+}
+
+/// The window to put it below: the one from before, if it is still there, or else the front
+/// window of another app, which now has the focus. None: in front.
+fn anchor(above: Option<i64>, list: &[OnScreen], pid: i64, placed: &[i64]) -> Option<i64> {
+  let normal = || list.iter().filter(|window| window.layer == NORMAL_LAYER);
+  above
+    .filter(|above| placed.contains(above) || normal().any(|window| window.number == *above))
+    .or_else(|| {
+      normal()
+        .find(|window| window.pid != pid)
+        .map(|window| window.number)
+    })
 }
 
 fn is_app_hidden() -> bool {
@@ -166,52 +250,6 @@ async fn on_main_thread<T: Send + 'static>(
     })
     .ok()?;
   receiver.await.ok()
-}
-
-/// The main window also when it was not on this screen, for example on another desktop: then it
-/// was hidden too, and nothing else would show it again.
-fn to_restore(saved: &[Place], is_main_back: bool) -> Vec<Place> {
-  let mut places = saved.to_vec();
-  if is_main_back && !places.iter().any(|place| place.label == MAIN) {
-    places.push(Place {
-      label: MAIN.to_string(),
-      number: 0,
-      above: None,
-    });
-  }
-  places
-}
-
-fn places(list: &[OnScreen], pid: i64, own: &[(String, i64)]) -> Vec<Place> {
-  let mut result = Vec::new();
-  let mut above = None;
-  for window in list.iter().filter(|window| window.layer == NORMAL_LAYER) {
-    if window.pid == pid {
-      if let Some((label, _)) = own.iter().find(|(_, number)| *number == window.number) {
-        result.push(Place {
-          label: label.clone(),
-          number: window.number,
-          above,
-        });
-      }
-    }
-    above = Some(window.number);
-  }
-  result
-}
-
-/// The window to put it below: the one from before, if it is still there, or else the front
-/// window of another app, which now has the focus. None: in front.
-fn anchor(place: &Place, list: &[OnScreen], pid: i64, placed: &[i64]) -> Option<i64> {
-  let normal = || list.iter().filter(|window| window.layer == NORMAL_LAYER);
-  place
-    .above
-    .filter(|above| placed.contains(above) || normal().any(|window| window.number == *above))
-    .or_else(|| {
-      normal()
-        .find(|window| window.pid != pid)
-        .map(|window| window.number)
-    })
 }
 
 fn on_screen() -> Vec<OnScreen> {
@@ -252,11 +290,10 @@ mod tests {
     OnScreen { number, layer, pid }
   }
 
-  fn place(label: &str, number: i64, above: Option<i64>) -> Place {
+  fn place(label: &str, position: Position) -> Place {
     Place {
       label: label.to_string(),
-      number,
-      above,
+      position,
     }
   }
 
@@ -275,7 +312,10 @@ mod tests {
     ];
     assert_eq!(
       places(&list, OWN, &own()),
-      [place("main", 10, Some(2)), place("history", 11, Some(3))]
+      [
+        place("main", Position::Below(Some(2))),
+        place("history", Position::Below(Some(3)))
+      ]
     );
   }
 
@@ -284,26 +324,45 @@ mod tests {
     let list = [window(1, 25, OTHER), window(10, 0, OWN), window(11, 0, OWN)];
     assert_eq!(
       places(&list, OWN, &own()),
-      [place("main", 10, None), place("history", 11, Some(10))]
+      [
+        place("main", Position::Below(None)),
+        place("history", Position::Below(Some(10)))
+      ]
+    );
+  }
+
+  #[test]
+  fn always_on_top_and_on_another_space() {
+    let list = [window(10, 3, OWN), window(2, 0, OTHER)];
+    assert_eq!(
+      places(&list, OWN, &own()),
+      [
+        place("main", Position::OnTop),
+        place("history", Position::Elsewhere)
+      ]
     );
   }
 
   #[test]
   fn not_quick_paste_or_other_windows() {
     let list = [window(12, 0, OWN), window(10, 0, OTHER)];
-    assert!(places(&list, OWN, &own()).is_empty());
+    assert!(places(&list, OWN, &own()[1..])
+      .iter()
+      .all(|place| place.position == Position::Elsewhere));
+    assert!(places(&list, OWN, &[]).is_empty());
   }
 
   #[test]
-  fn the_main_window_also_from_another_desktop() {
-    let history = place("history", 11, Some(3));
+  fn the_main_window_always_comes_back() {
+    let history = place("history", Position::Below(Some(3)));
+    let main_back = place("main", Position::Elsewhere);
     assert_eq!(
       to_restore(&[history.clone()], true),
-      [history.clone(), place("main", 0, None)]
+      [history.clone(), main_back.clone()]
     );
-    assert_eq!(to_restore(&[], true), [place("main", 0, None)]);
+    assert_eq!(to_restore(&[], true), [main_back]);
     // Not twice, and not when it is not to come back
-    let main = place("main", 10, Some(2));
+    let main = place("main", Position::Below(Some(2)));
     assert_eq!(to_restore(&[main.clone()], true), [main]);
     assert_eq!(to_restore(&[history.clone()], false), [history]);
   }
@@ -311,17 +370,14 @@ mod tests {
   #[test]
   fn goes_below_the_window_from_before() {
     let now = [window(2, 0, OTHER), window(3, 0, OTHER)];
-    assert_eq!(anchor(&place("main", 10, Some(3)), &now, OWN, &[]), Some(3));
+    assert_eq!(anchor(Some(3), &now, OWN, &[]), Some(3));
   }
 
   #[test]
   fn below_a_window_that_was_just_put_back() {
     // The main window is not on the list yet
     let now = [window(2, 0, OTHER)];
-    assert_eq!(
-      anchor(&place("history", 11, Some(10)), &now, OWN, &[10]),
-      Some(10)
-    );
+    assert_eq!(anchor(Some(10), &now, OWN, &[10]), Some(10));
   }
 
   #[test]
@@ -332,13 +388,10 @@ mod tests {
       window(2, 0, OTHER),
     ];
     // The window from before is gone
-    assert_eq!(anchor(&place("main", 10, Some(5)), &now, OWN, &[]), Some(2));
+    assert_eq!(anchor(Some(5), &now, OWN, &[]), Some(2));
     // It was in front
-    assert_eq!(anchor(&place("main", 10, None), &now, OWN, &[]), Some(2));
+    assert_eq!(anchor(None, &now, OWN, &[]), Some(2));
     // No other window at all
-    assert_eq!(
-      anchor(&place("main", 10, None), &[window(11, 0, OWN)], OWN, &[]),
-      None
-    );
+    assert_eq!(anchor(None, &[window(11, 0, OWN)], OWN, &[]), None);
   }
 }

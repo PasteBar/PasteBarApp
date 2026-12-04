@@ -62,6 +62,8 @@ These are on purpose:
 | 12 | A click on the tray icon opened the menu, and a double click opened PasteBar (Windows) | A click shows or hides PasteBar, and a right click opens the menu. Who changed one of these settings before keeps the choice |
 | 13 | Quick Paste was empty for a moment before the list came | On Windows and macOS the list is there at once from the second time on, or from the first time if it has a hotkey. Letters typed right after the hotkey are kept |
 | 14 | Masked words were masked only in copied text | Also in copied code |
+| 15 | Enter right after typing a search in Quick Paste pasted an item of the list from before | It waits for the results, up to 3 seconds. Another key, a click or another app takes it back |
+| 16 | The tray menu showed the start of a masked word that was cut at the end of a title | It is masked |
 
 The log is `%LOCALAPPDATA%\app.anothervision.pasteBar\logs\pastebar.log` on Windows and
 `~/Library/Logs/app.anothervision.pasteBar/pastebar.log` on a Mac. The test installer uses
@@ -202,7 +204,7 @@ with `npm start`:
 
 ### Changes after the Mac run: what to review
 
-All are commits on `feat/tauri-v2`, not pushed. Each has a changeset.
+All are commits on `feat/tauri-v2`. Each has a changeset.
 
 | | Commit | Problem | Change | Systems |
 |---|---|---|---|---|
@@ -237,14 +239,15 @@ Mac: closing the history window while Quick Paste is open, then quitting, saves 
 search and type: nothing is added; JSON with `my\u0073ecret` and the masked word `mysecret` is masked.
 
 **Found in the review, older than these changes, not fixed:**
-- The menu bar icon menu cuts a history item to 35 letters before masking it, so the start of a long
-  masked word can show (`menu.rs`, around line 358). Mask first, then cut.
+- **Fixed since** (see [the review on Windows](#results-of-the-review-on-windows-2026-12-04)): the menu
+  bar icon menu cut a history item to 35 letters before masking it, so the start of a long masked word
+  could show.
 - A board clip made from a masked history item shows the real value next to the masked label
   (`items_commands.rs` copies `has_masked_words`, `ClipCardBody.tsx` shows the saved text).
 - Copying again the same text as an older history item keeps its old masked flag, because a duplicate
   only updates the time (`history_service.rs`, duplicate path).
-- In Quick Paste, Enter right after typing a search can paste from the results of the search before,
-  because the new results come after 300 ms.
+- **Fixed since:** in Quick Paste, Enter right after typing a search could paste from the results of the
+  search before, because the new results come after 300 ms.
 
 **Notes for testers**
 - After switching from `test/0.7.1`, `npm start` failed with `ENOENT .../@tauri-apps/api/clipboard.js`:
@@ -280,7 +283,7 @@ owner.
   failures, compared with the code before L1 still to do.
 - L1, by hand: interface in another language (for example Russian), restart. The main window, the
   history window and Quick Paste show that language from the first frame. Change the language in the
-  main window with Quick Paste open: it changes too. Close Quick Paste, change the language, open it
+  main window with Quick Paste open: Quick Paste keeps its language until it closes, as before. Close it, change the language, open it
   with the hotkey (prepared window): the new language. Find settings: a word in that language and an
   English word both find the setting. Restart: the language chosen stays. Quick Paste still opens as
   fast as before (P-timing of Part 2).
@@ -333,6 +336,35 @@ Found in that review, older than F7 or very unlikely, not fixed:
   can skip the clean-up (`open_window` sets `Phase::Open` before `on_window_event`).
 - Joining and splitting the windows again while Quick Paste is open makes a new history window, which
   gets the place of the old one.
+
+### Results of the review on Windows (2026-12-04)
+
+Run by an agent (Claude) on Windows 10 with the real program, real hotkeys and made-up data, and reviewed by Codex.
+
+| | Result |
+|---|---|
+| F1, F2 | Pass. Both windows come back, also after closing Quick Paste with its close button and after quitting while it is open |
+| F4 | Pass: letters sent 20 to 500 ms after the hotkey all arrive, in order, 42 of 42. As on the Mac, the first one is lost only when it is sent in the same instant |
+| F5 | Pass in the main window and in Quick Paste |
+| F6, F7 | Nothing in them runs on Windows |
+| **Does Windows need F7?** | **No.** Quick Paste was opened and closed with the hotkey, Escape, its close button, and hidden as before a paste. PasteBar was behind the app, behind two apps, and in front, with both windows open. Each time the app from before had the focus within 150 ms, and the order and the places of all windows were the same. Windows does that itself, because the main window is never hidden |
+| L1, size | Quick Paste loads 1.13 MB instead of 2.17 MB in English, and 0.09 to 0.15 MB more in another language |
+| L1, speed | The same with a prepared window (58 ms until the list is there). Without one, about 210 ms instead of 225 ms |
+| L1, languages | Pass for all 10 in the main window, the history window and Quick Paste: the only one that is loaded, never English first, after switching and after a restart. "Find settings" finds every setting in all of them |
+
+**Changed after the review.** These are new on a Mac and **not tested there** (only built, and their unit tests pass):
+
+| | Problem | Change |
+|---|---|---|
+| F8 | Quick Paste hid the main window and did not show it again when it had "Always on Top", was on another space, or when the prepared window did not answer and was replaced | `window_order.rs` knows windows that are always on top or on another space. The order is saved once for each opening, and on the main thread |
+| L2 | In the split view, a language that was still loading could win against a newer choice in the other window | The newer one wins, and it is not sent back |
+
+- [ ] QM15. **F8:** pin the main window ("Always on Top"), and open and close Quick Paste with the hotkey, Escape and by pasting. The main
+      window is back and still on top, and the other app has the focus. The same with the history window pinned, and with both.
+- [ ] QM16. **F8:** main window on one space, another app on a second one. Open and close Quick Paste on the second one. The main window is
+      not lost: it can be behind the app on this space now. Write down where it is. The history window stays on its space.
+- [ ] QM17. **F8:** repeat the test "Replacement (F6)" with the main window open: it comes back when Quick Paste closes.
+- [ ] QM18. F7 as before: the steps under "What to check on a Mac (F7)" again, because the code was changed.
 
 ## Part 2: Windows
 
@@ -496,6 +528,11 @@ is different.
 - [ ] R37. Import another JSON file, or one with `"historyLimit": 1`: an error, and nothing is changed.
 - [ ] R38. Import a file with Auto-Clear or the maximum number of items turned on, while it is off: the question says that old
       items are deleted automatically.
+
+**Enter right after typing in Quick Paste.** A bug fix, without a setting. For all systems.
+- [ ] R54. Copy `first note`, `second note` and then something else. Open Quick Paste, and type `second` and Enter as fast as you can: `second
+      note` is pasted, and not what was copied last. Type something that does not exist, and Enter: nothing is pasted.
+- [ ] R55. Type a search and press Enter and then at once Escape: nothing is pasted. One letter and Enter takes the first item, as before.
 
 **Find settings.** The field at the top of the sidebar in the settings. It is always there, without a switch. *The same code
 runs on a Mac, and only the Dock icon is in the list there and not the tray of Windows.*

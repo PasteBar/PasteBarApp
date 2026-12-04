@@ -131,6 +131,12 @@ Branch `v2/sync-client-data-db-level-encryption` (also the tag `archive/*`), las
 - Programs without a window, and those that copy through WebView2, are not recognized when they copy in the background. For WebView2, the parent process of `msedgewebview2.exe` is the app.
 
 **Quick Paste and history**
+- Quick Paste stays open, the same search is made again, and something that matches was copied in between: Enter right after typing can take the first result from before.
+- A board clip made from a history item with masked words shows the real value next to the label (`items_commands.rs` copies `has_masked_words`, `ClipCardBody.tsx` shows the saved text).
+- Copying a text again that is already in the history keeps its old mark for masked words, because a duplicate only updates the time (`history_service.rs`).
+- The tray menu and the list mask words that overlap each other in different ways.
+- A Quick Paste window that is open while the language changes keeps its language. The next one has the new one.
+- macOS: an "Always on Top" window comes back above a floating window of another app that was above it.
 - A search shows at most 100 results. If the last one is selected and another match is copied, the one before it is selected. Keep the selected ID.
 - With auto-update off, loading older history gets slower after thousands of new copies. Load after the last shown item (`updated_date`, ID) instead of by position.
 
