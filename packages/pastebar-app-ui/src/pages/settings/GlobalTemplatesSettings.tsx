@@ -72,7 +72,7 @@ export default function GlobalTemplatesSettings() {
 
   return (
     <Box className="animate-in fade-in max-w-xl mt-4">
-      <Card>
+      <Card data-setting="globalTemplatesTitle">
         <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-1">
           <CardTitle className="animate-in fade-in text-md font-medium w-full">
             {t('globalTemplatesTitle', { ns: 'templates' })}

@@ -530,6 +530,7 @@ export default function CustomDatabaseLocationSettings() {
   return (
     <Box className="animate-in fade-in max-w-xl mt-4">
       <Card
+        data-setting="Custom Application Data Location"
         className={`${
           !customDbPath && !isSetupSectionExpanded
             ? 'opacity-80 bg-gray-100 dark:bg-gray-900/80'

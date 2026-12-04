@@ -485,6 +485,31 @@ body .simplified-layout .history-box {
   animation: pulseClipDark 1s 1;
 }
 
+/* Like .pulse-clip, for a card or row in the settings. Starts when the page has scrolled to it. */
+.pulse-setting {
+  --pulse: #fef08a;
+  animation: pulseSetting 1.8s ease-in-out 0.3s 1;
+}
+
+/* A row in a card */
+.pulse-setting:not(.border) {
+  --pulse-edge: 6px;
+  border-radius: 0.375rem;
+}
+
+.dark .pulse-setting {
+  --pulse: #854d0e;
+}
+
+@keyframes pulseSetting {
+  20%,
+  60% {
+    opacity: 1;
+    background-color: var(--pulse);
+    box-shadow: 0 0 0 var(--pulse-edge, 0px) var(--pulse);
+  }
+}
+
 @keyframes fadeInOpacity {
   0% {
     opacity: 0;

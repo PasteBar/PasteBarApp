@@ -37,7 +37,10 @@ export function OptionSwitchCard({
 
   return (
     <Box className="animate-in fade-in max-w-xl mt-4">
-      <Card className={isOn ? '' : 'opacity-80 bg-gray-100 dark:bg-gray-900/80'}>
+      <Card
+        data-setting={name}
+        className={isOn ? '' : 'opacity-80 bg-gray-100 dark:bg-gray-900/80'}
+      >
         <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-1">
           <CardTitle className="animate-in fade-in text-md font-medium w-full">
             {title}

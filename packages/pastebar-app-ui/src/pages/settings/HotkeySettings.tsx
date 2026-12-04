@@ -192,6 +192,7 @@ export default function HotkeySettings() {
             key={action}
             className="mb-4 last:mb-0"
             data-hotkey={action}
+            data-setting={action}
             ref={isRecording ? recordingBoxRef : undefined}
           >
             <div className="relative">

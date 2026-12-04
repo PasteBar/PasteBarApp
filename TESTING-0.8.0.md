@@ -299,6 +299,17 @@ is different.
 - [ ] R38. Import a file with Auto-Clear or the maximum number of items turned on, while it is off: the question says that old
       items are deleted automatically.
 
+**Find settings.** The field at the top of the sidebar in the settings. It is always there, without a switch. *The same code
+runs on a Mac, and only the Dock icon is in the list there and not the tray of Windows.*
+- [ ] R50. Click it: all settings are listed by page. Type `hotkey`, and choose a result with the mouse. Its page opens, scrolls
+      to it, and it is yellow for a moment. The same with the arrow keys and Enter. Also search for `dark mode`, `telemetry`
+      and `base64`, which are not in a title.
+- [ ] R51. Change the language of PasteBar. The search finds settings with words in that language and in English, such as
+      `theme`. With an English word, the English name is below the result.
+- [ ] R52. Turn "Capture History" off and search for `trim`. The result says what to turn on first, and goes there.
+- [ ] R53. Escape closes the list, and the next Escape empties the field. *On a Mac, also try it with an input method such as
+      Pinyin: Enter chooses the characters, and not a setting.*
+
 **Hotkeys on a Mac (17).** The report was: a hotkey works a few times and then stops, and some combinations of three keys
 never work. Use `npm start`, and write down the keyboard layout.
 - [ ] R39. Set Command+Control+P for the main window and Command+Control+V for Quick Paste. Press each of them 50 times, with

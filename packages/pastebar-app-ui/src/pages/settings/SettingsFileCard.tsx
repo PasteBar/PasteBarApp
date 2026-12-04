@@ -138,7 +138,7 @@ export function SettingsFileCard({ isDisabled }: { isDisabled: boolean }) {
 
   return (
     <Box className="animate-in fade-in max-w-xl mt-4">
-      <Card>
+      <Card data-setting="Export and Import Settings">
         <CardHeader>
           <CardTitle>
             <Flex className="items-center gap-2 justify-start">

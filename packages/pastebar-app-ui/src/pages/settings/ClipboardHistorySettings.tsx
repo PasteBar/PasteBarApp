@@ -541,6 +541,7 @@ export default function ClipboardHistorySettings() {
               <SimpleBar style={{ maxHeight: height - 85 }} autoHide={true}>
                 <Box className="animate-in fade-in max-w-xl">
                   <Card
+                    data-setting="Capture History"
                     className={`${
                       !isHistoryEnabled && 'opacity-80 bg-gray-100 dark:bg-gray-900/80'
                     }`}
@@ -567,7 +568,7 @@ export default function ClipboardHistorySettings() {
                 {isHistoryEnabled && (
                   <>
                     <Box className="max-w-xl mt-4 animate-in fade-in">
-                      <Card>
+                      <Card data-setting="Capture History Text Length Limits">
                         <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-1">
                           <CardTitle className="animate-in fade-in text-md font-medium w-full">
                             {t('Capture History Text Length Limits', {
@@ -653,6 +654,7 @@ export default function ClipboardHistorySettings() {
 
                     <Box className="max-w-xl mt-4 animate-in fade-in">
                       <Card
+                        data-setting="History Item Preview Max Lines"
                         className={`${
                           historyPreviewLineLimit == null &&
                           'opacity-80 bg-gray-100 dark:bg-gray-900/80'
@@ -736,6 +738,7 @@ export default function ClipboardHistorySettings() {
 
                     <Box className="max-w-xl animate-in fade-in mt-4">
                       <Card
+                        data-setting="Auto-Update on Capture"
                         className={`${
                           !isHistoryAutoUpdateOnCaputureEnabled &&
                           'opacity-80 bg-gray-100 dark:bg-gray-900/80'
@@ -765,6 +768,7 @@ export default function ClipboardHistorySettings() {
 
                     <Box className="max-w-xl animate-in fade-in mt-4">
                       <Card
+                        data-setting="Auto-Trim Spaces on Capture"
                         className={`${
                           !isHistoryAutoTrimOnCaputureEnabled &&
                           'opacity-80 bg-gray-100 dark:bg-gray-900/80'
@@ -796,6 +800,7 @@ export default function ClipboardHistorySettings() {
 
                     <Box className="max-w-xl animate-in fade-in mt-4">
                       <Card
+                        data-setting="Disable Image Capture"
                         className={`${
                           !isImageCaptureDisabled &&
                           'opacity-80 bg-gray-100 dark:bg-gray-900/80'
@@ -825,6 +830,7 @@ export default function ClipboardHistorySettings() {
 
                     <Box className="mt-4 max-w-xl animate-in fade-in">
                       <Card
+                        data-setting="Auto-Star on Double Copy"
                         className={`${
                           !isAutoFavoriteOnDoubleCopyEnabled &&
                           'opacity-80 bg-gray-100 dark:bg-gray-900/80'
@@ -868,6 +874,7 @@ export default function ClipboardHistorySettings() {
 
                     <Box className="mt-4 max-w-xl animate-in fade-in">
                       <Card
+                        data-setting="Auto-Generate Link Card Preview"
                         className={`${
                           !isAutoGenerateLinkCardsEnabled &&
                           'opacity-80 bg-gray-100 dark:bg-gray-900/80'
@@ -900,6 +907,7 @@ export default function ClipboardHistorySettings() {
 
                     <Box className="mt-4 max-w-xl animate-in fade-in">
                       <Card
+                        data-setting="Auto-Preview Link on Hover"
                         className={`${
                           !isAutoPreviewLinkCardsEnabled &&
                           'opacity-80 bg-gray-100 dark:bg-gray-900/80'
@@ -932,6 +940,7 @@ export default function ClipboardHistorySettings() {
 
                     <Box className="mt-4 max-w-xl animate-in fade-in">
                       <Card
+                        data-setting="Excluded Apps List"
                         className={`${
                           !isExclusionAppListEnabled &&
                           'opacity-80 bg-gray-100 dark:bg-gray-900/80'
@@ -986,6 +995,7 @@ export default function ClipboardHistorySettings() {
 
                     <Box className="max-w-xl animate-in fade-in mt-4">
                       <Card
+                        data-setting="Stop Words List"
                         className={`${
                           !isExclusionListEnabled &&
                           'opacity-80 bg-gray-100 dark:bg-gray-900/80'
@@ -1037,6 +1047,7 @@ export default function ClipboardHistorySettings() {
 
                     <Box className="max-w-xl animate-in fade-in mt-4">
                       <Card
+                        data-setting="Auto Masking Words List"
                         className={`${
                           !isAutoMaskWordsListEnabled &&
                           'opacity-80 bg-gray-100 dark:bg-gray-900/80'
@@ -1095,6 +1106,7 @@ export default function ClipboardHistorySettings() {
                     </Box>
                     <Box className="max-w-xl animate-in fade-in mt-4">
                       <Card
+                        data-setting="Programming Language Detection"
                         className={`${
                           !isHistoryDetectLanguageEnabled &&
                           'opacity-80 bg-gray-100 dark:bg-gray-900/80'
@@ -1129,7 +1141,7 @@ export default function ClipboardHistorySettings() {
                 {isHistoryEnabled && isHistoryDetectLanguageEnabled && (
                   <>
                     <Box className="max-w-xl mt-4 animate-in fade-in">
-                      <Card>
+                      <Card data-setting="Minimum number of lines to trigger detection">
                         <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-1">
                           <CardTitle className="animate-in fade-in text-md font-medium w-full">
                             {t('Minimum number of lines to trigger detection', {
@@ -1159,7 +1171,7 @@ export default function ClipboardHistorySettings() {
                       </Card>
                     </Box>
                     <Box className="mt-4 max-w-2xl animate-in fade-in">
-                      <Card>
+                      <Card data-setting="Programming Language Selection">
                         <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-1">
                           <CardTitle className="animate-in fade-in text-md font-medium w-full">
                             {t('Programming Language Selection', { ns: 'settings' })}
@@ -1224,7 +1236,7 @@ export default function ClipboardHistorySettings() {
 
                     {prioritizedLanguages.length > 0 && (
                       <Box className="mt-4 max-w-2xl animate-in fade-in">
-                        <Card>
+                        <Card data-setting="Prioritize Language Detection">
                           <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-1">
                             <CardTitle className="animate-in fade-in text-md font-medium w-full">
                               {t('Prioritize Language Detection', { ns: 'settings' })}
@@ -1279,6 +1291,7 @@ export default function ClipboardHistorySettings() {
 
                 <Box className="mt-4 max-w-xl animate-in fade-in">
                   <Card
+                    data-setting="Auto-Clear Settings"
                     className={`${
                       !isAutoClearSettingsEnabled &&
                       'opacity-80 bg-gray-100 dark:bg-gray-900/80'
@@ -1379,7 +1392,7 @@ export default function ClipboardHistorySettings() {
                 <HistoryLimitSettings />
 
                 <Box className="mt-4 max-w-xl animate-in fade-in">
-                  <Card>
+                  <Card data-setting="Keep Items on Clear">
                     <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-1">
                       <CardTitle className="animate-in fade-in text-md font-medium w-full">
                         {t('Keep Items on Clear', { ns: 'settings2' })}
@@ -1393,7 +1406,10 @@ export default function ClipboardHistorySettings() {
                         )}
                       </Text>
                       <Flex className="flex-col gap-4">
-                        <Flex className="items-center justify-between w-full">
+                        <Flex
+                          data-setting="Keep Pinned Items"
+                          className="items-center justify-between w-full"
+                        >
                           <Flex className="flex-col justify-start items-start">
                             <Text className="text-[15px] font-semibold">
                               {t('Keep Pinned Items', { ns: 'settings2' })}
@@ -1411,7 +1427,10 @@ export default function ClipboardHistorySettings() {
                             }}
                           />
                         </Flex>
-                        <Flex className="items-center justify-between w-full">
+                        <Flex
+                          data-setting="Keep Starred Items"
+                          className="items-center justify-between w-full"
+                        >
                           <Flex className="flex-col justify-start items-start">
                             <Text className="text-[15px] font-semibold">
                               {t('Keep Starred Items', { ns: 'settings2' })}
@@ -1439,6 +1458,7 @@ export default function ClipboardHistorySettings() {
                   id="specialCopyPasteHistory"
                 >
                   <Card
+                    data-setting="Special Copy/Paste Operations"
                     className={`${
                       !isSpecialCopyPasteHistoryEnabled &&
                       'opacity-80 bg-gray-100 dark:bg-gray-900/80'

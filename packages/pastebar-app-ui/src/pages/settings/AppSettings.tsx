@@ -16,6 +16,7 @@ import {
 import { Box, Button, Flex, Separator, Text } from '~/components/ui'
 
 import { MainContainer } from '../../layout/Layout'
+import { FindSettings } from './FindSettings'
 
 export default function AppSettingsPage() {
   const { returnRoute } = useAtomValue(uiStoreAtom)
@@ -24,7 +25,8 @@ export default function AppSettingsPage() {
   const location = useLocation()
 
   useEffect(() => {
-    const section = location.pathname.replace('/app-settings', '').replace(/^\//, '') || 'root'
+    const section =
+      location.pathname.replace('/app-settings', '').replace(/^\//, '') || 'root'
     trackSettingsOpened(section)
   }, [location.pathname])
 
@@ -53,6 +55,8 @@ export default function AppSettingsPage() {
                   </Text>
                 </Box>
                 <Spacer h={3} />
+
+                <FindSettings />
 
                 <NavLink
                   to="/app-settings/history"

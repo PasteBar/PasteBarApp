@@ -65,6 +65,7 @@ export function CompactWindowSettings() {
   return (
     <Box className="animate-in fade-in max-w-xl mt-4">
       <Card
+        data-setting="Compact Window"
         className={
           options.some(({ name }) => settings[name])
             ? ''
@@ -84,6 +85,7 @@ export function CompactWindowSettings() {
             {options.map(({ name, title, description }) => (
               <Box
                 key={name}
+                data-setting={name}
                 className="flex flex-row items-center justify-between gap-4"
               >
                 <Box>

@@ -409,7 +409,7 @@ export default function BackupRestoreSettings() {
               <SimpleBar style={{ maxHeight: height - 85 }} autoHide={true}>
                 <Box className="animate-in fade-in max-w-xl mt-4">
                   {/* Create Backup Section */}
-                  <Card>
+                  <Card data-setting="Create Backup">
                     <CardHeader>
                       <CardTitle className="flex items-center justify-between">
                         <Flex className="items-center gap-2">
@@ -485,7 +485,7 @@ export default function BackupRestoreSettings() {
 
                 <Box className="animate-in fade-in max-w-xl mt-4">
                   {/* Restore Section */}
-                  <Card>
+                  <Card data-setting="Restore Data">
                     <CardHeader>
                       <CardTitle className="flex items-center justify-between">
                         <Flex className="items-center gap-2">

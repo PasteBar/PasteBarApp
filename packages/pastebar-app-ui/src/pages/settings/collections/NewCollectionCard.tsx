@@ -49,6 +49,7 @@ export default function NewCollectionCard({
 
   return (
     <Card
+      data-setting="Add Collection"
       key="new-collection"
       className={`${
         !isNewCollection
