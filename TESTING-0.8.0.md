@@ -176,10 +176,10 @@ only the 4 gates removed, not the fixes below):
 | QM13 | Pass. Quit from the menu bar icon while a window waited: the process and its three WebKit processes ended |
 | QM14 | The window was empty for 167 to 325 ms before the list came without a prepared window (typically 190 ms), and for 33 to 58 ms with one (typically 45 ms). Memory could not be compared well in a debug build |
 
-**With all fixes and the prepared window** (the 4 gates applied on top, not committed): QM3 passed 16 of
-16 with delays from 0 to 300 ms, and again at 20 to 120 ms. Only letters sent in the same instant as the
-hotkey (0 ms, which a person cannot do) can still go to the app behind, or lose the first letter. Without
-the prepared window, letters in the first 150 ms are still lost, because the page has not loaded yet.
+**With all fixes and the prepared window** (the 4 gates applied on top, not committed): QM3 passed 14 of
+14 with delays from 0 to 300 ms, after the review fixes too (letters sent in the same instant as the
+hotkey went wrong now and then before them). QM1 8/8, QM10 2/2, QM5 pass. Without the prepared window,
+letters in the first 150 ms are still lost, because the page has not loaded yet.
 
 **Recommendation:** switch the prepared window on for macOS too. It is faster, and it is the only way to
 keep the letters typed right after the hotkey.
@@ -190,16 +190,18 @@ All are commits on `feat/tauri-v2`, not pushed. Each has a changeset.
 
 | | Commit | Problem | Change | Systems |
 |---|---|---|---|---|
-| F1 | `854ec5c6` | In the split view, closing Quick Paste with its red button, or quitting while it was open, saved only the history window. On macOS Quick Paste hides the main window while it is open | `quick_paste::is_open()`. `app_windows::remember_open_windows()` saves nothing while Quick Paste is open. In `main.rs`, `CloseRequested` no longer calls `app_windows::hide()` for the Quick Paste window | All. On Windows Quick Paste does not hide the main window, so nothing should change there |
+| F1 | `854ec5c6`, `9599ea07` | In the split view, closing Quick Paste with its red button, or quitting while it was open, saved only the history window. On macOS Quick Paste hides the main window while it is open | `quick_paste.rs` sets a flag when it hides the main window (macOS only). `app_windows::open_windows()` counts the main window as open while the flag is set. Opening or hiding the main window clears it, so Quick Paste does not show it again after an explicit hide. If opening Quick Paste fails after the hide, the main window is shown again. In `main.rs`, `CloseRequested` no longer calls `app_windows::hide()` for the Quick Paste window | All. Windows never sets the flag, so saving works as before there |
 | F2 | `854ec5c6` | With "Application Starts with Main Window Hidden", the start opened only the history window and then saved that, so the main window was forgotten | `show_windows()` opens without saving; `show()` opens and saves; `spawn_open_at_start()` uses `show_windows()` | All |
 | F3 | `b2d8ec84` | While a sheet such as the folder picker is open, macOS shows the window buttons over the logo | `window_ext::update_title_bar()` hides each button too, not only the title bar container | macOS |
-| F4 | `9abbe00b` | Quick Paste search: letters that came while the search field opened were lost, or the cursor was put after the first letter, so the rest came in the wrong order | `ClipboardHistoryQuickPastePage.tsx`: letters that come before the field has the focus are added to the search; the cursor goes to the end of what is in the field, at once and again after the next frame | All. Check P8 on Windows again |
-| F5 | `2979c642` | Masked words were only checked in text, so a password in copied code was shown | `history_service.rs`: masked words are checked in code too | All |
+| F4 | `9abbe00b`, `c98236a4` | Quick Paste search: letters that came while the search field opened were lost, or the cursor was put after the first letter, so the rest came in the wrong order | `ClipboardHistoryQuickPastePage.tsx`: from the letter that opens the search until its field has the focus, letters are added to the search (not while an input method composes, not after the user moved the focus away). The cursor goes to the end of what is in the field, at once and again after the next frame | All. Check P8 on Windows again |
+| F5 | `2979c642`, `bf6a0770` | Masked words were only checked in text, so a password in copied code was shown | `history_service.rs`: masked words are checked in code too, in the value that is saved (JSON is saved formatted) | All |
 
 How to test them on a Mac (on Windows the same, without F3):
 - **F1:** split view, both windows open. Open Quick Paste, close it with its red button. `lastOpenWindows`
   in the test database stays `main,history`, and the log prints no "Windows open last" line. Open it
   again and quit from the menu bar icon: the next start opens both windows.
+  Also: both open, open Quick Paste, click the history window and press Cmd+W (Windows: close it),
+  then quit with Quick Paste still open: the next start opens only the main window.
 - **F2:** both open, quit. Turn on "Application Starts with Main Window Hidden" and start: only the
   history window opens, and `lastOpenWindows` is still `main,history`. Note: quitting now saves
   `history`, because only that window is open. That is how "the windows that were open last" works.
@@ -209,6 +211,23 @@ How to test them on a Mac (on Windows the same, without F3):
   order. With the prepared window, also faster.
 - **F5:** add a word to the masked words, copy code that contains it: the word is masked in the code,
   and the item shows the dot and the language next to each other (QM8).
+
+**Review by a second agent (Codex).** It found, and these were fixed: saving nothing while Quick Paste
+was open also dropped real changes (now the flag of F1); the main window could stay hidden when opening
+Quick Paste failed (F1); letters were taken after the user moved the focus away from the search, and
+during input method composition (F4); JSON was checked before it was formatted (F5). Checked again on the
+Mac: closing the history window while Quick Paste is open, then quitting, saves `main`; Tab away from the
+search and type: nothing is added; JSON with `my\u0073ecret` and the masked word `mysecret` is masked.
+
+**Found in the review, older than these changes, not fixed:**
+- The menu bar icon menu cuts a history item to 35 letters before masking it, so the start of a long
+  masked word can show (`menu.rs`, around line 358). Mask first, then cut.
+- A board clip made from a masked history item shows the real value next to the masked label
+  (`items_commands.rs` copies `has_masked_words`, `ClipCardBody.tsx` shows the saved text).
+- Copying again the same text as an older history item keeps its old masked flag, because a duplicate
+  only updates the time (`history_service.rs`, duplicate path).
+- In Quick Paste, Enter right after typing a search can paste from the results of the search before,
+  because the new results come after 300 ms.
 
 **Notes for testers**
 - After switching from `test/0.7.1`, `npm start` failed with `ENOENT .../@tauri-apps/api/clipboard.js`:
