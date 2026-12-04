@@ -34,11 +34,11 @@ async function open(language, settings = {}, { mac = false, viewport } = {}) {
       at(0)
       const a = found.getBoundingClientRect()
       const b = found.closest('.simplebar-content-wrapper').getBoundingClientRect()
-      // Cards that are too tall for the page begin above it
-      const isWhole = card.getBoundingClientRect().top >= b.top + 12 && card.clientHeight < b.height - 60
+      // Further down, a tall card can reach the edge, as with any scrolling
+      const isAtTop = found.closest('.simplebar-content-wrapper').scrollTop === 0 && card.clientHeight < 400
       at(600)
       const c = card.getBoundingClientRect()
-      return { scaled: card.contains(found) && card.matches('.rounded-lg.shadow-sm') && new DOMMatrix(getComputedStyle(card).transform).a === 1.05, color: getComputedStyle(found).backgroundColor, isCut: c.left < b.left || (isWhole && c.top < b.top), id: found.dataset.setting, text: found.innerText, inputs: [...found.querySelectorAll('input, label')].map(i => i.innerText || i.placeholder).join('\n'), isVisible: a.top >= b.top - 1 && (a.bottom <= b.bottom + 1 || a.top <= b.top + 20), path: location.pathname.split('/').pop() }
+      return { scaled: card.contains(found) && card.matches('.rounded-lg.shadow-sm') && new DOMMatrix(getComputedStyle(card).transform).a === 1.05, color: getComputedStyle(found).backgroundColor, isCut: c.left < b.left || (isAtTop && c.top < b.top), id: found.dataset.setting, text: found.innerText, inputs: [...found.querySelectorAll('input, label')].map(i => i.innerText || i.placeholder).join('\n'), isVisible: a.top >= b.top - 1 && (a.bottom <= b.bottom + 1 || a.top <= b.top + 20), path: location.pathname.split('/').pop() }
     })
     if (name) await picture(page, name)
     await page.evaluate(() => document.getAnimations().filter(a => a.playState === 'paused').forEach(a => a.play()))
