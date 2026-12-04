@@ -2,11 +2,11 @@ use regex::Regex;
 use serde::{Deserialize, Serialize};
 
 use crate::app_windows;
-use crate::tray;
 use crate::models::ClipboardHistory;
 use crate::services::settings_service::{auto_mask_words, AppSettings};
 use crate::services::utils::{debug_output, mask_value};
 use crate::services::{collections_service, history_service};
+use crate::tray;
 
 use crate::services::translations::translations::Translations;
 
@@ -122,11 +122,7 @@ fn build_tree(
     .collect::<Vec<AssociatedItemTree>>()
 }
 
-fn add_items_to_menu(
-  menu: &mut Vec<MenuEntry>,
-  items: &[AssociatedItemTree],
-  is_app_locked: bool,
-) {
+fn add_items_to_menu(menu: &mut Vec<MenuEntry>, items: &[AssociatedItemTree], is_app_locked: bool) {
   for item_tree in items {
     let item = &item_tree.item;
 
@@ -209,8 +205,12 @@ fn build_system_tray_menu(
   auto_mask_words_list: Vec<String>,
 ) -> Vec<MenuEntry> {
   let mut menu = Vec::new();
-  let history_entry =
-    recent_history_entry(recent_history, auto_mask_words_list, is_history_enabled, is_app_locked);
+  let history_entry = recent_history_entry(
+    recent_history,
+    auto_mask_words_list,
+    is_history_enabled,
+    is_app_locked,
+  );
 
   #[cfg(target_os = "macos")]
   {
@@ -341,6 +341,26 @@ fn recent_history_entries(
   entries
 }
 
+const TITLE_LENGTH: usize = 35;
+
+/// Masks before it cuts. Otherwise the start of a word that is cut in the middle can be read.
+fn cut_title(value: &str, words: &[String], patterns: &[Regex]) -> String {
+  let longest = words.iter().map(|word| word.chars().count()).max();
+  let mut title: String = value
+    .chars()
+    .take(TITLE_LENGTH + longest.unwrap_or(0))
+    .collect();
+  for (word, pattern) in words.iter().zip(patterns) {
+    title = pattern
+      .replace_all(&title, regex::NoExpand(&mask_value(word)))
+      .to_string();
+  }
+  if value.chars().count() > TITLE_LENGTH {
+    title = title.chars().take(TITLE_LENGTH).collect::<String>() + "...";
+  }
+  title
+}
+
 fn create_recent_history_items(
   recent_history: &[ClipboardHistory],
   auto_mask_words_list: Vec<String>,
@@ -364,6 +384,12 @@ fn create_recent_history_items(
         .collect::<Vec<&str>>()
         .join(" ");
 
+      let masked_words: &[String] =
+        if item.has_masked_words == Some(true) && item.is_masked != Some(true) {
+          &auto_mask_words_list
+        } else {
+          &[]
+        };
       let title = if let Some(true) = item.is_image {
         format!(
           "{} {}x{}",
@@ -371,24 +397,12 @@ fn create_recent_history_items(
           item.image_width.unwrap_or_default(),
           item.image_height.unwrap_or_default()
         )
-      } else if value.chars().count() > 35 {
-        format!("{}...", value.chars().take(35).collect::<String>())
       } else {
-        value
+        cut_title(&value, masked_words, &regex_patterns)
       };
 
       let final_title = if item.is_masked == Some(true) {
-        let mut masked_title = title.clone();
-        mask_value(&mut masked_title)
-      } else if !auto_mask_words_list.is_empty() && item.has_masked_words == Some(true) {
-        let mut title_value = title.clone();
-
-        for (word, pattern) in auto_mask_words_list.iter().zip(&regex_patterns) {
-          let masked_word = mask_value(&mut word.clone());
-          title_value = pattern.replace_all(&title_value, &masked_word).to_string();
-        }
-
-        title_value
+        mask_value(&title)
       } else {
         title
       };
@@ -490,6 +504,29 @@ mod tests {
     for line in ["  open_history", "  open", "  open_both", "  join_windows"] {
       assert!(split.iter().any(|l| l == line), "{split:?}");
     }
+  }
+
+  #[test]
+  fn masks_words_before_a_title_is_cut() {
+    let words = vec!["supersecretpassword".to_string(), "$1".to_string()];
+    let patterns: Vec<Regex> = words
+      .iter()
+      .map(|word| Regex::new(&format!(r"(?i){}", regex::escape(word))).unwrap())
+      .collect();
+
+    // It starts at the 25th letter, so the title ends in the middle of it
+    let value = "the password of this is SuperSecretPassword and more";
+    let title = cut_title(value, &words, &patterns);
+    assert_eq!(title, "the password of this is s••••••••••...");
+    assert_eq!(cut_title("costs $1", &words, &patterns), "costs $•");
+
+    // As before without words, also with letters of more than one byte
+    assert_eq!(
+      cut_title(value, &[], &[]),
+      "the password of this is SuperSecret..."
+    );
+    assert_eq!(cut_title(&"ж".repeat(35), &[], &[]), "ж".repeat(35));
+    assert_eq!(cut_title(&"ж".repeat(36), &[], &[]), "ж".repeat(35) + "...");
   }
 
   #[test]
