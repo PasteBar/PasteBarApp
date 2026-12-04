@@ -500,8 +500,8 @@ html[data-shows-links] .plain-links [data-opens-link] {
 
 /* Room at the top and left, so that a card that grows is not cut off there */
 .settings-cards {
-  margin: -12px 0 0 -16px;
-  padding: 12px 0 0 16px;
+  margin: -12px 0 0 -20px;
+  padding: 12px 0 0 20px;
 }
 
 /* A found setting is shown like a found clip. For a row in a card, the card grows and the row is yellow. */
