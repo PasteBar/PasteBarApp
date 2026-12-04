@@ -83,26 +83,27 @@ export function useWhatsNewTour(canShow: boolean) {
 
   useEffect(() => {
     // Somebody who takes a tour from the menu is not asked after it
-    if (tourName) sessionStorage.setItem(ANSWERED_KEY, 'true')
-  }, [tourName])
+    if (isDue && tourName) sessionStorage.setItem(ANSWERED_KEY, 'true')
+  }, [isDue, tourName])
 
   useEffect(() => {
     if (!isDue || !canShow || sessionStorage.getItem(ANSWERED_KEY)) return
 
+    let isWithdrawn = false
+    // No id of its own: the message that is closed by a lock is removed later, and not the next one with it
     const offer = toast({
       title: <OfferTitle />,
-      id: 'whats-new-tour',
       duration: Infinity,
-      description: (
-        <Offer
-          onClose={() => {
-            sessionStorage.setItem(ANSWERED_KEY, 'true')
-            offer.dismiss()
-          }}
-        />
-      ),
+      description: <Offer onClose={() => offer.dismiss()} />,
+      // With a button or the X
+      onDismiss: () => {
+        if (!isWithdrawn) sessionStorage.setItem(ANSWERED_KEY, 'true')
+      },
     })
-    return () => offer.dismiss()
+    return () => {
+      isWithdrawn = true
+      offer.dismiss()
+    }
   }, [isDue, canShow])
 
   return isDue || sessionStorage.getItem(ANSWERED_KEY) !== null

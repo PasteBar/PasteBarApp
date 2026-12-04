@@ -112,12 +112,20 @@ const STEPS = [
   const locked = await t.offer()
   await t.page.evaluate(() => window.__emit('signal-store-sync', { signal: 'isAppLocked', value: false }, 'history')); await t.wait(1500)
   check('locked: it is gone, and comes back after the unlocking', [locked, await t.offer()], [0, 1])
+  await t.wait(13000)
+  check('and stays', await t.offer(), 1)
   await t.page.getByRole('button', { name: 'Start Tour' }).click(); await t.wait(2000)
   const before = await t.title()
   await t.page.evaluate(() => window.__emit('signal-store-sync', { signal: 'isAppLocked', value: true }, 'history')); await t.wait()
   check('locked during the tour: it is gone, and not skipped', [before, await t.title(), await t.page.evaluate(() => document.body.className.includes('boarding')), await t.saved('appToursSkippedList')], [STEPS[0][0], null, false, null])
   await t.page.evaluate(() => window.__emit('signal-store-sync', { signal: 'isAppLocked', value: false }, 'history')); await t.wait(2200)
   check('and starts again after the unlocking', await t.title(), STEPS[0][0])
+  await t.browser.close()
+
+  t = await open()
+  const lock = async value => { await t.page.evaluate(v => window.__emit('signal-store-sync', { signal: 'isAppLocked', value: v }, 'history'), value); await t.wait(1200) }
+  await t.page.locator('[toast-close]').click(); await lock(true); await lock(false)
+  check('closed with the X: as Later, also after a lock', [await t.offer(), await t.saved('appToursSkippedList')], [0, null])
   await t.browser.close()
 
   // From the settings, and Escape before it is there
@@ -139,7 +147,7 @@ const STEPS = [
   t = await open({ isShowNavBarItemsOnHoverOnly: bool(true) })
   await t.page.getByRole('button', { name: 'Start Tour' }).click(); await t.wait(2000)
   await t.page.keyboard.press('ArrowRight'); await t.wait(); await t.page.keyboard.press('ArrowRight'); await t.wait()
-  check('the button for separate windows can be seen, also when it is only shown on hover', await t.page.evaluate(() => { let o = 1; for (let e = document.querySelector('#navbar-toggle-history-split'); e; e = e.parentElement) o *= getComputedStyle(e).opacity; return o }), 1)
+  check('the button for separate windows can be seen, also when it is only shown on hover', await t.page.evaluate(() => { let o = document.querySelector('#navbar-toggle-history-split.boarding-highlighted-element') ? 1 : -1; for (let e = document.querySelector('#navbar-toggle-history-split'); e; e = e.parentElement) o *= getComputedStyle(e).opacity; return o }), 1)
   await t.browser.close()
 
   // What is hidden comes back for it
