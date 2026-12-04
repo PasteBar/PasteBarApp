@@ -121,6 +121,8 @@ export function FindSettings() {
         <Box
           ref={fieldRef}
           id="app-settings-find_tour"
+          // Without the focus, so that Escape ends the tour
+          inert={isLocked}
           className="ml-auto mr-5 mb-3 w-[230px]"
         >
           <Input

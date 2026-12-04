@@ -24,6 +24,11 @@ const TOURS = [
     await page.locator('[role=menu] [aria-haspopup]').first().hover(); await page.waitForTimeout(700)
     await page.locator('[role=menu]').last().locator('[role=menuitem]').nth(place).focus()
     await page.keyboard.press('Enter'); await page.mouse.move(450, 400); await page.waitForTimeout(2200)
+    if (name === 'settings') {
+      const r = await page.locator('#app-settings-find').boundingBox()
+      await page.mouse.click(r.x + r.width / 2, r.y + r.height / 2); await page.waitForTimeout(300)
+      check('settings: a click on the search does not give it the focus', await page.evaluate(() => document.activeElement.id), '')
+    }
     const seen = []
     for (let i = 0; i < count + 2; i++) {
       const now = await page.evaluate(() => {
@@ -42,6 +47,21 @@ const TOURS = [
     }
     check(`${name}: all steps are in the window`, seen.map(s => s.isShown), Array(count).fill(true))
     if (language === 'en') for (const [id, text] of Object.entries(wanted)) check(`${name}: ${id}`, text.test(seen.find(s => s.id === id)?.text ?? ''), true)
+    if (name === 'settings') {
+      // Again, and Escape after a click on the search
+      await page.locator('.boarding-next-btn').click({ timeout: 800 }).catch(() => {}); await page.waitForTimeout(800)
+      await page.evaluate(() => { history.pushState({}, '', '/app-settings/history'); dispatchEvent(new PopStateEvent('popstate', { state: {} })) }); await page.waitForTimeout(1200)
+      await help.click(); await page.waitForTimeout(600)
+      await page.locator('[role=menu] [aria-haspopup]').first().hover(); await page.waitForTimeout(700)
+      await page.locator('[role=menu]').last().locator('[role=menuitem]').nth(place).focus(); await page.keyboard.press('Enter'); await page.waitForTimeout(2200)
+      const r = await page.locator('#app-settings-find').boundingBox()
+      const isOpen = () => page.locator('#boarding-popover-item').isVisible()
+      const before = await isOpen()
+      await page.mouse.click(r.x + r.width / 2, r.y + r.height / 2); await page.keyboard.press('Escape'); await page.waitForTimeout(900)
+      check('settings: Escape after that click ends the tour', [before, await isOpen()], [true, false])
+      await page.locator('#app-settings-find').click(); await page.keyboard.type('date'); await page.waitForTimeout(500)
+      check('settings: and then the search works', (await page.getByRole('option').count()) > 0, true)
+    }
     await t.browser.close()
   }
   console.log(`${pass} of ${all} passed`)
