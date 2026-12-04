@@ -20,6 +20,9 @@ import { TooltipProvider } from '~/components/ui/tooltip'
 
 import { fallbackRender } from './error'
 import QuickPasteApp from './QuickPasteApp'
+
+import '~/lib/no-print'
+
 import { themeStore } from './store/themeStore'
 import { uiStore } from './store/uiStore'
 

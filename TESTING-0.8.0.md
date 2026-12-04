@@ -558,6 +558,8 @@ is different.
 - [ ] R54. Copy `first note`, `second note` and then something else. Open Quick Paste, and type `second` and Enter as fast as you can: `second
       note` is pasted, and not what was copied last. Type something that does not exist, and Enter: nothing is pasted.
 - [ ] R55. Type a search and press Enter and then at once Escape: nothing is pasted. One letter and Enter takes the first item, as before.
+- [ ] R58. **Ctrl+P** (Cmd+P on a Mac), without a hotkey for Quick Paste: in the main window, it opens Quick Paste. Again: Quick Paste closes, also
+      while searching. In both windows, also with the cursor in a text field, the print dialog never opens.
 - [ ] R56. **Announcement**, with `npm start` and data of your own (`README.md` in `packages/pastebar-app-ui/src/announcement`). Without changes: no
       announcement, and the welcome tour as before. Then add `VITE_SHOW_ANNOUNCEMENT=once` to `packages/pastebar-app-ui/.env` and start again:
       "Meet Example App" covers the whole main window, with its buttons, and the window moves by the upper edge.
