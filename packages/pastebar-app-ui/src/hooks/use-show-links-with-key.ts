@@ -1,13 +1,9 @@
 import { useEffect } from 'react'
-import { uiStoreAtom } from '~/store'
-import { useAtomValue } from 'jotai'
 
 const EVENTS = ['keydown', 'keyup', 'pointermove'] as const
 
-/** While Ctrl is held, or Command on a Mac, links in `.plain-links` look like links */
+/** While Ctrl or Command is held, which open links in `.plain-links`, they look like links */
 export function useShowLinksWithKey(isEnabled: boolean) {
-  const { isMacOSX } = useAtomValue(uiStoreAtom)
-
   useEffect(() => {
     if (!isEnabled) return
 
@@ -15,7 +11,7 @@ export function useShowLinksWithKey(isEnabled: boolean) {
       document.documentElement.toggleAttribute('data-shows-links', isShown)
     // Also when the mouse moves: the key can be pressed or released in another window
     const update = (event: KeyboardEvent | PointerEvent) =>
-      show(isMacOSX ? event.metaKey : event.ctrlKey)
+      show(event.ctrlKey || event.metaKey)
     const hide = () => show(false)
 
     EVENTS.forEach(name => window.addEventListener(name, update, true))
@@ -25,5 +21,5 @@ export function useShowLinksWithKey(isEnabled: boolean) {
       window.removeEventListener('blur', hide)
       hide()
     }
-  }, [isEnabled, isMacOSX])
+  }, [isEnabled])
 }

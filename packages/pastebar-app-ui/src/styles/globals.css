@@ -504,6 +504,10 @@ html[data-shows-links] .plain-links [data-opens-link] {
   animation: pulseSetting 1.8s ease-in-out 0.3s 1;
 }
 
+[data-setting]:focus {
+  outline: none;
+}
+
 /* A row in a card */
 .pulse-setting:not(.border) {
   --pulse-edge: 6px;
@@ -578,6 +582,16 @@ html[data-shows-links] .plain-links [data-opens-link] {
 }
 :root.title-bar-hidden .below-title-bar {
   top: 0;
+}
+
+/* The window is moved by the space between the panels, and only its grip resizes them */
+:root.title-bar-hidden [data-split-view-resize-handle] {
+  cursor: move;
+}
+:root.title-bar-hidden [data-split-view-resize-handle] > svg {
+  top: calc(50% - 48px);
+  height: 96px;
+  cursor: ew-resize;
 }
 
 @layer base {

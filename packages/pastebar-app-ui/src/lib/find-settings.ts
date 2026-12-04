@@ -208,6 +208,9 @@ export function showSetting(targets: string[]) {
       })
     }
     element.classList.add('pulse-setting')
+    // The next Tab goes to its switch
+    element.setAttribute('tabindex', '-1')
+    if (element instanceof HTMLElement) element.focus({ preventScroll: true })
     const end = (event: Event) => {
       // Not when something in it has ended
       if (event.target !== element) return

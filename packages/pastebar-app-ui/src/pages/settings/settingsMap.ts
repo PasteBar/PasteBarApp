@@ -369,6 +369,7 @@ export const SETTINGS_PAGES: { path: string; title: TextKey; settings: Setting[]
           ['settings', 'Change the application user interface color theme'],
           ['navbar', 'Theme:::Light'],
           ['navbar', 'Theme:::Dark'],
+          ['navbar', 'Theme:::System'],
         ],
         words: 'mode appearance colour black white night',
       },
@@ -448,7 +449,10 @@ export const SETTINGS_PAGES: { path: string; title: TextKey; settings: Setting[]
           id: 'isTitleBarHidden',
           title: ['settings2', 'Hide the title bar'],
           texts: [
-            ['settings2', 'Move the mouse to the top edge of the window to show it'],
+            [
+              'settings2',
+              'Move the mouse to the top edge of the window to show it. Drag an empty place, such as between the panels, to move the window.',
+            ],
           ],
           words: 'header navbar navigation',
         },

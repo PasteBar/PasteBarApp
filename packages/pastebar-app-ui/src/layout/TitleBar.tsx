@@ -2,6 +2,8 @@ import { ReactNode, useEffect, useRef, useState } from 'react'
 import { openOnBoardingTourName, settingsStoreAtom } from '~/store'
 import { useAtomValue } from 'jotai'
 
+import { useMoveWindowBySpace } from '~/hooks/use-move-window-by-space'
+
 /** The first pixels of the window only resize it on Windows, and do not reach the page. */
 const EDGE_HEIGHT = 16
 const BAR_HEIGHT = 41
@@ -16,6 +18,7 @@ export function TitleBar({ children }: { children: ReactNode }) {
   const { isTitleBarHidden } = useAtomValue(settingsStoreAtom)
   const [isShown, setIsShown] = useState(false)
   const barRef = useRef<HTMLDivElement>(null)
+  useMoveWindowBySpace(isTitleBarHidden)
 
   useEffect(() => {
     document.documentElement.classList.toggle('title-bar-hidden', isTitleBarHidden)
@@ -71,6 +74,7 @@ export function TitleBar({ children }: { children: ReactNode }) {
   return (
     <div
       ref={barRef}
+      data-keeps-mouse
       // The global search is opened with a key
       onFocus={() => isTitleBarHidden && setIsShown(true)}
       className={

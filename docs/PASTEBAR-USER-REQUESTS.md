@@ -254,7 +254,7 @@ Priority while you work: **open bugs first, then the agreed features, then optio
 
 **Suggested acceptance criteria (if done later):** An opt-in setting hides the in-app title/menu bar (View, Help, etc.) and saves vertical space. Window move/close/minimize and essential actions must remain reachable (tray, hotkey, or another chrome).
 
-**Done in 0.8.0:** Settings > User Preferences > "Compact Window" > "Hide the title bar". It slides over the page when the mouse stays at the top edge for a moment, and stays while one of its menus or the global search is open. The shortcuts in it still work. It is not shown over the lock screen, where it could not be used before either. Checks: `tests/ui/compact-run.cjs`.
+**Done in 0.8.0:** Settings > User Preferences > "Compact Window" > "Hide the title bar". It slides over the page when the mouse stays at the top edge for a moment, and stays while one of its menus or the global search is open. The shortcuts in it still work. It is not shown over the lock screen, where it could not be used before either. The window can also be moved by the space between the panels and by empty places in them. Checks: `tests/ui/compact-run.cjs`.
 
 ---
 

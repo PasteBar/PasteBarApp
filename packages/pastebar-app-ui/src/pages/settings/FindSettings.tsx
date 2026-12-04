@@ -87,8 +87,8 @@ export function FindSettings() {
   }
 
   const handleKeyDown = (event: KeyboardEvent) => {
-    // Enter and the arrows also choose Chinese characters
-    if (event.nativeEvent.isComposing) return
+    // Enter and the arrows also choose Chinese characters. On a Mac, only the code 229 tells it for Enter.
+    if (event.nativeEvent.isComposing || event.keyCode === 229) return
 
     if (event.key === 'ArrowDown' || event.key === 'ArrowUp') {
       event.preventDefault()
@@ -150,7 +150,7 @@ export function FindSettings() {
         alignOffset={8}
         sideOffset={-6}
         collisionPadding={12}
-        className="w-[380px] p-0 overflow-hidden bg-slate-50 dark:bg-slate-900"
+        className="w-[min(380px,var(--radix-popover-content-available-width))] p-0 overflow-hidden bg-slate-50 dark:bg-slate-900"
         onOpenAutoFocus={event => event.preventDefault()}
         onCloseAutoFocus={event => event.preventDefault()}
         onInteractOutside={event => {

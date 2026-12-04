@@ -744,6 +744,7 @@ export function ClipCard({
             )
           )}
           <Card
+            data-keeps-mouse
             ref={mergeRefs(
               canReorangeClips || isClipEdit ? setNodeRef : null,
               clipCardRef

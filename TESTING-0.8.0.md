@@ -257,8 +257,8 @@ so please test it there too.
 - [ ] R22. Switch on: copy a link, an email address and a YouTube link. In Quick Paste they look like text. A click only
       selects them, a double click pastes them. With "Single Click Copy/Paste action", one click pastes and nothing opens.
 - [ ] R23. Switch on: hold Ctrl. The links become blue and underlined, also the name and address of a link card, and the
-      address below a video. Ctrl+click opens the link. Let go of Ctrl: they look like text again, also after switching to another app while
-      holding it. *On a Mac it is Cmd, and that is new code there. Also check it when the hotkey for Quick Paste has Cmd in it.*
+      address below a video. Ctrl+click opens the link. Let go of Ctrl: they look like text again, also after switching to
+      another app while holding it. *On a Mac it is Cmd, and that is new code there. Also check it when the hotkey for Quick Paste has Cmd in it.*
 
 **Maximum number of history items (4).** Settings > Clipboard History > "Maximum Number of History Items".
 Use a test profile, because this deletes history items.
@@ -283,6 +283,11 @@ is different.
       the window at its top edge. The same in the separate history window, and with a maximized window.
       In a narrow window, the place to drag it by is the PasteBar logo on the left, as before.
       *On a Mac, all of this is new code. Also check that the three window buttons do not appear.*
+      Drag the window by the space between the history and the boards, and by an empty place in both panels: it moves. The grip
+      in the middle of that space still resizes the panels. Dragging history items, clips, boards and tabs is as before, and so
+      is the bar below the pinned clips. With the switch off, the whole space resizes the panels.
+      *On a Mac, the window starts to move after the first few pixels. Check that it follows the mouse and does not jump, and
+      that the next click works.*
 - [ ] R32. (10) "Hide the window with Escape": Escape hides the window, and the hotkey or the tray icon opens it again. With a
       text in the search, an open menu, a large view or a clip that is being edited, Escape does not hide the window.
       While an item is dragged, Escape only ends that. *On a Mac, check that the app before it gets the focus back.*

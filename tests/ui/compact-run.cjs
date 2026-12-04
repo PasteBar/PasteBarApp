@@ -100,6 +100,36 @@ async function open(settings, options = {}) {
   check('shortcuts in it still work', await t.page.evaluate(() => location.pathname), '/menu')
   await t.browser.close()
 
+  // Moving the window by an empty place
+  const drags = () => t.page.evaluate(() => window.__plugin.splice(0).filter(c => c.cmd === 'plugin:window|start_dragging').length)
+  const drag = async (x, y) => { await drags(); await t.page.mouse.move(x, y); await t.page.mouse.down(); await t.page.mouse.move(x + 2, y + 1); const early = await drags(); await t.page.mouse.move(x + 12, y + 12, { steps: 3 }); await t.page.mouse.up(); await t.page.waitForTimeout(250); return early ? 'too early' : await drags() }
+  const places = async () => {
+    const handle = await t.box(t.page.locator('[data-split-view-resize-handle]'))
+    const x = handle.x + handle.width / 2
+    const item = await t.box(t.list.locator('.history-item').nth(1))
+    const clip = await t.box(t.page.getByText('clip11', { exact: true }))
+    const width = async () => Math.round((await t.box(t.page.locator('[data-split-pane=primary]'))).width)
+    const before = await width()
+    const result = { between: await drag(x, 120) }
+    result.resized = (await width()) !== before
+    result.grip = await drag(x, handle.y + handle.height / 2)
+    result.gripResized = (await width()) !== before
+    result.panel = await drag(item.x + 100, (await t.box(t.page.locator('#side-panel_tour'))).y - 8)
+    result.below = await drag(1200, 840)
+    result.item = await drag(item.x + 60, item.y + 12)
+    result.clip = await drag(clip.x + 20, clip.y + 5)
+    result.search = await drag((await t.box(t.page.getByPlaceholder('Find in history...'))).x + 40, (await t.box(t.page.getByPlaceholder('Find in history...'))).y + 8)
+    return result
+  }
+  t = await open({})
+  check('off: the panels are resized, and nothing moves the window', await places(), { between: 0, resized: true, grip: 0, gripResized: true, panel: 0, below: 0, item: 0, clip: 0, search: 0 })
+  await t.browser.close()
+  t = await open(on('isTitleBarHidden', 'isEscapeHidesWindow'))
+  check('hidden: empty places move the window, and the grip resizes the panels', await places(), { between: 1, resized: false, grip: 0, gripResized: true, panel: 1, below: 1, item: 0, clip: 0, search: 0 })
+  await t.page.mouse.move(1100, 700); await picture(t.page, 'no-title-space')
+  const b = await t.box(t.page.locator('[data-split-view-resize-handle]')); await t.page.mouse.move(b.x + 7, 300); await t.page.waitForTimeout(600); await picture(t.page, 'no-title-grip')
+  await t.browser.close()
+
   t = await open({ ...on('isTitleBarHidden', 'isAppLocked') })
   await t.page.mouse.move(700, 8); await t.page.waitForTimeout(500)
   check('the lock screen: the title bar stays hidden', await t.bar(), false)

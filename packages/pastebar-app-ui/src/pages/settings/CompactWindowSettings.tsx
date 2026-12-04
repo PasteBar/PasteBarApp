@@ -41,9 +41,12 @@ export function CompactWindowSettings() {
     {
       name: 'isTitleBarHidden',
       title: t('Hide the title bar', { ns: 'settings2' }),
-      description: t('Move the mouse to the top edge of the window to show it', {
-        ns: 'settings2',
-      }),
+      description: t(
+        'Move the mouse to the top edge of the window to show it. Drag an empty place, such as between the panels, to move the window.',
+        {
+          ns: 'settings2',
+        }
+      ),
     },
     {
       name: 'isEscapeHidesWindow',
