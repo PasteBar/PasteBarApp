@@ -513,8 +513,12 @@ pub fn add_clipboard_history_from_text(
 
     // Also code: a secret in code is masked as in text, and the item shows both labels
     if (_is_text || _is_code) && !detect_options.auto_mask_words_list.is_empty() {
-      let mut _is_masked = false;
-      let mut _value = text.clone();
+      // What is saved and shown: JSON is saved formatted, which can write escaped letters out
+      let _value = if _text_as_json.is_empty() {
+        &text
+      } else {
+        &_text_as_json
+      };
       let _value_lower = _value.to_lowercase();
 
       for word in detect_options.auto_mask_words_list.iter() {
