@@ -95,7 +95,8 @@ const saved = page => page.evaluate(() => { const last = window.__moves.at(-1); 
   // A slow computer
   t = await start({ count: 120, slow: 4 })
   await organize(t.page, 'tab')
-  r = await drag(t, 'big1', 'big7')
+  // With React 19 in development, it starts after more than 3 seconds. In a build, it is as fast as with React 18.
+  r = await drag(t, 'big1', 'big7', { end: 5000 })
   check('120 clips on a slow computer: the drag starts', r.start !== null && (await order(t.page)).indexOf('big1') === 7, `${r.start} ms`)
   const menus = await t.page.evaluate(() => {
     // The menu of a clip is in the tree of React, also while it is closed

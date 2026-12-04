@@ -21,6 +21,7 @@ import { useTranslation } from 'react-i18next'
 import { useNavigate } from 'react-router-dom'
 
 import { trackSearchUsed } from '~/lib/analytics'
+import { listenToOtherSearch } from '~/lib/find-in-page'
 import { listenToGlobalSearchTyping } from '~/lib/type-to-search'
 
 import mergeRefs from '~/components/atoms/merge-refs'
@@ -78,7 +79,7 @@ export function GlobalSearch({ isDark }: { isDark: boolean }) {
   const [searchTerm, setSearchTerm] = useState('')
   const [filter, setFilter] = useState<string>(FILTER.CLIPS)
   const [selectedIndex, setSelectedIndex] = useState<number>(-1)
-  const searchHistoryInputRef = useRef<HTMLElement>()
+  const searchHistoryInputRef = useRef<HTMLElement | undefined>(undefined)
   const scrollContainerRef = useRef<HTMLDivElement>(null)
   const deletingMenuItemIds = useSignal<string[] | null>(null)
   const showEditMenuItemId = useSignal<string | null>(null)
@@ -140,6 +141,8 @@ export function GlobalSearch({ isDark }: { isDark: boolean }) {
       }),
     []
   )
+
+  useEffect(() => listenToOtherSearch(() => setShowSearchModal(false)), [])
 
   const hasSearch = useMemo(() => {
     return debouncedSearchTerm.length > 1
@@ -598,7 +601,11 @@ export function GlobalSearch({ isDark }: { isDark: boolean }) {
           onCloseAutoFocus={e => {
             e.preventDefault()
             setSearchTerm('')
-            ;(document.activeElement as HTMLElement).blur()
+            // Not another search, which has the cursor now
+            const active = document.activeElement as HTMLElement
+            if (active === searchHistoryInputRef.current || active.tagName !== 'INPUT') {
+              active.blur()
+            }
           }}
         >
           <>

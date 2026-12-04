@@ -524,6 +524,10 @@ export default function ClipboardHistoryQuickPastePage() {
 
   // The main window opens it with these
   const closeWithKey = (e: KeyboardEvent) => {
+    // On a Mac, Ctrl+P moves the cursor in a text
+    if (!isWindows && e.ctrlKey && e.target instanceof HTMLInputElement) {
+      return
+    }
     e.preventDefault()
     // Still held from opening it
     if (!e.repeat) {

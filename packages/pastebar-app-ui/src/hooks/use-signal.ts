@@ -4,7 +4,7 @@ import { Signal, signal } from '@preact/signals-react'
 const Empty = [] as const
 
 export function useSignal<T>(value: T) {
-  const $signal = useRef<Signal<T>>()
+  const $signal = useRef<Signal<T> | undefined>(undefined)
   return ($signal.current ??= signal<T>(value))
 }
 

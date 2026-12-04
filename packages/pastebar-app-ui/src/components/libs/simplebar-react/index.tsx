@@ -32,9 +32,9 @@ export interface Props
 
 const SimpleBar = React.forwardRef<SimpleBarCore | null, Props>(
   ({ children, scrollableNodeProps = {}, ...otherProps }, ref) => {
-    const elRef = React.useRef()
-    const scrollableNodeRef = React.useRef<HTMLElement>()
-    const contentNodeRef = React.useRef<HTMLElement>()
+    const elRef = React.useRef(undefined)
+    const scrollableNodeRef = React.useRef<HTMLElement | undefined>(undefined)
+    const contentNodeRef = React.useRef<HTMLElement | undefined>(undefined)
     const options: Partial<SimpleBarOptions> = {}
     const rest: any = {}
 

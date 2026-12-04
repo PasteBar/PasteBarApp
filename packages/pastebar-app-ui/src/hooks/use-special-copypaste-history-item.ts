@@ -23,7 +23,7 @@ export const useSpecialCopyPasteHistoryItem = ({
   delay = 800,
 }: UseSpecialCopyPasteOptions = {}) => {
   const { copyPasteDelay } = useAtomValue(settingsStoreAtom)
-  const countdownRef = useRef<NodeJS.Timeout>()
+  const countdownRef = useRef<NodeJS.Timeout | undefined>(undefined)
 
   // Special copy function - applies transformation and copies to clipboard
   const specialCopy = async (

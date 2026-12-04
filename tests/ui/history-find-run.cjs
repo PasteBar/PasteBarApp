@@ -132,6 +132,12 @@ const HISTORY = 'Find in history...'
   await t.press('/'); check('"/" still opens it', await t.page.evaluate(() => document.activeElement.id), 'global-search'); await t.press('Escape', 600)
   check('no warnings of React', t.warnings, [])
 
+  await t.press('/'); await t.page.keyboard.type('clip'); await t.wait(600); const both = await t.find(); await t.wait(500)
+  check('Ctrl+F while the global search is open: closes it', [both, await t.page.locator('[data-radix-popper-content-wrapper]').count(), await t.focus()], [[HISTORY, true], 0, HISTORY])
+  await t.page.keyboard.type('item 1'); await t.wait(700); await t.press('ArrowDown')
+  check('and the arrow keys are for the history', Boolean(await t.selected()), true)
+  await t.press('Enter', 1700)
+
   // Other pages
   await t.go('/app-settings/preferences')
   check('settings: their search', await t.find(), ['Find settings ...', true])
