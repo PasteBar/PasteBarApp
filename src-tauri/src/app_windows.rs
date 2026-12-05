@@ -159,9 +159,9 @@ fn is_open(app: &AppHandle, label: &str) -> bool {
 
 fn open_windows(app: &AppHandle) -> OpenWindows {
   OpenWindows {
-    // On macOS Quick Paste hides it while it is open, and shows it again after
-    main: is_open(app, MAIN) || crate::quick_paste::is_main_hidden(),
-    history: is_open(app, HISTORY),
+    // On macOS Quick Paste hides them while it is open, and shows them again after
+    main: is_open(app, MAIN) || crate::quick_paste::is_hidden(MAIN),
+    history: is_open(app, HISTORY) || crate::quick_paste::is_hidden(HISTORY),
   }
 }
 
@@ -194,7 +194,7 @@ fn show_main(app: &AppHandle) -> Result<(), String> {
     .get_webview_window(MAIN)
     .ok_or("Main window not found")?;
   open_window(&window).map_err(|e| e.to_string())?;
-  crate::quick_paste::forget_hidden_main();
+  crate::quick_paste::forget_hidden(MAIN);
   emit_window_event(app, "main-window-show");
   Ok(())
 }
@@ -202,8 +202,8 @@ fn show_main(app: &AppHandle) -> Result<(), String> {
 fn hide_label(app: &AppHandle, label: &str) -> Result<(), String> {
   if let Some(window) = app.get_webview_window(label) {
     window.hide().map_err(|e| e.to_string())?;
+    crate::quick_paste::forget_hidden(label);
     if label == MAIN {
-      crate::quick_paste::forget_hidden_main();
       emit_window_event(app, "main-window-hide");
     }
   }
@@ -216,7 +216,9 @@ fn show_history(app: &AppHandle) -> Result<(), String> {
     Some(window) => window,
     None => create_history_window(app)?,
   };
-  open_window(&window).map_err(|e| e.to_string())
+  open_window(&window).map_err(|e| e.to_string())?;
+  crate::quick_paste::forget_hidden(HISTORY);
+  Ok(())
 }
 
 fn create_history_window(app: &AppHandle) -> Result<WebviewWindow, String> {
@@ -399,6 +401,7 @@ pub async fn join(app: AppHandle) -> Result<(), String> {
     // close() would only ask, like a click on the close button, which hides it
     window.destroy().map_err(|e| e.to_string())?;
   }
+  crate::quick_paste::forget_hidden(HISTORY);
 
   // A minimized window has no size that can be changed
   show_main(&app)?;

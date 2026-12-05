@@ -2,7 +2,7 @@ import { useEffect } from 'react'
 import { uiStoreAtom } from '~/store'
 import { useAtomValue } from 'jotai'
 
-import { appWindow } from '~/lib/window'
+import { dragWindow } from '~/lib/window-drag'
 
 /** So that a click stays a click */
 const DISTANCE = 4
@@ -25,8 +25,22 @@ const OCCUPIED = [
   'button, a, input, textarea, select, label, img, svg, iframe, [contenteditable="true"]',
 ].join(', ')
 
+/**
+ * The scrollbars of SimpleBar do not get the mouse (`pointer-events: none`). The element below them
+ * gets the press, and SimpleBar finds its scrollbar by the position.
+ */
+function isOnScrollbar({ clientX, clientY }: MouseEvent) {
+  return [...document.querySelectorAll<HTMLElement>('.simplebar-track')].some(track => {
+    // Hidden when nothing can be scrolled
+    if (track.style.visibility === 'hidden') return false
+    const { left, right, top, bottom } = track.getBoundingClientRect()
+    return clientX >= left && clientX <= right && clientY >= top && clientY <= bottom
+  })
+}
+
 /** An empty place in or between the panels, without text and without something to click */
-function isSpace(target: EventTarget | null) {
+function isSpace(event: MouseEvent) {
+  const { target } = event
   if (!(target instanceof Element) || document.body.style.pointerEvents === 'none') {
     return false
   }
@@ -36,6 +50,7 @@ function isSpace(target: EventTarget | null) {
   return (
     window.location.pathname.startsWith('/history') &&
     !target.closest(OCCUPIED) &&
+    !isOnScrollbar(event) &&
     // Moves the window anyway
     !target.matches('[data-tauri-drag-region]') &&
     ['auto', 'default'].includes(getComputedStyle(target).cursor) &&
@@ -45,10 +60,10 @@ function isSpace(target: EventTarget | null) {
   )
 }
 
-function moveWindow() {
-  // The page does not see that the button is released
+function moveWindow(press: MouseEvent) {
+  // What is under the mouse does not take this press as the start of its own drag
   window.dispatchEvent(new PointerEvent('pointercancel'))
-  appWindow.startDragging().catch(console.error)
+  dragWindow(press)
 }
 
 /** Without a title bar, the window can be moved by the empty places in it */
@@ -62,13 +77,13 @@ export function useMoveWindowBySpace(isEnabled: boolean) {
 
     const handleDown = (event: MouseEvent) => {
       start = undefined
-      if (event.button !== 0 || !isSpace(event.target)) return
+      if (event.button !== 0 || !isSpace(event)) return
       // This click closes the popup for the selected text
       if (window.getSelection()?.isCollapsed === false) return
       // The panels would be resized too
       if ((event.target as Element).matches(RESIZE_HANDLE)) event.stopPropagation()
-      // macOS only moves a window with the event of the press
-      if (isMacOSX) moveWindow()
+      // On macOS, the window follows the mouse from the press on
+      if (isMacOSX) moveWindow(event)
       else start = { x: event.clientX, y: event.clientY }
     }
     const handleMove = (event: MouseEvent) => {
@@ -79,7 +94,7 @@ export function useMoveWindowBySpace(isEnabled: boolean) {
         Math.hypot(event.clientX - start.x, event.clientY - start.y) >= DISTANCE
       ) {
         start = undefined
-        moveWindow()
+        moveWindow(event)
       }
     }
     const handleSelect = (event: Event) => {

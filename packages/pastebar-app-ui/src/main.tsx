@@ -9,6 +9,7 @@ import type { ErrorPayload } from 'vite'
 import App from './App'
 
 import '~/lib/no-browser-keys'
+import '~/lib/window-drag'
 import 'react-complex-tree/lib/style-modern.css'
 import '~/components/libs/simplebar-react/simplebar.css'
 import './styles/overlayscrollbars.css'

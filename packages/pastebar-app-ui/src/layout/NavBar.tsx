@@ -214,6 +214,8 @@ export function NavBar() {
     setIsMainWindowOnTop,
     hasPinProtectedCollections,
     protectedCollections,
+    isTitleBarHidden,
+    setOption,
   } = useAtomValue(settingsStoreAtom)
 
   const {
@@ -1116,6 +1118,16 @@ export function NavBar() {
                   }}
                 >
                   {t('Show Always on Top', { ns: 'navbar' })}
+                </MenubarCheckboxItem>
+
+                {/* The same as "Hide the title bar" in the settings */}
+                <MenubarCheckboxItem
+                  checked={isTitleBarHidden}
+                  onClick={() => {
+                    setOption('isTitleBarHidden', !isTitleBarHidden)
+                  }}
+                >
+                  {t('Hide Title Bar', { ns: 'navbar' })}
                 </MenubarCheckboxItem>
 
                 <MenubarSeparator />

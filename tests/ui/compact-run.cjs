@@ -234,13 +234,26 @@ async function open(settings, options = {}) {
     const clip = await t.box(t.page.getByText('clip11', { exact: true }))
     result.clip = await drag(clip.x + 20, clip.y + 5)
     result.search = await drag((await t.box(t.page.getByPlaceholder('Find in history...'))).x + 40, (await t.box(t.page.getByPlaceholder('Find in history...'))).y + 8)
+    // The body of a board moves the window, and its header does not
+    const board = await t.box(t.page.locator('#data-panel-id-board1'))
+    result.boardBody = await drag(board.x + board.width / 2, board.y + board.height - 10)
+    result.boardHeader = await drag(board.x + board.width / 2, board.y + 12)
+    // The scrollbar does not get the mouse itself: SimpleBar finds it by the position
+    const history = t.page.locator('[data-simplebar]:has(#history-list_tour)').last()
+    // The list scrolls its own element
+    const scrollTop = () => t.list.evaluate(list => Math.max(...[...list.querySelectorAll('*')].map(e => e.scrollTop)))
+    await t.page.mouse.move(item.x + 60, item.y + 12); await t.page.waitForTimeout(300)
+    const top = await scrollTop()
+    const thumb = await t.box(history.locator('.simplebar-vertical .simplebar-scrollbar').last())
+    result.scrollbar = await drag(thumb.x + thumb.width / 2, thumb.y + 6, 0)
+    result.scrolled = (await scrollTop()) > top
     return result
   }
   t = await open({})
-  check('off: the panels are resized, and nothing moves the window', await places(), { between: 0, resized: true, grip: 0, gripResized: true, panel: 0, below: 0, item: 0, clip: 0, search: 0 })
+  check('off: the panels are resized, and nothing moves the window', await places(), { between: 0, resized: true, grip: 0, gripResized: true, panel: 0, below: 0, item: 0, clip: 0, search: 0, boardBody: 0, boardHeader: 0, scrollbar: 0, scrolled: true })
   await t.browser.close()
   t = await open(on('isTitleBarHidden', 'isEscapeHidesWindow'))
-  check('hidden: empty places move the window, and the grip resizes the panels', await places(), { between: 1, resized: false, grip: 0, gripResized: true, panel: 1, below: 1, item: 0, clip: 0, search: 0 })
+  check('hidden: empty places move the window, and the grip resizes the panels', await places(), { between: 1, resized: false, grip: 0, gripResized: true, panel: 1, below: 1, item: 0, clip: 0, search: 0, boardBody: 1, boardHeader: 0, scrollbar: 0, scrolled: true })
   // Windows takes over, and the page does not see the release
   await t.page.mouse.move(1100, 700); await t.page.mouse.down(); await t.page.mouse.move(1120, 700, { steps: 3 }); await t.hidden()
   check('Escape right after moving the window hides it', await t.escape(), 1)
@@ -253,6 +266,53 @@ async function open(settings, options = {}) {
   await t.page.mouse.move(700, 8); await t.page.waitForTimeout(500)
   check('the lock screen: the title bar stays hidden', await t.bar(), false)
   await t.browser.close()
+
+  // View > Options > Hide Title Bar, the same switch as in the settings
+  t = await open({})
+  const hideTitleBar = async () => {
+    await t.page.getByRole('menuitem', { name: 'View', exact: true }).first().click(); await t.page.waitForTimeout(300)
+    await t.page.getByRole('menuitem', { name: /^Options/ }).first().hover(); await t.page.waitForTimeout(400)
+    return t.page.getByRole('menuitemcheckbox', { name: 'Hide Title Bar' })
+  }
+  const savedTitleBar = () => t.page.evaluate(() => window.__saved.isTitleBarHidden ?? null)
+  let titleBarItem = await hideTitleBar()
+  check('View > Options > Hide Title Bar: not checked', await titleBarItem.getAttribute('aria-checked'), 'false')
+  await titleBarItem.click(); await t.page.mouse.move(700, 400); await t.page.waitForTimeout(800)
+  check('a click hides the title bar, and it is saved', [await t.bar(), await savedTitleBar()], [false, true])
+  // The bar comes at the top edge, and stays while its menu is open
+  await t.page.mouse.move(700, 8); await t.page.waitForTimeout(600)
+  titleBarItem = await hideTitleBar()
+  check('then it is checked', await titleBarItem.getAttribute('aria-checked'), 'true')
+  await titleBarItem.click(); await t.page.mouse.move(700, 400); await t.page.waitForTimeout(800)
+  check('another click shows it again', [await t.bar(), await savedTitleBar()], [true, false])
+  await t.browser.close()
+
+  // macOS: the page moves the window by as much as the mouse has moved since the press. The drag of
+  // Tauri there starts with the event that macOS handled last, and sometimes did nothing or jumped.
+  const macDrag = async (settings, at) => {
+    t = await open(settings, { system: 'Macintosh; Intel Mac OS X 10_15_7' })
+    await t.page.evaluate(() => Object.assign(window.__answers, { 'plugin:window|outer_position': { x: 400, y: 200 }, 'plugin:window|scale_factor': 2 }))
+    const point = await t.page.evaluate(at)
+    await t.page.evaluate(() => window.__plugin.splice(0))
+    await t.page.mouse.move(point.x, point.y); await t.page.mouse.down(); await t.page.waitForTimeout(200)
+    await t.page.mouse.move(point.x + 30, point.y + 20, { steps: 5 }); await t.page.waitForTimeout(300)
+    await t.page.mouse.up(); await t.page.mouse.move(point.x + 60, point.y + 60, { steps: 3 }); await t.page.waitForTimeout(300)
+    const calls = await t.page.evaluate(() => window.__plugin.splice(0))
+    const moves = calls.filter(c => c.cmd === 'plugin:window|set_position').map(c => JSON.stringify(c.args.value))
+    const result = [moves.length > 0, moves.pop(), calls.filter(c => c.cmd === 'plugin:window|start_dragging').length]
+    await t.browser.close()
+    return result
+  }
+  // An empty place of the title bar: an element that is a drag region itself
+  const onTitleBar = () => {
+    const bar = document.querySelector('#navbar-panel_tour').getBoundingClientRect()
+    for (let x = bar.left + 150; x < bar.right; x += 10) {
+      if (document.elementFromPoint(x, bar.top + bar.height / 2)?.hasAttribute('data-tauri-drag-region')) return { x, y: bar.top + bar.height / 2 }
+    }
+  }
+  check('Mac: the title bar moves the window by the distance of the mouse, without the drag of Tauri', await macDrag({}, onTitleBar), [true, JSON.stringify({ Logical: { x: 230, y: 120 } }), 0])
+  check('and so does an empty place with the title bar hidden, and not after the release', await macDrag(on('isTitleBarHidden'), () => { const h = document.querySelector('[data-split-view-resize-handle]').getBoundingClientRect(); return { x: h.left + h.width / 2, y: 120 } }), [true, JSON.stringify({ Logical: { x: 230, y: 120 } }), 0])
+
 
   // Escape
   t = await open(on('isEscapeHidesWindow'))

@@ -56,6 +56,19 @@ fn set_phase(phase: Phase) {
 /// Set while Quick Paste has hidden the main window (macOS). It counts as open then, and Quick
 /// Paste shows it again when it closes, unless the user opened or hid it in the meantime.
 static IS_MAIN_HIDDEN: AtomicBool = AtomicBool::new(false);
+/// The same for the history window in its own window
+static IS_HISTORY_HIDDEN: AtomicBool = AtomicBool::new(false);
+
+/// The windows that Quick Paste hides while it is open (macOS), when they are open
+const HIDDEN_WINDOWS: [&str; 2] = ["main", "history"];
+
+fn hidden_flag(label: &str) -> Option<&'static AtomicBool> {
+  match label {
+    "main" => Some(&IS_MAIN_HIDDEN),
+    "history" => Some(&IS_HISTORY_HIDDEN),
+    _ => None,
+  }
+}
 
 /// A prepared window that does not answer is closed and replaced by a new one. Its close must not
 /// hide PasteBar or show the main window again (macOS): the new one opens at once.
@@ -66,19 +79,32 @@ static IS_REPLACED: AtomicBool = AtomicBool::new(false);
 #[cfg(target_os = "macos")]
 static WINDOW_ORDER: Mutex<Option<crate::window_order::Saved>> = Mutex::new(None);
 
-pub fn is_main_hidden() -> bool {
-  IS_MAIN_HIDDEN.load(Ordering::SeqCst)
+/// Quick Paste has hidden this window, and shows it again when it closes
+pub fn is_hidden(label: &str) -> bool {
+  hidden_flag(label).is_some_and(|flag| flag.load(Ordering::SeqCst))
 }
 
-/// The user opened or hid the main window, so Quick Paste must not show it again
-pub fn forget_hidden_main() {
-  IS_MAIN_HIDDEN.store(false, Ordering::SeqCst);
+/// The user opened or hid the window, so Quick Paste must not show it again
+pub fn forget_hidden(label: &str) {
+  if let Some(flag) = hidden_flag(label) {
+    flag.store(false, Ordering::SeqCst);
+  }
 }
 
-fn show_hidden_main(app: &AppHandle) {
-  if IS_MAIN_HIDDEN.swap(false, Ordering::SeqCst) {
-    if let Some(main_window) = app.get_webview_window("main") {
-      let _ = main_window.show().map_err(|e| eprintln!("Failed to show the main window: {}", e));
+/// The windows that Quick Paste had hidden, and that are to come back now
+fn take_hidden() -> Vec<&'static str> {
+  HIDDEN_WINDOWS
+    .into_iter()
+    .filter(|label| hidden_flag(label).is_some_and(|flag| flag.swap(false, Ordering::SeqCst)))
+    .collect()
+}
+
+fn show_hidden_windows(app: &AppHandle) {
+  for label in take_hidden() {
+    if let Some(window) = app.get_webview_window(label) {
+      let _ = window
+        .show()
+        .map_err(|e| eprintln!("Failed to show the {} window: {}", label, e));
     }
   }
 }
@@ -415,40 +441,48 @@ async fn show(app_handle: &AppHandle, title: &str, is_replacement: bool) -> Resu
   window_width = window_width.clamp(MIN_SIZE.0, MAX_SIZE.0);
   window_height = window_height.clamp(MIN_SIZE.1, MAX_SIZE.1);
 
-  let is_main_window_visible = main_window.is_visible().unwrap();
-
   #[cfg(not(target_os = "macos"))]
   let _ = is_replacement;
 
-  // Before the main window is hidden. Empty when no window of PasteBar is open. Not again for a
-  // window that replaces one that did not answer: the main window is already hidden then.
+  // Before the windows are hidden. Empty when no window of PasteBar is open. Not again for a
+  // window that replaces one that did not answer: the windows are already hidden then.
   #[cfg(target_os = "macos")]
   if !is_replacement {
     let order = crate::window_order::save(app_handle, LABEL).await;
     *WINDOW_ORDER.lock().unwrap_or_else(PoisonError::into_inner) = Some(order);
   }
 
-  if is_main_window_visible {
-    #[cfg(target_os = "macos")]
-    {
-      // First, so that a save in between counts it as open
-      IS_MAIN_HIDDEN.store(true, Ordering::SeqCst);
-      if let Err(e) = main_window.hide() {
-        IS_MAIN_HIDDEN.store(false, Ordering::SeqCst);
-        return Err(e.to_string());
-      }
+  // The main window, and the history in its own window. Only those that are open: a closed one
+  // stays closed, also after Quick Paste.
+  #[cfg(target_os = "macos")]
+  for label in HIDDEN_WINDOWS {
+    let Some(window) = app_handle.get_webview_window(label) else {
+      continue;
+    };
+    let Some(flag) = hidden_flag(label) else {
+      continue;
+    };
+    if !window.is_visible().unwrap_or(false) {
+      continue;
+    }
+    // First, so that a save in between counts it as open
+    flag.store(true, Ordering::SeqCst);
+    if let Err(e) = window.hide() {
+      flag.store(false, Ordering::SeqCst);
+      show_hidden_windows(app_handle);
+      return Err(e.to_string());
     }
   }
 
-  let quickpaste_window =
-    match open_window(app_handle, title, (window_width, window_height)).await {
-      Ok(window) => window,
-      Err(e) => {
-        // Nothing will show it again
-        show_hidden_main(app_handle);
-        return Err(e);
-      }
-    };
+  let quickpaste_window = match open_window(app_handle, title, (window_width, window_height)).await
+  {
+    Ok(window) => window,
+    Err(e) => {
+      // Nothing will show them again
+      show_hidden_windows(app_handle);
+      return Err(e);
+    }
+  };
 
   if let Some(target) = target {
     if let Err(e) = target.move_window(&quickpaste_window) {
@@ -506,8 +540,8 @@ async fn show(app_handle: &AppHandle, title: &str, is_replacement: bool) -> Resu
             .take()
             .unwrap_or_default();
           if skip_hide_on_close.load(Ordering::SeqCst) {
-            // PasteBar is not hidden, so the main window can simply be shown
-            show_hidden_main(&app_handle_clone);
+            // PasteBar is not hidden, so the windows can simply be shown
+            show_hidden_windows(&app_handle_clone);
           } else {
             if let Err(e) = return_focus_to_previous_window(&app_handle_clone) {
               eprintln!("Failed to return focus to previous window: {}", e);
@@ -522,8 +556,7 @@ async fn show(app_handle: &AppHandle, title: &str, is_replacement: bool) -> Resu
               let app = app_handle.clone();
               let _ = app_handle.run_on_main_thread(move || {
                 let _change = change;
-                let is_main_back = IS_MAIN_HIDDEN.swap(false, Ordering::SeqCst);
-                crate::window_order::restore(&app, &saved, is_main_back);
+                crate::window_order::restore(&app, &saved, &take_hidden());
               });
             });
           }

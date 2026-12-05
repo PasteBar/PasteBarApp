@@ -315,7 +315,6 @@ export function BoardComponent({
 
   return (
     <Card
-      data-keeps-mouse
       ref={mergeRefs(
         scollToRef,
         Boolean(showEditClipId.value) || Boolean(newClipItemId.value) ? null : setNodeRef
@@ -335,6 +334,8 @@ export function BoardComponent({
           ref={isHovering.value ? contextMenuTriggerRef : null}
         >
           <CardHeader
+            // Without a title bar, the body of a board moves the window, and its header does not
+            data-keeps-mouse
             onMouseEnter={() => {
               isHovering.value = true
             }}

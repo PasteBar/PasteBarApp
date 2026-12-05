@@ -26,7 +26,6 @@ const BELOW: i64 = -1;
 const ABOVE: i64 = 1;
 /// Normal windows. The menu bar, the Dock and floating windows are on other layers.
 const NORMAL_LAYER: i64 = 0;
-const MAIN: &str = "main";
 /// How long macOS may take to hide or show PasteBar
 const MAX_WAIT: Duration = Duration::from_secs(1);
 
@@ -111,12 +110,12 @@ pub async fn show_again(app: &AppHandle, saved: &Saved) {
 }
 
 /// Puts the windows back where they were, after `show_again()`. Must be called on the main thread.
-/// `is_main_back`: the main window too, which Quick Paste had hidden itself.
-pub fn restore(app: &AppHandle, saved: &Saved, is_main_back: bool) {
+/// `back`: the windows that Quick Paste had hidden itself, the main window and the history window.
+pub fn restore(app: &AppHandle, saved: &Saved, back: &[&str]) {
   if saved.was_hidden {
     return;
   }
-  let places = to_restore(&saved.places, is_main_back);
+  let places = to_restore(&saved.places, back);
 
   let pid = std::process::id() as i64;
   // Not on the list of the screen yet right after they are put back
@@ -130,12 +129,9 @@ pub fn restore(app: &AppHandle, saved: &Saved, is_main_back: bool) {
       continue;
     };
     let ns_window = ns_window as id;
-    if place.label == MAIN {
-      if !is_main_back {
-        continue;
-      }
-    } else {
-      // Closed or hidden in the meantime
+    let is_back = back.contains(&place.label.as_str());
+    // Hidden by Quick Paste, or else closed or hidden in the meantime
+    if !is_back {
       let is_visible: BOOL = unsafe { msg_send![ns_window, isVisible] };
       if is_visible == NO {
         continue;
@@ -146,8 +142,8 @@ pub fn restore(app: &AppHandle, saved: &Saved, is_main_back: bool) {
       Position::Below(above) => anchor(above, &on_screen(), pid, &placed),
       // The front one first, and each other one below it
       Position::OnTop => last_on_top.replace(number),
-      // Showing PasteBar again also shows it, but not the main window, which was hidden itself
-      Position::Elsewhere if place.label != MAIN => continue,
+      // Showing PasteBar again also shows it, but not a window that Quick Paste had hidden itself
+      Position::Elsewhere if !is_back => continue,
       Position::Elsewhere => anchor(None, &on_screen(), pid, &placed),
     };
     let (mode, relative_to) = match above {
@@ -161,14 +157,17 @@ pub fn restore(app: &AppHandle, saved: &Saved, is_main_back: bool) {
   }
 }
 
-/// The main window also when it was not saved, so that nothing leaves it hidden
-fn to_restore(saved: &[Place], is_main_back: bool) -> Vec<Place> {
+/// The windows that Quick Paste had hidden, also when they were not saved, so that nothing leaves
+/// them hidden
+fn to_restore(saved: &[Place], back: &[&str]) -> Vec<Place> {
   let mut places = saved.to_vec();
-  if is_main_back && !places.iter().any(|place| place.label == MAIN) {
-    places.push(Place {
-      label: MAIN.to_string(),
-      position: Position::Elsewhere,
-    });
+  for label in back {
+    if !places.iter().any(|place| place.label == *label) {
+      places.push(Place {
+        label: label.to_string(),
+        position: Position::Elsewhere,
+      });
+    }
   }
   places
 }
@@ -354,18 +353,27 @@ mod tests {
   }
 
   #[test]
-  fn the_main_window_always_comes_back() {
+  fn the_hidden_windows_always_come_back() {
     let history = place("history", Position::Below(Some(3)));
     let main_back = place("main", Position::Elsewhere);
+    let history_back = place("history", Position::Elsewhere);
     assert_eq!(
-      to_restore(&[history.clone()], true),
+      to_restore(&[history.clone()], &["main"]),
       [history.clone(), main_back.clone()]
     );
-    assert_eq!(to_restore(&[], true), [main_back]);
-    // Not twice, and not when it is not to come back
+    assert_eq!(to_restore(&[], &["main"]), [main_back.clone()]);
+    assert_eq!(
+      to_restore(&[], &["main", "history"]),
+      [main_back, history_back]
+    );
+    // Not twice, and not when it is not to come back, such as a window the user had closed
     let main = place("main", Position::Below(Some(2)));
-    assert_eq!(to_restore(&[main.clone()], true), [main]);
-    assert_eq!(to_restore(&[history.clone()], false), [history]);
+    assert_eq!(
+      to_restore(&[main.clone(), history.clone()], &["main", "history"]),
+      [main.clone(), history.clone()]
+    );
+    assert_eq!(to_restore(&[history.clone()], &[]), [history]);
+    assert_eq!(to_restore(&[main.clone()], &["main"]), [main]);
   }
 
   #[test]

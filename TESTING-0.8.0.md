@@ -398,6 +398,36 @@ history window was open.
 
 Also: `cargo test` 81 passed, clippy no errors, TypeScript 408 errors as before, the UI build works.
 
+### Changes after the third Mac run (2026-12-04): for the Windows agent to review and test
+
+One commit on `feat/tauri-v2`, tested on the Mac by the owner. Each change has a changeset.
+
+| | Problem | Change | Systems |
+|---|---|---|---|
+| W1 | With "Hide the title bar", a drag on the scrollbar of the history or the boards moved the window. SimpleBar's track has `pointer-events: none`, so the press went to the element below it, which counted as an empty place | `hooks/use-move-window-by-space.ts`: `isOnScrollbar()`, a press inside a visible `.simplebar-track` is not an empty place | All |
+| W2 | No quick way to hide or show the title bar | View > Options > "Hide Title Bar" (`layout/NavBar.tsx`), the same setting as "Hide the title bar" in the settings. Text in all 10 `navbar.yaml`, short enough for the menu (measured in all languages: one line, at least 30 px left) | All |
+| W3 | macOS: moving the window by the title bar sometimes did nothing, or the window jumped with its corner under the mouse, mostly on the first drag after Quick Paste. tao starts the drag with the event that macOS handled last, which is not always the press | New `lib/window-drag.ts`: on macOS only, a press in a `data-tauri-drag-region` (one click; a double click still maximizes through Tauri) or on an empty place moves the window with `setPosition`, by as much as the mouse has moved. `capabilities/app-windows.json`: `allow-outer-position`, `allow-scale-factor`, `allow-set-position` | macOS only. On Windows `dragWindow()` calls `startDragging()` as before, and the listener is not added |
+| W4 | With the title bar hidden, a board could not move the window anywhere | `Board.tsx`: `data-keeps-mouse` moved from the whole card to the board header. The empty part of a board's body moves the window; the header, clips, buttons and scrollbars do not | All |
+| W5 | macOS, split view: Quick Paste hid the main window while it was open, but not the history window | `quick_paste.rs`: each open window (main, history) is hidden and noted (`IS_MAIN_HIDDEN`, `IS_HISTORY_HIDDEN`), and only those come back (`window_order::restore(.., &take_hidden())`). A window the user closed stays closed. `app_windows.rs`: `forget_hidden(label)` when the user opens, hides or joins a window | macOS only. On Windows nothing is hidden, so the flags are never set |
+
+**What to check on Windows**
+- Build: `cargo build` and `cargo clippy` in `src-tauri`, no new warning in `quick_paste.rs` and
+  `app_windows.rs`. The Mac cannot compile for Windows. `cargo test`: 82 passed on the Mac.
+- `node tests/ui/run.js`: `compact-run` 106/106 on the Mac, with the new checks (scrollbar, board body
+  and header, the menu item, the macOS drag with a Mac user agent).
+- By hand, title bar shown and hidden:
+  - W1: drag the scrollbar thumb and click the track, in the history and in a board with many clips. It
+    scrolls, and the window stays.
+  - W2: View > Options > Hide Title Bar, on and off. The checkmark, and the switch in User Preferences >
+    Compact Window, follow. Also in German or Ukrainian: the item fits on one line.
+  - W3 (must be unchanged): move the window by the title bar and by empty places, also right after Quick
+    Paste. Double-click the title bar: maximize and restore.
+  - W4: with the title bar hidden, drag the empty part of a board: the window moves. Drag its header,
+    a clip, and a clip in Organize Layout: the window does not move, the clip and the board move as before.
+    A click on the empty part without moving is still only a click.
+  - W5 (must be unchanged): split view, Quick Paste opens and closes. The main and the history window
+    stay as they were, and "windows open last" after a restart is the same.
+
 ## Part 2: Windows
 
 First look at [Changes after the Mac run](#changes-after-the-mac-run-what-to-review): four of them
