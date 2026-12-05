@@ -268,7 +268,12 @@ export default function WhatsNewTour() {
     const ignoredKeys = new Set<string>()
     const ignoreWhileMoving = (event: Event) => {
       const key = event instanceof KeyboardEvent ? event.key : undefined
-      if (event.type === 'keyup' && key && ignoredKeys.delete(key)) {
+      const isRepeat = event instanceof KeyboardEvent && event.repeat
+      // A new press: its release may have been missed, for example in another window
+      if (event.type === 'keydown' && key && !isRepeat) ignoredKeys.delete(key)
+      // The key is still held, or released now
+      const isHeld = event.type === 'keydown' && isRepeat && key && ignoredKeys.has(key)
+      if (isHeld || (event.type === 'keyup' && key && ignoredKeys.delete(key))) {
         event.preventDefault()
         event.stopImmediatePropagation()
         return

@@ -25,11 +25,12 @@ export function dragWindow(press: MouseEvent) {
   let origin: { x: number; y: number } | undefined
   let isMoving = false
   let isDone = false
+  // Also when the mouse is back where it was pressed, which moves the window back
+  let hasMoved = false
 
   const move = async () => {
     // Also after the release, for a move that came before it. Never for a press without a move: a
     // double click maximizes the window in the meantime.
-    const hasMoved = mouse.x !== start.x || mouse.y !== start.y
     if (!origin || isMoving || drag !== currentDrag || !hasMoved) return
     isMoving = true
     // Only the last position counts, while the one before is still on its way
@@ -51,6 +52,7 @@ export function dragWindow(press: MouseEvent) {
     // The button was released outside of the window
     if (event.buttons !== 1) return stop()
     mouse = { x: event.screenX, y: event.screenY }
+    if (mouse.x !== start.x || mouse.y !== start.y) hasMoved = true
     move()
   }
   const stop = () => {

@@ -297,7 +297,7 @@ const FIXES = ['Faster Quick Paste', 'Reliable hotkeys', 'Smooth dragging', 'Win
   })
   await t.popover.locator('.boarding-next-btn').click(); await t.page.waitForTimeout(300)
   await t.page.keyboard.down('ArrowDown')
-  while ((await t.title()) !== 'Compact Window') await t.wait(50)
+  for (const started = Date.now(); (await t.title()) !== 'Compact Window' && Date.now() - started < 5000;) await t.wait(50)
   await t.wait(300); await t.page.keyboard.up('ArrowDown'); await t.wait(900)
   check('a key held while a step is slow does not skip the next one', await t.title(), 'Compact Window')
   await t.browser.close()
