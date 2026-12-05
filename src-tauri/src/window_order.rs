@@ -62,6 +62,16 @@ pub struct Saved {
   places: Vec<Place>,
 }
 
+impl Saved {
+  /// Open on another space
+  pub fn is_elsewhere(&self, label: &str) -> bool {
+    self
+      .places
+      .iter()
+      .any(|place| place.label == label && place.position == Position::Elsewhere)
+  }
+}
+
 /// Where the windows of PasteBar are now
 pub async fn save(app: &AppHandle, except: &'static str) -> Saved {
   let app_handle = app.clone();
@@ -350,6 +360,20 @@ mod tests {
       .iter()
       .all(|place| place.position == Position::Elsewhere));
     assert!(places(&list, OWN, &[]).is_empty());
+  }
+
+  #[test]
+  fn a_window_on_another_space_is_elsewhere() {
+    let saved = Saved {
+      was_hidden: false,
+      places: vec![
+        place("main", Position::Below(Some(3))),
+        place("history", Position::Elsewhere),
+      ],
+    };
+    assert!(saved.is_elsewhere("history"));
+    assert!(!saved.is_elsewhere("main"));
+    assert!(!Saved::default().is_elsewhere("history"));
   }
 
   #[test]

@@ -459,6 +459,31 @@ build). Each change has a changeset.
   - W11 (must be unchanged): no permission dialog on Windows; pasting from the tray, Quick Paste and the
     history works as before.
 
+### Results of the review on Windows (2026-12-05)
+
+Both commits of the third and fourth Mac run (`ca9d284b`, `d42e535a`), reviewed and tested on Windows 10 x64.
+
+- Build and `cargo clippy`: no new warnings. `cargo test`: 89 passed.
+- All page checks pass. The real program (`tests/e2e/options.js`, 47 checks, 12 new ones): moving the window by the space between
+  the panels and by the empty part of a board, not by a board header, a clip or the scrollbar thumb (which scrolls); the What's New
+  link at the bottom right; every step of the tour in less than 600 ms, so the spinner is never seen; the frame around
+  `#CompactWindow`; `ask_osx_accessibility` does nothing on Windows, and no dialog. `prepared.js`: 22 of 22.
+- W2 (the menu item) is tested in the page checks only: in the real program the menu does not react to simulated presses.
+
+Fixed on Windows after the review, each also for the Mac:
+
+| | Problem | Change |
+|---|---|---|
+| W12 | With "Hide the title bar", the bar was shown during a tour over the page, and covered the history search in the first step | `layout/TitleBar.tsx`: during a tour it is in its place, as with the option off, and hidden again after it |
+| W13 | The list of fixes at the end of What's New could not be scrolled in a small window. A style turns off `overflow-y-auto` while a dialog is open | `layout/WhatsNewFixes.tsx`: the list scrolls with an inline style |
+| W14 | In a short window (620 px, German), the What's New link was below the sidebar | `pages/settings/AppSettings.tsx`: the menu of the sidebar scrolls, and the link stays at the bottom |
+| W15 | A press of ↓ or ↑ during a slow step could still skip the next one. Escape right after Next went back into the settings | `layout/WhatsNewTour.tsx`: ↓ ↑ are ignored like → ←, and no page opens after the tour is closed |
+| W16 | macOS: the separate history window on another space was hidden by Quick Paste and came back on this space (QM16) | `quick_paste.rs`: a history window that the saved order has on another space is left there (`Saved::is_elsewhere`) |
+| W17 | macOS: a move of the window could still be sent after the mouse was released | `lib/window-drag.ts`: no position is set after the drag has ended |
+
+**For the Mac:** W12 to W15 again on the Mac, and QM16 with the history window on another space: it stays there, and the main
+window comes back. W17: drag the window by the title bar and release it at once, many times: it stays where it was released.
+
 ## Part 2: Windows
 
 First look at [Changes after the Mac run](#changes-after-the-mac-run-what-to-review): four of them

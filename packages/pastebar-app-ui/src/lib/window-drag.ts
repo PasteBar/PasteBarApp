@@ -23,7 +23,7 @@ export function dragWindow(press: MouseEvent) {
   let isDone = false
 
   const move = async () => {
-    if (!origin || isMoving) return
+    if (!origin || isMoving || isDone) return
     isMoving = true
     // Only the last position counts, while the one before is still on its way
     let target: { x: number; y: number } | undefined
@@ -33,8 +33,9 @@ export function dragWindow(press: MouseEvent) {
         .setPosition(new LogicalPosition(target.x, target.y))
         .catch(console.error)
     } while (
-      origin.x + mouse.x - start.x !== target.x ||
-      origin.y + mouse.y - start.y !== target.y
+      !isDone &&
+      (origin.x + mouse.x - start.x !== target.x ||
+        origin.y + mouse.y - start.y !== target.y)
     )
     isMoving = false
   }

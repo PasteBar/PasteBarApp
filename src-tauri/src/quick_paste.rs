@@ -465,6 +465,15 @@ async fn show(app_handle: &AppHandle, title: &str, is_replacement: bool) -> Resu
     if !window.is_visible().unwrap_or(false) {
       continue;
     }
+    // The history window on another space stays there. Shown again, it would come to this one.
+    let is_elsewhere = WINDOW_ORDER
+      .lock()
+      .unwrap_or_else(PoisonError::into_inner)
+      .as_ref()
+      .is_some_and(|order| order.is_elsewhere(label));
+    if label == "history" && is_elsewhere {
+      continue;
+    }
     // First, so that a save in between counts it as open
     flag.store(true, Ordering::SeqCst);
     if let Err(e) = window.hide() {

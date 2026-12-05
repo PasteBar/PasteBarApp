@@ -198,10 +198,29 @@ const FIXES = ['Faster Quick Paste', 'Reliable hotkeys', 'Smooth dragging', 'Win
   // What is hidden comes back for it
   t = await open({ isTitleBarHidden: bool(true), isHistorySearchHidden: bool(true), isBottomBarHidden: bool(true) })
   await t.page.getByRole('button', { name: 'Start Tour' }).click(); await t.wait(2000)
+  check('with hidden bars: the title bar is in its place, and does not cover the search', await t.page.evaluate(() => [document.documentElement.classList.contains('title-bar-hidden'), document.querySelector('#history-find_tour').getBoundingClientRect().top >= 40]), [false, true])
   for (const [title] of STEPS.slice(0, 3)) {
     check(`with hidden bars: ${title}`, [await t.title(), await t.place()], [title, 'shown shown free'])
     await t.page.keyboard.press('ArrowRight'); await t.wait(1500)
   }
+  await t.page.keyboard.press('Escape'); await t.wait()
+  check('and hidden again after the tour', await t.page.evaluate(() => document.documentElement.classList.contains('title-bar-hidden')), true)
+  await t.browser.close()
+
+  // The link in the settings stays in a short window, also in German
+  t = await open({ appToursCompletedList: text(TOUR), userSelectedLanguage: text('de') }, { viewport: { width: 800, height: 620 } })
+  await t.page.evaluate(() => { history.pushState({}, '', '/app-settings/history'); dispatchEvent(new PopStateEvent('popstate', { state: {} })) }); await t.wait(1500)
+  check('a short window: the link to the tour is in it', await t.page.evaluate(() => document.querySelector('#app-settings-whats-new').getBoundingClientRect().bottom <= innerHeight), true)
+  await t.browser.close()
+
+  // The list of fixes scrolls in a small window
+  t = await open({ appToursCompletedList: text(TOUR) }, { viewport: { width: 600, height: 400 } })
+  await t.page.evaluate(() => { history.pushState({}, '', '/app-settings/history'); dispatchEvent(new PopStateEvent('popstate', { state: {} })) }); await t.wait(1200)
+  await t.page.locator('#app-settings-whats-new').click(); await t.wait(2500)
+  for (let i = 0; i < STEPS.length; i++) { await t.popover.locator('.boarding-next-btn').click(); await t.wait(1700) }
+  const small = t.page.getByRole('dialog', { name: 'Also Fixed in This Version' })
+  await t.page.mouse.move(300, 200); await t.page.mouse.wheel(0, 600); await t.wait(500)
+  check('a small window: the list scrolls to its last line, and Done can be seen', await small.evaluate(e => { const u = e.querySelector('ul'), last = u.lastElementChild.getBoundingClientRect(), list = u.getBoundingClientRect(), done = [...e.querySelectorAll('button')].pop().getBoundingClientRect(); return [u.scrollTop > 0, last.bottom <= list.bottom + 1, done.bottom <= innerHeight] }), [true, true, true])
   await t.browser.close()
 
   // A step on another page is shown at once, also while the cards above it still get their content.

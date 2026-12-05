@@ -56,8 +56,9 @@ node prepared.js <debug program> <its identifier>
 
 ## The options of 0.8.0
 
-`options.js` checks the small window, the hidden title bar, Escape, the maximum number of history items and the settings
-file in the real program. It takes about a minute:
+`options.js` checks the small window, the hidden title bar, Escape, the maximum number of history items, the settings
+file, moving the window by empty places, and the What's New tour in the real program. It takes about two minutes. Build the interface into `dist-ui`, or copy `dist-ui/assets/markdown` to the folder you
+built it into: without it, the page reports an error.
 
 ```bash
 node options.js <debug program> <its identifier>

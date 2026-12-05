@@ -17,7 +17,9 @@ const getPlace = ({ clientY }: PointerEvent): Place =>
  * unmounted, because the shortcuts and messages of the app are in it.
  */
 export function TitleBar({ children }: { children: ReactNode }) {
-  const { isTitleBarHidden } = useAtomValue(settingsStoreAtom)
+  const { isTitleBarHidden: isHiddenSetting } = useAtomValue(settingsStoreAtom)
+  // In its place during a tour, so that it does not cover what a step shows
+  const isTitleBarHidden = isHiddenSetting && !openOnBoardingTourName.value
   const barRef = useRef<HTMLDivElement>(null)
   const [isShown, setIsShown] = useBarOnHover({
     isEnabled: isTitleBarHidden,
@@ -30,7 +32,7 @@ export function TitleBar({ children }: { children: ReactNode }) {
     document.documentElement.classList.toggle('title-bar-hidden', isTitleBarHidden)
   }, [isTitleBarHidden])
 
-  const isVisible = isShown || Boolean(openOnBoardingTourName.value)
+  const isVisible = isShown
 
   return (
     <div

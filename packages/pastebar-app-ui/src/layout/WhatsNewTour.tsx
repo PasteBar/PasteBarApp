@@ -241,7 +241,8 @@ export default function WhatsNewTour() {
             nextButton?.classList.add('boarding-loading')
             // Drawn before the next page is opened, which can keep the page busy
             new Promise(resolve => requestAnimationFrame(() => setTimeout(resolve, 0)))
-              .then(() => goTo(step))
+              // Escape in the meantime
+              .then(() => (isClosed ? undefined : goTo(step)))
               .then(() => {
                 nextButton?.classList.remove('boarding-loading')
                 if (!isClosed) boarding.continue()
@@ -268,7 +269,9 @@ export default function WhatsNewTour() {
       const target = event.target instanceof Element ? event.target : null
       const isButton = Boolean(target?.closest('.boarding-next-btn, .boarding-prev-btn'))
       const key = event instanceof KeyboardEvent ? event.key : undefined
-      if (!isButton && !['ArrowRight', 'ArrowLeft', 'Enter'].includes(key ?? '')) return
+      // The keys of Boarding, and Enter
+      const keys = ['ArrowRight', 'ArrowLeft', 'ArrowDown', 'ArrowUp', 'Enter']
+      if (!isButton && !keys.includes(key ?? '')) return
       event.preventDefault()
       event.stopImmediatePropagation()
     }

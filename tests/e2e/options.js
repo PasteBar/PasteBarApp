@@ -4,7 +4,7 @@
 const fs = require('node:fs')
 const os = require('node:os')
 const path = require('node:path')
-const { App, sleep } = require('./lib/app')
+const { App, sleep, goTo } = require('./lib/app')
 const { Win } = require('./lib/win')
 
 const [exe, identifier] = process.argv.slice(2)
@@ -146,6 +146,89 @@ async function main() {
   })
   equal('there is a place to drag the window by', bar > 60, true)
   console.log('   ', bar, 'of', await page.evaluate(() => innerWidth), 'points can be dragged')
+
+  console.log('-- moving the window without the title bar')
+  // The page starts the drag of Windows right after it cancels the press for itself. Without a pressed button
+  // Windows moves nothing.
+  await page.evaluate(() => {
+    window.__drags = 0
+    // Only that one is sent to the window itself
+    window.addEventListener('pointercancel', event => event.target === window && window.__drags++, true)
+  })
+  // `point`: already found. The thumb of a scrollbar is moved down, to scroll.
+  const dragAt = async (find, point) => {
+    point ??= await page.evaluate(find)
+    if (!point) return 'not found'
+    const before = await page.evaluate(() => window.__drags)
+    await page.mouse.move(point.x, point.y)
+    await page.mouse.down()
+    await page.mouse.move(point.x + (point.scroll === undefined ? 12 : 0), point.y + (point.scroll === undefined ? 8 : 60), { steps: 6 })
+    await page.mouse.up()
+    await sleep(200)
+    return (await page.evaluate(() => window.__drags)) - before
+  }
+  await move(200)
+  const board = () => [...document.querySelectorAll('[data-keeps-mouse]')].find(e => e.tagName !== 'BUTTON' && e.closest('.clips-dashboard-panel_tour') && !e.closest('[data-keeps-mouse] [data-keeps-mouse]') && e.parentElement.closest('.clips-dashboard-panel_tour'))
+  equal('the space between the panels moves it', await dragAt(() => { const h = document.querySelector('[data-split-view-resize-handle]').getBoundingClientRect(); return { x: h.left + h.width / 2, y: 120 } }), 1)
+  equal('the empty part of a board moves it', await dragAt(() => {
+    const header = [...document.querySelectorAll('.clips-dashboard-panel_tour [data-keeps-mouse]')].find(e => e.querySelector('*') && !e.closest('[draggable]') && e.getBoundingClientRect().height < 80)
+    const card = header?.parentElement?.closest('[class*=rounded]')
+    if (!card) return null
+    const r = card.getBoundingClientRect()
+    return { x: r.left + r.width / 2, y: r.bottom - 5 }
+  }), 1)
+  equal('the header of a board does not', await dragAt(() => {
+    const header = [...document.querySelectorAll('.clips-dashboard-panel_tour [data-keeps-mouse]')].find(e => e.querySelector('*') && e.getBoundingClientRect().height < 80)
+    const r = header.getBoundingClientRect()
+    return { x: r.right - 60, y: r.top + r.height / 2 }
+  }), 0)
+  equal('a clip does not', await dragAt(() => {
+    const clip = [...document.querySelectorAll('.clips-dashboard-panel_tour [data-keeps-mouse]')].find(e => e.getBoundingClientRect().height < 60 && e.getBoundingClientRect().bottom < innerHeight - 20 && !e.querySelector('[data-keeps-mouse]') && e.className.includes('rounded'))
+    if (!clip) return null
+    const r = clip.getBoundingClientRect()
+    return { x: r.left + r.width / 2, y: r.top + r.height / 2 }
+  }), 0)
+  const thumb = () => page.evaluate(() => {
+    const track = [...document.querySelectorAll('.simplebar-track.simplebar-vertical')].find(t => t.style.visibility !== 'hidden' && t.getBoundingClientRect().height > 100)
+    if (!track) return null
+    const r = track.querySelector('.simplebar-scrollbar').getBoundingClientRect()
+    return { x: r.left + r.width / 2, y: r.top + r.height / 2, scroll: Math.max(0, ...[...track.parentElement.querySelectorAll('*')].filter(e => e.scrollHeight > e.clientHeight + 2).map(e => e.scrollTop)) }
+  })
+  const atThumb = await thumb()
+  equal('the scrollbar thumb of the history does not', atThumb ? await dragAt(() => null, atThumb) : 'no scrollbar', 0)
+  equal('and it scrolls instead', ((await thumb())?.scroll ?? 0) > atThumb.scroll, true)
+
+  console.log("-- What's New in the real program")
+  await app.setting('appToursCompletedList', 'WHATS_NEW_0_8_TOUR')
+  await goTo(page, '/app-settings/history')
+  await sleep(1200)
+  const link = await page.evaluate(() => { const l = document.querySelector('#app-settings-whats-new').getBoundingClientRect(), side = document.querySelector('#app-settings-back_tour').closest('[style*=overflow]').parentElement.getBoundingClientRect(); return [Math.round(side.right - l.right) < 40, Math.round(side.bottom - l.bottom) < 40, l.bottom <= innerHeight] })
+  equal('the link is at the bottom right of the sidebar', link, [true, true, true])
+  await page.evaluate(() => document.querySelector('#app-settings-whats-new').click())
+  await sleep(2500)
+  const title = () => page.evaluate(() => document.querySelector('#boarding-popover-item .boarding-popover-title')?.innerText ?? null)
+  equal('it starts, with the title bar in its place', [await title(), await page.evaluate(() => document.documentElement.classList.contains('title-bar-hidden'))], ['Find with the Keyboard', false])
+  let times = []
+  for (let i = 0; i < 8; i++) {
+    const was = await title()
+    const started = Date.now()
+    await page.evaluate(() => document.querySelector('.boarding-next-btn').click())
+    while ((await title()) === was && Date.now() - started < 5000) await sleep(25)
+    times.push([await title(), Date.now() - started])
+    if ((await title()) === 'Compact Window') {
+      equal('Compact Window: its card has the frame', await page.evaluate(() => document.querySelector('.boarding-highlighted-element')?.id), 'CompactWindow')
+    }
+  }
+  console.log('   ', times.map(([t, ms]) => `${t} ${ms} ms`).join(', '))
+  equal('each step comes in less than 600 ms, so the spinner is never seen', times.filter(([, ms]) => ms >= 600), [])
+  equal('the list of fixes at the end', await page.evaluate(() => Boolean(document.querySelector('[role=dialog]')?.textContent.includes('Copying in other apps'))), true)
+  await page.keyboard.press('Escape')
+  await sleep(800)
+  equal('closed, and the title bar is hidden again', await page.evaluate(() => [document.querySelector('[role=dialog]') === null, document.documentElement.classList.contains('title-bar-hidden')]), [true, true])
+
+  console.log('-- the permission of macOS')
+  equal('the command does nothing on Windows', await app.invoke('ask_osx_accessibility'), null)
+  equal('no dialog about it', await page.evaluate(() => document.body.innerText.includes('Accessibility')), false)
 
   keepErrors()
   equal('no errors in the pages', errors, [])

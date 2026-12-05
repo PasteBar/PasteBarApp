@@ -70,7 +70,11 @@ export default function WhatsNewFixes({
             >
               <X className="h-5 w-5" />
             </Button>
-            <ul className="min-h-0 flex-1 space-y-3.5 overflow-y-auto px-6 py-1">
+            <ul
+              // Not the class overflow-y-auto, which a style turns off while a dialog is open
+              style={{ overflowY: 'auto' }}
+              className="min-h-0 flex-1 space-y-3.5 px-6 py-1"
+            >
               {fixes.map(({ name, Icon }) => (
                 <li key={name} className="flex gap-3">
                   <Icon className="mt-0.5 h-[18px] w-[18px] shrink-0 text-green-600 dark:text-green-500" />

@@ -53,7 +53,12 @@ export default function AppSettingsPage() {
                   : 'h-[calc(100vh-var(--title-bar)-30px)] shadow-sm rounded-xl'
               } flex flex-col bg-slate-200 dark:bg-gray-800 dark:border-gray-700 dark:shadow-slate-700/[.8] py-6 px-3 pr-3`}
             >
-              <Box className="animate-in fade-in">
+              {/* Scrolls in a short window, so that the link below stays in it. Not the class
+                  overflow-y-auto, which a style turns off while a dialog is open. */}
+              <Box
+                className="animate-in fade-in min-h-0 flex-1"
+                style={{ overflowY: 'auto' }}
+              >
                 <Box className="flex flex-rowrounded-md p-0 items-center justify-end pr-5 h-[40px]">
                   <Text className="text-lg font-semibold text-center flex items-center">
                     <Settings className="mr-2" />
@@ -168,7 +173,7 @@ export default function AppSettingsPage() {
                 </Flex>
               </Box>
               {/* At the bottom of the sidebar */}
-              <Box className="mt-auto pt-3 flex justify-end pr-3">
+              <Box className="shrink-0 pt-3 flex justify-end pr-3">
                 <Button
                   variant="link"
                   id="app-settings-whats-new"
