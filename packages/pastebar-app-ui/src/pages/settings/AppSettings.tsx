@@ -154,21 +154,7 @@ export default function AppSettingsPage() {
                   <Separator decorative className="bg-gray-300 dark:bg-gray-600" />
                 </Flex>
                 <Spacer h={6} />
-                <Flex className="justify-between">
-                  <Button
-                    variant="link"
-                    id="app-settings-whats-new"
-                    className="px-2 text-sm font-normal text-slate-500 hover:text-slate-700 dark:text-slate-400 dark:hover:text-slate-200"
-                    onClick={() => {
-                      openOnBoardingTourName.value = WHATS_NEW_TOUR
-                    }}
-                  >
-                    <Sparkles className="mr-1.5 h-4 w-4 shrink-0" />
-                    {t("What's New in {{version}}", {
-                      ns: 'help',
-                      version: WHATS_NEW_VERSION,
-                    })}
-                  </Button>
+                <Flex className="justify-end">
                   <NavLink to={returnRoute} replace id="app-settings-back_tour">
                     <Box className="pr-5 font-right text-right py-3 text-md animate fade-in transition-fonts duration-100">
                       <Button
@@ -180,6 +166,23 @@ export default function AppSettingsPage() {
                     </Box>
                   </NavLink>
                 </Flex>
+              </Box>
+              {/* At the bottom of the sidebar */}
+              <Box className="mt-auto pt-3 flex justify-end pr-3">
+                <Button
+                  variant="link"
+                  id="app-settings-whats-new"
+                  className="px-2 text-sm font-normal text-slate-500 hover:text-slate-700 dark:text-slate-400 dark:hover:text-slate-200"
+                  onClick={() => {
+                    openOnBoardingTourName.value = WHATS_NEW_TOUR
+                  }}
+                >
+                  <Sparkles className="mr-1.5 h-4 w-4 shrink-0" />
+                  {t("What's New in {{version}}", {
+                    ns: 'help',
+                    version: WHATS_NEW_VERSION,
+                  })}
+                </Button>
               </Box>
             </Box>
           </SplitPanePrimary>

@@ -441,18 +441,6 @@ export default function ClipboardHistorySettings() {
     return [...enabled, ...disabled]
   })()
 
-  console.log(
-    'Component render - specialPasteCategoriesOrder:',
-    specialPasteCategoriesOrder,
-    typeof specialPasteCategoriesOrder,
-    Array.isArray(specialPasteCategoriesOrder)
-  )
-  console.log(
-    'Component render - orderedCategories:',
-    orderedCategories,
-    Array.isArray(orderedCategories)
-  )
-
   useEffect(() => {
     if (isAppReady) {
       setHistoryExclusionList(trimAndRemoveExtraNewlines(debouncedExclusionListValue))

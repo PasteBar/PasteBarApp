@@ -60,6 +60,7 @@ export function CompactWindowSettings() {
   return (
     <Box className="animate-in fade-in max-w-xl mt-4">
       <Card
+        id="CompactWindow"
         data-setting="Compact Window"
         className={
           options.some(({ name }) => settings[name])

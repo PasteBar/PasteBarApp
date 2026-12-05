@@ -134,8 +134,8 @@ pub fn app_ready(
 
   #[cfg(target_os = "macos")]
   {
-    is_permissions_trusted =
-      macos_accessibility_client::accessibility::application_is_trusted_with_prompt();
+    // Only checked: macOS shows its request when the user clicks the button in the dialog of PasteBar
+    is_permissions_trusted = macos_accessibility_client::accessibility::application_is_trusted();
 
     debug_output(|| {
       println!("Application is trusted: {}", is_permissions_trusted);
@@ -172,11 +172,50 @@ pub fn get_app_settings(app_handle: AppHandle) -> Result<String, String> {
   Ok(serialized)
 }
 
+/// PasteBar asked macOS for the accessibility permission in this run. macOS shows its request only
+/// once in a run.
+#[cfg(target_os = "macos")]
+static IS_ACCESSIBILITY_ASKED: AtomicBool = AtomicBool::new(false);
+
+/// Whether PasteBar has the accessibility permission. If not, macOS adds PasteBar to its list, switched
+/// off, and asks the user (once in a run); its button opens that list.
+#[cfg(target_os = "macos")]
+pub fn ask_for_accessibility() -> bool {
+  IS_ACCESSIBILITY_ASKED.store(true, Ordering::SeqCst);
+  macos_accessibility_client::accessibility::application_is_trusted_with_prompt()
+}
+
+/// For the dialog of PasteBar that opens on its own: macOS asks, if it has not in this run. It does not
+/// open System Settings, the request of macOS has a button for that.
+#[tauri::command]
+pub fn ask_osx_accessibility() {
+  #[cfg(target_os = "macos")]
+  if !IS_ACCESSIBILITY_ASKED.load(Ordering::SeqCst) {
+    ask_for_accessibility();
+  }
+}
+
 #[tauri::command]
 pub fn open_osx_accessibility_preferences() {
   #[cfg(target_os = "macos")]
   {
-    let url = "x-apple.systempreferences:com.apple.preference.security?Privacy_Accessibility";
+    // The first time, the request of macOS is enough. Then PasteBar is already in the list, and the
+    // list is opened: only its switch has to be turned on.
+    if !IS_ACCESSIBILITY_ASKED.load(Ordering::SeqCst) && !ask_for_accessibility() {
+      return;
+    }
+    // Since macOS 13 the pane has a new id. The old one also works, but on macOS 27 it sometimes
+    // opens another pane (Wi-Fi, Apple Account) or only the top of Privacy & Security.
+    let is_ventura_or_later = matches!(
+      tauri_plugin_os::version(),
+      tauri_plugin_os::Version::Semantic(major, _, _) if major >= 13
+    );
+    let pane = if is_ventura_or_later {
+      "com.apple.settings.PrivacySecurity.extension"
+    } else {
+      "com.apple.preference.security"
+    };
+    let url = format!("x-apple.systempreferences:{pane}?Privacy_Accessibility");
     if let Err(err) = opener::open(url) {
       eprintln!("Failed to open URL: {}", err);
     }

@@ -204,6 +204,73 @@ const FIXES = ['Faster Quick Paste', 'Reliable hotkeys', 'Smooth dragging', 'Win
   }
   await t.browser.close()
 
+  // A step on another page is shown at once, also while the cards above it still get their content.
+  // Then the page is scrolled to it again, and the frame follows it.
+  t = await open()
+  await t.page.getByRole('button', { name: 'Start Tour' }).click(); await t.wait(2000)
+  while ((await t.title()) !== 'Limit Your History') { await t.popover.locator('.boarding-next-btn').click(); await t.wait(1200) }
+  const clicked = Date.now()
+  await t.popover.locator('.boarding-next-btn').click()
+  while ((await t.title()) !== 'Compact Window' && Date.now() - clicked < 4000) await t.wait(50)
+  check('the next step on another page comes quickly', Date.now() - clicked < 900, true)
+  await t.wait(300)
+  await t.page.evaluate(() => { const card = document.getElementById('CompactWindow'); const late = document.createElement('div'); late.style.height = '400px'; card.parentElement.before(late) })
+  await t.wait(900)
+  const inView = () => t.page.evaluate(() => { const r = document.getElementById('CompactWindow').getBoundingClientRect(); const p = document.getElementById('CompactWindow').closest('.simplebar-content-wrapper').getBoundingClientRect(); return r.top >= p.top - 1 && r.top < p.bottom - 40 })
+  check('a card that moves later is scrolled to again, and the frame stays around it', [await t.title(), await inView(), (await t.place()).split(' ')[1]], ['Compact Window', true, 'shown'])
+  await t.browser.close()
+
+  // More presses while a step changes do not move on again, and do not lose the change
+  t = await open()
+  await t.page.getByRole('button', { name: 'Start Tour' }).click(); await t.wait(2000)
+  while ((await t.title()) !== 'Limit Your History') { await t.popover.locator('.boarding-next-btn').click(); await t.wait(1200) }
+  // The page of the next step blocks for 1.5 seconds when it appears, as the preferences on a Mac in development
+  await t.page.evaluate(() => new MutationObserver((_, observer) => {
+    if (!document.getElementById('CompactWindow')) return
+    observer.disconnect()
+    const end = performance.now() + 1500
+    while (performance.now() < end) {}
+  }).observe(document.body, { childList: true, subtree: true }))
+  const box = await t.popover.locator('.boarding-next-btn').boundingBox()
+  const click = () => t.page.mouse.click(box.x + box.width / 2, box.y + box.height / 2)
+  await click(); await t.page.waitForTimeout(150)
+  // While it is blocked: they come when it is free again
+  const later = Promise.all([click(), click(), t.page.keyboard.press('ArrowRight')])
+  await t.wait(2500); await later; await t.wait(800)
+  check('three presses while a step changes: one step further', await t.title(), 'Compact Window')
+  await t.popover.locator('.boarding-next-btn').click(); await t.wait(1200)
+  check('and the next click works', await t.title(), 'Date and Time in Clips')
+  await t.browser.close()
+
+  // A step that takes long shows a spinner on Next, but only after 600 ms
+  t = await open()
+  await t.page.getByRole('button', { name: 'Start Tour' }).click(); await t.wait(2000)
+  while ((await t.title()) !== 'Limit Your History') { await t.popover.locator('.boarding-next-btn').click(); await t.wait(1200) }
+  const spinner = () => t.page.evaluate(() => {
+    const button = document.querySelector('.boarding-next-btn')
+    // Without the class there is no spinner at all
+    return button?.classList.contains('boarding-loading') ? `shown ${getComputedStyle(button, '::after').opacity}` : 'none'
+  })
+  // Quick: nothing to see
+  await t.popover.locator('.boarding-prev-btn').click(); await t.wait(1200)
+  await t.popover.locator('.boarding-next-btn').click(); await t.wait(1200)
+  check('a quick step: no spinner', [await t.title(), await spinner()], ['Limit Your History', 'none'])
+  // The card of the next step comes only after 2 seconds
+  await t.page.evaluate(() => {
+    const getElementById = document.getElementById.bind(document)
+    const until = performance.now() + 2000
+    document.getElementById = id => (id === 'CompactWindow' && performance.now() < until ? null : getElementById(id))
+  })
+  await t.popover.locator('.boarding-next-btn').click()
+  await t.page.waitForTimeout(300)
+  const early = await spinner()
+  await t.page.waitForTimeout(700)
+  const late = await spinner()
+  if (process.env.SHOTS) await t.popover.screenshot({ path: process.env.SHOTS + '/next-spinner.png' })
+  await t.wait(2000)
+  check('a slow step: the spinner is there but hidden at first, seen after 600 ms, gone with the next step', [early, late, await t.title(), await spinner()], ['shown 0', 'shown 1', 'Compact Window', 'none'])
+  await t.browser.close()
+
   t = await open({ userSelectedLanguage: text('de') })
   check('in the language of the user', [await t.page.getByText('Neu in PasteBar').count(), await t.page.getByRole('button', { name: 'Tour starten' }).count()], [1, 1])
   await t.browser.close()

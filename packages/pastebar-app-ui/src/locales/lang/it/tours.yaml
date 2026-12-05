@@ -287,7 +287,7 @@ WHATS_NEW_0_8_TOUR:
       description: 'Scegli quanti elementi conserva la cronologia. Quando sono di più, i <b>più vecchi vengono eliminati</b>. È disattivato finché non lo attivi.'
       alignment: center
       prefferedSide: bottom
-  - element: '[data-setting="Compact Window"]'
+  - element: '#CompactWindow'
     meta:
       path: /app-settings/preferences
     popover:

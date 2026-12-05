@@ -283,7 +283,7 @@ WHATS_NEW_0_8_TOUR:
       description: 'Choisissez combien d''éléments l''historique conserve. Au-delà, les <b>plus anciens sont supprimés</b>. Cette option est désactivée tant que vous ne l''activez pas.'
       alignment: center
       prefferedSide: bottom
-  - element: '[data-setting="Compact Window"]'
+  - element: '#CompactWindow'
     meta:
       path: /app-settings/preferences
     popover:

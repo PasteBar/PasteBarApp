@@ -287,7 +287,7 @@ WHATS_NEW_0_8_TOUR:
       description: 'Виберіть, скільки елементів зберігати в історії. Коли їх більше, <b>найстаріші видаляються</b>. Це вимкнено, доки ви самі не ввімкнете.'
       alignment: center
       prefferedSide: bottom
-  - element: '[data-setting="Compact Window"]'
+  - element: '#CompactWindow'
     meta:
       path: /app-settings/preferences
     popover:

@@ -110,7 +110,7 @@ pub fn copy_paste(app_handle: AppHandle, text: String, delay: i32) -> String {
 
   #[cfg(target_os = "macos")]
   fn query_accessibility_permissions() -> bool {
-    macos_accessibility_client::accessibility::application_is_trusted_with_prompt()
+    crate::commands::app_commands::ask_for_accessibility()
   }
 
   #[cfg(target_os = "windows")]
@@ -766,7 +766,7 @@ pub fn paste_clipboard(delay: i32) -> String {
   }
   #[cfg(target_os = "macos")]
   fn query_accessibility_permissions() -> bool {
-    macos_accessibility_client::accessibility::application_is_trusted_with_prompt()
+    crate::commands::app_commands::ask_for_accessibility()
   }
 
   #[cfg(target_os = "windows")]

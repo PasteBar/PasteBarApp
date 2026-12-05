@@ -21,7 +21,15 @@ import WhatsNewFixes from './WhatsNewFixes'
 
 const HOME = '/history'
 const STYLES = '/assets/styles/boarding.css'
+/** How long an element may take to be there */
 const MAX_WAIT = 3000
+/**
+ * How long the step waits for it to stop moving. Not longer: the step could not be left in that time,
+ * and the frame follows the element anyway.
+ */
+const MAX_SETTLE = 500
+/** How long the page is scrolled again when the element moves after its step is shown */
+const FOLLOW_TIME = 2500
 
 const loadStyles = () =>
   new Promise<HTMLLinkElement>(resolve => {
@@ -32,18 +40,38 @@ const loadStyles = () =>
     document.head.appendChild(link)
   })
 
+/** A step given as `#id` is looked up by its id, any other by its selector */
+function query(selector: string) {
+  return /^#[\w-]+$/.test(selector)
+    ? document.getElementById(selector.slice(1))
+    : document.querySelector(selector)
+}
+
 /** Waits until the element is there and does not move any more. Some cards get their content later. */
 async function findElement(selector: string) {
   const started = Date.now()
+  let seenAt: number | undefined
   let lastTop: number | undefined
   while (Date.now() - started < MAX_WAIT) {
-    const element = document.querySelector(selector)
+    const element = query(selector)
     const top = element?.getBoundingClientRect().top
-    if (element && top === lastTop) return element
+    if (element && seenAt === undefined) seenAt = Date.now()
+    if (element && (top === lastTop || Date.now() - seenAt! >= MAX_SETTLE)) return element
     lastTop = top
     await new Promise(resolve => setTimeout(resolve, 80))
   }
-  return document.querySelector(selector)
+  return query(selector)
+}
+
+/** Where the element is in its scrolled page, so that scrolling by the user does not count */
+function placeInPage(element: Element) {
+  const page = element.closest('.simplebar-content-wrapper')
+  if (!page) return undefined
+  return (
+    element.getBoundingClientRect().top -
+    page.getBoundingClientRect().top +
+    page.scrollTop
+  )
 }
 
 /** The new features, in the main window and then on the pages of the settings, and a list of fixes */
@@ -97,12 +125,40 @@ export default function WhatsNewTour() {
     let isClosed = false
     let styles: HTMLLinkElement | undefined
     let steps: BoardingStepDefinition[] = []
+    // The step that is shown last, so that an older one stops following its element
+    let turn = 0
+    // A step is changing. A page that takes long to open can make the user press again.
+    let isMoving = false
+    // When the step on the screen appeared (performance.now). A press from before that was for a step
+    // the user did not see any more, also when the browser hands it over later.
+    let shownAt = 0
 
     const goTo = async ({ element, meta }: BoardingStepDefinition) => {
+      const thisTurn = ++turn
       const path = meta?.path ?? HOME
       if (window.location.pathname !== path) navigate(path, { replace: true })
       const found = await findElement(element as string)
-      if (found && !isClosed) scrollToSetting(found, 'auto')
+      if (!found || isClosed) return
+      scrollToSetting(found, 'auto')
+
+      // The cards above it can still get their content and move it. The frame follows it on its own.
+      const followStarted = Date.now()
+      let lastPlace = placeInPage(found)
+      const follow = () => {
+        if (isClosed || thisTurn !== turn || Date.now() - followStarted > FOLLOW_TIME)
+          return
+        const place = placeInPage(found)
+        if (
+          place !== undefined &&
+          lastPlace !== undefined &&
+          Math.abs(place - lastPlace) > 1
+        ) {
+          scrollToSetting(found, 'auto')
+        }
+        lastPlace = place
+        setTimeout(follow, 100)
+      }
+      setTimeout(follow, 100)
     }
 
     const boarding = new Boarding({
@@ -160,7 +216,7 @@ export default function WhatsNewTour() {
           ns: 'tours',
         }) as BoardingStepDefinition[]
       )
-        .filter(step => step.meta?.path || document.querySelector(step.element as string))
+        .filter(step => step.meta?.path || query(step.element as string))
         .map((step, index, { length }) => ({
           ...step,
           onHighlighted: element => {
@@ -168,6 +224,7 @@ export default function WhatsNewTour() {
             const popover = element.getPopover()?.getPopoverElements()
             if (!popover) return
             popover.popoverFooterCounter.innerText = `${index + 1}/${length + 1}`
+            shownAt = performance.now()
             // It only has an icon
             popover.popoverCloseBtn.setAttribute(
               'aria-label',
@@ -177,9 +234,22 @@ export default function WhatsNewTour() {
           prepareElement: (initiator: string) => {
             if (initiator === 'init') return
             boarding.preventMove()
-            goTo(step).then(() => {
-              if (!isClosed) boarding.continue()
-            })
+            isMoving = true
+            // A spinner on Next, shown by its CSS only when the step takes more than 600 ms
+            const nextButton =
+              initiator === 'next' ? document.querySelector('.boarding-next-btn') : null
+            nextButton?.classList.add('boarding-loading')
+            // Drawn before the next page is opened, which can keep the page busy
+            new Promise(resolve => requestAnimationFrame(() => setTimeout(resolve, 0)))
+              .then(() => goTo(step))
+              .then(() => {
+                nextButton?.classList.remove('boarding-loading')
+                if (!isClosed) boarding.continue()
+                // After continue(), which moves in a timeout of its own
+                setTimeout(() => {
+                  isMoving = false
+                }, 0)
+              })
           },
         }))
       if (!steps.length) return close(false)
@@ -189,9 +259,28 @@ export default function WhatsNewTour() {
       boarding.defineSteps(steps)
       boarding.start()
     }
+    // While a step changes, Boarding would take another press for the step that is left: on another
+    // page its element is gone, and the step it holds is replaced. A page that blocks hands such a
+    // press over only after the new step is there, and it skipped that step. So a press that happened
+    // before the step on the screen appeared is ignored. Escape still ends the tour.
+    const ignoreWhileMoving = (event: Event) => {
+      if (!isMoving && event.timeStamp >= shownAt) return
+      const target = event.target instanceof Element ? event.target : null
+      const isButton = Boolean(target?.closest('.boarding-next-btn, .boarding-prev-btn'))
+      const key = event instanceof KeyboardEvent ? event.key : undefined
+      if (!isButton && !['ArrowRight', 'ArrowLeft', 'Enter'].includes(key ?? '')) return
+      event.preventDefault()
+      event.stopImmediatePropagation()
+    }
+    window.addEventListener('click', ignoreWhileMoving, true)
+    window.addEventListener('keydown', ignoreWhileMoving, true)
+    window.addEventListener('keyup', ignoreWhileMoving, true)
     start()
 
     return () => {
+      window.removeEventListener('click', ignoreWhileMoving, true)
+      window.removeEventListener('keydown', ignoreWhileMoving, true)
+      window.removeEventListener('keyup', ignoreWhileMoving, true)
       isClosed = true
       boarding.reset(true)
       styles?.remove()

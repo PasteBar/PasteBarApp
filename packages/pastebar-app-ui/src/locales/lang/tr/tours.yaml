@@ -287,7 +287,7 @@ WHATS_NEW_0_8_TOUR:
       description: 'Geçmişte kaç öğe tutulacağını seçin. Daha fazlası olduğunda <b>en eski öğeler silinir</b>. Siz açana kadar kapalıdır.'
       alignment: center
       prefferedSide: bottom
-  - element: '[data-setting="Compact Window"]'
+  - element: '#CompactWindow'
     meta:
       path: /app-settings/preferences
     popover:

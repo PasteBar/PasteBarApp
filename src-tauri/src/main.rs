@@ -268,6 +268,7 @@ fn main() {
       user_settings_command::cmd_set_setting,
       user_settings_command::cmd_remove_setting,
       format_converter_commands::format_convert,
+      app_commands::ask_osx_accessibility,
       app_commands::open_osx_accessibility_preferences,
       app_commands::check_osx_accessibility_preferences,
       app_commands::open_path_or_app,

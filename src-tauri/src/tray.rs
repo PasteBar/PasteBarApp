@@ -610,7 +610,7 @@ fn paste(app: &AppHandle) {
   thread::sleep(Duration::from_secs(3));
 
   #[cfg(target_os = "macos")]
-  if !macos_accessibility_client::accessibility::application_is_trusted_with_prompt() {
+  if !crate::commands::app_commands::ask_for_accessibility() {
     app_windows::spawn_open(app, OpenWindows::MAIN);
     emit_to_main(app, "macosx-permissions-modal", "show");
     return;

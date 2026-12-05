@@ -1,6 +1,7 @@
 import { useEffect } from 'react'
 import { invoke } from '@tauri-apps/api/core'
 import { platform, version } from '@tauri-apps/plugin-os'
+import preferecesImageGoldenGate from '~/assets/gifs/pastebar-accessibility-settings-golden-gate.gif'
 import preferecesImageMonterey from '~/assets/gifs/pastebar-accessibility-settings-monterey.gif'
 import preferecesImageVentura from '~/assets/gifs/pastebar-accessibility-settings-ventura.gif'
 import { Check } from 'lucide-react'
@@ -27,6 +28,12 @@ export default function ModalOSXSystemPermissions({ open, onClose }: Props) {
     if (platform() === 'macos') {
       osxVersion.value = parseInt(version())
     }
+    // Opened on its own: once it is seen, macOS asks too. Its button opens the list of apps.
+    const ask = setTimeout(async () => {
+      if (!(await invoke('check_osx_accessibility_preferences'))) {
+        invoke('ask_osx_accessibility').catch(() => {})
+      }
+    }, 1000)
     const interval = setInterval(async () => {
       isTrusted.value = await invoke('check_osx_accessibility_preferences')
       if (isTrusted.value) {
@@ -34,7 +41,10 @@ export default function ModalOSXSystemPermissions({ open, onClose }: Props) {
         clearInterval(interval)
       }
     }, 1000)
-    return () => clearInterval(interval)
+    return () => {
+      clearTimeout(ask)
+      clearInterval(interval)
+    }
   }, [])
 
   useEffect(() => {
@@ -45,6 +55,14 @@ export default function ModalOSXSystemPermissions({ open, onClose }: Props) {
       }, 2000)
     }
   }, [isSuccessfulyAdded.value])
+
+  // macOS 27 calls the list "Device Control and Data Access"
+  const preferencesImage =
+    osxVersion.value >= 27
+      ? preferecesImageGoldenGate
+      : osxVersion.value >= 13
+        ? preferecesImageVentura
+        : preferecesImageMonterey
 
   return (
     <Modal open={open} handleClose={onClose} isLargeModal>
@@ -57,7 +75,8 @@ export default function ModalOSXSystemPermissions({ open, onClose }: Props) {
         {isSuccessfulyAdded.value !== true ? (
           <Modal.Content className="!pt-2 w-full !pb-2 justify-start items-center flex flex-col gap-3">
             <Text>
-              {t('Please add PasteBar to the list of apps in', {
+              {/* macOS adds PasteBar to the list on the click, with the switch off */}
+              {t('Click the button below, then turn on PasteBar in', {
                 ns: 'common',
               })}
             </Text>
@@ -75,21 +94,24 @@ export default function ModalOSXSystemPermissions({ open, onClose }: Props) {
                 invoke('open_osx_accessibility_preferences')
               }}
             >
-              {osxVersion.value >= 13
-                ? t('System Settings -> Privacy & Security -> Accessibility', {
-                    ns: 'common',
-                  })
-                : t('System Preferences -> Security & Privacy -> Accessibility', {
-                    ns: 'common',
-                  })}
+              {osxVersion.value >= 27
+                ? t(
+                    'System Settings -> Privacy & Security -> Device Control and Data Access',
+                    {
+                      ns: 'common',
+                    }
+                  )
+                : osxVersion.value >= 13
+                  ? t('System Settings -> Privacy & Security -> Accessibility', {
+                      ns: 'common',
+                    })
+                  : t('System Preferences -> Security & Privacy -> Accessibility', {
+                      ns: 'common',
+                    })}
             </Badge>
             {osxVersion.value ? (
               <img
-                src={
-                  osxVersion.value >= 13
-                    ? preferecesImageVentura
-                    : preferecesImageMonterey
-                }
+                src={preferencesImage}
                 draggable={false}
                 decoding="async"
                 className="animate-in fade-in max-w-full max-h-[380px] rounded-xl shadow-sm border border-slate-100 dark:border-slate-700"
@@ -134,11 +156,7 @@ export default function ModalOSXSystemPermissions({ open, onClose }: Props) {
                   className="text-green-500 z-100 dark:bg-green-50/20 bg-green-300/20 rounded-full p-4 absolute animate-in fade-in duration-1000 dark:text-green-500"
                 />
                 <img
-                  src={
-                    osxVersion.value >= 13
-                      ? preferecesImageVentura
-                      : preferecesImageMonterey
-                  }
+                  src={preferencesImage}
                   draggable={false}
                   decoding="async"
                   className="opacity-30 max-w-full max-h-[380px] rounded-xl shadow-sm border border-slate-100 dark:border-slate-700"

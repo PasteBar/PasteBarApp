@@ -428,6 +428,37 @@ One commit on `feat/tauri-v2`, tested on the Mac by the owner. Each change has a
   - W5 (must be unchanged): split view, Quick Paste opens and closes. The main and the history window
     stay as they were, and "windows open last" after a restart is the same.
 
+### Changes after the fourth Mac run (2026-12-05): for the Windows agent to review and test
+
+One commit on `feat/tauri-v2`, tested on the Mac by the owner (dev build and a PasteBarTest release
+build). Each change has a changeset.
+
+| | Problem | Change | Systems |
+|---|---|---|---|
+| W6 | The link "What's New in 0.8.0" sat next to Back in the settings sidebar | `pages/settings/AppSettings.tsx`: at the bottom of the sidebar, on the right (`mt-auto`), id `app-settings-whats-new` | All |
+| W7 | What's New, "Limit Your History" to "Compact Window": on a Mac the first visit to User Preferences keeps the page busy for about 1.5 s (dev and release; WebKit's first layout of that page, React renders it in under 30 ms; not fixed). A second Next pressed meanwhile was handed over after the new step appeared and skipped it | `layout/WhatsNewTour.tsx`: a press on Next/Previous, or → ← Enter, is ignored while a step changes and when it happened (`event.timeStamp`) before the step on the screen appeared. Escape still ends the tour. The step waits at most 500 ms for its card to stop moving (`MAX_SETTLE`), and for 2.5 s scrolls to it again if cards above it move it (`FOLLOW_TIME`) | All |
+| W8 | Nothing showed that the next step was loading | Next gets the class `boarding-loading` at once; `assets/styles/boarding.css` shows a spinner on it only after 600 ms (`animation-delay`), as a CSS animation, so it also turns while the page is busy. Only for Next, removed when the step appears | All. On Windows the steps are quick, so it should never be seen |
+| W9 | The step "Compact Window" looked for `[data-setting="Compact Window"]` | `CompactWindowSettings.tsx`: the card has `id="CompactWindow"` (`data-setting` stays, Find in the settings uses it). The step in all 10 `tours.yaml` is `#CompactWindow`; a step written as `#id` is looked up with `getElementById` | All |
+| W10 | Two leftover `console.log` calls on every render of Clipboard History Settings | Removed (`ClipboardHistorySettings.tsx`) | All |
+| W11 | macOS 27 renamed the accessibility list to "Device Control and Data Access". The old link `com.apple.preference.security?Privacy_Accessibility` sometimes opened Wi-Fi, Apple Account or the top of Privacy & Security. The user had to add PasteBar to the list by hand | `app_commands.rs`: the link uses `com.apple.settings.PrivacySecurity.extension` on macOS 13 and later (6 of 6 right on macOS 27). `app_ready` only checks the permission. `ask_for_accessibility()` asks macOS (it adds PasteBar to the list, switched off, and asks once in a run) and notes it; used by the tray, the paste commands and the new command `ask_osx_accessibility`, which the dialog calls 1 s after it opens on its own. The button asks the first time, later it opens the list. `system-permissions-osx-modal.tsx`: text "Click the button below, then turn on PasteBar in", on macOS 27 the path "... -> Device Control and Data Access" and the picture `pastebar-accessibility-settings-golden-gate.gif`. New texts in all 10 `common.yaml` (macOS's own names) | macOS only. On Windows `ask_osx_accessibility` does nothing, the other code is behind `cfg(target_os = "macos")`, and the dialog is never shown |
+
+**What to check on Windows**
+- Build: `cargo build` and `cargo clippy` in `src-tauri`, no new warning in `app_commands.rs` (the body of
+  `ask_osx_accessibility` is empty on Windows), `tray.rs` and `clipboard_commands.rs`.
+- `node tests/ui/run.js`: on the Mac `whats-new-run` 66/66 (new checks: the next step on another page comes
+  quickly, a card that moves later is followed, three presses while a step changes move one step, the
+  spinner), `tours-run` 13/13, `find-run` 35/35, `announcement-run` 31/31.
+- By hand:
+  - W6: Settings, the link is at the bottom right of the sidebar, also in a small window and in German.
+    It starts the tour.
+  - W7: What's New after a restart, on "Limit Your History" press Next twice quickly, and → twice: the
+    tour goes to "Compact Window" and stays there. Previous and Next work afterwards. Also the regular
+    settings tour.
+  - W8: no spinner on quick steps. If a step is slow on Windows, the spinner turns on Next until it appears.
+  - W9: the step "Compact Window" highlights the card, in English and one other language.
+  - W11 (must be unchanged): no permission dialog on Windows; pasting from the tray, Quick Paste and the
+    history works as before.
+
 ## Part 2: Windows
 
 First look at [Changes after the Mac run](#changes-after-the-mac-run-what-to-review): four of them
