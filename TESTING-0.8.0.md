@@ -26,12 +26,13 @@ Letters with numbers such as V13 are steps in TESTING-0.7.1.md. How to report is
 **The easy way: a test installer.** It installs `PasteBarTest` next to the real PasteBar, with its
 own data, hotkeys and autostart entry. It never updates itself.
 
-1. GitHub > Actions > "PR Build Check" > the newest run of `feat/tauri-v2` with installers >
-   Artifacts. To build new ones, start that workflow on the branch and tick "Also build installers".
-2. Download the one for your machine: `windows-x64`, `windows-arm64`, `macos-apple-silicon`,
-   `macos-intel` or `macos-universal`.
-3. They are not signed. On Windows, choose "More info" > "Run anyway". On a Mac, copy the app to
-   Applications and run `xattr -cr /Applications/PasteBarTest.app` once in the Terminal.
+It is built on the test computer, never on GitHub (see "Builds" in CLAUDE.md):
+
+1. On the branch `feat/tauri-v2`, run `npm install`.
+2. Windows: `npx tauri build --config src-tauri/tauri.test.conf.json --bundles nsis`. macOS:
+   the same with `--bundles dmg`. Leave the updater signing keys out.
+3. The installer is in `src-tauri/target/release/bundle/` (`nsis/` or `dmg/`). It is not signed. On
+   Windows, choose "More info" > "Run anyway".
 
 Quit the real PasteBar during the tests. Otherwise both save what you copy, and only one of them gets
 a hotkey.

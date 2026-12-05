@@ -203,6 +203,20 @@ src-tauri/src/
 
 ## Important Development Notes
 
+### Builds: local only, never on GitHub without the owner's word
+
+- **Do not start GitHub Actions builds.** No `gh workflow run`, no re-runs, no installers on GitHub, and
+  no downloads of artifacts, unless the owner asks for that one build. This covers "PR Build Check"
+  (also with "Also build installers") and "Build Test and Version Bump". The checks GitHub runs by itself on a
+  pull request are not affected.
+- **Test builds are made on your own computer:**
+  - Debug: `npm run app:build:debug`, or `npm start` to work on the code.
+  - A test installer that sits next to the real PasteBar, with its own data, hotkeys and autostart entry,
+    and that never updates itself: `npx tauri build --config src-tauri/tauri.test.conf.json --bundles nsis` on
+    Windows, or `--bundles dmg` on macOS. The results are in `src-tauri/target/release/bundle/`.
+  - Leave the updater signing keys out of test builds, and never print them.
+- **Release builds** are made by the owner on their own computers, with the signing certificates.
+
 ### Settings Management
 
 - Settings are stored as generic key-value pairs in the database
