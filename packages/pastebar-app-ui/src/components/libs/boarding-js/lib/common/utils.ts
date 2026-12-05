@@ -100,17 +100,25 @@ export function assertVarIsNotFalsy<T extends any>(
 }
 
 /**
- * Checks if an element is visible in viewport
+ * Checks if an element is visible in viewport, and not cut off by a part of the page that scrolls
  */
 function isInView(element: HTMLElement) {
   const rect = element.getBoundingClientRect()
 
-  return (
+  const isInWindow =
     rect.top >= 0 &&
     rect.left >= 0 &&
     rect.bottom <= (window.innerHeight || document.documentElement.clientHeight) &&
     rect.right <= (window.innerWidth || document.documentElement.clientWidth)
-  )
+  if (!isInWindow) return false
+
+  for (let parent = element.parentElement; parent; parent = parent.parentElement) {
+    if (parent.scrollHeight <= parent.clientHeight + 1) continue
+    if (!/(auto|scroll|hidden)/.test(getComputedStyle(parent).overflowY)) continue
+    const box = parent.getBoundingClientRect()
+    if (rect.top < box.top - 1 || rect.bottom > box.bottom + 1) return false
+  }
+  return true
 }
 
 /**

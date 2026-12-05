@@ -479,9 +479,11 @@ Fixed on Windows after the review, each also for the Mac:
 | W14 | In a short window (620 px, German), the What's New link was below the sidebar | `pages/settings/AppSettings.tsx`: the menu of the sidebar scrolls, and the link stays at the bottom |
 | W15 | A press of ↓ or ↑ during a slow step could still skip the next one. Escape right after Next went back into the settings | `layout/WhatsNewTour.tsx`: ↓ ↑ are ignored like → ←, and no page opens after the tour is closed |
 | W16 | macOS: the separate history window on another space was hidden by Quick Paste and came back on this space (QM16) | `quick_paste.rs`: a history window that the saved order has on another space is left there (`Saved::is_elsewhere`) |
-| W17 | macOS: a move of the window could still be sent after the mouse was released | `lib/window-drag.ts`: no position is set after the drag has ended |
+| W17 | macOS: a move of the window could still be sent after a newer drag began | `lib/window-drag.ts`: an older drag sets no position, and a press without a move sets none at all. A move from just before the release is still done |
+| W18 | A key pressed while a step was slow, and released after the next step appeared, still skipped it | `layout/WhatsNewTour.tsx`: the release of an ignored key is ignored too |
+| W19 | The settings tour pointed at "Back" while it was out of the scrolled sidebar (W14) | `boarding-js/.../utils.ts`: a step that a scrolled part of the page cuts off is scrolled into view, not only one outside the window |
 
-**For the Mac:** W12 to W15 again on the Mac, and QM16 with the history window on another space: it stays there, and the main
+**For the Mac:** W12 to W15, W18 and W19 again on the Mac (W19: the settings tour in German at the smallest height), and QM16 with the history window on another space: it stays there, and the main
 window comes back. W17: drag the window by the title bar and release it at once, many times: it stays where it was released.
 
 ## Part 2: Windows

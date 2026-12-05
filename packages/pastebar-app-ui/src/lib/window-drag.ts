@@ -4,6 +4,9 @@ import { appWindow } from '~/lib/window'
 
 const isMac = navigator.userAgent.includes('Mac')
 
+/** The drag that is going on. An older one does not move the window any more. */
+let currentDrag = 0
+
 /**
  * On macOS, the drag of Tauri starts with the event that macOS handled last when the page asks for it.
  * That can be a move instead of the press: then the window did not move, or jumped with its corner
@@ -16,6 +19,7 @@ export function dragWindow(press: MouseEvent) {
     return
   }
 
+  const drag = ++currentDrag
   const start = { x: press.screenX, y: press.screenY }
   let mouse = start
   let origin: { x: number; y: number } | undefined
@@ -23,7 +27,10 @@ export function dragWindow(press: MouseEvent) {
   let isDone = false
 
   const move = async () => {
-    if (!origin || isMoving || isDone) return
+    // Also after the release, for a move that came before it. Never for a press without a move: a
+    // double click maximizes the window in the meantime.
+    const hasMoved = mouse.x !== start.x || mouse.y !== start.y
+    if (!origin || isMoving || drag !== currentDrag || !hasMoved) return
     isMoving = true
     // Only the last position counts, while the one before is still on its way
     let target: { x: number; y: number } | undefined
@@ -33,7 +40,7 @@ export function dragWindow(press: MouseEvent) {
         .setPosition(new LogicalPosition(target.x, target.y))
         .catch(console.error)
     } while (
-      !isDone &&
+      drag === currentDrag &&
       (origin.x + mouse.x - start.x !== target.x ||
         origin.y + mouse.y - start.y !== target.y)
     )

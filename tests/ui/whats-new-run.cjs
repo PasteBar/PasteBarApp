@@ -288,6 +288,18 @@ const FIXES = ['Faster Quick Paste', 'Reliable hotkeys', 'Smooth dragging', 'Win
   if (process.env.SHOTS) await t.popover.screenshot({ path: process.env.SHOTS + '/next-spinner.png' })
   await t.wait(2000)
   check('a slow step: the spinner is there but hidden at first, seen after 600 ms, gone with the next step', [early, late, await t.title(), await spinner()], ['shown 0', 'shown 1', 'Compact Window', 'none'])
+  // A key pressed while it is slow, and released after the step appeared, does not move on
+  await t.popover.locator('.boarding-prev-btn').click(); await t.wait(1200)
+  await t.page.evaluate(() => {
+    const getElementById = document.getElementById.bind(document)
+    const until = performance.now() + 1500
+    document.getElementById = id => (id === 'CompactWindow' && performance.now() < until ? null : getElementById(id))
+  })
+  await t.popover.locator('.boarding-next-btn').click(); await t.page.waitForTimeout(300)
+  await t.page.keyboard.down('ArrowDown')
+  while ((await t.title()) !== 'Compact Window') await t.wait(50)
+  await t.wait(300); await t.page.keyboard.up('ArrowDown'); await t.wait(900)
+  check('a key held while a step is slow does not skip the next one', await t.title(), 'Compact Window')
   await t.browser.close()
 
   t = await open({ userSelectedLanguage: text('de') })

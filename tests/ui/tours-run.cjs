@@ -5,19 +5,21 @@ const { start } = require('./clips.cjs')
 let pass = 0, all = 0
 const check = (name, got, want) => { all++; const ok = JSON.stringify(got) === JSON.stringify(want); if (ok) pass++; console.log(`${ok ? 'PASS' : 'FAIL'}  ${name}: ${JSON.stringify(got)}${ok ? '' : `   expected: ${JSON.stringify(want)}`}`) }
 const DONE = 'HISTORY_PANEL_TOUR,MENU_TOUR,DASHBOARD_CLIPS_TOUR,NAVBAR_TOUR,SETTINGS_TOUR,WHATS_NEW_0_8_TOUR'
-const language = process.env.LANGUAGE ?? 'en'
 
 // name, its place in the Help menu after "What's New", the number of its steps, and the ones that are new or say more
 const TOURS = [
   ['history', 1, 6, { '#history-find_tour': /Ctrl\+F/, '#tabs-history_tour': /User Preferences/ }],
   ['navbar', 4, 9, { '#navbar-toggle-history-split': /until you join them/ }],
+  // In a short window in German, the menu of the settings scrolls
+  ['settings, short', 5, 7, {}, { width: 800, height: 620 }, 'de'],
   ['settings', 5, 7, { '#app-settings-find_tour': /find any setting/, '#app-settings-history_tour': /limit how many items/, '#app-settings-preferences_tour': /Compact Window.*date and time/s, '#app-settings-backup-restore_tour': /only your settings to a file/ }],
 ]
 
 ;(async () => {
-  for (const [name, place, count, wanted] of TOURS) {
+  for (const [name, place, count, wanted, viewport = { width: 900, height: 680 }, ownLanguage] of TOURS) {
+    const language = ownLanguage ?? process.env.LANGUAGE ?? 'en'
     // Also when the items of the navigation bar are only shown on hover
-    const t = await start(false, { settings: { appToursSkippedList: { valueText: DONE }, userSelectedLanguage: { valueText: language }, isShowNavBarItemsOnHoverOnly: { valueBool: name === 'navbar' }, isBottomBarHidden: { valueBool: true } }, viewport: { width: 900, height: 680 } })
+    const t = await start(false, { settings: { appToursSkippedList: { valueText: DONE }, userSelectedLanguage: { valueText: language }, isShowNavBarItemsOnHoverOnly: { valueBool: name === 'navbar' }, isBottomBarHidden: { valueBool: true } }, viewport })
     const { page } = t
     const help = page.locator('#navbar-help_tour')
     await help.hover(); await help.click(); await page.waitForTimeout(600)
@@ -38,6 +40,12 @@ const TOURS = [
         // The handle between the panels is only visible under the mouse
         const isHandle = /resize|separator|gutter|sash/i.test(`${e.id} ${e.className} ${e.getAttribute('role')}`)
         for (let x = e; x; x = x.parentElement) o *= getComputedStyle(x).opacity
+        // Not cut off by a part of the page that scrolls
+        for (let x = e.parentElement; x; x = x.parentElement) {
+          if (x.scrollHeight <= x.clientHeight + 1 || !/(auto|scroll|hidden)/.test(getComputedStyle(x).overflowY)) continue
+          const c = x.getBoundingClientRect()
+          if (b.top < c.top - 1 || b.bottom > c.bottom + 1) o = 0
+        }
         return { id: `#${e.id}`, text: p.innerText, isShown: (o > 0.9 || isHandle) && b.width > 0 && b.height > 0 && b.left < innerWidth && b.right > 0 && b.top < innerHeight && b.bottom > 0 && r.left >= -1 && r.top >= -1 && r.right <= innerWidth + 1 && r.bottom <= innerHeight + 1 }
       })
       if (!now || seen.some(s => s.text === now.text)) break
@@ -46,7 +54,7 @@ const TOURS = [
       await page.locator('.boarding-next-btn').click(); await page.waitForTimeout(1000)
     }
     check(`${name}: all steps are in the window`, seen.map(s => s.isShown), Array(count).fill(true))
-    if (language === 'en') for (const [id, text] of Object.entries(wanted)) check(`${name}: ${id}`, text.test(seen.find(s => s.id === id)?.text ?? ''), true)
+    if (language === 'en' && !ownLanguage) for (const [id, text] of Object.entries(wanted)) check(`${name}: ${id}`, text.test(seen.find(s => s.id === id)?.text ?? ''), true)
     if (name === 'settings') {
       // Again, and Escape after a click on the search
       await page.locator('.boarding-next-btn').click({ timeout: 800 }).catch(() => {}); await page.waitForTimeout(800)

@@ -264,14 +264,22 @@ export default function WhatsNewTour() {
     // page its element is gone, and the step it holds is replaced. A page that blocks hands such a
     // press over only after the new step is there, and it skipped that step. So a press that happened
     // before the step on the screen appeared is ignored. Escape still ends the tour.
+    // Keys that were pressed while a step changed. Their release is ignored too, also after the step.
+    const ignoredKeys = new Set<string>()
     const ignoreWhileMoving = (event: Event) => {
+      const key = event instanceof KeyboardEvent ? event.key : undefined
+      if (event.type === 'keyup' && key && ignoredKeys.delete(key)) {
+        event.preventDefault()
+        event.stopImmediatePropagation()
+        return
+      }
       if (!isMoving && event.timeStamp >= shownAt) return
       const target = event.target instanceof Element ? event.target : null
       const isButton = Boolean(target?.closest('.boarding-next-btn, .boarding-prev-btn'))
-      const key = event instanceof KeyboardEvent ? event.key : undefined
       // The keys of Boarding, and Enter
       const keys = ['ArrowRight', 'ArrowLeft', 'ArrowDown', 'ArrowUp', 'Enter']
       if (!isButton && !keys.includes(key ?? '')) return
+      if (event.type === 'keydown' && key) ignoredKeys.add(key)
       event.preventDefault()
       event.stopImmediatePropagation()
     }
