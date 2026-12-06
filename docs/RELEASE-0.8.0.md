@@ -10,6 +10,9 @@ checked and tested by the owner. Never publish it, and never upload to a publish
 
 ## The commit
 
+**State:** the draft release `v0.8.0` exists, with the Windows x64 files, built from `d167eb7c` ("chore: release 0.8.0").
+Add your files to it.
+
 Build from `main` at the release commit "chore: release 0.8.0" or newer, never from another branch:
 
 ```bash
@@ -46,12 +49,12 @@ these names, as in 0.7.0:
 | Computer | File | Made from |
 |---|---|---|
 | Windows x64 | `PasteBar_0.8.0_x64-setup.exe` | `src-tauri/target/release/bundle/nsis/` |
-| | `PasteBar_0.8.0_x64-setup.nsis.zip` and `.sig` | same folder |
+| | `PasteBar_0.8.0_x64-setup.nsis.zip` and `.sig` | made again from the setup, see [the update zip](#the-update-zip-on-windows) |
 | | `PasteBar_0.8.0_x64_en-US.msi` | `src-tauri/target/release/bundle/msi/` |
-| | `PasteBar_0.8.0_x64-portable.zip` | `src-tauri/target/release/PasteBar.exe`, zipped alone |
+| | `PasteBar_0.8.0_x64-portable.zip` | the signed `PasteBar.exe` from the setup, zipped alone |
 | Windows ARM64 | `PasteBar_0.8.0_arm64-setup.exe` | `src-tauri/target/aarch64-pc-windows-msvc/release/bundle/nsis/` |
-| | `PasteBar_0.8.0_arm64-setup.nsis.zip` and `.sig` | same folder |
-| | `PasteBar_0.8.0_arm64-portable.zip` | `src-tauri/target/aarch64-pc-windows-msvc/release/PasteBar.exe`, zipped alone |
+| | `PasteBar_0.8.0_arm64-setup.nsis.zip` and `.sig` | made again from the setup, see [the update zip](#the-update-zip-on-windows) |
+| | `PasteBar_0.8.0_arm64-portable.zip` | the signed `PasteBar.exe` from the setup, zipped alone |
 | macOS | `PasteBar_0.8.0_aarch64.dmg` | `src-tauri/target/aarch64-apple-darwin/release/bundle/dmg/` |
 | | `PasteBar_0.8.0_aarch64.app.tar.gz` and `.sig` | `.../aarch64-apple-darwin/release/bundle/macos/PasteBar.app.tar.gz`, renamed |
 | | `PasteBar_0.8.0_x64.dmg` | `src-tauri/target/x86_64-apple-darwin/release/bundle/dmg/` |
@@ -68,7 +71,7 @@ Intel Macs get the universal update, Apple Silicon Macs the `aarch64` one.
 npx tauri build --config src-tauri/tauri.release.conf.json --bundles nsis msi
 ```
 
-Then make the portable zip from `PasteBar.exe` alone, check the signatures and upload (below).
+Then make the update zip and the portable zip as below, check the signatures and upload.
 
 ## Windows ARM64
 
@@ -78,10 +81,33 @@ On the ARM64 computer (the tools are in `BUILD_GUIDE_ARM64_WINDOWS.md`):
 npm run app:build:windows:arm
 ```
 
-It uses `tauri.release.conf.json`, so it signs like the x64 build. Make the portable zip from `PasteBar.exe` alone.
+It uses `tauri.release.conf.json`, so it signs like the x64 build. Then the update zip and the portable zip as below, with
+`arm64` in the names and `src-tauri\target\aarch64-pc-windows-msvc\release\bundle\nsis` as the folder.
 
 If SignTool for ARM64 cannot reach the SimplySign certificate, set `TAURI_WINDOWS_SIGNTOOL_PATH` to the
 `x64\signtool.exe` of the Windows SDK and build again. It only signs, and does not change the app.
+
+## The update zip on Windows
+
+**Do not upload the `.nsis.zip` that the build makes.** With the update files for 0.7.0 (`createUpdaterArtifacts: "v1Compatible"`),
+Tauri 2.12 builds a second installer for that zip after it has put back the unsigned `PasteBar.exe`: the installer is signed, the
+program in it is not. Make the zip again from the regular setup, whose `PasteBar.exe` is signed, and sign it with the updater key
+(PowerShell, in the root of the repository, x64 shown):
+
+```powershell
+$dir = "src-tauri\target\release\bundle\nsis"
+$zip = "$dir\PasteBar_0.8.0_x64-setup.nsis.zip"
+Remove-Item $zip, "$zip.sig" -ErrorAction SilentlyContinue
+Compress-Archive -Path "$dir\PasteBar_0.8.0_x64-setup.exe" -DestinationPath $zip
+npx tauri signer sign $zip      # reads TAURI_SIGNING_PRIVATE_KEY and TAURI_SIGNING_PRIVATE_KEY_PASSWORD
+node scripts\verify-updater-signature.cjs $zip
+```
+
+The portable zip: take `PasteBar.exe` out of the setup with 7-Zip (`7z x <setup.exe> PasteBar.exe`), check that it is signed, and
+zip it alone. `src-tauri\target\release\PasteBar.exe` is not signed after the build.
+
+Check that the program inside each file is signed: unpack the setup with 7-Zip and run `Get-AuthenticodeSignature` on its
+`PasteBar.exe` (`Valid`, `AnotherVision LLC`).
 
 ## macOS
 
@@ -91,13 +117,14 @@ npm run app:build:osx:x86_64
 npm run app:build:osx:universal
 ```
 
-Each build has to be signed and notarized. Check with `spctl -a -vv` on each `PasteBar.app`, and open each `.dmg` once.
+Each build has to be signed and notarized. Check with `spctl -a -vv` on each `PasteBar.app`, and open each `.dmg` once. Unpack each
+`.app.tar.gz` into an empty folder and check the `PasteBar.app` in it the same way: that is what the update installs.
 
 ## Checks before uploading
 
 1. `node scripts/verify-updater-signature.cjs <each .nsis.zip and .app.tar.gz>` prints `ok` for every file.
 2. Windows: in PowerShell, `Get-AuthenticodeSignature <file>` gives `Valid` with `AnotherVision LLC` for the
-   setup, the msi and `PasteBar.exe`.
+   setup, the msi, and the `PasteBar.exe` inside the setup, the update zip and the portable zip.
 3. The version in the app's About is 0.8.0.
 4. Install over 0.7.0 once, from the installer, and start it: the clips, history and settings are there.
 
