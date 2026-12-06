@@ -88,6 +88,7 @@
 - 9e7d2ef: Added a short tour of the new features, which is offered after the update and is in the Help menu and the settings, and added them to the other tours
 - b2d8ec8: Fixed the red, yellow and green window buttons of macOS showing over the PasteBar logo while a folder picker is open
 - 1abc59d: Fixed windows becoming a little higher each time they open on Windows
+- The error page is no longer see-through, appears in Quick Paste too instead of an empty window, and its report tells which components, window, page and build had the error
 
 ## 0.7.0
 

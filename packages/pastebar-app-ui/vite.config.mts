@@ -1,3 +1,4 @@
+import { execSync } from 'child_process'
 import fs from 'fs'
 import path from 'path'
 import react from "@vitejs/plugin-react";
@@ -37,6 +38,22 @@ async function loadPasteBarAppPackage() {
   }
 }
 
+/**
+ * The commit the app is built from, with "+" when files were changed. In error reports: the same commit, built again
+ * with `scripts/decode-error-stack.cjs`, turns their minified stack into file names and lines.
+ */
+function buildCommit() {
+  const git = (args: string) =>
+    execSync(`git ${args}`, { cwd: __dirname, stdio: ['ignore', 'pipe', 'ignore'] })
+      .toString()
+      .trim()
+  try {
+    return git('rev-parse --short=12 HEAD') + (git('status --porcelain --untracked-files=no') ? '+' : '')
+  } catch {
+    return 'unknown'
+  }
+}
+
 export default async () => {
   await loadPasteBarAppPackage()
 
@@ -56,6 +73,7 @@ export default async () => {
       BUILD_DATE: JSON.stringify(new Date().valueOf()),
       APP_VERSION: JSON.stringify(pastebarAppPackage.default.version),
       APP_UI_VERSION: JSON.stringify(pastebarUIVersion),
+      BUILD_COMMIT: JSON.stringify(buildCommit()),
     },
     envPrefix: [
       'VITE_',

@@ -45,7 +45,24 @@ const check = (name, got, want) => { all++; const ok = JSON.stringify(got) === J
   await button('Import Settings').click(); await page.waitForTimeout(400)
   check('import: the values of the page are applied, then it restarts', [await plugins(), await stored()], [['open', 'asks, deletes: false', 'restart'], ['dark', 'dark', '110%', true, false]])
   if (process.env.PICTURES) await page.screenshot({ path: `${process.env.PICTURES}/settings-file.png` })
+
   await browser.close()
+
+  // A backup in the list shows its age (react-time-ago, whose defaults React 19 no longer applies by itself)
+  const second = await start(false)
+  const pageErrors = []
+  second.page.on('pageerror', e => pageErrors.push(String(e).slice(0, 200)))
+  await second.page.evaluate(() => {
+    const at = new Date(Date.now() - 3 * 3600 * 1000)
+    const two = n => String(n).padStart(2, '0')
+    const filename = `pastebar-data-backup-${at.getFullYear()}-${two(at.getMonth() + 1)}-${two(at.getDate())}-${two(at.getHours())}-${two(at.getMinutes())}.zip`
+    window.__commands.list_backups = () => ({ backups: [{ filename, full_path: `C:\\test\\${filename}`, created_date: 'then', size: 2048, size_formatted: '2 KB' }], total_size: 2048, total_size_formatted: '2 KB' })
+    history.pushState({}, '', '/app-settings/backup-restore'); dispatchEvent(new PopStateEvent('popstate', { state: {} }))
+  })
+  await second.page.waitForTimeout(1500)
+  const age = second.page.locator('time').first()
+  check('backup list: shows the age of a backup, with its date as a tooltip', [pageErrors, await second.page.getByText('Application Error').count(), (await age.count()) ? await age.innerText() : null, /\d{4}/.test((await age.getAttribute('title').catch(() => null)) ?? '')], [[], 0, '3 hours ago', true])
+  await second.browser.close()
   console.log(`${pass} of ${all} passed`)
   process.exit(pass === all ? 0 : 1)
 })().catch(e => { console.log('ERROR', String(e).slice(0, 900)); process.exit(1) })

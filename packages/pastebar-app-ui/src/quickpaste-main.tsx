@@ -1,4 +1,4 @@
-import { StrictMode } from 'react'
+import { StrictMode, useEffect } from 'react'
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import { ReactQueryDevtools } from '@tanstack/react-query-devtools'
 import { invoke } from '@tauri-apps/api/core'
@@ -14,17 +14,28 @@ import '~/components/libs/simplebar-react/simplebar.css'
 import './styles/overlayscrollbars.css'
 import './styles/globals.css'
 
-import { ErrorBoundary } from 'react-error-boundary'
+import { ErrorBoundary, type FallbackProps } from 'react-error-boundary'
 
 import { TooltipProvider } from '~/components/ui/tooltip'
 
-import { fallbackRender } from './error'
+import { fallbackRender, rememberComponentStack } from './error'
 import QuickPasteApp from './QuickPasteApp'
 
 import '~/lib/no-browser-keys'
 
 import { themeStore } from './store/themeStore'
 import { uiStore } from './store/uiStore'
+
+/**
+ * The error page counts as a started page too: otherwise quick_paste.rs replaces a prepared window after a second,
+ * also while the error is being reported
+ */
+function QuickPasteErrorPage(props: FallbackProps) {
+  useEffect(() => {
+    if (window.isQuickPastePrepared) invoke('quickpaste_page_started')
+  }, [])
+  return fallbackRender(props)
+}
 
 const queryClient = new QueryClient({
   defaultOptions: {
@@ -46,7 +57,17 @@ function start() {
       <QueryClientProvider client={queryClient}>
         <ThemeProvider attribute="class" defaultTheme="system" enableSystem>
           <TooltipProvider>
-            <QuickPasteApp />
+            {import.meta.env.DEV ? (
+              <QuickPasteApp />
+            ) : (
+              // As in the other windows: an error shows the error page, not an empty window
+              <ErrorBoundary
+                FallbackComponent={QuickPasteErrorPage}
+                onError={rememberComponentStack}
+              >
+                <QuickPasteApp />
+              </ErrorBoundary>
+            )}
           </TooltipProvider>
         </ThemeProvider>
       </QueryClientProvider>

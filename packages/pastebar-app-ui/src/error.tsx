@@ -3,7 +3,8 @@ import '~/components/libs/simplebar-react/simplebar.css'
 import './styles/globals.css'
 import './styles/overlayscrollbars.css'
 
-import { useState } from 'react'
+import { version as reactVersion, useState } from 'react'
+import { getCurrentWindow } from '@tauri-apps/api/window'
 import { openUrl } from '@tauri-apps/plugin-opener'
 import { relaunch } from '@tauri-apps/plugin-process'
 import { useAtomValue } from 'jotai/react'
@@ -14,17 +15,99 @@ import Logo from './layout/Logo'
 import { sendErrorReport } from './lib/commands'
 import { themeStoreAtom, uiStoreAtom } from './store'
 
+/** The stacks of components React gives to `onError` of the ErrorBoundary, for the report */
+const componentStacks = new WeakMap<object, string>()
+/** The same for a thrown string or number, which cannot be a key of the WeakMap */
+let lastComponentStack: { error: unknown; stack: string } | undefined
+
+/** For `onError` of the ErrorBoundary: which components were rendered when the error happened */
+export function rememberComponentStack(
+  error: unknown,
+  info: { componentStack?: string | null }
+) {
+  if (!info.componentStack) return
+  if (error !== null && (typeof error === 'object' || typeof error === 'function')) {
+    componentStacks.set(error, info.componentStack)
+  } else {
+    lastComponentStack = { error, stack: info.componentStack }
+  }
+}
+
+function componentStackOf(error: unknown) {
+  if (error !== null && (typeof error === 'object' || typeof error === 'function')) {
+    return componentStacks.get(error)
+  }
+  return lastComponentStack && Object.is(lastComponentStack.error, error)
+    ? lastComponentStack.stack
+    : undefined
+}
+
+/**
+ * The message of the report. A thrown value that is not an Error only gets its type: its content could be a clip or
+ * other data of the user. Never fails, also for values whose conversion to text throws.
+ */
+export function errorMessageOf(value: unknown) {
+  try {
+    if (value instanceof Error) return String(value.message)
+    if (typeof value === 'string') return value.slice(0, 300)
+    if (typeof value === 'number' || typeof value === 'boolean') return String(value)
+    if (value === null || value === undefined) return String(value)
+    const name = Object.getPrototypeOf(value)?.constructor?.name
+    return `${typeof value}${typeof name === 'string' && name ? ` ${name}` : ''}`
+  } catch {
+    return 'unknown value'
+  }
+}
+
+function describe(value: unknown) {
+  try {
+    if (value instanceof Error) return value.stack || `${value.name}: ${value.message}`
+  } catch {
+    // A getter of the error that throws
+  }
+  return `Thrown value (not an Error): ${errorMessageOf(value)}`
+}
+
+function windowLabel() {
+  try {
+    return getCurrentWindow().label
+  } catch {
+    return 'unknown'
+  }
+}
+
+/**
+ * What the report sends as the stack: the stack of the error, the components, where and in which build.
+ * The minified stack can be read with `scripts/decode-error-stack.cjs` and the commit given here.
+ */
+export function errorDetails(error: unknown) {
+  // A thrown value that is not an Error has no stack of its own: the components show where it was
+  const lines = [describe(error)]
+  const componentStack = componentStackOf(error)
+  if (componentStack) lines.push('', `Components:${componentStack}`)
+  if (error instanceof Error && error.cause !== undefined) {
+    lines.push('', `Cause: ${describe(error.cause)}`)
+  }
+  lines.push(
+    '',
+    `Window: ${windowLabel()}, page: ${window.location.pathname}`,
+    `Build: ${APP_VERSION}, commit ${BUILD_COMMIT}, React ${reactVersion}`,
+    `System: ${navigator.userAgent}`
+  )
+  return lines.join('\n')
+}
+
 export function fallbackRender({
   error,
   resetErrorBoundary,
 }: {
-  error: Error
+  error: unknown
   resetErrorBoundary: () => void
 }) {
   return <AppErrorPage reset={resetErrorBoundary} error={error} />
 }
 
-export const AppErrorPage = ({ reset, error }: { reset: () => void; error: Error }) => {
+export const AppErrorPage = ({ reset, error }: { reset: () => void; error: unknown }) => {
   const { i18n, t } = useTranslation()
 
   const { themeDark, deviceId } = useAtomValue(themeStoreAtom)
@@ -53,9 +136,10 @@ export const AppErrorPage = ({ reset, error }: { reset: () => void; error: Error
 
   const reportErrorandRestart = async () => {
     const postBody = {
-      name,
-      errorMessage: error.message,
-      componentStack: error.stack,
+      // As before: the global `name` (of the window) was sent here, which is empty
+      name: '',
+      errorMessage: errorMessageOf(error),
+      componentStack: errorDetails(error),
       appVersion: APP_VERSION,
       isError: true,
       appOs,
@@ -79,7 +163,7 @@ export const AppErrorPage = ({ reset, error }: { reset: () => void; error: Error
 
   return (
     <div
-      className="w-screen h-screen flex justify-center items-center border flex-col bg-red-100/70 dark:bg-red-950 text-black dark:text-white"
+      className="w-screen h-screen flex justify-center items-center border flex-col bg-red-100 dark:bg-red-950 text-black dark:text-white"
       data-tauri-drag-region
     >
       <div className="flex fixed top-0 left-0 w-full" data-tauri-drag-region>
