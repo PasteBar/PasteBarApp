@@ -18,7 +18,7 @@ import { ErrorBoundary } from 'react-error-boundary'
 
 import { TooltipProvider } from '~/components/ui/tooltip'
 
-import { fallbackRender } from './error'
+import { fallbackRender, rememberComponentStack } from './error'
 import QuickPasteApp from './QuickPasteApp'
 
 import '~/lib/no-browser-keys'
@@ -46,7 +46,17 @@ function start() {
       <QueryClientProvider client={queryClient}>
         <ThemeProvider attribute="class" defaultTheme="system" enableSystem>
           <TooltipProvider>
-            <QuickPasteApp />
+            {import.meta.env.DEV ? (
+              <QuickPasteApp />
+            ) : (
+              // As in the other windows: an error shows the error page, not an empty window
+              <ErrorBoundary
+                fallbackRender={fallbackRender}
+                onError={rememberComponentStack}
+              >
+                <QuickPasteApp />
+              </ErrorBoundary>
+            )}
           </TooltipProvider>
         </ThemeProvider>
       </QueryClientProvider>

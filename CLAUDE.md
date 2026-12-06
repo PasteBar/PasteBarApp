@@ -247,6 +247,15 @@ src-tauri/src/
 - Use `debug_output(|| { println!("message") })` in Rust for debug-only logging
 - Debug messages only appear in debug builds, keeping release builds clean
 
+### Error Reports
+
+- Release builds show `error.tsx` when a window fails. Its report has the minified stack, the components, the window,
+  page, build commit and React version.
+- `node scripts/decode-error-stack.cjs <report.txt>`, in a checkout of the commit of the report, turns the stack into
+  source files and lines. It builds the interface again with hidden source maps; nothing extra is shipped.
+- React 19 does not apply `defaultProps` of function components rendered with JSX. Give such defaults explicitly
+  (see `components/atoms/time-ago/TimeAgo.tsx`).
+
 ### System Tray Menu
 
 - Dynamic menu built from database items and settings

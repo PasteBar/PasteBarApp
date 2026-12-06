@@ -3,7 +3,8 @@ import '~/components/libs/simplebar-react/simplebar.css'
 import './styles/globals.css'
 import './styles/overlayscrollbars.css'
 
-import { useState } from 'react'
+import { version as reactVersion, useState } from 'react'
+import { getCurrentWindow } from '@tauri-apps/api/window'
 import { openUrl } from '@tauri-apps/plugin-opener'
 import { relaunch } from '@tauri-apps/plugin-process'
 import { useAtomValue } from 'jotai/react'
@@ -14,17 +15,63 @@ import Logo from './layout/Logo'
 import { sendErrorReport } from './lib/commands'
 import { themeStoreAtom, uiStoreAtom } from './store'
 
+/** The stacks of components React gives to `onError` of the ErrorBoundary, for the report */
+const componentStacks = new WeakMap<object, string>()
+
+/** For `onError` of the ErrorBoundary: which components were rendered when the error happened */
+export function rememberComponentStack(
+  error: unknown,
+  info: { componentStack?: string | null }
+) {
+  if (error !== null && typeof error === 'object' && info.componentStack) {
+    componentStacks.set(error, info.componentStack)
+  }
+}
+
+function windowLabel() {
+  try {
+    return getCurrentWindow().label
+  } catch {
+    return 'unknown'
+  }
+}
+
+/**
+ * What the report sends as the stack: the stack of the error, the components, where and in which build.
+ * The minified stack can be read with `scripts/decode-error-stack.cjs` and the commit given here.
+ */
+export function errorDetails(error: unknown) {
+  const err = error instanceof Error ? error : new Error(String(error))
+  const lines = [err.stack || `${err.name}: ${err.message}`]
+  const componentStack = componentStacks.get(err)
+  if (componentStack) lines.push('', `Components:${componentStack}`)
+  if (err.cause !== undefined) {
+    const cause =
+      err.cause instanceof Error
+        ? err.cause.stack || err.cause.message
+        : String(err.cause)
+    lines.push('', `Cause: ${cause}`)
+  }
+  lines.push(
+    '',
+    `Window: ${windowLabel()}, page: ${window.location.pathname}`,
+    `Build: ${APP_VERSION}, commit ${BUILD_COMMIT}, React ${reactVersion}`,
+    `System: ${navigator.userAgent}`
+  )
+  return lines.join('\n')
+}
+
 export function fallbackRender({
   error,
   resetErrorBoundary,
 }: {
-  error: Error
+  error: unknown
   resetErrorBoundary: () => void
 }) {
   return <AppErrorPage reset={resetErrorBoundary} error={error} />
 }
 
-export const AppErrorPage = ({ reset, error }: { reset: () => void; error: Error }) => {
+export const AppErrorPage = ({ reset, error }: { reset: () => void; error: unknown }) => {
   const { i18n, t } = useTranslation()
 
   const { themeDark, deviceId } = useAtomValue(themeStoreAtom)
@@ -53,9 +100,10 @@ export const AppErrorPage = ({ reset, error }: { reset: () => void; error: Error
 
   const reportErrorandRestart = async () => {
     const postBody = {
-      name,
-      errorMessage: error.message,
-      componentStack: error.stack,
+      // As before: the global `name` (of the window) was sent here, which is empty
+      name: '',
+      errorMessage: error instanceof Error ? error.message : String(error),
+      componentStack: errorDetails(error),
       appVersion: APP_VERSION,
       isError: true,
       appOs,
@@ -79,7 +127,7 @@ export const AppErrorPage = ({ reset, error }: { reset: () => void; error: Error
 
   return (
     <div
-      className="w-screen h-screen flex justify-center items-center border flex-col bg-red-100/70 dark:bg-red-950 text-black dark:text-white"
+      className="w-screen h-screen flex justify-center items-center border flex-col bg-red-100 dark:bg-red-950 text-black dark:text-white"
       data-tauri-drag-region
     >
       <div className="flex fixed top-0 left-0 w-full" data-tauri-drag-region>

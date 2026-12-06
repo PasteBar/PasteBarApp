@@ -83,6 +83,7 @@ Hide the title bar and the times, close the window with Escape, and allow a smal
 - The tray menu pasting after it opened a link or file, and pasting the name of an image.
 - History showing only 50 items when auto-update on capture is off.
 - Renaming clips and boards, and selecting text in their title field.
+- The error page is no longer see-through, appears in Quick Paste too instead of an empty window, and its report has more details for fixing the error.
 
 ## Languages
 
