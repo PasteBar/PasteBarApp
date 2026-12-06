@@ -28,7 +28,7 @@ import {
 
 import debounce from './components/libs/react-resizable-panels/src/utils/debounce'
 import { Button, Flex } from './components/ui'
-import { useToast } from './components/ui/use-toast'
+import { useIsTourToastOpen, useToast } from './components/ui/use-toast'
 import { keepFirstClipboardHistoryPage } from './hooks/queries/use-history-items'
 import { copiedItem, pastedItem } from './hooks/use-copypaste-history-item'
 import { NavBarHistoryWindow } from './layout/NavBarHistoryWindow'
@@ -72,7 +72,7 @@ function App() {
   const clipboardHistoryStore = useAtomValue(clipboardHistoryStoreAtom)
   const idleTimerRef = useRef<ReturnType<typeof setTimeout> | undefined>(undefined)
   const { i18n, t } = useTranslation()
-  const { toast, toasts } = useToast()
+  const { toast } = useToast()
   const showLanguageSelectionModal = useSignal(false)
   const permissionsTrustedSignal = useSignal<boolean | null>(null)
 
@@ -95,9 +95,7 @@ function App() {
     !isWhatsNewOffered &&
     !isWelcomeAnswered
   // A question about a tour, or the end of one with the offer of the next, is still on the screen
-  const isTourToastOpen = toasts.some(
-    item => item.open !== false && String(item.id).includes('tour')
-  )
+  const isTourToastOpen = useIsTourToastOpen()
 
   // Last: after the welcome tour in a new installation, after What's New after an update
   const { announcement, close: closeAnnouncement } = useAnnouncement(

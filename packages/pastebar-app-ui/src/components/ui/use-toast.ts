@@ -207,4 +207,28 @@ function useToast() {
   }
 }
 
-export { useToast, toast }
+const isTourToastOpen = (state: State) =>
+  state.toasts.some(item => item.open !== false && String(item.id).includes('tour'))
+
+/**
+ * Whether a question about a tour, or the end of one, is on the screen. Only this changes it: a page
+ * with the whole list of toasts would be drawn again for each toast, and an open menu would close.
+ */
+function useIsTourToastOpen() {
+  const [isOpen, setIsOpen] = React.useState(() => isTourToastOpen(memoryState))
+
+  React.useEffect(() => {
+    const listener = (state: State) => setIsOpen(isTourToastOpen(state))
+    listeners.push(listener)
+    return () => {
+      const index = listeners.indexOf(listener)
+      if (index > -1) {
+        listeners.splice(index, 1)
+      }
+    }
+  }, [])
+
+  return isOpen
+}
+
+export { useToast, useIsTourToastOpen, toast }
