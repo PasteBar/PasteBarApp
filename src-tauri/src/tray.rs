@@ -609,17 +609,9 @@ fn paste(app: &AppHandle) {
   #[cfg(target_os = "windows")]
   thread::sleep(Duration::from_secs(3));
 
-  #[cfg(target_os = "macos")]
-  if !crate::commands::app_commands::ask_for_accessibility() {
-    app_windows::spawn_open(app, OpenWindows::MAIN);
-    emit_to_main(app, "macosx-permissions-modal", "show");
-    return;
+  if crate::commands::app_commands::can_press_keys(app) {
+    VKey.press_paste();
   }
-
-  #[cfg(not(target_os = "macos"))]
-  let _ = app;
-
-  VKey.press_paste();
 }
 
 #[cfg(test)]
