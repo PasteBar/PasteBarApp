@@ -402,6 +402,26 @@ export default function ClipsCardContextMenuComponent({
     )
   }
 
+  /** The boards of a tab, built only when its submenu opens: the menu is made on hover */
+  const TabBoardsMenu = ({ tabId }: { tabId: string }) => (
+    <>
+      {createBoardTree(clipItems, tabId)
+        .filter(b => b.id !== itemId)
+        .sort((a, b) => a.orderNumber - b.orderNumber)
+        .map(board => (
+          <RecursiveSubMenu
+            key={board.id}
+            board={board}
+            level={0}
+            itemId={itemId}
+            onSelect={(boardId: UniqueIdentifier) => {
+              copyToBoard(boardId, true, tabId)
+            }}
+          />
+        ))}
+    </>
+  )
+
   const RecursiveSubMenu = ({
     board,
     itemId,
@@ -1038,11 +1058,12 @@ export default function ClipsCardContextMenuComponent({
                         ) : (
                           <span className="capitalize">{tabLabel}</span>
                         )
-                      const tabBoards = createBoardTree(clipItems, tabId)
-                        .filter(b => b.id !== itemId)
-                        .sort((a, b) => a.orderNumber - b.orderNumber)
                       // A tab without boards gets one for moved clips
-                      if (tabBoards.length === 0) {
+                      const hasBoards = clipItems.some(
+                        item =>
+                          item.isBoard && item.tabId === tabId && item.itemId !== itemId
+                      )
+                      if (!hasBoards) {
                         return (
                           <ContextMenuItem
                             key={tabId}
@@ -1058,17 +1079,7 @@ export default function ClipsCardContextMenuComponent({
                         <ContextMenuSub key={tabId}>
                           <ContextMenuSubTrigger>{label}</ContextMenuSubTrigger>
                           <ContextMenuSubContent>
-                            {tabBoards.map(board => (
-                              <RecursiveSubMenu
-                                key={board.id}
-                                board={board}
-                                level={0}
-                                itemId={itemId}
-                                onSelect={(boardId: UniqueIdentifier) => {
-                                  copyToBoard(boardId, true, tabId)
-                                }}
-                              />
-                            ))}
+                            <TabBoardsMenu tabId={tabId} />
                           </ContextMenuSubContent>
                         </ContextMenuSub>
                       )

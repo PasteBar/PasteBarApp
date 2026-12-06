@@ -42,7 +42,10 @@ export function useAnnouncement(canShow: boolean) {
       result => isCurrent && setLoaded(result),
       error => {
         console.error('The announcement could not be loaded', error)
-        if (isCurrent) setIsDone(true)
+        if (!isCurrent) return
+        setIsDone(true)
+        // Asked for in Help: nothing to close, so the tours would wait for it
+        isAnnouncementRequested.value = false
       }
     )
     return () => {

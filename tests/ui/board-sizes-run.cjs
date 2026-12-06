@@ -13,7 +13,7 @@ async function open(saved, path = '/history', pinned = 1) {
   page.on('pageerror', e => console.log('   page error:', String(e).slice(0, 200)))
   await page.addInitScript(fakeTauri, { total: 20, pinned, autoUpdate: true })
   await page.addInitScript(() => { window.__TAURI_METADATA__ = { __windows: [{ label: 'main' }], __currentWindow: { label: 'main' } } })
-  await page.addInitScript(extraInit, { multiple: false, settings: { appToursSkippedList: { valueText: 'all' }, appToursCompletedList: { valueText: 'WHATS_NEW_0_8_TOUR' } } })
+  await page.addInitScript(extraInit, { multiple: false, noPinned: pinned === 0, settings: { appToursSkippedList: { valueText: 'all' }, appToursCompletedList: { valueText: 'WHATS_NEW_0_8_TOUR' } } })
   await page.addInitScript(tauri2.shim, tauri2.options())
   // Only before the first load, as the sizes a user had
   await page.addInitScript(saved => {
@@ -56,6 +56,8 @@ const layout = sizes => ({ 'PanelGroup:sizes:ClipsDashboard': JSON.stringify({ '
   // The pinned board takes any size between its smallest and largest, also without pinned clips
   for (const pinned of [0, 1]) {
     const { browser, page } = await open({}, '/history', pinned)
+    const clips = await page.locator('[data-panel-id="pinned-clips"]').getByText(/^clip2[12]$/).count()
+    check(`${pinned} pinned: the pinned board has ${pinned ? 'its clips' : 'no clips'}`, clips > 0, pinned > 0)
     const sizes = []
     for (const dy of [20, 20, -60]) sizes.push(await dragHandle(page, dy))
     check(`${pinned} pinned: the pinned board follows the mouse in small steps`, [sizes[0] > 95 && sizes[0] < 130, sizes[1] > sizes[0], sizes[2] < sizes[1] && sizes[2] > 0], [true, true, true])

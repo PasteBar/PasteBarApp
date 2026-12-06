@@ -2,13 +2,13 @@
 const { chromium, fakeTauri } = require('./harness.cjs')
 const tauri2 = require('./tauri2.cjs')
 const URL = process.env.QP_URL
-function extra({ multiple, settings = {}, items = [] }) {
+function extra({ multiple, settings = {}, items = [], noPinned = false }) {
   const now = Date.now() - 1e9
   const item = (id, o) => ({ itemId: id, name: id, value: null, color: 'slate', isActive: true, isMenu: false, isBoard: false, isClip: false, isFolder: false, isSeparator: false, isDisabled: false, isPinned: false, isFavorite: false, isLink: false, isImage: false, isCode: false, isText: true, isDeleted: false, layout: 'auto', layoutSplit: 1, layoutItemsMaxWidth: 'auto', showDescription: false, tabId: 't1', parentId: null, orderNumber: 1, pinnedOrderNumber: 0, links: null, createdAt: now, updatedAt: now, ...o })
   const clips = []
   for (const b of [1, 2]) {
     clips.push(item(`board${b}`, { isBoard: true, orderNumber: b }))
-    for (const c of [1, 2, 3]) clips.push(item(`clip${b}${c}`, { isClip: true, parentId: `board${b}`, orderNumber: c, value: `value of clip${b}${c}\nsecond line\nthird line`, isPinned: b === 2 && c < 3, pinnedOrderNumber: c }))
+    for (const c of [1, 2, 3]) clips.push(item(`clip${b}${c}`, { isClip: true, parentId: `board${b}`, orderNumber: c, value: `value of clip${b}${c}\nsecond line\nthird line`, isPinned: !noPinned && b === 2 && c < 3, pinnedOrderNumber: c }))
   }
   clips.push(item('clip14', { isClip: true, parentId: 'board1', orderNumber: 4, value: '' }))
   clips.push(item('board3', { isBoard: true, orderNumber: 1, tabId: 't2' }), item('clip31', { isClip: true, parentId: 'board3', tabId: 't2', value: ['value of clip31', 'second line', 'third line'].join(String.fromCharCode(10)) }))
