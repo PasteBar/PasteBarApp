@@ -93,6 +93,15 @@ function addBoards(dbFile, { boards, tab_id }) {
   return { other, sub, emptySub, first: boards[0] }
 }
 
+// Each start empties the list of errors
+const errors = []
+const keepErrors = () =>
+  errors.push(...app.errors.filter(e => !/img-srcset|Content-Security/.test(e)))
+const restart = async () => {
+  keepErrors()
+  await app.restart()
+}
+
 const set = async values => {
   for (const [name, value] of Object.entries(values)) await app.setting(name, value)
 }
@@ -445,8 +454,9 @@ async function main() {
     await sleep(400)
     return height
   }
+  const defaultHeight = await pinnedHeight()
   {
-    const start = await pinnedHeight()
+    const start = defaultHeight
     const sizes = []
     for (const dy of [20, 20, -60]) sizes.push(await dragHandle(dy))
     equal(
@@ -461,7 +471,7 @@ async function main() {
       ).flat()
     )
     equal('saved filling the group', Math.round(saved.reduce((a, b) => a + b, 0)), 100)
-    await app.restart()
+    await restart()
     await app.settled(1000)
     page = await app.page('main')
     cdp = await page.context().newCDPSession(page)
@@ -509,14 +519,14 @@ async function main() {
     const height = await pinnedHeight()
     equal(
       'back on the boards: the default size, and it can be resized',
-      [height > 0, (await dragHandle(40)) > height],
+      [Math.abs(height - defaultHeight) <= 2, (await dragHandle(40)) > height],
       [true, true]
     )
   }
 
   console.log('-- W25: the announcement')
   await set({ announcementShownIn: '0.6.0' })
-  await app.restart()
+  await restart()
   await app.settled(1500)
   page = await app.page('main')
   await sleep(2500)
@@ -528,11 +538,16 @@ async function main() {
         [...document.querySelectorAll('h1, h2, h3')]
           .map(e => e.innerText.trim())
           .find(t => /Meeting Notes/.test(t)) ?? null
-      const image =
-        [...document.querySelectorAll('img')]
-          .map(i => i.getAttribute('src'))
-          .find(s => /image/.test(s ?? '')) ?? null
-      return { dialog: dialog > 0, title, image: Boolean(image) }
+      // The logo of the announcement, seen and loaded
+      const heading = [...document.querySelectorAll('h1, h2, h3')].find(e =>
+        /Meeting Notes/.test(e.innerText)
+      )
+      let box = heading?.parentElement
+      while (box && !box.querySelector('img')) box = box.parentElement
+      const image = [...(box?.querySelectorAll('img') ?? [])].some(
+        i => i.naturalWidth > 0 && i.getBoundingClientRect().width > 0
+      )
+      return { dialog: dialog > 0, title, image }
     })
     equal('shown after an update, with its title and logo', shown, {
       dialog: true,
@@ -559,7 +574,7 @@ async function main() {
       await page.getByText('Private AI Meeting Notes').count(),
       0
     )
-    await app.restart()
+    await restart()
     await app.settled(1500)
     page = await app.page('main')
     await sleep(2500)
@@ -570,7 +585,7 @@ async function main() {
     )
   }
 
-  const errors = app.errors.filter(e => !/img-srcset|Content-Security/.test(e))
+  keepErrors()
   equal('no errors of the page', errors, [])
   console.log(failed ? `${failed} failed` : 'All passed')
   process.exit(failed ? 1 : 0)

@@ -316,13 +316,13 @@ function DashboardComponent({
     if (tabHoverRef.current) clearTimeout(tabHoverRef.current.timer)
     tabHoverRef.current = null
   }
-  // The clips before the dragged one was moved to another tab, for Escape. The database still has
-  // them, so loading them again may change nothing that the page would notice.
-  const itemsBeforeTabMoveRef = useRef<Item[] | null>(null)
+  // The places of the clips when the drag began, for Escape. The database still has them, so loading
+  // them again may change nothing that the page would notice.
+  const itemsBeforeDragRef = useRef<Item[] | null>(null)
   /** Escape: every clip back to its place, other changes made in the meantime stay */
-  const restoreAfterTabMove = () => {
-    const before = itemsBeforeTabMoveRef.current
-    itemsBeforeTabMoveRef.current = null
+  const restoreAfterDrag = () => {
+    const before = itemsBeforeDragRef.current
+    itemsBeforeDragRef.current = null
     if (!before) return
     // A move that is still waiting would bring the cancelled places back
     const state = collectionsStore.getState()
@@ -356,7 +356,6 @@ function DashboardComponent({
       .filter(item => item.parentId === board.itemId && item.itemId !== clip.itemId)
       .sort((a, b) => a.orderNumber - b.orderNumber)
     const order = new Map([clip, ...onBoard].map((item, index) => [item.itemId, index]))
-    itemsBeforeTabMoveRef.current ??= items
     setClipItems(
       items.map(item =>
         item.itemId === clip.itemId
@@ -591,7 +590,7 @@ function DashboardComponent({
       onDragStart={onDragStart}
       onDragCancel={() => {
         stopTabHover()
-        restoreAfterTabMove()
+        restoreAfterDrag()
         activeOverTabId.value = null
         setIsDragCancelled(true)
         setActiveDragBoard(null)
@@ -1282,7 +1281,7 @@ function DashboardComponent({
 
   function onDragStart(event: DragStartEvent) {
     stopTabHover()
-    itemsBeforeTabMoveRef.current = null
+    itemsBeforeDragRef.current = collectionsStore.getState().clipItems
     if (!hasDraggableData(event.active)) return
     if (activeOverTabId.value) {
       activeOverTabId.value = null
@@ -1297,7 +1296,7 @@ function DashboardComponent({
 
   async function onDragEnd(event: DragEndEvent) {
     stopTabHover()
-    itemsBeforeTabMoveRef.current = null
+    itemsBeforeDragRef.current = null
     setActiveDragBoard(null)
     setActiveDragClip(null)
     setTimeout(() => {
