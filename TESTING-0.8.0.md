@@ -2,7 +2,7 @@
 
 For whoever tests version 0.8.0, a person or an agent. 0.8.0 is everything in
 [TESTING-0.7.1.md](TESTING-0.7.1.md), now on **Tauri 2**, with new hotkeys and a cleaner backend.
-The branch is `feat/tauri-v2`.
+The branch is **`test/0.8.0`**, the candidate for `main`. `feat/tauri-v2` is the same commit.
 
 **The aim:** PasteBar behaves as on `test/0.7.1`, except for the [changes you may notice](#changes-you-may-notice).
 
@@ -13,6 +13,42 @@ The branch is `feat/tauri-v2`.
 | Windows on ARM | The same, and [Part 3](#part-3-windows-on-arm) |
 
 Letters with numbers such as V13 are steps in TESTING-0.7.1.md. How to report is described there too.
+
+## Final test on a Mac: `test/0.8.0`
+
+The last test before `test/0.8.0` goes into `main`. Everything is in it: `test/0.7.1`, Tauri 2, React 19 and Vite 8, and all fixes
+up to the Windows review of 2026-12-06. Only test and report: no commits, unless the owner asks for a fix.
+
+**Rules:** as in [Rules](#rules). Ask the owner before anything that replaces the clipboard. Never set, change or remove a passcode.
+Nothing is built on GitHub: every build is made on the Mac (see "Builds" in CLAUDE.md).
+
+**1. Automated, on the latest commit of `test/0.8.0`:**
+- `npm install`, then in `src-tauri`: `cargo build`, `cargo test`, `cargo clippy` (no new warning in the files of 0.8.0).
+- `node tests/ui/run.js` (all files). `drag-run` "tab: to another board" is an old unsteady check: run it again once if it fails.
+
+**2. A test installer from an empty state** (`npx tauri build --config src-tauri/tauri.test.conf.json --bundles dmg`, then install
+`PasteBarTest`, with nothing left of an earlier PasteBarTest):
+- The first start: the language, the question for the permissions, the announcement (TalkBar), then the welcome tour at its first
+  step. What's New is not offered to a new installation. This failed once on the Mac (the tour began on a late step, and What's New
+  came after it), and was fine on Windows. Repeat it twice.
+- Copy a few texts and an image, paste with Quick Paste into TextEdit (asking first), restart: everything is kept.
+
+**3. New since the last Mac run, by hand:**
+- **W26:** organize a board, hold a clip over another tab until it opens, press Escape: the clip is back on its own tab at once, and
+  not on the other one, without a restart. Also after dragging it over a board of the other tab first.
+- **W27:** pass over another tab with a clip and back within half a second: the tab does not open, and it is not marked afterwards.
+- **W16 / QM16:** the history window on another space stays there when Quick Paste opens and closes; the main window comes back.
+- **W17:** drag the window by an empty place and release at once, 20 times, also right after Quick Paste: it stays where it was let go.
+- W12 to W15, W18, W19 once each (the hidden title bar during tours, the list of fixes and the link in small windows, the keys during a
+  slow tour step).
+
+**4. Still open from the earlier lists:** R60 (Cmd+F in the split view), QM15, QM17, QM19, R54, R55, R58, R63 to R65.
+
+**5. A short pass over the rest**, as far as time allows, most important first: pasting (N2, M1 to M6), Quick Paste (QM1 to QM6),
+hotkeys (N8), window buttons (N6), the menu bar icon (N4, N5), and W20 to W25 (boards, Board Sizes Reset, the announcement).
+
+**Report** as text: the machine and macOS version, `git log --oneline -1`, then Passed, Skipped (with the reason) and FAILED (steps,
+expected, what happened, how often, and the cause if found). Last line: **ready for `main`: yes or no**, and why.
 
 ## Rules
 
