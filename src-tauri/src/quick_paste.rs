@@ -203,7 +203,7 @@ pub async fn quickpaste_hide_paste_close(
   // Without the accessibility permission nothing would be pasted. The item is copied, so it can be pasted by
   // hand, and PasteBar stays in front with the dialog that asks for the permission.
   #[cfg(target_os = "macos")]
-  if !macos_accessibility_client::accessibility::application_is_trusted() {
+  if !crate::commands::app_commands::is_accessibility_trusted() {
     // Closing it would hide PasteBar, as after a paste
     if let Some(skip_hide) = skip_hide_on_close.as_ref() {
       skip_hide.store(true, Ordering::SeqCst);

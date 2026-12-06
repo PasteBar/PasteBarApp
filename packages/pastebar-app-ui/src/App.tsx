@@ -25,6 +25,7 @@ import {
   trackMenuPasteUsed,
   trackOnboardingCompleted,
 } from '~/lib/analytics'
+import { IS_APP_STORE } from '~/lib/distribution'
 
 import debounce from './components/libs/react-resizable-panels/src/utils/debounce'
 import { Button, Flex } from './components/ui'
@@ -377,7 +378,8 @@ function App() {
 
         // Welcome tour logic moved to a separate useEffect
 
-        if (!settings.isSkipAutoStartPrompt?.valueBool) {
+        // The Mac App Store build starts at login only after the user turns it on (App Review 2.4.5)
+        if (!IS_APP_STORE && !settings.isSkipAutoStartPrompt?.valueBool) {
           invoke('is_autostart_enabled').then(async isAutoStartEnabled => {
             if (!isAutoStartEnabled) {
               try {

@@ -1,6 +1,7 @@
 import { DEFAULT_LOCALE } from '~/locales/languges'
 
 import DOMPurify from '~/components/libs/dompurify'
+import { IS_APP_STORE } from '~/lib/distribution'
 
 /** README.md in this folder tells how to add one */
 export type Announcement = {
@@ -80,6 +81,17 @@ function parse(file: string) {
   return { title: fields.title, button: fields.button, url: fields.url, tags, body }
 }
 
+/**
+ * The Mac App Store build does not link to a download outside the App Store: each paragraph with a link to a
+ * "download." site is left out (docs/app-store.md)
+ */
+export function withoutDirectDownloads(text: string) {
+  return text
+    .split(/(?:\r?\n){2,}/)
+    .filter(paragraph => !/(?:\]\(|href=["'])\s*https?:\/\/download\./i.test(paragraph))
+    .join('\n\n')
+}
+
 async function toHtml(text: string) {
   if (!window.markdown && document.readyState !== 'complete') {
     // Its script is loaded next to the page
@@ -105,5 +117,6 @@ export async function loadAnnouncement(language: string): Promise<Announcement> 
   if (!title || !button || !url) {
     throw new Error('It needs a title, a button and a url')
   }
-  return { title, button, url, tags, html: await toHtml(body), image, imageDark }
+  const text = IS_APP_STORE ? withoutDirectDownloads(body) : body
+  return { title, button, url, tags, html: await toHtml(text), image, imageDark }
 }

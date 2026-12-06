@@ -123,6 +123,9 @@ default = ["custom-protocol"]
 # this feature is used used for production builds where the pages are part of the program
 # DO NOT remove this
 custom-protocol = ["tauri/custom-protocol"]
+# The Mac App Store build (scripts/app-store.sh, docs/app-store.md): no updater, start at login with
+# SMAppService. Off in every other build.
+app-store = []
 
 # One line is changed, so that clicks work while the tray icon is behind the arrow of the taskbar.
 # See get_tray_rect in src/platform_impl/windows/mod.rs

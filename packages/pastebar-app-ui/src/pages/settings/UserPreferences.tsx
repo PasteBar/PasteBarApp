@@ -31,6 +31,7 @@ import { Link } from 'react-router-dom'
 import AutoSize from 'react-virtualized-auto-sizer'
 
 import { resetBoardSizes } from '~/lib/board-sizes'
+import { IS_APP_STORE } from '~/lib/distribution'
 
 import { ToastAction } from '~/components/ui/toast'
 import { useToast } from '~/components/ui/use-toast'
@@ -241,8 +242,11 @@ export default function UserPreferences() {
                         checked={isAutoStartEnabled}
                         className="ml-auto"
                         onCheckedChange={async () => {
-                          await invoke('autostart', { enabled: !isAutoStartEnabled })
-                          setIsAutoStartEnabled(!isAutoStartEnabled)
+                          // What macOS says after the change: it can refuse it
+                          const isEnabled = await invoke('autostart', {
+                            enabled: !isAutoStartEnabled,
+                          })
+                          setIsAutoStartEnabled(Boolean(isEnabled))
                         }}
                       />
                     </CardHeader>
@@ -476,7 +480,8 @@ export default function UserPreferences() {
                   </Box>
                 )}
 
-                <CustomDatabaseLocationSettings />
+                {/* In the App Store build its data stays in the app's container */}
+                {!IS_APP_STORE && <CustomDatabaseLocationSettings />}
 
                 <Spacer h={6} />
 

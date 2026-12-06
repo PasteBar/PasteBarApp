@@ -1,6 +1,7 @@
 import { invoke } from '@tauri-apps/api/core'
 import { relaunch } from '@tauri-apps/plugin-process'
 import { check } from '@tauri-apps/plugin-updater'
+import { IS_APP_STORE } from '~/lib/distribution'
 import { rememberAnalyticsChoice, trackUpdateAvailable } from '~/lib/analytics'
 import { semverCompare } from '~/libs/utils'
 import i18n, { getWantedLanguage, switchLanguage } from '~/locales'
@@ -1050,6 +1051,8 @@ export const settingsStore = createStore<SettingsStoreState & Settings>()((set, 
     )
   },
   installUpdate: async () => {
+    // The App Store updates it
+    if (IS_APP_STORE) return
     showUpdateInstalling.value = true
     showUpdateError.value = false
     showUpdateErrorPermissionDenied.value = false
@@ -1089,6 +1092,7 @@ export const settingsStore = createStore<SettingsStoreState & Settings>()((set, 
     }
   },
   checkForUpdate: async (isManualCheck?: boolean) => {
+    if (IS_APP_STORE) return
     showUpdateChecking.value = true
     try {
       const update = await check()

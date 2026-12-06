@@ -17,6 +17,8 @@ mod db;
 mod deep_links;
 mod helpers;
 mod hotkeys;
+#[cfg(all(target_os = "macos", feature = "app-store"))]
+mod login_item;
 mod main_window;
 mod menu;
 mod metadata;
@@ -49,7 +51,7 @@ fn main() {
   let version = context.config().version.clone().unwrap_or_default();
   start_log::set_starting(&context.config().identifier, &version);
 
-  tauri::Builder::default()
+  let builder = tauri::Builder::default()
     // Must be the first plugin
     .plugin(tauri_plugin_single_instance::init(|app, args, _cwd| {
       // The deep link plugin gets the links
@@ -63,8 +65,12 @@ fn main() {
     .plugin(tauri_plugin_global_shortcut::Builder::new().build())
     .plugin(tauri_plugin_opener::init())
     .plugin(tauri_plugin_os::init())
-    .plugin(tauri_plugin_process::init())
-    .plugin(tauri_plugin_updater::Builder::new().build())
+    .plugin(tauri_plugin_process::init());
+  // The Mac App Store updates the app itself
+  #[cfg(not(feature = "app-store"))]
+  let builder = builder.plugin(tauri_plugin_updater::Builder::new().build());
+
+  builder
     .on_page_load(|webview, payload| {
       // The old page can have been recording a hotkey
       if payload.event() == tauri::webview::PageLoadEvent::Started {

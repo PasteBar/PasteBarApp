@@ -1,3 +1,6 @@
+// The Mac App Store build downloads and runs nothing: the App Store updates PasteBar
+#![cfg_attr(feature = "app-store", allow(unused_imports, dead_code))]
+
 use opener;
 use std::{
   env,
@@ -7,6 +10,12 @@ use std::{
 
 use reqwest::Client;
 
+#[cfg(feature = "app-store")]
+#[tauri::command(async)]
+pub async fn download_and_execute() -> Result<String, String> {
+  Err("The Mac App Store updates PasteBar".into())
+}
+
 #[derive(serde::Deserialize)]
 struct UpdateInfo {
   filename: String,
@@ -14,6 +23,7 @@ struct UpdateInfo {
   asset: String,
 }
 
+#[cfg(not(feature = "app-store"))]
 #[tauri::command(async)]
 pub async fn download_and_execute() -> Result<String, String> {
   let client = Client::new();

@@ -254,11 +254,14 @@ fn db_file_exists() -> bool {
 /// Returns the base directory for application data.
 /// This will be a `pastebar-data` subdirectory if a custom path is set.
 pub fn get_data_dir() -> PathBuf {
-  let user_config = load_user_config();
-  if let Some(custom_path_str) = user_config.custom_db_path {
-    PathBuf::from(custom_path_str)
-  } else {
-    get_default_data_dir()
+  // The Mac App Store build keeps its data in its container. A folder outside it would be reachable
+  // only while the user's choice in the dialog lasts, not at the next start.
+  if cfg!(feature = "app-store") {
+    return get_default_data_dir();
+  }
+  match load_user_config().custom_db_path {
+    Some(custom_path_str) => PathBuf::from(custom_path_str),
+    None => get_default_data_dir(),
   }
 }
 

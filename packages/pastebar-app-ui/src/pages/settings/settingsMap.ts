@@ -20,6 +20,8 @@ export interface Setting {
   /** It is only on the page while these are on, from the first to the last */
   needs?: SwitchedBy[]
   system?: 'windows' | 'macos'
+  /** Not in the Mac App Store build */
+  notInAppStore?: true
 }
 
 /** The settings that show or hide others */
@@ -357,6 +359,7 @@ export const SETTINGS_PAGES: { path: string; title: TextKey; settings: Setting[]
           ],
         ],
         words: 'database folder path move storage sync dropbox',
+        notInAppStore: true,
       },
       {
         title: ['settings', 'Application UI Fonts Scale'],

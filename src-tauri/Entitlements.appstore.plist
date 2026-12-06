@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<!--
+  The Mac App Store build (docs/app-store.md). The same as the build Apple approved in 2024
+  (sandbox, application and team identifier, network), and the files the user picks in a dialog:
+  backups, settings files and "Save as File". The application and team identifier must match the
+  provisioning profile; scripts/app-store.sh checks that.
+-->
+<plist version="1.0">
+  <dict>
+    <key>com.apple.security.app-sandbox</key>
+    <true/>
+    <key>com.apple.application-identifier</key>
+    <string>5CV28MHZ3E.app.anothervision.pasteBar</string>
+    <key>com.apple.developer.team-identifier</key>
+    <string>5CV28MHZ3E</string>
+    <key>com.apple.security.network.client</key>
+    <true/>
+    <key>com.apple.security.files.user-selected.read-write</key>
+    <true/>
+  </dict>
+</plist>

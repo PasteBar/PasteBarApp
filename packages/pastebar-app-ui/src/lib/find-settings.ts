@@ -6,6 +6,8 @@ import {
   SWITCHES,
 } from '~/pages/settings/settingsMap'
 
+import { IS_APP_STORE } from '~/lib/distribution'
+
 /** Also finds "Einfugen", "ЕЩЕ" and "istatistik" for "Einfügen", "ещё" and "İstatistik" */
 const simplify = (text: string) =>
   text
@@ -92,7 +94,11 @@ export function createSettingsSearch(system: Setting['system'] | undefined) {
 
   const pages = SETTINGS_PAGES.map(({ path, title, settings }) => {
     const pageTitles = read(title)
-    const own = settings.filter(setting => !setting.system || setting.system === system)
+    const own = settings.filter(
+      setting =>
+        (!setting.system || setting.system === system) &&
+        !(IS_APP_STORE && setting.notInAppStore)
+    )
     return {
       path,
       title: pageTitles[0],

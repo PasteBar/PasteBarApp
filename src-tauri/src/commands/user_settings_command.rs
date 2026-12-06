@@ -129,6 +129,11 @@ pub fn cmd_set_and_relocate_data(
   new_parent_dir_path: String,
   operation: String,
 ) -> Result<String, String> {
+  // Its data stays in its container (db::get_data_dir)
+  if cfg!(feature = "app-store") {
+    return Err("The Mac App Store version keeps its data in its own folder".to_string());
+  }
+
   let current_data_dir = get_data_dir();
   let new_data_dir = PathBuf::from(&new_parent_dir_path);
 

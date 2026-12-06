@@ -87,6 +87,14 @@ async function takePictures() {
 
   let t = await start({ example: false })
   check('without the example: only a real one is shown', [await t.overlay.count(), await t.tour()], FILES.length ? [1, false] : [0, false])
+  if (FILES.length) {
+    // The Mac App Store build (VITE_APP_STORE=true) leaves out the paragraph with the link to a download
+    const store = process.env.VITE_APP_STORE === 'true'
+    const links = await t.overlay.locator('.announcement-text a').evaluateAll(list => list.map(a => a.getAttribute('href')))
+    const hasDownload = FILES.some(name => /\]\(\s*https?:\/\/download\./.test(fs.readFileSync(path.join(FOLDER, name), 'utf8')))
+    check(`${store ? 'App Store' : 'direct download'}: a link to a download`, links.some(href => /^https?:\/\/download\./.test(href ?? '')), hasDownload && !store)
+    check('the other text stays', (await t.overlay.locator('.announcement-text li').count()) > 0, true)
+  }
   await t.browser.close()
 
   // After an update

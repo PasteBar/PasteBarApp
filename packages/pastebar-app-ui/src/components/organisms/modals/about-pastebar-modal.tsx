@@ -6,6 +6,8 @@ import { useAtomValue } from 'jotai/react'
 import { ExternalLink, X } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
 
+import { IS_APP_STORE } from '~/lib/distribution'
+
 import Spacer from '~/components/atoms/spacer'
 import Modal from '~/components/molecules/modal'
 import { Button, Flex, Text } from '~/components/ui'
@@ -64,24 +66,29 @@ export default function ModalAboutPasteBar({
               {t('www.site', { ns: 'common' })}
             </a>
 
-            <Spacer h={3} />
-            <div className="flex w-full justify-center items-center gap-x-3">
-              <Button
-                variant="ghost"
-                size="sm"
-                onClick={() => {
-                  checkForUpdate(true)
-                  showUpdateAppIsLatest.value = true
-                }}
-                className="hover:bg-blue-600 hover:text-white dark:bg-gray-700/50 bg-gray-200/50 dark:hover:bg-blue-600"
-              >
-                {showUpdateAppIsLatest.value
-                  ? t('No Update Available', { ns: 'updater' })
-                  : showUpdateChecking.value
-                    ? t('Checking for Update...', { ns: 'updater' })
-                    : t('Check for Update', { ns: 'updater' })}
-              </Button>
-            </div>
+            {/* The App Store updates it */}
+            {!IS_APP_STORE && (
+              <>
+                <Spacer h={3} />
+                <div className="flex w-full justify-center items-center gap-x-3">
+                  <Button
+                    variant="ghost"
+                    size="sm"
+                    onClick={() => {
+                      checkForUpdate(true)
+                      showUpdateAppIsLatest.value = true
+                    }}
+                    className="hover:bg-blue-600 hover:text-white dark:bg-gray-700/50 bg-gray-200/50 dark:hover:bg-blue-600"
+                  >
+                    {showUpdateAppIsLatest.value
+                      ? t('No Update Available', { ns: 'updater' })
+                      : showUpdateChecking.value
+                        ? t('Checking for Update...', { ns: 'updater' })
+                        : t('Check for Update', { ns: 'updater' })}
+                  </Button>
+                </div>
+              </>
+            )}
           </Flex>
         </Modal.Content>
         <Modal.Footer className="flex-col items-center !pt-0 !pb-5 relative">

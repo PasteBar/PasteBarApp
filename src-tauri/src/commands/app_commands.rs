@@ -1,9 +1,11 @@
 //! Commands about PasteBar itself: start, settings, autostart and permissions.
 
+#[cfg(not(all(target_os = "macos", feature = "app-store")))]
 use std::env::current_exe;
 use std::sync::atomic::{AtomicBool, Ordering};
 use std::sync::Arc;
 
+#[cfg(not(all(target_os = "macos", feature = "app-store")))]
 use auto_launch::{AutoLaunch, AutoLaunchBuilder};
 use serde::Serialize;
 use tauri::{AppHandle, Emitter, Manager, State, WebviewWindow};
@@ -66,6 +68,7 @@ pub fn update_setting(app_handle: AppHandle, setting: Setting) -> Result<String,
 }
 
 /// A test build with another name has an entry of its own.
+#[cfg(not(all(target_os = "macos", feature = "app-store")))]
 fn auto_launch(app_handle: &AppHandle) -> AutoLaunch {
   let current_exe = current_exe().unwrap();
 
@@ -77,11 +80,29 @@ fn auto_launch(app_handle: &AppHandle) -> AutoLaunch {
     .unwrap()
 }
 
+#[cfg(not(all(target_os = "macos", feature = "app-store")))]
 #[tauri::command]
 pub fn is_autostart_enabled(app_handle: AppHandle) -> Result<bool, bool> {
   Ok(auto_launch(&app_handle).is_enabled().unwrap())
 }
 
+/// The Mac App Store build: SMAppService
+#[cfg(all(target_os = "macos", feature = "app-store"))]
+#[tauri::command]
+pub fn is_autostart_enabled(_app_handle: AppHandle) -> Result<bool, bool> {
+  Ok(crate::login_item::is_enabled())
+}
+
+#[cfg(all(target_os = "macos", feature = "app-store"))]
+#[tauri::command]
+pub fn autostart(_app_handle: AppHandle, enabled: bool) -> Result<bool, bool> {
+  if let Err(e) = crate::login_item::set_enabled(enabled) {
+    eprintln!("Failed to change start at login: {}", e);
+  }
+  Ok(crate::login_item::is_enabled())
+}
+
+#[cfg(not(all(target_os = "macos", feature = "app-store")))]
 #[tauri::command]
 pub fn autostart(app_handle: AppHandle, enabled: bool) -> Result<bool, bool> {
   let auto_start = auto_launch(&app_handle);
@@ -135,7 +156,7 @@ pub fn app_ready(
   #[cfg(target_os = "macos")]
   {
     // Only checked: macOS shows its request when the user clicks the button in the dialog of PasteBar
-    is_permissions_trusted = macos_accessibility_client::accessibility::application_is_trusted();
+    is_permissions_trusted = is_accessibility_trusted();
 
     debug_output(|| {
       println!("Application is trusted: {}", is_permissions_trusted);
@@ -180,7 +201,35 @@ static IS_ACCESSIBILITY_ASKED: AtomicBool = AtomicBool::new(false);
 #[cfg(target_os = "macos")]
 pub fn ask_for_accessibility() -> bool {
   IS_ACCESSIBILITY_ASKED.store(true, Ordering::SeqCst);
-  macos_accessibility_client::accessibility::application_is_trusted_with_prompt()
+  #[cfg(not(feature = "app-store"))]
+  {
+    macos_accessibility_client::accessibility::application_is_trusted_with_prompt()
+  }
+  // Also asks: macOS adds PasteBar to the list and shows its request
+  #[cfg(feature = "app-store")]
+  unsafe {
+    CGRequestPostEventAccess()
+  }
+}
+
+/// Whether PasteBar may press keys in other apps: the switch of PasteBar in the Accessibility list of
+/// System Settings. The direct-download build asks AXIsProcessTrusted. The Mac App Store build also accepts
+/// the permission to post keyboard events (CGEventPost, which the paste uses, and which the App Sandbox
+/// allows). CGPreflightPostEventAccess keeps its first answer until PasteBar starts again, so it alone would
+/// not see the switch turned on while the dialog waits for it; AXIsProcessTrusted sees it at once.
+#[cfg(target_os = "macos")]
+pub fn is_accessibility_trusted() -> bool {
+  let is_trusted = macos_accessibility_client::accessibility::application_is_trusted();
+  #[cfg(feature = "app-store")]
+  let is_trusted = is_trusted || unsafe { CGPreflightPostEventAccess() };
+  is_trusted
+}
+
+#[cfg(all(target_os = "macos", feature = "app-store"))]
+#[link(name = "CoreGraphics", kind = "framework")]
+extern "C" {
+  fn CGPreflightPostEventAccess() -> bool;
+  fn CGRequestPostEventAccess() -> bool;
 }
 
 /// Before PasteBar presses keys in another app: a paste, the keys after a paste, a form fill. Without the
@@ -247,7 +296,7 @@ pub fn open_osx_accessibility_preferences() {
 pub fn check_osx_accessibility_preferences() -> bool {
   #[cfg(target_os = "macos")]
   {
-    macos_accessibility_client::accessibility::application_is_trusted()
+    is_accessibility_trusted()
   }
 
   #[cfg(target_os = "windows")]

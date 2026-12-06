@@ -73,6 +73,7 @@ import { useTranslation } from 'react-i18next'
 import { useNavigate } from 'react-router-dom'
 
 import { hideWindow, quitApp } from '~/lib/commands'
+import { IS_APP_STORE } from '~/lib/distribution'
 import { appWindow } from '~/lib/window'
 
 import {
@@ -1961,62 +1962,67 @@ export function NavBar() {
                         </MenubarSubContent>
                       </MenubarSub>
                     </MenubarSubContent>
-                    <MenubarSeparator />
-                    {!showUpdateAvailable.value ? (
-                      <MenubarItem
-                        onClick={e => {
-                          e.preventDefault()
-                          checkForUpdate(true)
-                        }}
-                      >
-                        {showUpdateAppIsLatest.value
-                          ? t('No Update Available', { ns: 'updater' })
-                          : showUpdateChecking.value
-                            ? t('Checking for Update...', { ns: 'updater' })
-                            : t('Check for Update', { ns: 'updater' })}
-                      </MenubarItem>
-                    ) : !showUpdateInstalling.value ? (
-                      <MenubarItem
-                        className="!font-semibold"
-                        onClick={e => {
-                          e.preventDefault()
-                          if (showRestartAfterUpdate.value) {
-                            relaunchApp()
-                          } else {
-                            showUpdateError.value = false
-                            showUpdateInstalling.value = false
-                            checkForUpdate(true)
-                            installUpdate()
-                          }
-                        }}
-                      >
-                        {showUpdateError.value ? (
-                          <Text>{t('Try Install Again', { ns: 'updater' })}</Text>
-                        ) : showRestartAfterUpdate.value ? (
-                          t('Restart', { ns: 'updater' })
+                    {/* The App Store updates it */}
+                    {!IS_APP_STORE && (
+                      <>
+                        <MenubarSeparator />
+                        {!showUpdateAvailable.value ? (
+                          <MenubarItem
+                            onClick={e => {
+                              e.preventDefault()
+                              checkForUpdate(true)
+                            }}
+                          >
+                            {showUpdateAppIsLatest.value
+                              ? t('No Update Available', { ns: 'updater' })
+                              : showUpdateChecking.value
+                                ? t('Checking for Update...', { ns: 'updater' })
+                                : t('Check for Update', { ns: 'updater' })}
+                          </MenubarItem>
+                        ) : !showUpdateInstalling.value ? (
+                          <MenubarItem
+                            className="!font-semibold"
+                            onClick={e => {
+                              e.preventDefault()
+                              if (showRestartAfterUpdate.value) {
+                                relaunchApp()
+                              } else {
+                                showUpdateError.value = false
+                                showUpdateInstalling.value = false
+                                checkForUpdate(true)
+                                installUpdate()
+                              }
+                            }}
+                          >
+                            {showUpdateError.value ? (
+                              <Text>{t('Try Install Again', { ns: 'updater' })}</Text>
+                            ) : showRestartAfterUpdate.value ? (
+                              t('Restart', { ns: 'updater' })
+                            ) : (
+                              t('Install Update', { ns: 'updater' })
+                            )}
+                            <MenubarShortcut className="ml-auto pl-2">
+                              v{availableVersionNumber.value}
+                            </MenubarShortcut>
+                          </MenubarItem>
                         ) : (
-                          t('Install Update', { ns: 'updater' })
+                          <MenubarItem
+                            className="!font-semibold"
+                            onClick={e => {
+                              e.preventDefault()
+                              installUpdate()
+                            }}
+                          >
+                            <Box className="mr-2">
+                              {t('Installing Update', { ns: 'updater' })}
+                            </Box>
+                            <RefreshCw
+                              className="animate-spin opacity-75 ml-auto"
+                              size="14"
+                            />
+                          </MenubarItem>
                         )}
-                        <MenubarShortcut className="ml-auto pl-2">
-                          v{availableVersionNumber.value}
-                        </MenubarShortcut>
-                      </MenubarItem>
-                    ) : (
-                      <MenubarItem
-                        className="!font-semibold"
-                        onClick={e => {
-                          e.preventDefault()
-                          installUpdate()
-                        }}
-                      >
-                        <Box className="mr-2">
-                          {t('Installing Update', { ns: 'updater' })}
-                        </Box>
-                        <RefreshCw
-                          className="animate-spin opacity-75 ml-auto"
-                          size="14"
-                        />
-                      </MenubarItem>
+                      </>
                     )}
 
                     {hasAnnouncement && (
