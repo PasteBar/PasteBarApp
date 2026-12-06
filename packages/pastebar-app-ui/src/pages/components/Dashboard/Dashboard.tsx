@@ -319,6 +319,29 @@ function DashboardComponent({
   // The clips before the dragged one was moved to another tab, for Escape. The database still has
   // them, so loading them again may change nothing that the page would notice.
   const itemsBeforeTabMoveRef = useRef<Item[] | null>(null)
+  /** Escape: every clip back to its place, other changes made in the meantime stay */
+  const restoreAfterTabMove = () => {
+    const before = itemsBeforeTabMoveRef.current
+    itemsBeforeTabMoveRef.current = null
+    if (!before) return
+    // A move that is still waiting would bring the cancelled places back
+    const state = collectionsStore.getState()
+    ;(state.setClipItemsDebounced as { cancel?: () => void }).cancel?.()
+    const places = new Map(before.map(item => [item.itemId, item]))
+    setClipItems(
+      state.clipItems.map(item => {
+        const was = places.get(item.itemId)
+        return was
+          ? {
+              ...item,
+              tabId: was.tabId,
+              parentId: was.parentId,
+              orderNumber: was.orderNumber,
+            }
+          : item
+      })
+    )
+  }
 
   /**
    * Puts the dragged clip at the top of the first board of another tab, while the drag goes on. The
@@ -568,8 +591,8 @@ function DashboardComponent({
       onDragStart={onDragStart}
       onDragCancel={() => {
         stopTabHover()
-        if (itemsBeforeTabMoveRef.current) setClipItems(itemsBeforeTabMoveRef.current)
-        itemsBeforeTabMoveRef.current = null
+        restoreAfterTabMove()
+        activeOverTabId.value = null
         setIsDragCancelled(true)
         setActiveDragBoard(null)
         setActiveDragClip(null)
@@ -1630,6 +1653,9 @@ function DashboardComponent({
       } else {
         // Back on the open tab before the other one opened
         stopTabHover()
+        if (activeOverTabId.value && activeOverTabId.value !== over.id.toString()) {
+          activeOverTabId.value = null
+        }
       }
     } else {
       stopTabHover()

@@ -64,6 +64,16 @@ built it into: without it, the page reports an error.
 node options.js <debug program> <its identifier>
 ```
 
+## The boards of 0.8.0
+
+`boards.js` drags clips to another tab and onto sub-boards with the mouse (also Escape after the tab opened), uses Manage >
+Move To > Tab, resizes the pinned board and restarts, presses Board Sizes Reset, and checks the announcement. It takes about
+three minutes, and moves the mouse inside the window:
+
+```bash
+node boards.js <debug program> <its identifier>
+```
+
 ## Real hotkeys
 
 `press-hotkeys.js` presses `` Ctrl+` `` and Ctrl+Alt+F10 many times, also after a restart, in a folder with a space and
