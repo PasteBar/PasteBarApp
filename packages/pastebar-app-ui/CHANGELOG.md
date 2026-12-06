@@ -1,5 +1,94 @@
 # pastebar-app
 
+## 0.8.0
+
+### Minor Changes
+
+- 1abc59d: Moved PasteBar to Tauri 2
+
+### Patch Changes
+
+- d42e535: On macOS PasteBar no longer has to be added to the accessibility list by hand: the dialog asks macOS, which adds PasteBar to the list, and only its switch has to be turned on
+- d42e535: On macOS 27 the dialog for the accessibility permission names the list Device Control and Data Access and shows it in its picture, and its button always opens that list
+- ca90b80: Added the missing translations, so all texts are there in all ten languages
+- 9b21409: The announcement of this version presents TalkBar, with its logo for the light and the dark theme. Only its text scrolls in a small window, "Skip" is now "Maybe Later", and Help > Learn About TalkBar shows it again. It comes after the welcome tour in a new installation, and after What's New after an update
+- 216ef8b: Added a page that can present a new app or service after an update, with a button to skip it.
+- 77a5849: Fixed template values losing text after a "$" sign
+- 77a5849: Fixed "Include images in backup" option not being remembered
+- 983c5c6: Fixed invisible characters at the end of text copied on Windows with clip and some other apps
+- 743c2e8: Fixed clicking and selecting text in the title field when editing clips and boards
+- 5727408: Added options for a compact window: hide the title bar and the times, close with Escape, and allow a smaller size
+- c232b21: Completed Traditional Chinese translation, including the tray menu, time labels and language detection on first run
+- 983c5c6: Fixed history on Windows showing the app in front instead of the app that copied, so excluded apps that copy in the background are also skipped
+- 7036f82: Ctrl+F (Cmd+F on Mac) now goes to the search of the clipboard history, and no longer opens the search of the browser
+- 7eda84d: Added an option to fill in the current date and time in clips, templates and menu items
+- fa385de: Escape after a clip went to another tab puts it back at once, and passing over a tab does not open it
+- 9b21409: A clip dragged onto another tab opens that tab after a moment, so it can be dropped on any of its boards, also on a sub-board. Dropped on the tab itself, it goes to the top of the tab's first board. A clip dragged onto a sub-board, also an empty one, now goes into it instead of the board around it. In the menu of a clip, Move To > Tab shows the boards of each tab. A board for moved clips is only made when the tab has no boards
+- 4c9158b: Fixed the small space below the tabs of the clipboard history, and below the boards on Windows
+- 743c2e8: Limited app window permissions to the features PasteBar uses
+- 18b8004: Added a search in the settings. It finds settings in English and in your language, and goes to them.
+- 7036f82: Found history items can be reached with the arrow keys, and the search is cleared after one is copied or pasted
+- 649b82b: Fixed the red, yellow and green window buttons of macOS showing over the PasteBar logo, for example after a restart or after splitting the windows
+- ca9d284: Added View > Options > Hide Title Bar, to hide or show the title bar quickly. It is the same switch as "Hide the title bar" in the settings
+- cacaa25: More space for the clipboard history: the bar below it is hidden, and slides in when the mouse is at the bottom. A setting brings it back
+- 8681eaf: Added an option for the maximum number of clipboard history items
+- e08fdab: Added an option to hide the search above the clipboard history until the mouse is at the top
+- fed4325: Quick Paste on macOS leaves the history window on another space where it is
+- 557f75a: Fixed old global hotkeys staying active after changing them
+- 35e3d6c: Added an option in User Preferences to keep multiple saved clips open at the same time
+- a3cee49: History and Boards stay in separate windows until you join them, and each window remembers its size and position
+- f623644: Fixed labels of history items being stacked and sticking out of the row when an item has masked words
+- 8150917: Clicking the tray icon on Windows shows or hides PasteBar by default, and a right click opens the menu
+- 541e20f: Fixed history showing only the first 50 items when auto-update on capture is off
+- e917158: Windows and Quick Paste load faster: only the texts of English and of the selected language are loaded, not all ten languages
+- 6c5fd2c: Fixed Quick Paste and a newly opened history window being usable while PasteBar is locked
+- ca9d284: Fixed moving the window by its title bar on macOS: sometimes it did not move, or jumped with its corner under the mouse, for example after Quick Paste
+- 29a5d67: Fixed the main window staying closed on macOS after Quick Paste closed. It now comes back where it was, without taking the focus from the app you pasted into
+- 2979c64: Masked words are masked in copied code too, not only in text
+- ca9d284: With the title bar hidden, the empty part of a board moves the window too. Its header does not
+- 1abc59d: Fixed moving or copying the PasteBar data to another folder when there are images
+- 2dd608e: Fixed the print dialog on Ctrl+P, which now closes the Quick Paste window
+- 86daa1d: Fixed the tray menu, tray icon and hotkey not opening the main window when it is minimized
+- 1abc59d: Starting PasteBar again opens its window, and a message is shown when PasteBar cannot start
+- c520a6c: Fixed other Windows apps failing to copy because PasteBar was reading the clipboard at the same time
+- 9b21409: The pinned board can be resized again: a saved layout whose sizes did not add up made it only snap between its smallest and largest size, or not move at all. Such a layout is no longer saved or used, the pinned board no longer collapses, and User Preferences > Board Sizes resets the sizes of all boards
+- 589b298: Fixed arrow keys closing the pinned items in Quick Paste, and Enter pasting a hidden pinned item
+- 1c3da03: Added an option to ignore double clicks on Delete, or to delete history items without asking
+- c6df0c1: Fixed slow dragging of clips on boards with many clips, and drags that did not start
+- 6ffc1f6: Fixed Quick Paste pasting another item when Enter was pressed right after typing a search. It now waits for the results
+- ca9d284: Quick Paste on macOS also hides the history window in its own window while it is open, and shows it again afterwards. A window that was closed stays closed
+- 854ec5c: Fixed PasteBar forgetting the open main window in the split view when Quick Paste was closed with its close button, or when PasteBar quit while Quick Paste was open
+- 1460b01: Added an option not to open links with a click in the Quick Paste window
+- 541e20f: Fixed Quick Paste window opening on the wrong monitor or partly outside the screen
+- 9abbe00: Fixed letters typed right after opening Quick Paste being lost or put in the wrong order in its search
+- 7562f2e: Quick Paste opens much faster on Windows and macOS, and keeps the letters typed right after its hotkey
+- af7c558: Improved global hotkeys: they work on all keyboard layouts and show a message when another app uses them
+- c174168: Fixed main window opening very small or in the wrong place after it was minimized
+- c174168: Fixed main window not opening maximized after Windows was restarted
+- c174168: Quick Paste window remembers its size however it is closed
+- ca9d284: Fixed the scrollbars of the history and the boards with the title bar hidden: dragging them moved the window instead of scrolling
+- 44e1f5a: Fixed renaming clips and boards to select the whole name
+- 1678e36: Added export and import of the settings, without clips and history
+- eb8ec8b: Added an option to skip a second copy of the same text with Markdown signs, as Joplin makes it
+- 854ec5c: The windows that were open last are remembered when the main window is kept closed at the start
+- 541e20f: Fixed keyboard navigation in Quick Paste window jumping to the top or to another item
+- 77a5849: Fixed history search field losing focus while typing when an item is selected
+- d70a4bb: Fixed a crash after using Quick Paste on macOS 26 Tahoe
+- 77a5849: Fixed deleted items staying in filtered history and Quick Paste search results
+- 12a13ac: Fixed image files staying on disk after deleting images from history or clips
+- 557f75a: Added Traditional Chinese language by 3134q108-del
+- 505b638: Fixed the start of a long masked word being readable in the tray menu
+- 1abc59d: Fixed the tray menu pasting after it opened a link or file, and pasting the name of an image instead of the image
+- a3cee49: Added History Window, Boards Window, Both Windows, Join Windows and Open Quick Paste to the tray menu
+- 8d26a6f: Typing while a history item or a clip is selected with the keyboard now starts a search
+- bdd5b03: Added user setting to turn off usage statistics
+- d42e535: The link What's New in the settings is at the bottom of their sidebar, on the right
+- fed4325: The tour What's New keeps the hidden title bar out of the way, and its list of fixes and its link in the settings fit in small windows
+- d42e535: The tour What's New no longer skips a step when Next is pressed again while a slow page of the settings opens, and it shows a spinner on Next when a step takes longer than 600 ms
+- 9e7d2ef: Added a short tour of the new features, which is offered after the update and is in the Help menu and the settings, and added them to the other tours
+- b2d8ec8: Fixed the red, yellow and green window buttons of macOS showing over the PasteBar logo while a folder picker is open
+- 1abc59d: Fixed windows becoming a little higher each time they open on Windows
+
 ## 0.7.0
 
 ### Minor Changes

@@ -215,7 +215,8 @@ src-tauri/src/
     and that never updates itself: `npx tauri build --config src-tauri/tauri.test.conf.json --bundles nsis` on
     Windows, or `--bundles dmg` on macOS. The results are in `src-tauri/target/release/bundle/`.
   - Leave the updater signing keys out of test builds, and never print them.
-- **Release builds** are made by the owner on their own computers, with the signing certificates.
+- **Release builds** are made by the owner on their own computers, with the signing certificates. How to build, name, check and upload
+  them: `docs/RELEASE-0.8.0.md`. Upload only to a draft release; publishing it is the update, and only the owner publishes.
 
 ### Settings Management
 

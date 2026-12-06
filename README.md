@@ -1,6 +1,6 @@
 # 📋 PasteBar - Limitless, Free Clipboard Manager for Mac and Windows
 
-[![Version](https://img.shields.io/badge/version-0.7.0-blue.svg)](https://github.com/PasteBar/PasteBarApp/releases)
+[![Version](https://img.shields.io/badge/version-0.8.0-blue.svg)](https://github.com/PasteBar/PasteBarApp/releases)
 [![License](https://img.shields.io/badge/license-Open%20Source-green.svg)](LICENSE)
 [![Platform](https://img.shields.io/badge/platform-macOS%20|%20Windows-lightgrey.svg)](https://www.pastebar.app)
 
@@ -11,6 +11,31 @@
 ## 🚀 Effortless Management Of Everything You Copy and Paste
 
 **Free and open-source clipboard manager** that revolutionizes your copy-paste workflow with unlimited history, advanced organization, and powerful features.
+
+## What's New in Version 0.8.0
+
+PasteBar now runs on **Tauri 2**, with many fixes and new options. All new options are off by default, so PasteBar works as before until you turn them on.
+
+### ⚡ **Faster Quick Paste**
+Quick Paste opens much faster on Windows and macOS, keeps the letters typed right after its hotkey, and opens on the right monitor.
+
+### 🪟 **Compact Window**
+Hide the title bar and the times, close the window with Escape, and use a smaller window. More space for the history by default.
+
+### 🔎 **Search in the Settings**
+Find any setting in English or in your language, and go straight to it.
+
+### 🗂️ **Separate History and Boards Windows**
+History and Boards stay in separate windows until you join them, each with its own size and position.
+
+### 🧹 **History Options**
+A maximum number of history items, skipping the second copy that apps such as Joplin make, and a safer Delete key.
+
+### 📅 **Date and Time in Clips**
+Fill in the current date and time in clips, templates and menu items.
+
+### 📖 **[View Complete Release Notes](WHATS_NEW_0.8.0.md)**
+See all features, improvements, and bug fixes in detail.
 
 ## What's New in Version 0.7.0
 
