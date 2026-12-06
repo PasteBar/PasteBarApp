@@ -1,11 +1,12 @@
 #!/usr/bin/env node
 // Turns the minified stack of an error report ("Application Error Report from PasteBar app") into source files and lines.
 //
-//   node scripts/decode-error-stack.cjs <report.txt | -> [<maps folder>]
+//   node scripts/decode-error-stack.cjs <report.txt | -> [<maps folder>] [--rebuild]
 //
 // Check out the commit of the report first: reports from 0.8.0 on say "commit <hash>" (with "+" when the build had
 // changed files), older ones only the version, whose tag is the commit. Without a maps folder, the script builds the
-// interface of this checkout with hidden source maps into the system's temp folder, and keeps it for the next time.
+// interface of this checkout with hidden source maps into the system's temp folder, and keeps it for the next time:
+// --rebuild builds it again, after a change of the build settings (VITE_ variables, .env).
 //
 // A build writes its date into the code, so the hash in the file names is different in every build. Files are matched
 // by their name without the hash. The date always has the same length, so lines and columns stay the same.
@@ -17,9 +18,10 @@ const path = require('path')
 
 const root = path.join(__dirname, '..')
 const ui = path.join(root, 'packages', 'pastebar-app-ui')
-const [input, mapsArgument] = process.argv.slice(2)
+const rebuild = process.argv.includes('--rebuild')
+const [input, mapsArgument] = process.argv.slice(2).filter(a => a !== '--rebuild')
 if (!input) {
-  console.error('Usage: node scripts/decode-error-stack.cjs <report.txt | -> [<maps folder>]')
+  console.error('Usage: node scripts/decode-error-stack.cjs <report.txt | -> [<maps folder>] [--rebuild]')
   process.exit(2)
 }
 let SourceMapConsumer
@@ -47,7 +49,7 @@ const maps = mapsArgument
   ? path.resolve(mapsArgument)
   : path.join(os.tmpdir(), `pastebar-maps-${head}${isChanged ? '-changed' : ''}`)
 const assets = path.join(maps, 'assets')
-if (!mapsArgument && (isChanged || !fs.existsSync(assets))) {
+if (!mapsArgument && (rebuild || isChanged || !fs.existsSync(assets))) {
   console.log(`Building the interface with source maps into ${maps} ...`)
   try {
     execFileSync(
@@ -79,15 +81,22 @@ const shortSource = source => source.replace(/^.*?(packages\/pastebar-app-ui\/|n
 const FRAME = /^(\s*)(?:at\s+)?(?:(.+?)\s+\()?\S*?assets\/([^\s/()]+)-([A-Za-z0-9_-]{8})\.js:(\d+):(\d+)\)?\s*$/
 let decoded = 0
 let firstCode
+let isFirstFrame = true
 for (const line of report.split(/\r?\n/)) {
   const frame = line.match(FRAME)
   if (!frame) {
     console.log(line)
     continue
   }
-  const [, indent, , chunk, , lineText, columnText] = frame
+  const isThrowSite = isFirstFrame
+  isFirstFrame = false
+  const [, indent, , chunk, hash, lineText, columnText] = frame
   const escaped = chunk.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')
-  const candidates = files.filter(file => new RegExp(`^${escaped}-[A-Za-z0-9_-]{8}\\.js\\.map$`).test(file))
+  // The exact file when the maps are of the build of the report, else the same name with another hash
+  const exact = files.filter(file => file === `${chunk}-${hash}.js.map`)
+  const candidates = exact.length
+    ? exact
+    : files.filter(file => new RegExp(`^${escaped}-[A-Za-z0-9_-]{8}\\.js\\.map$`).test(file))
   if (candidates.length !== 1) {
     console.log(`${line}   [${candidates.length ? `${candidates.length} files named ${chunk}` : 'no map'}]`)
     continue
@@ -103,18 +112,20 @@ for (const line of report.split(/\r?\n/)) {
   console.log(`${indent}at ${where}`)
   const code = map.sourceContentFor(place.source, true)?.split(/\r?\n/)[place.line - 1]
   if (code) console.log(`${indent}     ${code.trim().slice(0, 140)}`)
-  firstCode ??= code ?? ''
+  if (isThrowSite) firstCode = code ?? ''
 }
 console.log(`\n${decoded} lines of the stack decoded, with the maps in ${maps}`)
 
 // The maps come from a new build. Other settings (VITE_ variables, .env) can make other code with the same file names,
-// and then the lines are wrong. The first line has to contain what the error names.
+// and then the lines are wrong. Only a hint: the line where it was thrown should contain what the error names.
 const named = report.match(/reading '([^']+)'|(\w+) is not a function|(\w+) is not defined/)
 const name = named && (named[1] ?? named[2] ?? named[3])
-if (name && firstCode !== undefined) {
+if (name && firstCode === undefined) {
+  console.log('The line where it was thrown could not be decoded.')
+} else if (name) {
   console.log(
     firstCode.includes(name)
-      ? `The first line contains "${name}", as the error says: the maps fit the build of the report.`
-      : `WARNING: the first line does not contain "${name}", which the error names. The build of the report was probably made with other code or settings, and the lines are not reliable.`
+      ? `Hint: the line where it was thrown contains "${name}", as the error says. This does not prove that the maps fit.`
+      : `WARNING: the line where it was thrown does not contain "${name}", which the error names. The build of the report was probably made with other code or settings (try --rebuild), and the lines are not reliable.`
   )
 }

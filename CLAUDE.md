@@ -253,7 +253,9 @@ src-tauri/src/
   page, build commit and React version.
 - `node scripts/decode-error-stack.cjs <report.txt>`, in a checkout of the commit of the report, turns the stack into
   source files and lines. It builds the interface again with hidden source maps; nothing extra is shipped. It warns
-  when the first line does not contain what the error names: then the rebuilt code differs from the reporting build.
+  when the line where the error was thrown does not contain what the error names: then the rebuilt code differs from
+  the reporting build (`--rebuild` after changing `.env` or `VITE_` variables).
+- A thrown value that is not an `Error` is reported only by its type, never by its content (it could be user data).
 - React 19 does not apply `defaultProps` of function components rendered with JSX. Give such defaults explicitly
   (see `components/atoms/time-ago/TimeAgo.tsx`).
 

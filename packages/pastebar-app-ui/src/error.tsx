@@ -42,15 +42,30 @@ function componentStackOf(error: unknown) {
     : undefined
 }
 
-function describe(value: unknown) {
-  if (value instanceof Error) return value.stack || `${value.name}: ${value.message}`
+/**
+ * The message of the report. A thrown value that is not an Error only gets its type: its content could be a clip or
+ * other data of the user. Never fails, also for values whose conversion to text throws.
+ */
+export function errorMessageOf(value: unknown) {
   try {
-    return `Thrown value (not an Error): ${
-      typeof value === 'object' ? JSON.stringify(value) : String(value)
-    }`
+    if (value instanceof Error) return String(value.message)
+    if (typeof value === 'string') return value.slice(0, 300)
+    if (typeof value === 'number' || typeof value === 'boolean') return String(value)
+    if (value === null || value === undefined) return String(value)
+    const name = Object.getPrototypeOf(value)?.constructor?.name
+    return `${typeof value}${typeof name === 'string' && name ? ` ${name}` : ''}`
   } catch {
-    return `Thrown value (not an Error): ${String(value)}`
+    return 'unknown value'
   }
+}
+
+function describe(value: unknown) {
+  try {
+    if (value instanceof Error) return value.stack || `${value.name}: ${value.message}`
+  } catch {
+    // A getter of the error that throws
+  }
+  return `Thrown value (not an Error): ${errorMessageOf(value)}`
 }
 
 function windowLabel() {
@@ -123,7 +138,7 @@ export const AppErrorPage = ({ reset, error }: { reset: () => void; error: unkno
     const postBody = {
       // As before: the global `name` (of the window) was sent here, which is empty
       name: '',
-      errorMessage: error instanceof Error ? error.message : String(error),
+      errorMessage: errorMessageOf(error),
       componentStack: errorDetails(error),
       appVersion: APP_VERSION,
       isError: true,
