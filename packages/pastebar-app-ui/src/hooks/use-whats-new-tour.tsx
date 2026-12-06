@@ -1,4 +1,4 @@
-import { useEffect } from 'react'
+import { useEffect, useState } from 'react'
 import {
   openOnBoardingTourName,
   settingsStoreAtom,
@@ -67,12 +67,17 @@ let offers = 0
 /**
  * Offers the tour of the new features after an update, once after each start until it is taken or
  * skipped. `canShow`: nothing that comes first is open, such as the announcement.
- * Returns whether it is offered in this session. Then the welcome tour waits for the next one.
+ * Returns whether it is offered in this session (then the welcome tour waits for the next one), and
+ * whether it is not answered yet (then the announcement waits).
  */
 export function useWhatsNewTour(canShow: boolean) {
   const { isAppReady, isFirstRun, isNotTourCompletedOrSkipped } =
     useAtomValue(settingsStoreAtom)
   const { toast } = useToast()
+  // Taken, skipped, or put off with Later or the X in this session
+  const [isAnswered, setIsAnswered] = useState(
+    () => sessionStorage.getItem(ANSWERED_KEY) !== null
+  )
 
   // For somebody who starts with this version, nothing is new
   const isDue =
@@ -85,7 +90,10 @@ export function useWhatsNewTour(canShow: boolean) {
 
   useEffect(() => {
     // Somebody who takes a tour from the menu is not asked after it
-    if (isDue && tourName) sessionStorage.setItem(ANSWERED_KEY, 'true')
+    if (isDue && tourName) {
+      sessionStorage.setItem(ANSWERED_KEY, 'true')
+      setIsAnswered(true)
+    }
   }, [isDue, tourName])
 
   useEffect(() => {
@@ -100,7 +108,10 @@ export function useWhatsNewTour(canShow: boolean) {
       description: <Offer onClose={() => offer.dismiss()} />,
       // With a button or the X
       onDismiss: () => {
-        if (!isWithdrawn) sessionStorage.setItem(ANSWERED_KEY, 'true')
+        if (!isWithdrawn) {
+          sessionStorage.setItem(ANSWERED_KEY, 'true')
+          setIsAnswered(true)
+        }
       },
     })
     return () => {
@@ -109,5 +120,10 @@ export function useWhatsNewTour(canShow: boolean) {
     }
   }, [isDue, canShow])
 
-  return isDue || sessionStorage.getItem(ANSWERED_KEY) !== null
+  return {
+    /** Offered in this session: the welcome tour waits for the next one */
+    isOffered: isDue || sessionStorage.getItem(ANSWERED_KEY) !== null,
+    /** Not answered yet: the announcement waits */
+    isPending: isDue && !isAnswered,
+  }
 }

@@ -3,9 +3,12 @@
 An announcement presents a new app or service to all users of PasteBar. It covers the whole main window, with a button
 that opens a page in the browser, "Skip" and an X. Everybody sees it once in each version that contains it:
 
-- after each update, also when the update was installed by hand, and when it is the same as in the version before
-- in a new installation, after the choice of the language (and the question for the permissions on a Mac), and before the
-  welcome tour
+- after each update, also when the update was installed by hand, and when it is the same as in the version before: after the
+  tour of the new features (What's New) was taken, skipped or put off with Later
+- in a new installation, after the choice of the language, the question for the permissions on a Mac, and the welcome tour
+  (taken, skipped, or put off with Later)
+
+It waits while a tour is open, and while a message about a tour is shown (such as "Start Next Tour" after one).
 
 It waits while PasteBar is locked, or when the main window is closed. PasteBar saves its version
 (`announcementShownIn` in the settings) as soon as the window with the announcement is in front, so it does not come again after a

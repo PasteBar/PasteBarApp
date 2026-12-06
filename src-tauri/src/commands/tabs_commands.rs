@@ -27,8 +27,6 @@ pub fn create_tab(tab: CreateTab) -> Result<String, String> {
 
 #[tauri::command]
 pub fn update_tabs(updated_tabs: Vec<UpdatedTabData>) -> String {
-  println!("Processing update tabs request");
-
   let mut errors = Vec::new();
 
   for updated_tab in &updated_tabs {

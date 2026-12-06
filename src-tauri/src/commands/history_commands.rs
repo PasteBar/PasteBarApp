@@ -1,7 +1,9 @@
 use crate::models::models::UpdatedHistoryData;
 use crate::models::{ClipboardHistory, Setting};
 use crate::services::history_service::{self, ClipboardHistoryWithMetaData};
-use crate::services::utils::{ensure_url_prefix, is_base64_image, pretty_print_struct};
+use crate::services::utils::{
+  debug_output, ensure_url_prefix, is_base64_image, pretty_print_struct,
+};
 use chrono::{Duration, Local};
 use tauri::{Emitter, Manager};
 use url::Url;
@@ -114,10 +116,12 @@ pub fn clear_clipboard_history_older_than(
   // Convert older_then string to an integer.
   let duration_value: i64 = older_then.parse().unwrap_or(0);
 
-  println!(
-    "Clearing clipboard history older than {} {}",
-    duration_value, duration_type
-  );
+  debug_output(|| {
+    println!(
+      "Clearing clipboard history older than {} {}",
+      duration_value, duration_type
+    );
+  });
 
   let keep_pinned = keep_pinned.unwrap_or(false);
   let keep_starred = keep_starred.unwrap_or(false);
@@ -216,10 +220,12 @@ pub fn clear_recent_clipboard_history(
   let keep_pinned = keep_pinned.unwrap_or(false);
   let keep_starred = keep_starred.unwrap_or(false);
 
-  println!(
-    "Clearing recent clipboard history for last {} {}",
-    duration_value, duration_type
-  );
+  debug_output(|| {
+    println!(
+      "Clearing recent clipboard history for last {} {}",
+      duration_value, duration_type
+    );
+  });
 
   match duration_type.as_str() {
     "hour" => {

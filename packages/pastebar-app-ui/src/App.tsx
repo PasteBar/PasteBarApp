@@ -72,31 +72,43 @@ function App() {
   const clipboardHistoryStore = useAtomValue(clipboardHistoryStoreAtom)
   const idleTimerRef = useRef<ReturnType<typeof setTimeout> | undefined>(undefined)
   const { i18n, t } = useTranslation()
-  const { toast } = useToast()
+  const { toast, toasts } = useToast()
   const showLanguageSelectionModal = useSignal(false)
   const permissionsTrustedSignal = useSignal<boolean | null>(null)
 
   useHotkeyAlert(settingsStore.isAppReady)
 
-  // After the language and the permissions, and before the welcome tour
-  const {
-    announcement,
-    isWaiting: isAnnouncementWaiting,
-    close: closeAnnouncement,
-  } = useAnnouncement(
-    !settingsStore.isFirstRun &&
-      permissionsTrustedSignal.value === true &&
+  // After an update, before the announcement
+  const { isOffered: isWhatsNewOffered, isPending: isWhatsNewPending } = useWhatsNewTour(
+    permissionsTrustedSignal.value === true &&
       !openOSXSystemPermissionsModal.value &&
       openOnBoardingTourName.value === null &&
       !isAppLocked.value
   )
 
-  const isWhatsNewOffered = useWhatsNewTour(
+  // The welcome tour was put off with Later in this session: not asked again, and the announcement comes
+  const [isWelcomeAnswered, setIsWelcomeAnswered] = useState(false)
+  const isWelcomePending =
     permissionsTrustedSignal.value === true &&
+    !settingsStore.appToursCompletedList?.includes(APP_TOURS.historyPanelTour) &&
+    !settingsStore.appToursSkippedList?.includes(APP_TOURS.historyPanelTour) &&
+    !isWhatsNewOffered &&
+    !isWelcomeAnswered
+  // A question about a tour, or the end of one with the offer of the next, is still on the screen
+  const isTourToastOpen = toasts.some(
+    item => item.open !== false && String(item.id).includes('tour')
+  )
+
+  // Last: after the welcome tour in a new installation, after What's New after an update
+  const { announcement, close: closeAnnouncement } = useAnnouncement(
+    !settingsStore.isFirstRun &&
+      permissionsTrustedSignal.value === true &&
       !openOSXSystemPermissionsModal.value &&
       openOnBoardingTourName.value === null &&
-      !isAnnouncementWaiting &&
-      !isAppLocked.value
+      !isAppLocked.value &&
+      !isWelcomePending &&
+      !isWhatsNewPending &&
+      !isTourToastOpen
   )
 
   // The tour of the new features is only for people who update
@@ -628,6 +640,8 @@ function App() {
   // Effect to show Welcome Tour toast
   useEffect(() => {
     let welcomeTourToast: { dismiss: () => void } | undefined
+    // Gone because something changed here, not because the user answered it
+    let isWithdrawn = false
 
     // Ensure all prerequisites are met: settings ready, permission status known,
     // and relevant modals (language, OSX permissions) are not active.
@@ -636,8 +650,8 @@ function App() {
       permissionsTrustedSignal.value === null ||
       (settingsStore.isFirstRun && showLanguageSelectionModal.value) ||
       openOSXSystemPermissionsModal.value === true ||
-      isAnnouncementWaiting ||
-      isWhatsNewOffered
+      isWhatsNewOffered ||
+      isWelcomeAnswered
     ) {
       return () => {
         welcomeTourToast?.dismiss()
@@ -659,6 +673,10 @@ function App() {
           title: `${t('Welcome to PasteBar', { ns: 'help' })} 🎉`,
           id: 'welcome-tour',
           duration: 0, // Stays until dismissed
+          // Start Tour, Later, Skip All Tours or the X
+          onDismiss: () => {
+            if (!isWithdrawn) setIsWelcomeAnswered(true)
+          },
           description: (
             <>
               {t(`WelcomeDescription`, { ns: 'help' })}
@@ -703,6 +721,7 @@ function App() {
     }
 
     return () => {
+      isWithdrawn = true
       welcomeTourToast?.dismiss() // Dismiss if this effect instance created it
     }
   }, [
@@ -711,8 +730,8 @@ function App() {
     settingsStore.isFirstRun,
     permissionsTrustedSignal.value,
     openOSXSystemPermissionsModal.value, // Added dependency
-    isAnnouncementWaiting,
     isWhatsNewOffered,
+    isWelcomeAnswered,
     settingsStore.appToursCompletedList,
     settingsStore.appToursSkippedList,
     settingsStore, // For setAppToursSkippedList and accessing properties

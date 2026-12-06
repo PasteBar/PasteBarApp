@@ -16,7 +16,9 @@ const LANGUAGES = [...fs.readFileSync(path.join(SRC, 'locales/languges.ts'), 'ut
 const FOLDER = path.join(SRC, 'announcement')
 const FILES = fs.readdirSync(FOLDER).filter(name => !['README.md', 'index.ts', 'example'].includes(name))
 const VERSION = require('../announcement.cjs')
-const NEW = { announcementShownIn: text(''), appToursSkippedList: text(''), appToursCompletedList: text('WHATS_NEW_0_8_TOUR') }
+// The welcome tour is done: the announcement comes at once. WELCOME: it is not, so it comes first.
+const NEW = { announcementShownIn: text(''), appToursSkippedList: text(''), appToursCompletedList: text('WHATS_NEW_0_8_TOUR,HISTORY_PANEL_TOUR') }
+const WELCOME = { appToursCompletedList: text('WHATS_NEW_0_8_TOUR') }
 const UPDATED = { appToursCompletedList: text(''), appToursSkippedList: text('HISTORY_PANEL_TOUR') }
 
 // trusted: the permission on a Mac
@@ -89,7 +91,7 @@ async function takePictures() {
 
   // After an update
   t = await start()
-  check('shown after an update, before the welcome tour', [await t.title(), await t.tour()], ['Meet Example App', false])
+  check('shown after an update', [await t.title(), await t.tour()], ['Meet Example App', false])
   check('saved as shown while it is still open', await t.saved(), VERSION)
   const box = await t.overlay.boundingBox()
   check('covers the whole window', [box.x <= 5, box.y <= 5, box.width >= 1095, box.height >= 700], [true, true, true, true])
@@ -98,7 +100,7 @@ async function takePictures() {
   await t.overlay.getByRole('link').click(); await t.wait()
   check('a link in the text opens in the browser, and it stays', [await t.title(), await t.opened()], ['Meet Example App', ['https://www.example.com/about']])
   await t.overlay.getByRole('button', { name: 'Maybe Later' }).click(); await t.wait()
-  check('Maybe Later: gone, remembered, and the tour comes', [await t.title(), await t.saved(), (await t.opened()).length, await t.tour()], [null, VERSION, 1, true])
+  check('Maybe Later: gone and remembered', [await t.title(), await t.saved(), (await t.opened()).length], [null, VERSION, 1])
   // Help > Learn About TalkBar shows it again, also when it was seen
   const skipTours = t.page.getByText('Skip All Tours')
   if (await skipTours.count()) await skipTours.first().click()
@@ -117,19 +119,36 @@ async function takePictures() {
   check('the button: opens the page, gone, remembered', [await t.opened(), await t.title(), await t.saved()], [['https://www.example.com/?lang=en'], null, VERSION])
   await t.browser.close()
 
+  // After an update: the offer of What's New first, then the announcement
   t = await start({ settings: UPDATED })
-  // The screen reader gets the text too, for a moment
   const news = async () => (await t.page.getByText("What's New in PasteBar").count()) > 0
-  const early = await news()
-  await t.overlay.getByRole('button', { name: 'Maybe Later' }).click(); await t.wait()
-  check('after an update, the tour of the new features comes after it', [early, await t.title(), await news(), await t.tour()], [false, null, true, false])
+  check('after an update: What\'s New first, the announcement waits', [await news(), await t.title()], [true, null])
+  await t.page.getByRole('button', { name: 'Later', exact: true }).first().click(); await t.page.waitForTimeout(1500)
+  check('then the announcement', [await news(), await t.title()], [false, 'Meet Example App'])
+  await t.browser.close()
+
+  // A new installation after the language: the welcome tour first, then the announcement
+  t = await start({ settings: WELCOME })
+  check('the welcome tour first, the announcement waits', [await t.tour(), await t.title()], [true, null])
+  await t.page.getByRole('button', { name: 'Later', exact: true }).first().click(); await t.page.waitForTimeout(1500)
+  check('Later on the welcome tour: then the announcement', [await t.tour(), await t.title()], [false, 'Meet Example App'])
+  await t.browser.close()
+
+  t = await start({ settings: WELCOME })
+  await t.page.getByRole('button', { name: 'Start Tour', exact: true }).first().click(); await t.page.waitForTimeout(1500)
+  const touring = await t.page.locator('#boarding-popover-item').count()
+  check('not during the welcome tour', [touring > 0, await t.title()], [true, null])
+  await t.page.keyboard.press('Escape'); await t.page.waitForTimeout(800)
+  const right = await t.title()
+  await t.page.waitForTimeout(4500)
+  check('the tour ended: not while its message is shown, then the announcement', [right, await t.title()], [null, 'Meet Example App'])
   await t.browser.close()
 
   t = await start()
   const x = t.overlay.getByRole('button', { name: 'Close' }), at = await x.boundingBox()
   check('the X is large, and at the top right', [at.width >= 40, at.height >= 40, at.y < 30, at.x + at.width > 1080], [true, true, true, true])
   await x.click(); await t.wait()
-  check('the X closes it, and the tour comes', [await t.title(), await t.saved(), await t.opened(), await t.tour()], [null, VERSION, [], true])
+  check('the X closes it', [await t.title(), await t.saved(), await t.opened()], [null, VERSION, []])
   await t.browser.close()
 
   // The window is hidden at the start
@@ -150,7 +169,7 @@ async function takePictures() {
 
   // When it is not shown
   for (const [name, options, tour] of [
-    ['shown before in this version', { settings: { announcementShownIn: text(VERSION) } }, true],
+    ['shown before in this version', { settings: { announcementShownIn: text(VERSION), ...WELCOME } }, true],
     ['in the history window', { label: 'history', settings: { isSplitView: bool(true) } }],
     ['locked', { settings: { isAppLocked: bool(true) } }],
   ]) {
@@ -166,13 +185,13 @@ async function takePictures() {
   await t.browser.close()
 
   // A new installation
-  t = await start({ settings: { isFirstRun: bool(true), userSelectedLanguage: text('') } })
+  t = await start({ settings: { isFirstRun: bool(true), userSelectedLanguage: text(''), ...WELCOME } })
   check('new installation: the language first', [await t.title(), await t.page.getByText('Please select your preferred language').count()], [null, 1])
   await t.page.getByRole('button', { name: 'Deutsch' }).click(); await t.wait()
   await t.page.locator('[role=dialog] button.bg-blue-500').click(); await t.wait()
+  check('then the welcome tour, not the announcement', [await t.title(), await t.page.getByRole('button', { name: 'Alle Touren überspringen' }).count()], [null, 1])
+  await t.page.getByRole('button', { name: 'Alle Touren überspringen' }).click(); await t.page.waitForTimeout(1500)
   check('then the announcement, in that language', [await t.title(), await t.overlay.getByRole('button').allInnerTexts()], ['Das ist Example App', ['', 'Vielleicht später', 'Kostenlos testen']])
-  await t.overlay.getByRole('button', { name: 'Vielleicht später' }).click(); await t.wait()
-  check('then the welcome tour', [await t.title(), await t.page.getByRole('button', { name: 'Alle Touren überspringen' }).count()], [null, 1])
   await t.browser.close()
 
   t = await start({ settings: { userSelectedLanguage: text('fr') } })

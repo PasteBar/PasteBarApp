@@ -155,8 +155,6 @@ pub fn app_ready(
 
 #[tauri::command]
 pub fn get_app_settings(app_handle: AppHandle) -> Result<String, String> {
-  println!("app_settings on client");
-
   let constants = db::APP_CONSTANTS
     .get()
     .ok_or("APP_CONSTANTS not initialized")?;
