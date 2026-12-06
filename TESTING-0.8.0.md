@@ -28,8 +28,8 @@ Nothing is built on GitHub: every build is made on the Mac (see "Builds" in CLAU
 
 **2. A test installer from an empty state** (`npx tauri build --config src-tauri/tauri.test.conf.json --bundles dmg`, then install
 `PasteBarTest`, with nothing left of an earlier PasteBarTest):
-- The first start: the language, the question for the permissions, the announcement (TalkBar), then the welcome tour at its first
-  step. What's New is not offered to a new installation. This failed once on the Mac (the tour began on a late step, and What's New
+- The first start: the language, the question for the permissions, the welcome tour at its first step, then the announcement
+  (TalkBar) after the tour was taken, skipped or put off with Later (since `619ec564`). What's New is not offered to a new installation. This failed once on the Mac (the tour began on a late step, and What's New
   came after it), and was fine on Windows. Repeat it twice.
 - Copy a few texts and an image, paste with Quick Paste into TextEdit (asking first), restart: everything is kept.
 
@@ -609,6 +609,28 @@ Fixed on Windows (Codex review, each confirmed or covered by a check):
 
 **For the Mac:** W26 and W27 by hand: hold a clip over another tab until it opens, press Escape: the clip is back on its tab at once,
 without a restart. Pass over another tab and back in less than a second: it does not open. `node boards.js` needs Windows.
+
+### Results of the review on Windows (2026-12-06): `619ec564` and `c01bdd8e` (announcement after the tours)
+
+Reviewed in full and tested on Windows 10 x64, with the fix below (`9d11662a`).
+
+- `cargo build`, `cargo test` (89 passed), `cargo clippy`: no new warning. TypeScript: no new error.
+- All page checks: 681 of 681, with the new check below.
+- The real program (debug build): `boards.js`, `options.js`, `prepared.js` and `press-hotkeys.js` all pass. `run.js` and `compare.js`
+  against the run of `9b21409c`: two differences, the side of the tray menu and of Quick Paste, which depend on where the mouse is.
+
+Fixed on Windows (Codex review):
+
+| | Problem | Change |
+|---|---|---|
+| W31 | Only one message is shown at a time. When another one, such as "Hotkey does not work" at the start, pushed out the welcome tour or the What's New offer, nothing answered it: the announcement, and Help > Learn About TalkBar, waited for the rest of the session | `use-toast.ts`: a message can be told that it was pushed out (`onPushedOut`). The two tour offers count that as Later. Other messages, such as the update error, are not affected |
+| W32 | The welcome tour shown again with the same id (its effect runs again when a setting changes) kept the X of the first one, and the removal of the first one could take it away after 12 seconds | `use-toast.ts`: a message shown again gets its own X, and an earlier removal of its id is cancelled |
+
+**Left as it is:** the welcome tour message closes by itself after 12 seconds, as in 0.7.0 (`duration: 0` is the default of the page,
+12 seconds). The announcement then comes as after Later.
+
+**For the Mac:** the first start (step 2 above): welcome tour first, then the announcement. A hotkey that does not work at the first
+start: its message replaces the welcome tour, and the announcement still comes.
 
 ## Part 2: Windows
 
