@@ -6,7 +6,7 @@ use std::sync::Arc;
 
 use auto_launch::{AutoLaunch, AutoLaunchBuilder};
 use serde::Serialize;
-use tauri::{AppHandle, Manager, State, WebviewWindow};
+use tauri::{AppHandle, Emitter, Manager, State, WebviewWindow};
 
 use crate::db::{self, AppConstants};
 use crate::models::Setting;
@@ -182,6 +182,29 @@ pub fn ask_for_accessibility() -> bool {
   IS_ACCESSIBILITY_ASKED.store(true, Ordering::SeqCst);
   macos_accessibility_client::accessibility::application_is_trusted_with_prompt()
 }
+
+/// Before PasteBar presses keys in another app: a paste, the keys after a paste, a form fill. Without the
+/// accessibility permission macOS drops those keys without a word, so PasteBar opens its main window with
+/// its dialog (the picture of the list, checked every second) and lets macOS ask too, once in a run. Checked
+/// each time: the user can skip the dialog at the start, or turn the permission off later.
+pub fn can_press_keys(app: &AppHandle) -> bool {
+  #[cfg(target_os = "macos")]
+  if !ask_for_accessibility() {
+    app_windows::spawn_open(app, app_windows::OpenWindows::MAIN);
+    if let Err(e) = app.emit_to("main", "macosx-permissions-modal", "show") {
+      eprintln!("Failed to show the accessibility dialog: {}", e);
+    }
+    return false;
+  }
+
+  #[cfg(not(target_os = "macos"))]
+  let _ = app;
+
+  true
+}
+
+/// The answer of a paste command when nothing was pasted for want of the permission (the dialog is open)
+pub const NO_ACCESSIBILITY: &str = "no_accessibility";
 
 /// For the dialog of PasteBar that opens on its own: macOS asks, if it has not in this run. It does not
 /// open System Settings, the request of macOS has a button for that.

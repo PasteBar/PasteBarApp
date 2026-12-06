@@ -108,26 +108,7 @@ pub fn copy_paste(app_handle: AppHandle, text: String, delay: i32) -> String {
     return write_error(e);
   }
 
-  #[cfg(target_os = "macos")]
-  fn query_accessibility_permissions() -> bool {
-    crate::commands::app_commands::ask_for_accessibility()
-  }
-
-  #[cfg(target_os = "windows")]
-  fn query_accessibility_permissions() -> bool {
-    return true;
-  }
-
-  if delay > 0 {
-    thread::sleep(Duration::from_secs(delay as u64));
-  }
-
-  #[cfg(any(target_os = "windows", target_os = "macos"))]
-  if query_accessibility_permissions() {
-    VKey.press_paste();
-  }
-
-  "ok".to_string()
+  paste_clipboard(&app_handle, delay)
 }
 
 #[tauri::command]
@@ -178,11 +159,11 @@ pub fn copy_history_item(app_handle: AppHandle, history_id: String) -> String {
 #[tauri::command]
 pub fn copy_paste_history_item(app_handle: AppHandle, history_id: String, delay: i32) -> String {
   // Otherwise the content from before would be pasted
-  let result = copy_history_item(app_handle, history_id);
+  let result = copy_history_item(app_handle.clone(), history_id);
   if result != "ok" {
     return result;
   }
-  paste_clipboard(delay)
+  paste_clipboard(&app_handle, delay)
 }
 
 pub fn write_image_to_clipboard(base64_image: String) -> Result<(), String> {
@@ -490,7 +471,7 @@ pub async fn copy_paste_clip_item_from_menu(
   item_id: String,
   delay: i32,
 ) -> String {
-  let is_link_or_app = copy_clip_item(app_handle, item_id.clone(), true).await;
+  let is_link_or_app = copy_clip_item(app_handle.clone(), item_id.clone(), true).await;
 
   if is_link_or_app == "link_or_app".to_string() {
     return "ok".to_string();
@@ -512,7 +493,10 @@ pub async fn copy_paste_clip_item_from_menu(
             tokio::time::sleep(tokio::time::Duration::from_secs(delay as u64)).await;
           }
 
-          paste_clipboard(0);
+          let result = paste_clipboard(&app_handle, 0);
+          if result != "ok" {
+            return result;
+          }
 
           tokio::time::sleep(tokio::time::Duration::from_millis(300)).await;
 
@@ -527,7 +511,7 @@ pub async fn copy_paste_clip_item_from_menu(
       tokio::time::sleep(tokio::time::Duration::from_secs(delay as u64)).await;
     }
 
-    return paste_clipboard(0);
+    return paste_clipboard(&app_handle, 0);
   }
 
   is_link_or_app
@@ -541,7 +525,7 @@ pub async fn copy_paste_clip_item(
   is_copy_only: bool,
 ) -> String {
   // Otherwise the content from before would be pasted
-  let result = copy_clip_item(app_handle, item_id.clone(), false).await;
+  let result = copy_clip_item(app_handle.clone(), item_id.clone(), false).await;
   if result != "ok" {
     return result;
   }
@@ -560,7 +544,10 @@ pub async fn copy_paste_clip_item(
   if let Some(item_options) = item.item_options {
     if let Ok(item_field) = serde_json::from_str::<ItemField>(&item_options) {
       if let Some(key_press) = item_field.press_keys_after_paste {
-        paste_clipboard(delay);
+        let result = paste_clipboard(&app_handle, delay);
+        if result != "ok" {
+          return result;
+        }
 
         tokio::time::sleep(tokio::time::Duration::from_millis(300)).await;
 
@@ -572,7 +559,7 @@ pub async fn copy_paste_clip_item(
     }
   }
 
-  paste_clipboard(delay)
+  paste_clipboard(&app_handle, delay)
 }
 
 #[tauri::command(async)]
@@ -580,6 +567,11 @@ pub async fn run_form_fill(
   app_handle: AppHandle,
   form_options: FormOptions,
 ) -> Result<String, String> {
+  // It pastes and presses keys in another app
+  if !crate::commands::app_commands::can_press_keys(&app_handle) {
+    return Ok(crate::commands::app_commands::NO_ACCESSIBILITY.to_string());
+  }
+
   let manager = app_handle.clipboard();
 
   if let Some(open_url) = &form_options.open_url {
@@ -625,7 +617,7 @@ pub async fn run_form_fill(
 
       tokio::time::sleep(tokio::time::Duration::from_millis(300)).await;
 
-      paste_clipboard(0);
+      paste_clipboard(&app_handle, 0);
 
       // Handle key presses after paste
       if let Some(key_press) = &field.press_keys_after_paste {
@@ -759,29 +751,19 @@ pub fn run_template_fill(
   Ok(final_text)
 }
 
-pub fn paste_clipboard(delay: i32) -> String {
-  // Delay before pasting, if specified
-  if delay > 0 {
-    thread::sleep(Duration::from_secs(delay as u64));
-  }
-  #[cfg(target_os = "macos")]
-  fn query_accessibility_permissions() -> bool {
-    crate::commands::app_commands::ask_for_accessibility()
-  }
-
-  #[cfg(target_os = "windows")]
-  fn query_accessibility_permissions() -> bool {
-    return true;
+/// Presses Cmd+V (Ctrl+V) in the app in front, after `delay` seconds. Without the accessibility permission
+/// it presses nothing, opens the dialog that asks for it at once, before the delay, and answers
+/// `NO_ACCESSIBILITY`.
+pub fn paste_clipboard(app_handle: &AppHandle, delay: i32) -> String {
+  if !crate::commands::app_commands::can_press_keys(app_handle) {
+    return crate::commands::app_commands::NO_ACCESSIBILITY.to_string();
   }
 
   if delay > 0 {
     thread::sleep(Duration::from_secs(delay as u64));
   }
 
-  #[cfg(any(target_os = "windows", target_os = "macos"))]
-  if query_accessibility_permissions() {
-    VKey.press_paste();
-  }
+  VKey.press_paste();
 
   "ok".to_string()
 }
