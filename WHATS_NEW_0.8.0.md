@@ -62,6 +62,7 @@ Hide the title bar and the times, close the window with Escape, and allow a smal
 
 - PasteBar no longer has to be added to the accessibility list by hand. On macOS 27 the dialog names the list Device Control and Data Access.
 - Fixed a crash after using Quick Paste on macOS 26 Tahoe.
+- A paste without the Accessibility permission opens the window that asks for it, instead of doing nothing.
 - The main window comes back where it was after Quick Paste, without taking the focus from the app you pasted into. Quick Paste leaves the history window on another space where it is.
 - Fixed moving the window by its title bar, and the red, yellow and green buttons showing over the PasteBar logo.
 

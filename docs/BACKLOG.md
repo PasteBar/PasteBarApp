@@ -170,6 +170,7 @@ Branch `v2/sync-client-data-db-level-encryption` (also the tag `archive/*`), las
 **macOS**
 - The app menu has no Cut, so Cmd+X may not work in text fields. Add `.cut()` in `main_window.rs`.
 
+- A form clip that is pasted (tray menu in paste mode, or a board clip) gets one more Cmd+V / Ctrl+V after the form, because `copy_clip_item` answers `ok` for a finished form and `copy_paste_clip_item_from_menu` and `copy_paste_clip_item` then paste. That pastes the last field once more, and on a Mac without the accessibility permission a form that only opens a link shows the dialog. Let a finished form answer its own value and skip that paste.
 - Clips wait for their paste on their own, because they can run a command. A clip and another item that are chosen within 3 seconds can both paste the second one. Solve it together with topic 1.
 
 **Moving the data to another folder** (`data_folder_service.rs`)

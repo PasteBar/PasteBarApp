@@ -642,6 +642,30 @@ start: its message replaces the welcome tour, and the announcement still comes.
 **For the Mac (release build):** with at least one backup (Backup Now), go through the tour What's New (Help menu) to the end, and open
 Settings > Backup and Restore: the list shows "… ago" for each backup, with its date as a tooltip, and no error page.
 
+### Results of the review on Windows (2026-12-06): `6ad2947f` (a paste without the accessibility permission)
+
+Codex found five cases; all are changed. The macOS parts could not be compiled on Windows: **compile on the Mac first.**
+
+| | Problem | Change |
+|---|---|---|
+| W35 | A sequence paste (several selected history items or clips) never finished when a paste answered `no_accessibility`: its promise waited forever, so the selection was not cleared | A paste that did nothing ends the sequence, without `onPasted` (`use-copypaste-history-item.ts`, `use-copypaste-clip-item.ts`) |
+| W36 | Quick Paste with "Auto-close window after action" off: the dialog opened in the main window behind the Quick Paste window, which stays on top, and closing Quick Paste then hid PasteBar | `can_press_keys` first closes a Quick Paste window that is on the screen, without hiding PasteBar (`quick_paste::close_shown_without_hiding`, macOS only). A prepared, hidden window stays |
+| W37 | Form fill went on after a paste failed for want of the permission (taken away during a delay of the form): it pressed the keys of the field and wrote the next fields to the clipboard | It stops at that field and answers `no_accessibility` |
+| W38 | A form that only opens a link, or only waits, asked for the permission, although it presses no keys | Only a form with a field that pastes or presses keys asks |
+| W39 | In split windows the history window opened a second dialog, which stayed after "Later" in the main window | The event is used only in the window `main` (`App.tsx`) |
+
+**For the Mac (release or debug build), with the permission turned off** (System Settings > Privacy & Security >
+Accessibility, PasteBar off): the dialog appears once, in the main window, after each of these, and nothing is pasted:
+1. A paste of a history item, of a clip, and from the menu bar.
+2. Sequence pastes: with three pinned history items, paste them in sequence: the dialog appears once and the sequence
+   stops after the first item. With three selected clips on a board, paste them in sequence: the dialog appears once and
+   the selection is cleared. In both cases another paste works after "Later" (PasteBar does not hang).
+3. Quick Paste with "Auto-close window after action" **on**, and again with it **off**: the Quick Paste window closes,
+   and the main window with the dialog is in front, not hidden.
+4. Split windows (history and boards apart): only the main window shows the dialog.
+5. A form clip that only opens a link: the link opens, no dialog. A form with a text field: the dialog, and nothing typed.
+Then turn the permission on: all of the above paste as before.
+
 ## Part 2: Windows
 
 First look at [Changes after the Mac run](#changes-after-the-mac-run-what-to-review): four of them

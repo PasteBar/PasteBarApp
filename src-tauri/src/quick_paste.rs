@@ -184,6 +184,27 @@ async fn return_focus_to_previous_window_on_main_thread(
   }
 }
 
+/// Closes a Quick Paste window that is open on the screen, without hiding PasteBar as its close does after a
+/// paste: for the accessibility dialog of the main window, which an open Quick Paste window would cover. A
+/// prepared window that is not shown stays.
+#[cfg(target_os = "macos")]
+pub fn close_shown_without_hiding(app_handle: &AppHandle) {
+  let Some(window) = app_handle.get_webview_window(LABEL) else {
+    return;
+  };
+  if !window.is_visible().unwrap_or(false) {
+    return;
+  }
+  if let Ok(skip_hide) = QUICKPASTE_SKIP_HIDE.lock() {
+    if let Some(skip_hide) = skip_hide.as_ref() {
+      skip_hide.store(true, Ordering::SeqCst);
+    }
+  }
+  if let Err(e) = window.destroy() {
+    eprintln!("Failed to close Quick Paste: {}", e);
+  }
+}
+
 #[tauri::command]
 pub async fn quickpaste_hide_paste_close(
   app_handle: AppHandle,

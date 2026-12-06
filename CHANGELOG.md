@@ -89,6 +89,7 @@
 - Fixed the red, yellow and green window buttons of macOS showing over the PasteBar logo while a folder picker is open
 - Fixed windows becoming a little higher each time they open on Windows
 - The error page is no longer see-through, appears in Quick Paste too instead of an empty window, and its report tells which components, window, page and build had the error
+- macOS: a paste without the Accessibility permission no longer does nothing. PasteBar opens its window that asks for the permission, from every paste (the boards, the history, Quick Paste, the menu bar, form fill), also after the window at the start was skipped
 
 ## 0.7.0
 
