@@ -158,6 +158,9 @@ Branch `v2/sync-client-data-db-level-encryption` (also the tag `archive/*`), las
 - Copy the new texts since #344 to the `pastebar-localization` repository (several open clips, joining windows, usage statistics, hotkeys).
 - To ask a native speaker: Traditional Chinese for New (新建立 or 新), Found (已找到 or 結果) and Usage statistics (使用統計資料 or 使用狀況統計). Turkish "Pano Penceresi" for the boards window, because "pano" also means clipboard.
 - `ClipEditWebScraping.tsx` has an untranslated `placeholder="Replace Value"`.
+- `esES` and `zhCN` are not locales that `Intl.PluralRules` knows, so i18next uses the text without `_one`/`_other` for them (Spanish shows the plural for 1). `ptBR` is mapped to `pt-BR` in `locales.ts` since 0.8.0; the same mapping for `es-ES` and `zh-CN` changes texts that users of those languages see, so check their `_one` texts first.
+- The ten languages before 0.8.0 keep `lang="en"` on the page, so screen readers read them with an English voice. The four new ones set their own (`DOCUMENT_LANGUAGES` in `locales.ts`). For the others, check spellcheck and Chinese fonts first.
+- Native speakers for the machine-translated texts: lists in `pastebar-localization/review/`. Dutch is mostly machine-translated (the contributor's files were mostly the English template).
 
 **Hotkeys**
 - Windows: if another app already has a combination, it gets the keys, and the recording sees nothing. A message "Nothing arrived, another app may use these keys" after a few seconds would help.

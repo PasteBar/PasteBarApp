@@ -1,0 +1,334 @@
+HISTORY_PANEL_TOUR:
+  - element: '#side-panel_tour'
+    popover:
+      title: クリップボード履歴パネル
+      description: このパネルにはコピーしたクリップボード履歴が表示され、後で簡単にアクセスできます。履歴をスクロールしたり、検索やタイプ別フィルタが可能です。パネルサイズも調整できます。
+      prefferedSide: right
+  - element: '#history-find_tour'
+    popover:
+      title: 履歴検索・フィルタ
+      description: 検索機能でクリップボード履歴から特定の項目を素早く見つけられます。タイプ（テキスト・画像・リンク）でフィルタし、再コピーやボード保存も可能です。<b>Ctrl+F</b>（Macでは<b>Cmd+F</b>）で検索を開始するか、キーボードで項目を選択中にそのまま入力を始めてください。
+      prefferedSide: bottom
+      alignment: center
+  - element: '#history-list_tour .history-item'
+    popover:
+      title: クリップボード履歴アイテム
+      description: 履歴内の各アイテムは過去にコピーした内容です。<b>ダブルクリック</b>やアイコンクリックで再コピー、<b>ドラッグ</b>でボードに保存、<b>右クリック</b>で詳細メニューが利用できます。
+      prefferedSide: right
+  - element: '#tabs-history_tour'
+    meta:
+      closeTourCssPosition: hidden
+    popover:
+      title: 履歴/メニューナビゲーションタブ
+      description: クリップボード履歴とペーストメニューを切り替えて管理・アクセスできます。このバーは、マウスを<b>履歴の下端</b>に移動するまで隠しておけます。ユーザー設定で変更できます。
+      alignment: center
+      prefferedSide: top
+  - element: '#history-menu-button_tour'
+    meta:
+      closeTourCssPosition: hidden
+    popover:
+      title: 履歴選択アイテムメニュー
+      description: 履歴内の複数選択アイテムを管理できます。<b>複数選択</b>、全解除、ボード追加、削除、日付別クリアなどが可能です。
+      alignment: end
+      prefferedSide: right
+  - element: .panel-resize_tour
+    popover:
+      title: リサイズ可能なパネル表示
+      description: パネルの端に<b>マウスを合わせて</b>リサイズカーソルが出たら<b>クリック＆ドラッグ</b>でサイズ調整できます。
+      prefferedSide: right
+DASHBOARD_CLIPS_TOUR:
+  - element: .clips-dashboard-panel_tour
+    meta:
+      closeTourCssPosition: hidden
+    popover:
+      title: ダッシュボードパネル
+      description: 保存クリップを整理・管理するハブです。カスタムタブやボードで構成し、履歴から<b>ドラッグ</b>で新規クリップ作成も可能。タブでカテゴリ切替もできます。
+      prefferedSide: left
+  - element: '#dashboard-tabs_tour'
+    popover:
+      title: ダッシュボードタブ
+      description: カスタムタブを作成し、ダッシュボード内の各セクションを切り替えて管理できます。
+      alignment: center
+      prefferedSide: bottom
+  - element: '#dashboard-tabs-create-button_tour'
+    popover:
+      title: ダッシュボードアイテム作成
+      description: 新しいクリップ・ボード・タブを追加してダッシュボードをカスタマイズできます。
+      alignment: end
+      prefferedSide: bottom
+  - element: '#dashboard-tabs-context-menu_tour'
+    popover:
+      title: タブとレイアウトメニュー
+      description: タブを<b>右クリック</b>または<b>メニューアイコン</b>でレイアウト管理やタブ編集が可能。ワークフローに合わせてカスタマイズできます。
+      alignment: end
+      prefferedSide: bottom
+  - element: .board-panel_tour
+    popover:
+      title: ボードパネル
+      description: 保存クリップを素早く整理・アクセスできるパネルです。履歴から<b>ドラッグ</b>で追加、ボードでカテゴリ分けも可能。
+      alignment: center
+      prefferedSide: right
+  - element: .board-panel-header_tour
+    popover:
+      title: ボードパネルヘッダー
+      description: <b>ダブルクリック</b>でパネル拡大、<b>右クリック</b>でカスタマイズや管理オプションが表示されます。
+      alignment: start
+      prefferedSide: right
+  - element: .clip_tour
+    popover:
+      title: 保存済みクリップアイテム
+      description: 保存クリップに素早くアクセス。<b>ダブルクリック</b>や<b>クリップボードアイコン</b>でコピー、<b>長押し</b>で並べ替え、<b>右クリック</b>で詳細オプション。
+      alignment: start
+      prefferedSide: right
+  - element: .panel-resize_tour
+    popover:
+      title: リサイズ可能なパネル表示
+      description: パネルの端に<b>マウスを合わせて</b>リサイズカーソルが出たら<b>クリック＆ドラッグ</b>でサイズ調整できます。
+      prefferedSide: right
+MENU_TOUR:
+  - element: '#side-panel_tour'
+    popover:
+      title: ペーストメニューパネル
+      description: システムのタスクバーやメニューバーのネイティブペーストメニューを管理できます。<b>ドラッグ</b>で並べ替え、<b>ダブルクリック</b>で名前変更、<b>ALTやCommandキー</b>＋クリックで複数選択。
+      prefferedSide: right
+  - element: '#menu-find_tour'
+    popover:
+      title: メニュー項目検索
+      description: 検索バーで特定のメニュー項目を素早く検索。キーワード入力で絞り込み。
+      prefferedSide: bottom
+      alignment: center
+  - element: div[role=treeitem]
+    popover:
+      title: メニュー項目ツリー
+      description: 各メニュー項目は個別またはグループで並べ替え可能。<b>ダブルクリック</b>で名前変更、<b>ドラッグ</b>で並べ替え、<b>ALTやCommand</b>＋クリックで複数選択。
+      prefferedSide: right
+  - element: '#tabs-menu_tour'
+    meta:
+      closeTourCssPosition: hidden
+    popover:
+      title: 履歴/メニューナビゲーションタブ
+      description: クリップボード履歴とペーストメニューを切り替えて管理・アクセスできます。
+      alignment: center
+      prefferedSide: top
+  - element: '#menu-icon-menu-button_tour'
+    meta:
+      closeTourCssPosition: hidden
+    popover:
+      title: 選択アイテムペーストメニュー
+      description: 複数選択したメニュー項目を管理。全解除、ネイティブメニュー再構築、削除などで素早く整理。
+      alignment: end
+      prefferedSide: right
+  - element: '#menu-main-list_tour'
+    meta:
+      closeTourCssPosition: hidden
+    popover:
+      title: ペーストメニューパネル管理
+      description: すべてのアクティブなメニュー項目を管理。追加・編集・削除や既存クリップのリンクも可能。<b>ダブルクリック</b>でコピー、<b>右クリック</b>で詳細オプション。
+      alignment: start
+      prefferedSide: left
+  - element: .menu-item_tour
+    popover:
+      title: メニュー項目
+      description: 各メニュー項目を個別に管理。<b>展開アイコン</b>で内容表示、<b>ダブルクリック</b>でコピー、<b>右クリック</b>で詳細オプション。
+      alignment: center
+      prefferedSide: bottom
+  - element: '#add-menu-item__tour'
+    popover:
+      title: メニュー項目追加
+      description: プラスアイコンをクリックし、追加位置を選択。新規メニュー・サブメニュー・セパレーター・無効項目・履歴から・クリップリンクなど作成可能。
+      alignment: end
+      prefferedSide: bottom
+  - element: '#toggle-inactive-menu-items_tour'
+    popover:
+      title: 非アクティブメニュー項目の切り替え
+      description: このアイコンで非アクティブ項目の表示/非表示を切り替え。必要な項目に集中し、作業効率を向上。
+      alignment: start
+      prefferedSide: bottom
+  - element: .panel-resize_tour
+    popover:
+      title: リサイズ可能なパネル表示
+      description: パネルの端に<b>マウスを合わせて</b>リサイズカーソルが出たら<b>クリック＆ドラッグ</b>でサイズ調整できます。
+      prefferedSide: right
+NAVBAR_TOUR:
+  - element: '#navbar-panel_tour'
+    popover:
+      title: ナビゲーションバー
+      description: ナビゲーションバーはPasteBarの機能や設定へのクイックアクセスを提供します。履歴・ペーストメニュー切替、コレクション・検索・ピンボード・設定・ヘルプなどに素早くアクセス。
+      alignment: center
+      prefferedSide: bottom
+  - element: '#navbar-pastebar_tour'
+    popover:
+      title: PasteBarメニュー
+      description: PasteBarメニューから主要機能や情報に素早くアクセス。アップデート確認・設定・画面ロック・ウィンドウ閉じる・アプリ終了など。
+      alignment: start
+      prefferedSide: bottom
+  - element: '#navbar-view_tour'
+    popover:
+      title: 「表示」メニュー
+      description: 「表示」メニューでは、クリップボード履歴とペーストメニューを切り替えたり、カラーテーマ、UIのフォントサイズ、言語などの設定を変更したりできます。
+      alignment: start
+      prefferedSide: bottom
+  - element: '#navbar-collections_tour'
+    popover:
+      title: コレクションメニュー
+      description: コレクションメニューでクリップ・ボード・タブのコレクションを切り替え。プロジェクトやカテゴリごとに整理・カスタマイズ可能。
+      alignment: center
+      prefferedSide: bottom
+  - element: '#navbar-toggle-history-split'
+    popover:
+      title: 履歴ウィンドウ切り替え
+      description: このアイコンでクリップボード履歴を別ウィンドウで開閉。履歴を独立して管理可能。ウィンドウは結合するまで別々のままで、それぞれのサイズと位置が記憶されます。
+      alignment: center
+      preferredSide: bottom
+  - element: '#navbar-search_tour'
+    popover:
+      title: グローバル検索
+      description: グローバル検索でアクティブコレクション内のクリップ・ボード・メニュー項目を素早く検索。キーワード入力で絞り込み、<b>ダブルクリック</b>で直接コピー。
+      alignment: center
+      prefferedSide: bottom
+  - element: '#navbar-pinned_tour'
+    popover:
+      title: ピン留めボード切り替え
+      description: このアイコンでピン留めボードの表示/非表示を切り替え。重要な内容に集中できます。
+      alignment: end
+      prefferedSide: bottom
+  - element: '#navbar-help_tour'
+    popover:
+      title: ヘルプメニュー
+      description: ヘルプメニューからガイドツアーやUI機能紹介に素早くアクセス。段階的な案内やデモでPasteBarの機能やUIを理解できます。
+      alignment: end
+      prefferedSide: bottom
+  - element: '#navbar-close-window_tour'
+    popover:
+      title: メインウィンドウを閉じる
+      description: このアイコンでPasteBarのメインウィンドウを閉じ、タスクバーやメニューバーから機能を継続利用可能。メインウィンドウはメニューから再表示できます。
+      alignment: end
+      prefferedSide: bottom
+SETTINGS_TOUR:
+  - element: '#app-settings-find_tour'
+    popover:
+      title: 設定を検索
+      description: 単語を入力すると、英語またはお使いの言語であらゆる設定を検索できます。結果を<b>クリック</b>するとその設定に移動します。
+      alignment: start
+      prefferedSide: right
+  - element: '#app-settings-history_tour'
+    popover:
+      title: クリップボード履歴設定
+      description: 履歴の自動更新・自動スター・リンクプレビュー・ストップワード・プログラミング言語自動検出などを有効/無効にして履歴管理をカスタマイズできます。履歴に保持する項目数を制限することもできます。
+      alignment: start
+      prefferedSide: right
+  - element: '#app-settings-collections_tour'
+    popover:
+      title: コレクション設定管理
+      description: コレクションの追加・編集・切替でワークフローに合わせてクリップ・ボード・タブを整理。関連コンテンツを効率的に管理。
+      alignment: start
+      prefferedSide: right
+  - element: '#app-settings-preferences_tour'
+    popover:
+      title: ユーザー設定
+      description: フォントサイズ・カラーテーマ・言語切替・自動起動・パネルレイアウト・ナビバーコレクション名・クリップノートポップアップなどを調整。コンパクトウィンドウのオプションでスペースを節約したり、クリップに現在の日付と時刻を入れたりできます。
+      alignment: start
+      prefferedSide: right
+  - element: '#app-settings-backup-restore_tour'
+    popover:
+      title: バックアップと復元の設定
+      description: クリップと履歴のバックアップを作成し、必要なときに復元できます。設定だけをファイルに保存して、別のコンピューターで使うこともできます。
+      alignment: start
+      prefferedSide: right
+  - element: '#app-settings-security_tour'
+    popover:
+      title: セキュリティ設定
+      description: ロック画面のパスコードと復旧用パスワードを設定してデータを保護できます。ロック画面から履歴キャプチャを切り替えたり、一定時間操作がないときに自動ロックするよう設定したりできます。
+      alignment: start
+      prefferedSide: right
+  - element: '#app-settings-back_tour'
+    popover:
+      title: メイン画面に戻る
+      description: 設定画面からメインアプリ画面に戻ります。
+      alignment: start
+      prefferedSide: right
+WHATS_NEW_0_8_TOUR:
+  - element: '#history-find_tour'
+    popover:
+      title: キーボードで検索
+      description: <b>Ctrl+F</b>（Macでは<b>Cmd+F</b>）を押すと履歴を検索できます。または、キーボードで項目を選択してそのまま入力を始めます。見つかった項目は<b>矢印キー</b>で移動し、<b>Enter</b>を押すと使用できます。その後、検索はクリアされます。
+      alignment: center
+      prefferedSide: bottom
+  - element: '#tabs-history_tour'
+    popover:
+      title: 履歴のためのスペースを拡大
+      description: このバーは、マウスを<b>履歴の下端</b>に移動するまで隠せるようになりました。ユーザー設定で変更でき、上部の検索を隠すこともできます。
+      alignment: center
+      prefferedSide: top
+  - element: '#navbar-toggle-history-split'
+    popover:
+      title: 別々のウィンドウ
+      description: 履歴とボードを別々のウィンドウで開けます。ウィンドウは<b>結合するまで別々のまま</b>になり、それぞれのサイズと位置が記憶されます。PasteBarアイコンのメニューから開くこともできます。
+      alignment: center
+      prefferedSide: bottom
+  - element: '#app-settings-find_tour'
+    meta:
+      path: /app-settings/history
+    popover:
+      title: 設定を検索
+      description: 単語を入力すると、英語またはお使いの言語であらゆる設定を検索できます。結果を<b>クリック</b>するとその設定に移動します。
+      alignment: start
+      prefferedSide: right
+  - element: '[data-setting="isHistoryLimitEnabled"]'
+    meta:
+      path: /app-settings/history
+    popover:
+      title: 履歴の件数を制限
+      description: 履歴に保持する項目の数を選べます。それを超えると、<b>最も古い項目が削除</b>されます。オンにするまでは無効です。
+      alignment: center
+      prefferedSide: bottom
+  - element: '#CompactWindow'
+    meta:
+      path: /app-settings/preferences
+    popover:
+      title: コンパクトウィンドウ
+      description: スペースを節約するオプションです。タイトルバーや時刻を隠したり、<b>Esc</b>でウィンドウを閉じたり、ウィンドウをより小さくしたりできます。
+      alignment: center
+      prefferedSide: top
+  - element: '[data-setting="isDatePlaceholdersEnabled"]'
+    meta:
+      path: /app-settings/preferences
+    popover:
+      title: クリップ内の日付と時刻
+      description: クリップ、テンプレート、メニュー項目に<b>現在の日付と時刻</b>を入れられます。コピーまたはペーストするときにPasteBarが入力します。
+      alignment: center
+      prefferedSide: bottom
+  - element: '[data-setting="Export and Import Settings"]'
+    meta:
+      path: /app-settings/backup-restore
+    popover:
+      title: 設定を持ち運ぶ
+      description: 設定をファイルに保存して、別のコンピューターで使用できます。クリップと履歴はこのファイルに<b>含まれません</b>。
+      alignment: center
+      prefferedSide: top
+WHATS_NEW_0_8_FIXES:
+  heading: このバージョンでのその他の修正
+  quickPaste:
+    title: より速いクイックペースト
+    text: 開くのが大幅に速くなり、入力した文字をすぐに受け付け、正しいモニターで開くようになりました。
+  hotkeys:
+    title: 確実に動くホットキー
+    text: グローバルホットキーがすべてのキーボード配列で機能し、他のアプリが既に使用している場合はPasteBarがお知らせします。
+  dragging:
+    title: スムーズなドラッグ
+    text: クリップの多いボードでも、クリップがすぐに動き始めます。
+  windows:
+    title: ウィンドウは閉じたときのまま
+    text: PasteBarが極端に小さく開いたり、間違った場所に開いたり、開くたびに少しずつ高くなったりすることはなくなりました。
+  lock:
+    title: より安全なロック画面
+    text: PasteBarがロックされている間は、クイックペーストと履歴ウィンドウを使用できなくなりました。
+  data:
+    title: データの移動
+    text: 画像がある場合でも、PasteBarのデータを別のフォルダーに移動またはコピーできるようになりました。
+  copyOnWindows:
+    title: 他のアプリでのコピー
+    text: PasteBarが同時にクリップボードを読み取っていることが原因で失敗することはなくなりました。
+  tahoe:
+    title: macOS 26 Tahoe
+    text: クイックペーストを使用した後にPasteBarがクラッシュすることはなくなりました。

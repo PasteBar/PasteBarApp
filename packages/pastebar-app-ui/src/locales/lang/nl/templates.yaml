@@ -1,0 +1,28 @@
+Create New Template: Nieuw sjabloon maken
+Create Template: Sjabloon maken
+Enter template content...: Voer de inhoud van het sjabloon in...
+Enter template name (e.g., "signature", "email"): Voer een sjabloonnaam in (bijv. "handtekening", "email")
+Global: Globaal
+Global Template: Globaal sjabloon
+Global Templates: Globale sjablonen
+Preview usage: Voorbeeld van gebruik
+Template Usage: Gebruik van sjabloon
+Template name already exists: Er bestaat al een sjabloon met deze naam. Kies een andere naam.
+Template name cannot be changed after creation. Delete and recreate to change name.: De sjabloonnaam kan na het aanmaken niet worden gewijzigd. Verwijder het sjabloon en maak het opnieuw aan om de naam te wijzigen.
+Use Global Template: Globaal sjabloon gebruiken
+addTemplateButton: Sjabloon toevoegen
+confirmDeleteTemplateMessage: Weet u zeker dat u het globale sjabloon '{{name}}' wilt verwijderen?
+confirmDeleteTemplateTitle: Verwijderen bevestigen
+deleteTemplateButtonTooltip: Sjabloon verwijderen
+enableGlobalTemplatesLabel: Globale sjablonen inschakelen
+globalTemplatesDescription: Beheer herbruikbare tekstfragmenten die u met {{template_name}} in elke clip kunt invoegen.
+globalTemplatesTitle: Globale sjablonen
+localTemplateConflictWarning: Er bestaat ook een globaal sjabloon met de naam '{{label}}'. Het lokale sjabloon heeft voorrang in het formulier van deze clip.
+noGlobalTemplatesYet: Nog geen globale sjablonen. Klik op 'Sjabloon toevoegen' om er een te maken.
+templateEnabledLabel: Ingeschakeld
+templateNameLabel: Naam
+templateValueLabel: Waarde
+Date and Time in Clips: Datum en tijd in clips
+Write one of these words in a text clip, a template or a menu item, and the current date or time is filled in when you copy it. You can add a format after a colon. Clips with code and history items are not changed.: Schrijf een van deze woorden in een tekstclip, een sjabloon of een menu-item, en de huidige datum of tijd wordt ingevuld wanneer u het kopieert. Na een dubbele punt kunt u een notatie toevoegen. Clips met code en geschiedenisitems worden niet gewijzigd.
+Date format: Datumnotatie
+Time format: Tijdnotatie

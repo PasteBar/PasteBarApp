@@ -666,6 +666,23 @@ Accessibility, PasteBar off): the dialog appears once, in the main window, after
 5. A form clip that only opens a link: the link opens, no dialog. A form with a text field: the dialog, and nothing typed.
 Then turn the permission on: all of the above paste as before.
 
+### Four new languages (2026-12-06): Japanese, Brazilian Portuguese, Indonesian, Dutch
+
+The community translated them in `pastebar-localization` (#7 dai, #8 gabrln, #9 agrinfauzi, #11 jediha), but they were never
+added to the app. Now they are, with the missing texts machine-translated and reviewed by Codex for meaning and length.
+
+| | Change |
+|---|---|
+| W40 | Codes `ja`, `ptBR`, `id`, `nl` in `languges.ts`, time labels, date formats, first-run detection, tray menu (`translations.yaml`), announcement files. Flags for nl, pt-BR and ja are pictures (the flag font of the app has none for them) |
+| W41 | Japanese uses Japanese fonts (`html:lang(ja)` in `globals.css`): Yu Gothic UI / Meiryo on Windows, Hiragino Sans on a Mac. The new languages set `lang` on the page; the ten older ones keep `lang="en"` as before |
+| W42 | Brazilian Portuguese plural forms come from `pt-BR` (`locales.ts`): "1 campo encontrado", not "1 campos" |
+| W43 | The language submenu (View > Language) scrolls in a small window, as it has 14 rows now |
+
+**For the Mac (release build):** View > Language > 日本語: the menus, settings and Quick Paste are in Japanese, and the kanji
+look Japanese (Hiragino), not Chinese. The tray menu is in Japanese too. Then Português (Brasil), Bahasa Indonesia and
+Nederlands: each shows its flag in the menu, and no English text in the main window, the settings and Quick Paste. Back to
+English: all as before.
+
 ## Part 2: Windows
 
 First look at [Changes after the Mac run](#changes-after-the-mac-run-what-to-review): four of them

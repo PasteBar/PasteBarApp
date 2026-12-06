@@ -1,0 +1,230 @@
+<strong>{{screenLockPassCodeLength}}</strong> digits passcode is set.: Toegangscode van <strong>{{screenLockPassCodeLength}}</strong> cijfers is ingesteld.
+Activation Success: Activering gelukt
+Add a star to the copied text when you copy it twice within 1 second. This allows you to quickly add copied text or links to your favorites and easily find it in the clipboard history.: Markeer de gekopieerde tekst wanneer u deze binnen 1 seconde twee keer kopieert. Zo voegt u gekopieerde tekst of links snel toe aan uw favorieten en vindt u ze eenvoudig terug in de klembordgeschiedenis.
+Add an unlimited number of tabs within each collection for better organization and easy access.: Voeg een onbeperkt aantal tabbladen toe binnen elke collectie voor een betere ordening en snelle toegang.
+'Add an unlimited number of tabs within each collection for better organization and easy access.                                ': 'Voeg een onbeperkt aantal tabbladen toe binnen elke collectie voor een betere ordening en snelle toegang.                                '
+Advanced settings: Geavanceerde instellingen
+Already Active: Al actief
+Application Auto Start: Automatisch starten
+Application Color Theme: Kleurthema van de applicatie
+Application UI Color Theme: Kleurthema van de interface
+Application UI Fonts Scale: Lettergrootte van de interface
+Application UI Language: Taal van de interface
+Applications listed below will not have their copy to clipboard action captured in clipboard history. Case insensitive.: Van de onderstaande applicaties wordt het kopiëren naar het klembord niet vastgelegd in de klembordgeschiedenis. Niet hoofdlettergevoelig.
+Apply and Restart: Toepassen en opnieuw starten
+Are you sure you want to go back to the default data folder? This will remove the custom location setting.: Weet u zeker dat u wilt teruggaan naar de standaard gegevensmap? Hiermee wordt de instelling voor de aangepaste locatie verwijderd.
+Are you sure you want to revert to the default database location? The application will restart.: Weet u zeker dat u wilt teruggaan naar de standaardlocatie van de database? De applicatie wordt opnieuw gestart.
+Are you sure you want to set "{{path}}" as the new data folder? The application will restart.: Weet u zeker dat u "{{path}}" als nieuwe gegevensmap wilt instellen? De applicatie wordt opnieuw gestart.
+Are you sure you want to {{operation}} the database to "{{path}}"? The application will restart.: Weet u zeker dat u de database naar "{{path}}" wilt {{operation}}? De applicatie wordt opnieuw gestart.
+Auto Disable History Capture when Screen Unlocked: Vastleggen van geschiedenis automatisch uitschakelen wanneer het scherm ontgrendeld is
+Auto Lock Application Screen on User Inactivity: Applicatiescherm automatisch vergrendelen bij inactiviteit
+Auto Lock Screen on User Inactivity: Scherm automatisch vergrendelen bij inactiviteit
+Auto Lock the Screen on User Inactivity: Het scherm automatisch vergrendelen bij inactiviteit
+Auto Masking Words List: Lijst met woorden om automatisch te maskeren
+Auto update on capture: Automatisch bijwerken bij vastleggen
+Auto-Clear Settings: Instellingen voor automatisch wissen
+Auto-Generate Link Card Preview: Linkkaartvoorbeeld automatisch maken
+Auto-Preview Link on Hover: Linkvoorbeeld automatisch tonen bij aanwijzen
+Auto-Star on Double Copy: Automatisch markeren bij dubbel kopiëren
+Auto-Trim Spaces on Capture: Spaties automatisch bijsnijden bij vastleggen
+Auto-Update on Capture: Automatisch bijwerken bij vastleggen
+Auto-delete clipboard history after: Klembordgeschiedenis automatisch verwijderen na
+Automatically create link card preview in the clipboard history. This allows to quickly view website details without opening or pasting the link.: Maak automatisch een linkkaartvoorbeeld in de klembordgeschiedenis. Zo ziet u snel de details van een website zonder de link te openen of te plakken.
+Back: Terug
+Capture History: Geschiedenis vastleggen
+Capture History Text Length Limits: Tekstlengtelimieten voor vastleggen van geschiedenis
+Change Custom Data Folder...: Aangepaste gegevensmap wijzigen...
+Change Directory...: Map wijzigen...
+Change Selected Folder...: Geselecteerde map wijzigen...
+Change the application UI font size scale: De lettergrootte van de interface wijzigen
+Change the application UI language: De taal van de interface wijzigen
+Change the application user interface color theme: Het kleurthema van de gebruikersinterface wijzigen
+Change the application user interface font size scale: De lettergrootte van de gebruikersinterface wijzigen
+Change the application user interface language: De taal van de gebruikersinterface wijzigen
+Changing the database location requires an application restart to take effect.: Het wijzigen van de databaselocatie wordt pas actief na het opnieuw starten van de applicatie.
+Clip Notes Popup Maximum Dimensions: Maximale afmetingen van pop-up met clipnotities
+Clipboard History Settings: Instellingen klembordgeschiedenis
+'Complete details:': 'Volledige details:'
+Configure settings to automatically delete clipboard history items after a specified duration.: Stel in dat items uit de klembordgeschiedenis automatisch worden verwijderd na een bepaalde tijd.
+ConfirmRevertToDefaultDbPathMessage: Weet u zeker dat u wilt teruggaan naar de standaard gegevenslocatie? Uw applicatiegegevens worden naar het standaardpad verplaatst.
+Copy data: Gegevens kopiëren
+Copy database file: Databasebestand kopiëren
+Create a preview card on link hover in the clipboard history. This allows you to preview the link before opening or pasting it.: Maak een voorbeeldkaart wanneer u een link in de klembordgeschiedenis aanwijst. Zo kunt u de link bekijken voordat u deze opent of plakt.
+Create an unlimited number of collections to organize your clips and menus.: Maak een onbeperkt aantal collecties om uw clips en menu's te ordenen.
+Current data folder: Huidige gegevensmap
+Current data location: Huidige gegevenslocatie
+Current database location: Huidige databaselocatie
+Custom: Aangepast
+Custom Application Data Location: Aangepaste locatie voor applicatiegegevens
+Custom Database Location: Aangepaste databaselocatie
+Custom data location is active. You can change it or revert to the default location. Changes require an application restart.: Een aangepaste gegevenslocatie is actief. U kunt deze wijzigen of teruggaan naar de standaardlocatie. Wijzigingen vereisen het opnieuw starten van de applicatie.
+Custom themes: Aangepaste thema's
+Decrease UI Font Size: Lettergrootte verkleinen
+Default: Standaard
+Disable Image Capture: Geen afbeeldingen vastleggen
+Disable capturing and storing images from clipboard: Vastleggen en opslaan van afbeeldingen van het klembord uitschakelen
+Display clipboard history capture toggle on the locked application screen. This allows you to control history capture settings directly from the lock screen.: Toon de schakelaar voor het vastleggen van klembordgeschiedenis op het vergrendelde applicatiescherm. Zo kunt u het vastleggen van geschiedenis direct vanaf het vergrendelscherm regelen.
+Display disabled collections name on the navigation bar collections menu: Namen van uitgeschakelde collecties tonen in het collectiemenu van de navigatiebalk
+Display disabled collections name on the navigation bar under collections menu: Namen van uitgeschakelde collecties tonen in de navigatiebalk onder het collectiemenu
+Display full name of selected collection on the navigation bar: Volledige naam van de geselecteerde collectie tonen in de navigatiebalk
+Do you want to attempt to move the database file from "{{customPath}}" back to the default location?: Wilt u proberen het databasebestand van "{{customPath}}" terug te verplaatsen naar de standaardlocatie?
+Drag and drop to prioritize languages for detection. The higher a language is in the list, the higher its detection priority.: Sleep talen om de volgorde voor detectie te bepalen. Hoe hoger een taal in de lijst staat, hoe hoger de prioriteit bij detectie.
+Email: E-mail
+Email is not valid: E-mailadres is ongeldig
+'Email:': 'E-mail:'
+Emails do not match: E-mailadressen komen niet overeen
+Enable Auto Start: Automatisch starten
+Enable Clip Title Hover Show with Delay: Clipnotitie bij aanwijzen met vertraging tonen
+Enable application auto start on system boot: De applicatie automatisch starten bij het opstarten van het systeem
+Enable auto lock the application screen after a certain period of inactivity, to prevent unauthorized access to your data.: Vergrendel het applicatiescherm automatisch na een bepaalde periode van inactiviteit, om ongeautoriseerde toegang tot uw gegevens te voorkomen.
+Enable auto lock the application screen when user not active: Het applicatiescherm automatisch vergrendelen wanneer de gebruiker niet actief is
+Enable auto trim spaces on history capture: Spaties automatisch bijsnijden bij vastleggen van geschiedenis
+Enable auto update on capture: Automatisch bijwerken bij vastleggen inschakelen
+Enable custom data location to store application data in a directory of your choice instead of the default location.: Schakel een aangepaste gegevenslocatie in om applicatiegegevens in een map naar keuze op te slaan in plaats van op de standaardlocatie.
+Enable history capture: Vastleggen van geschiedenis inschakelen
+Enable programming language detection: Detectie van programmeertalen inschakelen
+Enable screen unlock requirement on app launch for enhanced security, safeguarding data from unauthorized access.: Vereis ontgrendeling van het scherm bij het starten van de app voor extra beveiliging, zodat uw gegevens beschermd zijn tegen ongeautoriseerde toegang.
+Enter Passcode length: Voer de lengte van de toegangscode in
+Enter new directory path or leave empty for default on next revert: Voer een nieuw mappad in of laat leeg voor de standaard bij de volgende terugzetting
+Enter recovery password to reset passcode.: Voer het herstelwachtwoord in om de toegangscode te resetten.
+"Enter your\_<strong>{{screenLockPassCodeLength}} digits</strong>\_passcode": Voer uw toegangscode van <strong>{{screenLockPassCodeLength}} cijfers</strong> in
+Entered Passcode is invalid: De ingevoerde toegangscode is ongeldig
+Excluded Apps List: Lijst met uitgesloten apps
+Execute Web Requests: Webverzoeken uitvoeren
+Execute terminal or shell commands directly from PasteBar clip and copy the results to the clipboard.: Voer terminal- of shell-opdrachten direct uit vanuit een PasteBar-clip en kopieer de resultaten naar het klembord.
+'Expires:': 'Verloopt:'
+Failed to revert to default database location.: Teruggaan naar de standaardlocatie van de database is mislukt.
+Failed to select directory: Map selecteren mislukt
+Forgot Passcode ? Enter your recovery password to reset the passcode.: Toegangscode vergeten? Voer uw herstelwachtwoord in om de toegangscode te resetten.
+Forgot passcode ?: Toegangscode vergeten?
+Forgot?: Vergeten?
+Forgot? Reset using Password: Vergeten? Resetten met wachtwoord
+Get priority email support from us to resolve any issues or questions you may have about PasteBar.: Krijg voorrang bij ondersteuning per e-mail voor al uw problemen of vragen over PasteBar.
+'Hint: {{screenLockRecoveryPasswordMasked}}': 'Hint: {{screenLockRecoveryPasswordMasked}}'
+If a database file already exists at the default location, do you want to overwrite it? Choosing "Cancel" will skip moving the file if an existing file is found.: Als er al een databasebestand op de standaardlocatie staat, wilt u het dan overschrijven? Kiest u "Annuleren", dan wordt het bestand niet verplaatst als er al een bestand gevonden wordt.
+Incorrect passcode.: Onjuiste toegangscode.
+Increase UI Font Size: Lettergrootte vergroten
+Issued: Uitgegeven
+Large: Groot
+List each application name or window identifier on a new line.: Zet elke applicatienaam of vensteridentificatie op een nieuwe regel.
+List each word or sentence on a new line.: Zet elk woord of elke zin op een nieuwe regel.
+Lock Screen Clipboard History Capture Control: Bediening van vastleggen van klembordgeschiedenis op vergrendelscherm
+Lock Screen PassCode: Toegangscode vergrendelscherm
+Lock Screen Passcode: Toegangscode vergrendelscherm
+Manage Collections: Collecties beheren
+Maximum 10 digits: Maximaal 10 cijfers
+Maximum devices: Maximaal aantal apparaten
+Medium: Middelgroot
+Minimal 4 digits: Minimaal 4 cijfers
+Minimize Window: Venster minimaliseren
+Minimum number of lines to trigger detection: Minimaal aantal regels voor detectie
+Move data: Gegevens verplaatsen
+Move database file: Databasebestand verplaatsen
+Name: Naam
+New Data Directory Path: Nieuw pad voor gegevensmap
+New Database Directory Path: Nieuw pad voor databasemap
+Open Security Settings: Beveiligingsinstellingen openen
+Operation when applying new path: Bewerking bij toepassen van nieuw pad
+Passcode digits remaining: Resterende cijfers van toegangscode
+Passcode is locked.: Toegangscode is vergrendeld.
+Passcode is not set: Toegangscode is niet ingesteld
+Passcode is not valid: Toegangscode is ongeldig
+Passcode length: Lengte van toegangscode
+Passcode mismatch: Toegangscodes komen niet overeen
+Passcode reset is locked.: Resetten van toegangscode is vergrendeld.
+Passcode successfully verified: Toegangscode geverifieerd
+Passcode verification error: Fout bij verificatie van toegangscode
+Passcode verification is locked.: Verificatie van toegangscode is vergrendeld.
+Password is incorrect.: Wachtwoord is onjuist.
+Password is incorrect. <br/>{{screenLockRecoveryPasswordMasked}}: Wachtwoord is onjuist. <br/>{{screenLockRecoveryPasswordMasked}}
+'Password is incorrect. Hint: {{screenLockRecoveryPasswordMasked}}': 'Wachtwoord is onjuist. Hint: {{screenLockRecoveryPasswordMasked}}'
+'Password is incorrect. Masked password is: {{screenLockRecoveryPasswordMasked}}': 'Wachtwoord is onjuist. Gemaskeerd wachtwoord: {{screenLockRecoveryPasswordMasked}}'
+Password is incorrect. {{screenLockRecoveryPasswordMasked}}: Wachtwoord is onjuist. {{screenLockRecoveryPasswordMasked}}
+Passwords do not match: Wachtwoorden komen niet overeen
+PasteBar Settings: PasteBar-instellingen
+Pin Window: Venster vastzetten
+Pin on Top Window: Venster bovenaan vastzetten
+Please set up a Passcode and recovery password in Security Settings to enable Screen Lock and ensure better security.: Stel een toegangscode en herstelwachtwoord in bij Beveiligingsinstellingen om de schermvergrendeling in te schakelen en voor betere beveiliging.
+Please try again: Probeer het opnieuw
+Preview current popup size on hover.: Huidige pop-upgrootte tonen bij aanwijzen.
+Prioritize Language Detection: Prioriteit taaldetectie
+Priority support: Prioriteitsondersteuning
+Programming Language Detection: Detectie van programmeertalen
+Programming Language Selection: Selectie van programmeertalen
+Protect your data by requiring screen unlock authentication whenever the application starts.: Bescherm uw gegevens door ontgrendeling van het scherm te vereisen telkens wanneer de applicatie start.
+Recovery Password for Lock Screen Passcode: Herstelwachtwoord voor toegangscode vergrendelscherm
+Recovery password is set.: Herstelwachtwoord is ingesteld.
+Refresh Application UI: Applicatie-interface vernieuwen
+Refresh UI: Interface vernieuwen
+Require Screen Unlock at Application Start: Ontgrendeling van scherm vereisen bij starten van applicatie
+Require screen unlock at application launch to enhance security. This setting ensures that only authorized users can access the application, protecting your data from unauthorized access right from the start.: Vereis ontgrendeling van het scherm bij het starten van de applicatie voor extra beveiliging. Deze instelling zorgt ervoor dat alleen bevoegde gebruikers toegang hebben tot de applicatie, zodat uw gegevens vanaf het begin beschermd zijn tegen ongeautoriseerde toegang.
+Reset Font Size: Lettergrootte resetten
+Revert to Default: Terugzetten naar standaard
+Revert to Default and Restart: Terugzetten naar standaard en opnieuw starten
+Run Terminal or Shell Commands: Terminal- of shell-opdrachten uitvoeren
+Scrape and parse websites or API responses using built-in web scraping tools and copy the extracted data to the clipboard.: Scrape en parse websites of API-antwoorden met ingebouwde webscraping-hulpmiddelen en kopieer de geëxtraheerde gegevens naar het klembord.
+'Scrape and parse websites or API responses using built-in web scraping tools and copy the extracted data to the clipboard.                                ': 'Scrape en parse websites of API-antwoorden met ingebouwde webscraping-hulpmiddelen en kopieer de geëxtraheerde gegevens naar het klembord.                                '
+Security: Beveiliging
+Security Settings: Beveiligingsinstellingen
+Select Custom Data Folder...: Aangepaste gegevensmap selecteren...
+Select Data Folder: Gegevensmap selecteren
+Select Data Folder...: Gegevensmap selecteren...
+Select a custom location to store your application data instead of the default location.: Kies een aangepaste locatie om uw applicatiegegevens op te slaan in plaats van op de standaardlocatie.
+Selected data folder: Geselecteerde gegevensmap
+Selected new data folder: Geselecteerde nieuwe gegevensmap
+Selected new data folder for change: Geselecteerde nieuwe gegevensmap om te wijzigen
+Send HTTP requests to web APIs or services and copy the response data to the clipboard.: Verstuur HTTP-verzoeken naar web-API's of -diensten en kopieer de antwoordgegevens naar het klembord.
+Sensitive words or sentences listed below will automatically be masked if found in the copied text. Case insensitive.: Gevoelige woorden of zinnen in de onderstaande lijst worden automatisch gemaskeerd als ze in de gekopieerde tekst voorkomen. Niet hoofdlettergevoelig.
+Set a passcode to unlock the locked screen and protect your data from unauthorized access.: Stel een toegangscode in om het vergrendelde scherm te ontgrendelen en uw gegevens te beschermen tegen ongeautoriseerde toegang.
+Set a recovery password to easily reset your lock screen passcode if forgotten. Your password will be securely stored in your device's OS storage.: Stel een herstelwachtwoord in om de toegangscode van het vergrendelscherm eenvoudig te resetten als u die vergeten bent. Uw wachtwoord wordt veilig opgeslagen in de opslag van het besturingssysteem van uw apparaat.
+Setting a custom database location requires an application restart to take effect.: Het instellen van een aangepaste databaselocatie wordt pas actief na het opnieuw starten van de applicatie.
+Settings: Instellingen
+Show Clipboard History Capture Control on Lock Screen: Bediening van vastleggen van klembordgeschiedenis tonen op vergrendelscherm
+Show Disable History Capture When Screen Locked: Uitschakelen van vastleggen van geschiedenis tonen wanneer het scherm vergrendeld is
+Show Disabled Collections: Uitgeschakelde collecties tonen
+Show clipboard history capture toggle when the application screen is locked. This allow you to control capturing history settings from the application locked screen.: Toon de schakelaar voor het vastleggen van klembordgeschiedenis wanneer het applicatiescherm vergrendeld is. Zo kunt u het vastleggen van geschiedenis regelen vanaf het vergrendelde applicatiescherm.
+Show collection name on the navbar: Collectienaam tonen in de navigatiebalk
+Show disabled collections on the navbar list: Uitgeschakelde collecties tonen in de lijst van de navigatiebalk
+Skip auto start prompt on app launch: Vraag om automatisch starten overslaan bij het starten van de app
+Small: Klein
+Stop Words List: Lijst met stopwoorden
+Swap Panels Layout: Indeling van panelen omwisselen
+Switch the layout position of panels in Clipboard History and Paste Menu views: Wissel de positie van de panelen in de weergaven Klembordgeschiedenis en Plakmenu
+Thank you again for using PasteBar.: Nogmaals bedankt voor het gebruik van PasteBar.
+Thank you for testing! 🙌: Bedankt voor het testen! 🙌
+The selected folder is not empty and does not contain PasteBar data files. Do you want to create a "pastebar-data" subfolder to store the data?: De geselecteerde map is niet leeg en bevat geen PasteBar-gegevensbestanden. Wilt u een submap "pastebar-data" maken om de gegevens op te slaan?
+The selected folder is not empty. Do you want to create a "pastebar-data" subfolder to store the data?: De geselecteerde map is niet leeg. Wilt u een submap "pastebar-data" maken om de gegevens op te slaan?
+This folder already contains PasteBar data. The application will use this existing data after restart.: Deze map bevat al PasteBar-gegevens. De applicatie gebruikt deze bestaande gegevens na het opnieuw starten.
+This option lets you control the display and timing of hover notes on clips. You can choose to show notes instantly or with a delay to prevent unintended popups.: Met deze optie bepaalt u de weergave en timing van notities bij het aanwijzen van clips. U kunt notities direct of met vertraging tonen om onbedoelde pop-ups te voorkomen.
+This option lets you customize the maximum width and height of the popup that displays clip notes, ensuring it fits comfortably within your desired size.: Met deze optie past u de maximale breedte en hoogte aan van de pop-up met clipnotities, zodat deze goed binnen de gewenste grootte past.
+This option lets you customize the minimum and maximum length of text that can be captured in the clipboard history. Setting either value to 0 makes that limit unlimited.: Met deze optie past u de minimale en maximale lengte aan van tekst die in de klembordgeschiedenis kan worden vastgelegd. Stelt u een van beide waarden in op 0, dan is die limiet onbeperkt.
+To downgrade your current version, please visit: Om uw huidige versie te downgraden, gaat u naar
+'To downgrade, please visit: ': 'Om te downgraden, ga naar: '
+To ensure the best detection accuracy, please select up to 7 languages. Limiting choices improves precision.: Selecteer maximaal 7 talen voor de beste detectienauwkeurigheid. Minder keuzes verbeteren de precisie.
+Today: Vandaag
+Tomorrow: Morgen
+Try after <strong>{{resetPassCodeNextDelay}}</strong> seconds: Probeer het over <strong>{{resetPassCodeNextDelay}}</strong> seconden
+Try again after <strong>{{resetPassCodeNextDelay}}</strong> seconds: Probeer het opnieuw over <strong>{{resetPassCodeNextDelay}}</strong> seconden
+UI Language: Interfacetaal
+UnPin Window: Venster losmaken
+Unlimited Collections: Onbeperkte collecties
+Unlimited Tabs per Collection: Onbeperkte tabbladen per collectie
+Unlimited paste history: Onbeperkte plakgeschiedenis
+Use Password: Wachtwoord gebruiken
+Use new location: Nieuwe locatie gebruiken
+User Preferences: Gebruikersvoorkeuren
+Web Scraping and Parsing: Webscraping en parsing
+Words or sentences listed below will not be captured in clipboard history if found in the copied text. Case insensitive.: Als de gekopieerde tekst een woord of zin uit deze lijst bevat, wordt de hele tekst overgeslagen. Hoofdletters en kleine letters worden gelijk behandeld.
+copy: kopiëren
+none: geen
+passcode reset: resetten van toegangscode
+password reset: resetten van wachtwoord
+Found existing "pastebar-data" folder. The application will use this folder to store data.: Bestaande map "pastebar-data" gevonden. De applicatie gebruikt deze map om gegevens op te slaan.
+Failed to create directory. Please check permissions and try again.: Map maken mislukt. Controleer de rechten en probeer het opnieuw.
+An error occurred during directory processing.: Er is een fout opgetreden bij het verwerken van de map.
+Please select a new directory different from the current one.: Selecteer een nieuwe map die verschilt van de huidige.
+Invalid directory selected.: Ongeldige map geselecteerd.
+Failed to apply custom database location.: Toepassen van de aangepaste databaselocatie mislukt.
+Please select a directory first.: Selecteer eerst een map.
+An error occurred during directory selection or setup.: Er is een fout opgetreden bij het selecteren of instellen van de map.
+Password is incorrect: Wachtwoord is onjuist

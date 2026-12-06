@@ -10,7 +10,7 @@
 
 - On macOS PasteBar no longer has to be added to the accessibility list by hand: the dialog asks macOS, which adds PasteBar to the list, and only its switch has to be turned on
 - On macOS 27 the dialog for the accessibility permission names the list Device Control and Data Access and shows it in its picture, and its button always opens that list
-- Added the missing translations, so all texts are there in all ten languages
+- Added the missing translations, so all texts are there in all fourteen languages
 - The announcement of this version presents TalkBar, with its logo for the light and the dark theme. Only its text scrolls in a small window, "Skip" is now "Maybe Later", and Help > Learn About TalkBar shows it again. It comes after the welcome tour in a new installation, and after What's New after an update
 - Added a page that can present a new app or service after an update, with a button to skip it.
 - Fixed template values losing text after a "$" sign
@@ -40,7 +40,7 @@
 - Fixed labels of history items being stacked and sticking out of the row when an item has masked words
 - Clicking the tray icon on Windows shows or hides PasteBar by default, and a right click opens the menu
 - Fixed history showing only the first 50 items when auto-update on capture is off
-- Windows and Quick Paste load faster: only the texts of English and of the selected language are loaded, not all ten languages
+- Windows and Quick Paste load faster: only the texts of English and of the selected language are loaded, not all languages
 - Fixed Quick Paste and a newly opened history window being usable while PasteBar is locked
 - Fixed moving the window by its title bar on macOS: sometimes it did not move, or jumped with its corner under the mouse, for example after Quick Paste
 - Fixed the main window staying closed on macOS after Quick Paste closed. It now comes back where it was, without taking the focus from the app you pasted into
@@ -77,6 +77,7 @@
 - Fixed deleted items staying in filtered history and Quick Paste search results
 - Fixed image files staying on disk after deleting images from history or clips
 - Added Traditional Chinese language by 3134q108-del
+- Added Japanese by dai, Brazilian Portuguese by gabrln, Indonesian by agrinfauzi and Dutch by jediha, from the PasteBar localization project. The texts added since they were translated are filled in, and the tray menu, time labels, dates and language detection on first run speak these languages too
 - Fixed the start of a long masked word being readable in the tray menu
 - Fixed the tray menu pasting after it opened a link or file, and pasting the name of an image instead of the image
 - Added History Window, Boards Window, Both Windows, Join Windows and Open Quick Paste to the tray menu

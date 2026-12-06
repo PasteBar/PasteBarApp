@@ -1,0 +1,377 @@
+' No': ' Nee'
+' This permission ensures PasteBar can access the clipboard and perform copy and paste operations across applications.': ' Deze toestemming zorgt ervoor dat PasteBar toegang heeft tot het klembord en kan kopiëren en plakken tussen applicaties.'
+About PasteBar: Over PasteBar
+Action Menu: Actiemenu
+Add <b>{{Clipboard}}</b> field to template. This allows you to copy text to the clipboard, and it will be inserted into the template: Voeg het veld <b>{{Clipboard}}</b> toe aan het sjabloon. Hiermee kunt u tekst naar het klembord kopiëren, die dan in het sjabloon wordt ingevoegd
+Add Clip: Clip toevoegen
+Add First Option: Eerste optie toevoegen
+Add Link Card: Linkkaart toevoegen
+Add Menu: Menu toevoegen
+Add Option: Optie toevoegen
+Add PasteBar to Accessibility: PasteBar toevoegen aan Toegankelijkheid
+Add To Player: Toevoegen aan speler
+Add to: Toevoegen aan
+Add to Clips: Toevoegen aan clip
+Add to Clips or Menu: Toevoegen aan clips of menu
+Add to Menu: Toevoegen aan menu
+Add to clip or menu: Toevoegen aan clip of menu
+Add to template fields: Toevoegen aan sjabloonvelden
+Added: Toegevoegd
+Adding this file to the player is not recommended unless you trust the source.: Het wordt afgeraden dit bestand aan de speler toe te voegen, tenzij u de bron vertrouwt.
+Allow PasteBar to Copy and Paste from Clipboard: PasteBar toestaan te kopiëren en te plakken via het klembord
+Are you sure you want to delete?: Wilt u dit menu-item verwijderen?
+Are you sure?: Weet u het zeker?
+Attach History Window: Geschiedenisvenster koppelen
+Back: Terug
+Build on {{buildDate}}: Gebouwd op {{buildDate}}
+Cancel: Annuleren
+Cancel Reset: Resetten annuleren
+Check: Controleren
+Check / Done: Controleren / Klaar
+Check and Close: Controleren en sluiten
+Check and Done: Controleren en klaar
+Clear History: Geschiedenis wissen
+Clear Tracks: Nummers wissen
+Clear found results and filters: Zoekresultaten en filters wissen
+Click to Confirm: Klik om te bevestigen
+Clip: Clip
+Clip Boards: Clipborden
+Clipboard: Klembord
+Clipboard History: Klembordgeschiedenis
+Clipboard History Only: Alleen klembordgeschiedenis
+Clipboard History Settings: Instellingen klembordgeschiedenis
+Close: Sluiten
+Close Edit: Bewerken sluiten
+Close Expand Edit: Uitgebreid bewerken sluiten
+Close Find: Zoeken sluiten
+Close History Window: Geschiedenisvenster sluiten
+Close modal and continue in browser: Venster sluiten en verdergaan in de browser
+Confirm: Bevestigen
+Confirm  action: Actie  bevestigen
+Confirm Delete: Verwijderen bevestigen
+Confirm Email: E-mail bevestigen
+Confirm Passcode: Toegangscode bevestigen
+Confirm Password: Wachtwoord bevestigen
+Confirm Remove: Verwijderen bevestigen
+Confirm Your Passcode: Bevestig uw toegangscode
+Confirm Passcode Reset: Resetten van toegangscode bevestigen
+Confirm Password Reset: Resetten van wachtwoord bevestigen
+Confirm Add To Protected Collections: Toevoegen aan beveiligde collecties bevestigen
+Confirm Disable PIN Protection: Uitschakelen van pincodebeveiliging bevestigen
+Confirm Remove From Protected Collections: Verwijderen uit beveiligde collecties bevestigen
+Confirm Enable PIN Protection: Inschakelen van pincodebeveiliging bevestigen
+Contact Form: Contactformulier
+Copied: Gekopieerd
+Copy: Kopiëren
+Copy & Paste: Kopiëren en plakken
+Copy and Paste: Kopiëren en plakken
+'Copy of ': 'Kopie van '
+Copy to Clipboard: Kopiëren naar klembord
+Create: Aanmaken
+Created: Aangemaakt
+Delay Next: Tijd tussen items
+Delete: Verwijderen
+Deselect All: Alles deselecteren
+Deselect pinned: Vastgezette items deselecteren
+Digits Only Passcode: Toegangscode met alleen cijfers
+Disabled: Uitgeschakeld
+Done: Klaar
+Done Adding: Klaar met toevoegen
+Done Edit: Klaar met bewerken
+Done Reorder: Klaar met ordenen
+Download mp3: mp3 downloaden
+Drag: Slepen
+Drag to Move: Slepen om te verplaatsen
+Drop To Add: Hier toevoegen
+Drop Zone: Neerzetzone
+Edit: Bewerken
+Edit Label: Label bewerken
+'Email: {{email}}': 'E-mail: {{email}}'
+Emoji: Emoji
+Empty: Leeg
+Empty Select: Lege keuzelijst
+Enable / Disable: Inschakelen / Uitschakelen
+Enable PasteBar in Accessibility Settings: PasteBar inschakelen in de instellingen voor Toegankelijkheid
+Enabled: Ingeschakeld
+Enter Current Passcode: Voer de huidige toegangscode in
+Enter Digits Only Passcode: Voer een toegangscode met alleen cijfers in
+Enter Email: Voer e-mailadres in
+Enter PIN to Access Protected Collection: Voer de pincode in voor toegang tot de beveiligde collectie
+Enter Passcode: Voer toegangscode in
+Enter Password: Voer wachtwoord in
+Enter Recovery Password: Voer herstelwachtwoord in
+Enter passcode or password to unlock: Voer toegangscode of wachtwoord in om te ontgrendelen
+Error: Fout
+Errors:
+  Failed to save file: Opslaan van bestand mislukt
+  Cant save file: Kan bestand niet opslaan
+  Failed to save image file: Opslaan van afbeeldingsbestand mislukt
+  Cant save image file: Kan afbeeldingsbestand niet opslaan
+  Error loading link: Fout bij laden van link
+  Cant save to file: Kan niet opslaan naar bestand
+  Something went wrong! {{err}} Please try again.: Er is iets misgegaan! {{err}} Probeer het opnieuw.
+Expand Edit: Uitgebreid bewerken
+Expires on {{proExpiresOn}}: Verloopt op {{proExpiresOn}}
+Field <b>{{Clipboard}}</b> has been found in the template. This allows you to copy text to the clipboard, and it will be inserted into the template: Het veld <b>{{Clipboard}}</b> is gevonden in het sjabloon. Hiermee kunt u tekst naar het klembord kopiëren, die dan in het sjabloon wordt ingevoegd
+Field is not found in the template: Veld niet gevonden in het sjabloon
+Find Clip: Clip zoeken
+Find History: Geschiedenis doorzoeken
+Found in template but missing from fields definition: Gevonden in sjabloon maar ontbreekt in de velddefinities
+Got it: Begrepen
+Hide Muli Select: Meervoudige selectie verbergen
+Hide Pinned Board: Vastgezet bord verbergen
+History: Geschiedenis
+Image: Afbeelding
+Image Scale {{ImageScale}}x: Afbeeldingsschaal {{ImageScale}}x
+Image size: Afbeeldingsgrootte
+Image size in pixels: Afbeeldingsgrootte in pixels
+In View: In weergave
+In View Edit: Bewerken in weergave
+Inactive: Inactief
+Join Windows: Vensters samenvoegen
+Large View: Grote weergave
+Large View Edit: Bewerken in grote weergave
+Later: Later
+Light: Licht
+Lines Wrap: Regels afbreken
+Make Active: Actief maken
+Make Disabled: Uitschakelen
+Make Enabled: Inschakelen
+Make Inactive: Inactief maken
+Manage: Beheren
+Maximum height: Maximale hoogte
+Maximum length: Maximum
+Maximum width: Maximale breedte
+Menu: Menu
+Minimum length: Minimum
+Move Down: Omlaag
+Move Up: Omhoog
+Multi Select: Meervoudige selectie
+'Name: {{name}}': 'Naam: {{name}}'
+Next Delay: Tijd tussen items
+Next Track: Volgend nummer
+'No': Nee
+No Key Press: Geen toetsaanslag
+No Wrap: Niet afbreken
+Not Now: Niet nu
+Not found in the template: Niet gevonden in het sjabloon
+Nothing found: Niets gevonden
+Number of lines: Aantal regels
+Ok, but later: Oké, maar later
+Open: Openen
+Open Accessibility: Toegankelijkheid openen
+Open History Window: Geschiedenisvenster openen
+Open Window: Venster openen
+Open contact form in browser: Contactformulier openen in browser
+Open payment in browser: Betaling openen in browser
+Options: Opties
+Password: Wachtwoord
+Paste Delay: Plakvertraging
+Paste Menu: Plakmenu
+Paste in {{pastingCountDown}}...: Plakken over {{pastingCountDown}}...
+PasteBar: PasteBar
+PasteBar Application Error: PasteBar-applicatiefout
+PasteBar History: PasteBar-geschiedenis
+PasteBar application now can access the clipboard and perform copy and paste operations across applications.: PasteBar heeft nu toegang tot het klembord en kan kopiëren en plakken tussen applicaties.
+PasteBar was successfuly added to Accessibility settings: PasteBar is toegevoegd aan de instellingen voor Toegankelijkheid
+Pasted: Geplakt
+Path: Pad
+Pause: Pauze
+Pause Playing: Afspelen pauzeren
+'Permission Check Failed: PasteBar has not been successfully added to Accessibility settings. Please grant the required permissions and click Done again.': 'Toestemmingscontrole mislukt: PasteBar is niet toegevoegd aan de instellingen voor Toegankelijkheid. Verleen de vereiste toestemmingen en klik nogmaals op Klaar.'
+Pin Selected: Selectie vastzetten
+Pinned: Vastgezet
+Play: Afspelen
+Click the button below, then turn on PasteBar in: Klik op de knop hieronder en schakel PasteBar daarna in bij
+Please add PasteBar to the list of apps in: Voeg PasteBar toe aan de lijst met apps in
+Please confirm your action!: Bevestig uw actie!
+Press: Druk op
+Press ESC key to close: Druk op ESC om te sluiten
+Previous Track: Vorig nummer
+Pro: Pro
+Quit: Afsluiten
+Rebuild Menu: Menu opnieuw opbouwen
+Recent History: Recente geschiedenis
+Recovery Password: Herstelwachtwoord
+Remove: Verwijderen
+Remove Link Card: Linkkaart verwijderen
+Remove Selected Star: Sterren uit selectie verwijderen
+Remove all fields from template: Alle velden uit sjabloon verwijderen
+Remove all tracks: Alle nummers verwijderen
+Remove current track: Huidig nummer verwijderen
+Remove from Player: Verwijderen uit speler
+Remove from template: Verwijderen uit sjabloon
+Rename: Naam wijzigen
+Renew: Verlengen
+Reorder pinned: Vastgezette items herschikken
+Repeat 1: 1 herhalen
+Repeat all: Alles herhalen
+Repeat off: Herhalen uit
+Report and Try Again: Melden en opnieuw proberen
+Reset: Resetten
+Reset Passcode: Toegangscode resetten
+Reset Password: Wachtwoord resetten
+Reset with Passcode: Resetten met toegangscode
+Restart: Opnieuw starten
+Reverse Order: Omgekeerde volgorde
+Run and Copy Response: Uitvoeren en antwoord kopiëren
+Run and Paste Response: Uitvoeren en antwoord plakken
+Running: Bezig
+Save: Opslaan
+Save It!: Opslaan!
+Saved: Opgeslagen
+Scroll to Top: Naar boven scrollen
+Second: Seconde
+Seconds: Seconden
+'Security Alert: MP3 Verification Failed': 'Beveiligingswaarschuwing: mp3-verificatie mislukt'
+Select: Selecteren
+Select Default Option: Standaardoptie selecteren
+Select Language: Taal selecteren
+Select default: Standaard selecteren
+Select is empty: Keuzelijst is leeg
+Select option: Optie selecteren
+Select pinned: Vastgezette items selecteren
+Separate History Window: Apart geschiedenisvenster
+Sequence Copy: Reeks kopiëren
+Sequence Copy Paste: Reeks kopiëren en plakken
+Sequence Delay Next: Wachttijd tussen items in de reeks
+Sequence Next Delay: Wachttijd tussen items in de reeks
+Sequence Paste: Reeks plakken
+Sequence Reverse Order: Reeks in omgekeerde volgorde
+Set: Instellen
+Set Password: Wachtwoord instellen
+Show Large View: Grote weergave tonen
+Show all: Alles tonen
+Size: Grootte
+Source: Bron
+Star: Markeren
+Star Selected: Selectie markeren
+Stay here: Hier blijven
+Stay in touch: Blijf op de hoogte
+Success!: Gelukt!
+Swap Panels Layout: Panelen omwisselen
+System Settings -> Privacy & Security -> Accessibility: Systeeminstellingen -> Privacy en beveiliging -> Toegankelijkheid
+System Settings -> Privacy & Security -> Device Control and Data Access: Systeeminstellingen -> Privacy en beveiliging -> Apparaatbeheer en gegevenstoegang
+Thank you for reporting the error.: Bedankt voor het melden van de fout.
+Thank you for using Pro: Bedankt voor het gebruik van Pro
+Thank you!: Bedankt!
+This permission ensures PasteBar can access the clipboard and perform copy and paste operations across applications.: Deze toestemming zorgt ervoor dat PasteBar toegang heeft tot het klembord en kan kopiëren en plakken tussen applicaties.
+Too long: Te lang
+Too short: Te kort
+Toolbar:
+  Blank Text Formatting: Lege tekstopmaak
+  Bold Formatting: Vetgedrukte opmaak
+  Bold Text Formatting: Vetgedrukte tekstopmaak
+  Copy and Paste Formatting: Opmaak kopiëren en plakken
+  Header Formatting: Kopopmaak
+  Hightlight Text Formatting: Markeringsopmaak
+  Italic Formatting: Cursieve opmaak
+  Masked Text Formatting: Gemaskeerde tekstopmaak
+  Remove Text Formatting: Tekstopmaak verwijderen
+Trust and Play: Vertrouwen en afspelen
+Type:
+  Separator: Scheidingslijn
+  Image Base64: Afbeelding Base64
+  App: App
+  Auto Fill: Automatisch invullen
+  AutoFill: Automatisch invullen
+  Clip: Clip
+  Code: Code
+  Code Snippet: Codefragment
+  Command: Opdracht
+  Email: E-mail
+  Emoji: Emoji
+  Empty: Leeg
+  Error: Fout
+  File: Bestand
+  File, Path or App: Bestand, pad of app
+  Form Auto Fill: Formulier automatisch invullen
+  Image: Afbeelding
+  Label: Label
+  Link: Link
+  Link or Email: Link of e-mail
+  Menu: Menu
+  Mp3: mp3
+  Path: Pad
+  Plain Text: Platte tekst
+  Request: Verzoek
+  Run Auto Fill: Automatisch invullen uitvoeren
+  Scraper: Scraper
+  Secret: Geheim
+  Trim: Spaties bijsnijden
+  Shell Command: Shell-opdracht
+  Submenu: Submenu
+  Template: Sjabloon
+  Template Fill: Sjabloon invullen
+  Text: Tekst
+  Video: Video
+  Web Request (HTTP): Webverzoek (HTTP)
+  Web Scraper / Parser: Webscraper / parser
+TypeMenu:
+  Clip Type: Cliptype
+  Code Snippet: Codefragment
+  File, Path or App: Bestand, pad of app
+  Form Auto Fill: Formulier automatisch invullen
+  Image: Afbeelding
+  Link or Email: Link of e-mail
+  Link or File, Path or App: Link of bestand, pad of app
+  Plain Text: Platte tekst
+  Run, Execute: Uitvoeren
+  Select Language: Taal selecteren
+  Shell Command: Shell-opdracht
+  Template: Sjabloon
+  Template Fill: Sjabloon invullen
+  Text Template: Tekstsjabloon
+  Web Request (HTTP): Webverzoek (HTTP)
+  Web Scraper / Parser: Webscraper / parser
+UnPin All: Alles losmaken
+UnPin Selected: Selectie losmaken
+Unlock Application Screen: Applicatiescherm ontgrendelen
+Unlock Pro features: Pro-functies ontgrendelen
+Unlock Screen: Scherm ontgrendelen
+Unlock all features: Alle functies ontgrendelen
+Unsaved label: Niet-opgeslagen label
+Update Error: Updatefout
+Update history list: Geschiedenislijst bijwerken
+Updated: Bijgewerkt
+Upgrade to Pro: Upgraden naar Pro
+Use Passcode: Toegangscode gebruiken
+Use Password: Wachtwoord gebruiken
+Using <b>{{Clipboard}}</b> field, allows you to copy text to the clipboard, and it will be inserted into the template: Met het veld <b>{{Clipboard}}</b> kunt u tekst naar het klembord kopiëren, die dan in het sjabloon wordt ingevoegd
+Verify: Verifiëren
+Verify Current Password: Huidig wachtwoord verifiëren
+Verify Recovery Password: Herstelwachtwoord verifiëren
+Version: Versie
+View: Weergave
+View Edit: Bewerken in weergave
+Views:
+  Paste Menu: Plakmenu
+We apologize but you found a bug. Please report this issue to us and try again: Excuses, u hebt een fout gevonden. Meld dit probleem aan ons en probeer het opnieuw
+We couldn't confirm this file's safety. Failed ID3 tag verification and integrity check. MP3 files can potentially contain malware. Please be cautious.: We konden de veiligheid van dit bestand niet bevestigen. De verificatie van de ID3-tags en de integriteitscontrole zijn mislukt. Mp3-bestanden kunnen malware bevatten. Wees voorzichtig.
+'Yes': Ja
+Yes, activate: Ja, activeren
+chars: tekens
+contact us.: neem contact met ons op.
+found: gevonden
+if this error persists, try to restart the application or: als deze fout blijft optreden, start de applicatie dan opnieuw of
+lines: regels
+menu items in: menu-items in
+minutes: minuten
+only: alleen
+second: seconde
+seconds: seconden
+show less: minder tonen
+www.site: www.pastebar.app
+Clear found results: Zoekresultaten wissen
+System Preferences -> Security & Privacy -> Accessibility: Systeemvoorkeuren -> Beveiliging en privacy -> Toegankelijkheid
+Something goes wrong! Please try again.: Er is iets misgegaan! Probeer het opnieuw.
+Found Masked Words: Gemaskeerde woorden gevonden
+New: Nieuw
+Starred: Gemarkeerd
+Run in {{pastingCountDown}}...: Uitvoeren over {{pastingCountDown}}...
+Provided link {{clipValue}} might be invalid!: De opgegeven link {{clipValue}} is mogelijk ongeldig!
+Provided path {{clipValue}} might be invalid!: Het opgegeven pad {{clipValue}} is mogelijk ongeldig!
+Rule Type: Regeltype
+Found: Gevonden
+Delay: Vertraging
+None: Geen

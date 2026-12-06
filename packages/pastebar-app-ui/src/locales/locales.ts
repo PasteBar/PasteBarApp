@@ -7,7 +7,11 @@ import deTimeAgo from 'javascript-time-ago/locale/de'
 import enTimeAgo from 'javascript-time-ago/locale/en'
 import esTimeAgo from 'javascript-time-ago/locale/es'
 import frTimeAgo from 'javascript-time-ago/locale/fr'
+import idTimeAgo from 'javascript-time-ago/locale/id'
 import itTimeAgo from 'javascript-time-ago/locale/it'
+import jaTimeAgo from 'javascript-time-ago/locale/ja'
+import nlTimeAgo from 'javascript-time-ago/locale/nl'
+import ptTimeAgo from 'javascript-time-ago/locale/pt'
 import ruTimeAgo from 'javascript-time-ago/locale/ru'
 import ukTimeAgo from 'javascript-time-ago/locale/uk'
 import zhTimeAgo from 'javascript-time-ago/locale/zh'
@@ -29,6 +33,10 @@ TimeAgo.addLocale(ukTimeAgo)
 TimeAgo.addLocale(zhTimeAgo)
 TimeAgo.addLocale(zhHantTimeAgo)
 TimeAgo.addLocale(itTimeAgo)
+TimeAgo.addLocale(nlTimeAgo)
+TimeAgo.addLocale(ptTimeAgo)
+TimeAgo.addLocale(idTimeAgo)
+TimeAgo.addLocale(jaTimeAgo)
 
 export const timeAgoCache = new Map()
 
@@ -37,7 +45,10 @@ const langCodeMapping: { [key: string]: string } = {
   zhCN: 'zh-CN',
   zhTW: 'zh-Hant',
   esES: 'es-ES',
+  ptBR: 'pt',
 }
+
+const DOCUMENT_LANGUAGES: Record<string, string> = { nl: 'nl', ptBR: 'pt-BR', id: 'id', ja: 'ja' }
 
 const timeAgoInstancesCache = {
   en: new TimeAgo(DEFAULT_LOCALE),
@@ -50,7 +61,7 @@ const languageLoaders = loaders as Record<string, () => Promise<LanguageModule>>
 
 /**
  * English is in the bundle. The language of the user is loaded with it, and another one when the
- * user switches to it, so a page does not load the texts of all ten languages.
+ * user switches to it, so a page does not load the texts of all languages.
  */
 const lazyLanguages: BackendModule = {
   type: 'backend',
@@ -186,6 +197,15 @@ export const i18nReady = i18n
     }
   )
 
+// "ptBR" is not a locale that Intl knows, so i18next would find no plural forms (_one, _other) for it and
+// show "1 campos". They come from pt-BR. Only for this new language: the others work as before.
+const pluralResolver = i18n.services.pluralResolver as {
+  getRule: (code: string, options?: object) => unknown
+}
+const getPluralRule = pluralResolver.getRule.bind(pluralResolver)
+pluralResolver.getRule = (code, options) =>
+  getPluralRule(code === 'ptBR' ? 'pt-BR' : code, options)
+
 // The language a page starts with is not a choice of the user, so it is not saved or sent. Before
 // the texts were loaded later, the start was over before this listener existed.
 let isStarted = false
@@ -197,6 +217,9 @@ i18nReady.finally(() => {
 
 i18n.on('languageChanged', async function (lng) {
   window.__locale__ = lng
+  // The languages added in 0.8.0 tell their language to the page (screen readers, and Japanese fonts in
+  // globals.css). The others keep lang="en" of the pages, as before.
+  document.documentElement.lang = DOCUMENT_LANGUAGES[lng] ?? 'en'
   // eslint-disable-next-line sonarjs/no-empty-collection
   timeAgoCache.clear()
   if (!isStarted) {

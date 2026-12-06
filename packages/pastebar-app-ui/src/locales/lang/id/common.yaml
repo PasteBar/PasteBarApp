@@ -1,0 +1,377 @@
+' No': ' Tidak'
+' This permission ensures PasteBar can access the clipboard and perform copy and paste operations across applications.': ' Izin ini memastikan PasteBar dapat mengakses papan klip dan melakukan operasi salin dan tempel di seluruh aplikasi.'
+About PasteBar: Tentang PasteBar
+Action Menu: Menu Aksi
+Add <b>{{Clipboard}}</b> field to template. This allows you to copy text to the clipboard, and it will be inserted into the template: Tambahkan bidang <b>{{Clipboard}}</b> ke templat. Ini memungkinkan Anda menyalin teks ke papan klip, dan itu akan dimasukkan ke dalam templat
+Add Clip: Tambah Klip
+Add First Option: Tambah Opsi Pertama
+Add Link Card: Tambah Kartu Tautan
+Add Menu: Tambah Menu
+Add Option: Tambah Opsi
+Add PasteBar to Accessibility: Tambahkan PasteBar ke Aksesibilitas
+Add To Player: Tambahkan ke Pemutar
+Add to: Tambahkan ke
+Add to Clips: Tambahkan ke Klip
+Add to Clips or Menu: Tambahkan ke Klip atau Menu
+Add to Menu: Tambahkan ke Menu
+Add to clip or menu: Tambahkan ke klip atau menu
+Add to template fields: Tambahkan ke bidang templat
+Added: Ditambahkan
+Adding this file to the player is not recommended unless you trust the source.: Menambahkan file ini ke pemutar tidak disarankan kecuali Anda mempercayai sumbernya.
+Allow PasteBar to Copy and Paste from Clipboard: Izinkan PasteBar untuk Menyalin dan Menempel dari Papan Klip
+Are you sure you want to delete?: Apakah Anda yakin ingin menghapus?
+Are you sure?: Apakah Anda yakin?
+Attach History Window: Lampirkan Jendela Riwayat
+Back: Kembali
+Build on {{buildDate}}: Dibuat pada {{buildDate}}
+Cancel: Batal
+Cancel Reset: Batalkan Reset
+Check: Periksa
+Check / Done: Periksa / Selesai
+Check and Close: Periksa dan Tutup
+Check and Done: Periksa dan Selesai
+Clear History: Hapus Riwayat
+Clear Tracks: Hapus Trek
+Clear found results and filters: Hapus hasil dan filter yang ditemukan
+Click to Confirm: Klik untuk Konfirmasi
+Clip: Klip
+Clip Boards: Papan Klip Tersimpan
+Clipboard: Papan klip
+Clipboard History: Riwayat Papan Klip
+Clipboard History Only: Hanya Riwayat Papan Klip
+Clipboard History Settings: Pengaturan Riwayat Papan Klip
+Close: Tutup
+Close Edit: Tutup Edit
+Close Expand Edit: Tutup Edit yang Diperluas
+Close Find: Tutup Pencarian
+Close History Window: Tutup Jendela Riwayat
+Close modal and continue in browser: Tutup modal dan lanjutkan di browser
+Confirm: Konfirmasi
+Confirm  action: Konfirmasi tindakan
+Confirm Delete: Konfirmasi Hapus
+Confirm Email: Konfirmasi Email
+Confirm Passcode: Konfirmasi Kode Sandi
+Confirm Password: Konfirmasi Kata Sandi
+Confirm Remove: Konfirmasi Hapus
+Confirm Your Passcode: Konfirmasi Kode Sandi Anda
+Confirm Passcode Reset: Konfirmasi Reset Kode Sandi
+Confirm Password Reset: Konfirmasi Reset Kata Sandi
+Confirm Add To Protected Collections: Konfirmasi penambahan ke koleksi yang dilindungi
+Confirm Disable PIN Protection: Konfirmasi penonaktifan perlindungan PIN
+Confirm Remove From Protected Collections: Konfirmasi penghapusan dari koleksi yang dilindungi
+Confirm Enable PIN Protection: Konfirmasi pengaktifan perlindungan PIN
+Contact Form: Formulir Kontak
+Copied: Disalin
+Copy: Salin
+Copy & Paste: Salin & Tempel
+Copy and Paste: Salin dan Tempel
+'Copy of ': 'Salinan dari '
+Copy to Clipboard: Salin ke Papan Klip
+Create: Buat
+Created: Dibuat
+Delay Next: Jeda Antaritem
+Delete: Hapus
+Deselect All: Kosongkan Pilihan
+Deselect pinned: Batalkan pilihan yang disematkan
+Digits Only Passcode: Kode Sandi Hanya Angka
+Disabled: Dinonaktifkan
+Done: Selesai
+Done Adding: Selesai Menambahkan
+Done Edit: Selesai Mengedit
+Done Reorder: Selesai Mengurutkan Ulang
+Download mp3: Unduh mp3
+Drag: Seret
+Drag to Move: Seret untuk Memindahkan
+Drop To Add: Lepaskan untuk Menambahkan
+Drop Zone: Zona Lepas
+Edit: Edit
+Edit Label: Edit Label
+'Email: {{email}}': 'Email: {{email}}'
+Emoji: Emoji
+Empty: Kosong
+Empty Select: Pilihan Kosong
+Enable / Disable: Aktifkan / Nonaktifkan
+Enable PasteBar in Accessibility Settings: Aktifkan PasteBar di Pengaturan Aksesibilitas
+Enabled: Diaktifkan
+Enter Current Passcode: Masukkan Kode Sandi Saat Ini
+Enter Digits Only Passcode: Masukkan Kode Sandi Hanya Angka
+Enter Email: Masukkan Email
+Enter PIN to Access Protected Collection: Masukkan PIN untuk Mengakses Koleksi yang Dilindungi
+Enter Passcode: Masukkan Kode Sandi
+Enter Password: Masukkan Kata Sandi
+Enter Recovery Password: Masukkan Kata Sandi Pemulihan
+Enter passcode or password to unlock: Masukkan kode sandi atau kata sandi untuk membuka kunci
+Error: Kesalahan
+Errors:
+  Failed to save file: Gagal menyimpan file
+  Cant save file: Tidak dapat menyimpan file
+  Failed to save image file: Gagal menyimpan file gambar
+  Cant save image file: Tidak dapat menyimpan file gambar
+  Error loading link: Kesalahan memuat tautan
+  Cant save to file: Tidak dapat menyimpan ke file
+  Something went wrong! {{err}} Please try again.: Terjadi kesalahan! {{err}} Silakan coba lagi.
+Expand Edit: Perluas Edit
+Expires on {{proExpiresOn}}: Kedaluwarsa pada {{proExpiresOn}}
+Field <b>{{Clipboard}}</b> has been found in the template. This allows you to copy text to the clipboard, and it will be inserted into the template: Bidang <b>{{Clipboard}}</b> telah ditemukan di templat. Ini memungkinkan Anda menyalin teks ke papan klip, dan itu akan dimasukkan ke dalam templat
+Field is not found in the template: Bidang tidak ditemukan di templat
+Find Clip: Cari Klip
+Find History: Cari Riwayat
+Found in template but missing from fields definition: Ditemukan di templat tetapi tidak ada dalam definisi bidang
+Got it: Mengerti
+Hide Muli Select: Tutup Mode Pilih Beberapa Item
+Hide Pinned Board: Sembunyikan Papan yang Disematkan
+History: Riwayat
+Image: Gambar
+Image Scale {{ImageScale}}x: Skala Gambar {{ImageScale}}x
+Image size: Ukuran gambar
+Image size in pixels: Ukuran gambar dalam piksel
+In View: Dalam Tampilan
+In View Edit: Edit Dalam Tampilan
+Inactive: Tidak Aktif
+Join Windows: Gabungkan Jendela
+Large View: Tampilan Besar
+Large View Edit: Edit Tampilan Besar
+Later: Nanti
+Light: Terang
+Lines Wrap: Lipat baris
+Make Active: Jadikan Aktif
+Make Disabled: Jadikan Nonaktif
+Make Enabled: Jadikan Aktif
+Make Inactive: Jadikan Tidak Aktif
+Manage: Kelola
+Maximum height: Tinggi maksimum
+Maximum length: Panjang maksimum
+Maximum width: Lebar maksimum
+Menu: Menu
+Minimum length: Panjang minimum
+Move Down: Pindah ke Bawah
+Move Up: Pindah ke Atas
+Multi Select: Pilih Beberapa Item
+'Name: {{name}}': 'Nama: {{name}}'
+Next Delay: Jeda Antaritem
+Next Track: Trek Berikutnya
+'No': Tidak
+No Key Press: Tanpa Tekan Tombol
+No Wrap: Tanpa lipat baris
+Not Now: Tidak Sekarang
+Not found in the template: Tidak ditemukan di templat
+Nothing found: Tidak ada hasil
+Number of lines: Jumlah baris
+Ok, but later: Oke, tapi nanti
+Open: Buka
+Open Accessibility: Buka Aksesibilitas
+Open History Window: Buka Jendela Riwayat
+Open Window: Buka Jendela
+Open contact form in browser: Buka formulir kontak di browser
+Open payment in browser: Buka pembayaran di browser
+Options: Opsi
+Password: Kata Sandi
+Paste Delay: Tunda Tempel
+Paste Menu: Menu Tempel
+Paste in {{pastingCountDown}}...: Tempel dalam {{pastingCountDown}}...
+PasteBar: PasteBar
+PasteBar Application Error: Kesalahan Aplikasi PasteBar
+PasteBar History: Riwayat PasteBar
+PasteBar application now can access the clipboard and perform copy and paste operations across applications.: Aplikasi PasteBar sekarang dapat mengakses papan klip dan melakukan operasi salin dan tempel di seluruh aplikasi.
+PasteBar was successfuly added to Accessibility settings: PasteBar berhasil ditambahkan ke pengaturan Aksesibilitas
+Pasted: Ditempel
+Path: Jalur
+Pause: Jeda
+Pause Playing: Jeda Pemutaran
+'Permission Check Failed: PasteBar has not been successfully added to Accessibility settings. Please grant the required permissions and click Done again.': 'Pemeriksaan Izin Gagal: PasteBar belum berhasil ditambahkan ke pengaturan Aksesibilitas. Harap berikan izin yang diperlukan dan klik Selesai lagi.'
+Pin Selected: Sematkan yang Dipilih
+Pinned: Disematkan
+Play: Putar
+Click the button below, then turn on PasteBar in: Klik tombol di bawah, lalu aktifkan PasteBar di
+Please add PasteBar to the list of apps in: Harap tambahkan PasteBar ke daftar aplikasi di
+Please confirm your action!: Harap konfirmasi tindakan Anda!
+Press: Tekan
+Press ESC key to close: Tekan tombol ESC untuk menutup
+Previous Track: Trek Sebelumnya
+Pro: Pro
+Quit: Keluar
+Rebuild Menu: Bangun Ulang Menu
+Recent History: Riwayat Terbaru
+Recovery Password: Kata Sandi Pemulihan
+Remove: Hapus
+Remove Link Card: Hapus Kartu Tautan
+Remove Selected Star: Hapus Bintang dari Item Terpilih
+Remove all fields from template: Hapus semua bidang dari templat
+Remove all tracks: Hapus semua trek
+Remove current track: Hapus trek saat ini
+Remove from Player: Hapus dari Pemutar
+Remove from template: Hapus dari templat
+Rename: Ganti Nama
+Renew: Perbarui
+Reorder pinned: Urutkan ulang yang disematkan
+Repeat 1: Ulangi 1
+Repeat all: Ulangi semua
+Repeat off: Tanpa pengulangan
+Report and Try Again: Laporkan dan Coba Lagi
+Reset: Atur Ulang
+Reset Passcode: Atur Ulang Kode Sandi
+Reset Password: Atur Ulang Kata Sandi
+Reset with Passcode: Atur Ulang dengan Kode Sandi
+Restart: Mulai Ulang
+Reverse Order: Urutan Terbalik
+Run and Copy Response: Jalankan dan Salin Respons
+Run and Paste Response: Jalankan dan Tempel Respons
+Running: Berjalan
+Save: Simpan
+Save It!: Simpan!
+Saved: Disimpan
+Scroll to Top: Gulir ke Atas
+Second: Detik
+Seconds: Detik
+'Security Alert: MP3 Verification Failed': 'Peringatan Keamanan: Verifikasi MP3 Gagal'
+Select: Pilih
+Select Default Option: Pilih Opsi Default
+Select Language: Pilih Bahasa
+Select default: Pilih default
+Select is empty: Pilihan kosong
+Select option: Pilih opsi
+Select pinned: Pilih yang disematkan
+Separate History Window: Pisahkan Jendela Riwayat
+Sequence Copy: Salin Berurutan
+Sequence Copy Paste: Salin/Tempel Berurutan
+Sequence Delay Next: Jeda Antaritem
+Sequence Next Delay: Jeda Antaritem
+Sequence Paste: Tempel Berurutan
+Sequence Reverse Order: Balik Urutan
+Set: Atur
+Set Password: Atur Kata Sandi
+Show Large View: Tampilkan Tampilan Besar
+Show all: Tampilkan semua
+Size: Ukuran
+Source: Sumber
+Star: Bintang
+Star Selected: Bintangi Item Terpilih
+Stay here: Tetap di sini
+Stay in touch: Tetap terhubung
+Success!: Sukses!
+Swap Panels Layout: Tukar Tata Letak Panel
+System Settings -> Privacy & Security -> Accessibility: Pengaturan Sistem -> Privasi & Keamanan -> Aksesibilitas
+System Settings -> Privacy & Security -> Device Control and Data Access: Pengaturan Sistem -> Privasi & Keamanan -> Kontrol Perangkat dan Akses Data
+Thank you for reporting the error.: Terima kasih telah melaporkan kesalahan.
+Thank you for using Pro: Terima kasih telah menggunakan Pro
+Thank you!: Terima kasih!
+This permission ensures PasteBar can access the clipboard and perform copy and paste operations across applications.: Izin ini memastikan PasteBar dapat mengakses papan klip dan melakukan operasi salin dan tempel di seluruh aplikasi.
+Too long: Terlalu panjang
+Too short: Terlalu pendek
+Toolbar:
+  Blank Text Formatting: Pemformatan Teks Kosong
+  Bold Formatting: Pemformatan Tebal
+  Bold Text Formatting: Pemformatan Teks Tebal
+  Copy and Paste Formatting: Pemformatan Salin dan Tempel
+  Header Formatting: Pemformatan Header
+  Hightlight Text Formatting: Pemformatan Teks Sorot
+  Italic Formatting: Pemformatan Miring
+  Masked Text Formatting: Pemformatan Teks Tersamar
+  Remove Text Formatting: Hapus Pemformatan Teks
+Trust and Play: Percayai dan Putar
+Type:
+  Separator: Pemisah
+  Image Base64: Gambar Base64
+  App: Aplikasi
+  Auto Fill: Isi Otomatis
+  AutoFill: Isi Otomatis
+  Clip: Klip
+  Code: Kode
+  Code Snippet: Cuplikan Kode
+  Command: Perintah
+  Email: Email
+  Emoji: Emoji
+  Empty: Kosong
+  Error: Kesalahan
+  File: File
+  File, Path or App: File, Jalur atau Aplikasi
+  Form Auto Fill: Isi Otomatis Formulir
+  Image: Gambar
+  Label: Label
+  Link: Tautan
+  Link or Email: Tautan atau Email
+  Menu: Menu
+  Mp3: mp3
+  Path: Jalur
+  Plain Text: Teks Biasa
+  Request: Permintaan
+  Run Auto Fill: Jalankan Isi Otomatis
+  Scraper: Pengekstrak Data
+  Secret: Rahasia
+  Trim: Pangkas Spasi
+  Shell Command: Perintah Shell
+  Submenu: Submenu
+  Template: Templat
+  Template Fill: Isi Templat
+  Text: Teks
+  Video: Video
+  Web Request (HTTP): Permintaan Web (HTTP)
+  Web Scraper / Parser: Pengekstrak / Pengurai Web
+TypeMenu:
+  Clip Type: Jenis Klip
+  Code Snippet: Cuplikan Kode
+  File, Path or App: File, Jalur atau Aplikasi
+  Form Auto Fill: Isi Otomatis Formulir
+  Image: Gambar
+  Link or Email: Tautan atau Email
+  Link or File, Path or App: Tautan atau File, Jalur atau Aplikasi
+  Plain Text: Teks Biasa
+  Run, Execute: Jalankan, Eksekusi
+  Select Language: Pilih Bahasa
+  Shell Command: Perintah Shell
+  Template: Templat
+  Template Fill: Isi Templat
+  Text Template: Templat Teks
+  Web Request (HTTP): Permintaan Web (HTTP)
+  Web Scraper / Parser: Pengekstrak / Pengurai Web
+UnPin All: Lepas Semua
+UnPin Selected: Lepas Sematan yang Dipilih
+Unlock Application Screen: Buka Kunci Layar Aplikasi
+Unlock Pro features: Buka kunci fitur Pro
+Unlock Screen: Buka Kunci Layar
+Unlock all features: Buka kunci semua fitur
+Unsaved label: Label yang belum disimpan
+Update Error: Kesalahan Pembaruan
+Update history list: Perbarui daftar riwayat
+Updated: Diperbarui
+Upgrade to Pro: Tingkatkan ke Pro
+Use Passcode: Gunakan Kode Sandi
+Use Password: Gunakan Kata Sandi
+Using <b>{{Clipboard}}</b> field, allows you to copy text to the clipboard, and it will be inserted into the template: Menggunakan bidang <b>{{Clipboard}}</b>, memungkinkan Anda menyalin teks ke papan klip, dan itu akan dimasukkan ke dalam templat
+Verify: Verifikasi
+Verify Current Password: Verifikasi Kata Sandi Saat Ini
+Verify Recovery Password: Verifikasi Kata Sandi Pemulihan
+Version: Versi
+View: Tampilan
+View Edit: Edit Tampilan
+Views:
+  Paste Menu: Menu Tempel
+We apologize but you found a bug. Please report this issue to us and try again: Kami mohon maaf tetapi Anda menemukan bug. Harap laporkan masalah ini kepada kami dan coba lagi
+We couldn't confirm this file's safety. Failed ID3 tag verification and integrity check. MP3 files can potentially contain malware. Please be cautious.: Kami tidak dapat mengonfirmasi keamanan file ini. Verifikasi tag ID3 dan pemeriksaan integritas gagal. File MP3 berpotensi mengandung malware. Harap berhati-hati.
+'Yes': Ya
+Yes, activate: Ya, aktifkan
+chars: karakter
+contact us.: hubungi kami.
+found: ditemukan
+if this error persists, try to restart the application or: jika kesalahan ini terus berlanjut, coba mulai ulang aplikasi atau
+lines: baris
+menu items in: item menu di
+minutes: menit
+only: hanya
+second: detik
+seconds: detik
+show less: ciutkan
+www.site: www.pastebar.app
+Clear found results: Hapus hasil pencarian
+System Preferences -> Security & Privacy -> Accessibility: Preferensi Sistem -> Keamanan & Privasi -> Aksesibilitas
+Something goes wrong! Please try again.: Terjadi kesalahan! Silakan coba lagi.
+Found Masked Words: Ditemukan Kata yang Disamarkan
+New: Baru
+Starred: Berbintang
+Run in {{pastingCountDown}}...: Jalankan dalam {{pastingCountDown}}...
+Provided link {{clipValue}} might be invalid!: Tautan {{clipValue}} mungkin tidak valid!
+Provided path {{clipValue}} might be invalid!: Jalur {{clipValue}} mungkin tidak valid!
+Rule Type: Jenis Aturan
+Found: Ditemukan
+Delay: Tunda
+None: Tidak ada

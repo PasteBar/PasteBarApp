@@ -1,0 +1,35 @@
+Add First Item: 最初の項目を追加
+Add Item: 項目を追加
+Add item: 項目を追加
+Close Edit: 編集を閉じる
+Create Menu: メニューを作成
+Delete Menu: メニューを削除
+Disabled Item: 無効な項目
+Disabled Menu: 無効なメニュー
+Drag items to reorder, double click to rename: 項目をドラッグして並べ替え、ダブルクリックで名前変更
+Enter menu label: メニューラベルを入力
+Find in menu: メニュー内検索
+Link to Clip: クリップにリンク
+Menu: メニュー
+Menu Item: メニュー項目
+Menu Options: メニューオプション
+Menu Type: メニュータイプ
+Menu is a link to a clip: メニューはクリップへのリンクです
+Menu is link to a clip and cannot be renamed. Please rename its linked clip.: メニューはクリップへのリンクのため名前変更できません。リンク先のクリップ名を変更してください。
+Menus: メニュー
+New Disabled Menu: 新しい無効メニュー
+New Menu: 新しいメニュー
+New Submenu: 新しいサブメニュー
+No Menu Items: メニュー項目なし
+No {{hasActive}} menu items in: '{{hasActive}}メニュー項目なし：'
+Select item to add a menu after: 追加する位置の項目を選択
+Separator: セパレーター
+Submenu: サブメニュー
+Toggle inactive menu items: 非アクティブメニュー項目の切り替え
+active: アクティブな
+menu items in: メニュー項目
+Are you sure you want to remove image from the menu?: メニューから画像を削除してもよろしいですか？
+Clip value can't edit: クリップの値は編集できません
+Menu is a link to Clip. You can't edit the label directly: このメニューはクリップへのリンクです。ラベルを直接編集することはできません
+Menu label cannot be empty.: メニューラベルを空にすることはできません。
+Menu label is too long. Max length is: 'メニューラベルが長すぎます。最大文字数:'

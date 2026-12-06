@@ -4,7 +4,7 @@ const tauri2 = require('./tauri2.cjs')
 const { extraInit } = require('./clips.cjs')
 
 const URL = process.env.QP_URL
-const LANGUAGES = { de: 'de', esES: 'es', fr: 'fr', it: 'it', ru: 'ru', tr: 'tr', uk: 'uk', zhCN: 'zh', zhTW: 'zh' }
+const LANGUAGES = { de: 'de', esES: 'es', fr: 'fr', it: 'it', ru: 'ru', tr: 'tr', uk: 'uk', zhCN: 'zh', zhTW: 'zh', nl: 'nl', ptBR: 'pt', id: 'id', ja: 'ja' }
 let failed = 0
 const check = (name, got, want) => {
   const ok = JSON.stringify(got) === JSON.stringify(want)

@@ -1,0 +1,310 @@
+API Key: API-sleutel
+Add: Toevoegen
+Add Auth: Authenticatie toevoegen
+Add Clipboard Value: Klembordwaarde toevoegen
+Add Custom: Aangepast toevoegen
+Add Custom Field: Aangepast veld toevoegen
+Add Delay Time: Wachttijd toevoegen
+Add First Board: Eerste bord toevoegen
+Add Form Field: Formulierveld toevoegen
+Add Header: Header toevoegen
+Add Key Press: Toetsaanslag toevoegen
+Add Key Press After Paste: Toetsaanslag na plakken toevoegen
+Add Link Card: Linkkaart toevoegen
+Add Open URL: URL openen toevoegen
+Add Output Template: Uitvoersjabloon toevoegen
+Add Regex Match Group Filter: Filter voor regex-matchgroep toevoegen
+Add Request Header: Request-header toevoegen
+Add Response Filter: Antwoordfilter toevoegen
+Add Scraping Rule: Scraping-regel toevoegen
+Add Section: Sectie toevoegen
+Add Tab: Tabblad toevoegen
+Add Template Field: Sjabloonveld toevoegen
+Add a Tab: Een tabblad toevoegen
+Add field {{name}} into the template: Veld {{name}} toevoegen aan het sjabloon
+Add image: Afbeelding toevoegen
+Add note: Notitie toevoegen
+Add to Board: Toevoegen aan bord
+Add {{type}}: '{{type}} toevoegen'
+All field labels must be unique to ensure they are correctly used within the template.: Alle veldlabels moeten uniek zijn, zodat ze correct in het sjabloon worden gebruikt.
+Are you sure you want to delete <strong>{{boardName}}</strong> board?: Weet u zeker dat u het bord <strong>{{boardName}}</strong> wilt verwijderen?
+Are you sure you want to delete <strong>{{tabName}}</strong> tab?: Weet u zeker dat u het tabblad <strong>{{tabName}}</strong> wilt verwijderen?
+Are you sure you want to delete?: Wilt u deze clip verwijderen?
+Are you sure you want to remove image from the clip?: Weet u zeker dat u de afbeelding uit de clip wilt verwijderen?
+Auth: Authenticatie
+Auto update is Off: Automatisch bijwerken is uit
+Basic Auth: Basisauthenticatie
+Basic Password: Wachtwoord
+Basic Username: Gebruikersnaam
+Bearer Token: Bearer-token
+Board Layout Height: Hoogte van bordindeling
+Board Layout Split: Splitsing van bordindeling
+Board Menu: Bordmenu
+Board is Not Empty: Bord is niet leeg
+Boards: Borden
+Border Width: Randbreedte
+CSS Selector: CSS-selector
+Cancel: Annuleren
+Change Layout: Indeling wijzigen
+Change color: Kleur wijzigen
+Clear: Wissen
+Clear All Fields: Alle velden wissen
+Click To Add: Klik om toe te voegen
+Clip Menu: Clipmenu
+Clip Options: Clipopties
+Clipboard: Klembord
+Clips:
+  App: App
+  Clip Menu: Clipmenu
+  Clips: Clips
+  Link: Link
+Close Edit: Bewerken sluiten
+Command:
+  error: fout
+  output: uitvoer
+Command error: Opdrachtfout
+Common Fields: Algemene velden
+Confirm Clear All Fields: Wissen van alle velden bevestigen
+Confirm to remove Auth: Authenticatie verwijderen?
+Confirm to remove filters: Filters verwijderen?
+Confirm to remove headers: Headers verwijderen?
+Copy Clip: Clip kopiëren
+Create Board: Bord maken
+Create Tab: Tabblad maken
+Create tab: Tabblad maken
+Dashboard: Dashboard
+Delay: Vertraging
+Delete Board: Bord verwijderen
+Delete Clip: Clip verwijderen
+Delete Tab: Tabblad verwijderen
+Delete board: Bord verwijderen
+Delete field: Veld verwijderen
+Delete tab: Tabblad verwijderen
+Detect Template Fields: Sjabloonvelden detecteren
+Detect for Template Fields: Detecteren op sjabloonvelden
+Disabled field {{name}}: Uitgeschakeld veld {{name}}
+Disabled field {{name}} has been found in the template: Uitgeschakeld veld {{name}} is gevonden in het sjabloon
+Done Create Clip: Klaar met clip maken
+Done Edit: Klaar met bewerken
+Done Edit Tabs: Klaar met tabbladen bewerken
+Done Organize: Klaar met ordenen
+Drag & Drop Path: Pad slepen en neerzetten
+Drop To Add: Hier toevoegen
+Drop image file here, or use a separate window for drag and drop.: Zet het afbeeldingsbestand hier neer, of gebruik een apart venster om te slepen en neer te zetten.
+Drop to Pin: Hier vastzetten
+Edit Note: Notitie bewerken
+Edit Template: Sjabloon bewerken
+Edit subtitle: Ondertitel bewerken
+Edit tab name: Naam van tabblad bewerken
+Enable / Disable: Inschakelen / Uitschakelen
+Enable / Disable URL Open: URL openen in- / uitschakelen
+Enter Label: Voer label in
+Enter URL: Voer URL in
+Enter board subtitle or description: Voer een ondertitel of beschrijving voor het bord in
+Enter board title: Bordtitel
+Enter clip name: Voer een clipnaam in
+Enter clip note: Voer een clipnotitie in
+Enter code: Voer code in
+Enter credit card number: Voer creditcardnummer in
+Enter default value: Voer standaardwaarde in
+Enter field value: Voer veldwaarde in
+Enter full path to file, folder or application: Voer het volledige pad naar een bestand, map of applicatie in
+Enter regex for output filer: Voer een regex in voor het uitvoerfilter
+Enter request url: Voer de request-URL in
+Enter secret value: Voer geheime waarde in
+Enter section label: Voer sectielabel in
+Enter select option: Voer keuzeoptie in
+Enter tab name: Tabbladnaam
+Enter template or drag from history: Voer een sjabloon in of sleep uit de geschiedenis
+Enter template value: Voer de sjabloonwaarde in
+Enter value or drag from history: Voer een waarde in of sleep uit de geschiedenis
+Enter web link or email: Voer een weblink of e-mailadres in
+Errors:
+  Your template has errors, confirm you want to save as is.: Uw sjabloon bevat fouten. Bevestig dat u het toch zo wilt opslaan.
+  Your request has filters error, confirm you want to save as is.: Uw verzoek bevat filterfouten. Bevestig dat u het toch zo wilt opslaan.
+  No fields found in the template.: Geen velden gevonden in het sjabloon.
+  Please fix output template or confirm to save as is.: Herstel het uitvoersjabloon of bevestig om het zo op te slaan.
+  Please fix template fields or confirm to save as is.: Herstel de sjabloonvelden of bevestig om het zo op te slaan.
+  Please fix the problem or confirm to save as is.: Herstel het probleem of bevestig om het zo op te slaan.
+  Please verify your link for any errors, or confirm to save as is.: Controleer uw link op fouten, of bevestig om het zo op te slaan.
+  Please verify your path for any errors, or confirm to save as is.: Controleer uw pad op fouten, of bevestig om het zo op te slaan.
+  Your command runs with errors, confirm you want to save as is.: Uw opdracht geeft fouten. Bevestig dat u het toch zo wilt opslaan.
+  Your request runs with errors, confirm you want to save as is.: Bij het uitvoeren van uw verzoek zijn fouten opgetreden. Bevestig dat u het toch zo wilt opslaan.
+FILTERED_TYPES:
+  Dot Path: Puntpad
+  JSON Path: JSON-pad
+  RegEx: RegEx
+  RegEx Replace: RegEx vervangen
+  Remove Quotes: Aanhalingstekens verwijderen
+Field: Veld
+Field Options: Veldopties
+Field {{name}} has been found in the template: Veld {{name}} is gevonden in het sjabloon
+Fields Value: Veldwaarden
+File, folder or app path does not exist: Pad naar bestand, map of app bestaat niet
+File, folder or app path is valid: Pad naar bestand, map of app is geldig
+File, folder or app path might not be valid: Pad naar bestand, map of app is mogelijk ongeldig
+Fill Template: Sjabloon invullen
+Filter Type: Filtertype
+Filter's Value: Filterwaarde
+Find in Clip: Zoeken in clip
+Find in clip: Zoeken in clip
+Find in history: Zoeken in geschiedenis
+Flex Layout: Flex-indeling
+Form Fields: Formuliervelden
+General Fields: Algemene velden
+Grid Layout: Rasterindeling
+HTML: HTML
+Headers: Headers
+Hide Label: Label verbergen
+History capture is off: Geschiedenisopname staat uit
+Key Press: Toetsaanslag
+Key Press After: Toetsaanslag achteraf
+Key Press After Paste: Toetsaanslag na plakken
+'Key Press After Paste: {{keyPress}}': 'Toetsaanslag na plakken: {{keyPress}}'
+Label Left: Label links
+Label Top: Label boven
+Label on Left: Label links
+Labels: Labels
+Last run: Laatst uitgevoerd
+Last update: Laatst bijgewerkt
+Layout Max Width: Maximale breedte van indeling
+Mask to hide clipboard value in preview: Maskeren om de klembordwaarde in het voorbeeld te verbergen
+Move Clip: Clip verplaatsen
+Moved Clips Panel: Paneel met verplaatste clips
+Name: Naam
+New Board: Nieuw bord
+New Clip: Nieuwe clip
+No Boards: Geen borden
+No Clipboard History: Geen klembordgeschiedenis
+No Tabs or Boards: Geen tabbladen of borden
+Number of columns: Aantal kolommen
+Open: Openen
+Open URL Disable / Enable: URL openen uit- / inschakelen
+Output Template: Uitvoersjabloon
+Panel for moved or copied items from other tabs: Paneel voor items die vanuit andere tabbladen zijn verplaatst of gekopieerd
+Please confirm to save as is.: Bevestig om het zo op te slaan.
+Press: Druk op
+RETURN_POSITION_TYPES:
+  All: Alle
+  First Only: Alleen eerste
+  Last Only: Alleen laatste
+RULES_TYPES:
+  CSS Selector: CSS-selector
+  RegEx Find: RegEx zoeken
+  RegEx Group Match: RegEx-groepmatch
+  RegEx Match: RegEx-match
+  RegEx Replace: RegEx vervangen
+RegEx Find: RegEx zoeken
+RegEx Match: RegEx-match
+RegEx Match Group: RegEx-matchgroep
+RegEx Replace: RegEx vervangen
+Regex Match Group Filter: Filter voor regex-matchgroep
+Remove Open URL: URL openen verwijderen
+Remove headers: Headers verwijderen
+Remove image: Afbeelding verwijderen
+Rename: Naam wijzigen
+Reset to Defaults: Standaardwaarden herstellen
+Response Filters: Antwoordfilters
+Result: Resultaat
+SEPARATOR_TYPES:
+  Comma (,): Komma (,)
+  New Line (\n): Nieuwe regel (\n)
+  Pipe (|): Verticale streep (|)
+  Semicolon (;): Puntkomma (;)
+  Space (' '): Spatie (' ')
+  Tab (\t): Tab (\t)
+Save as Defaults: Opslaan als standaard
+Scan for Template Fields: Scannen op sjabloonvelden
+Select Color: Kleur selecteren
+Select Default Option: Standaardoptie selecteren
+Select Option: Optie selecteren
+Select Options: Opties selecteren
+Show Label: Label tonen
+Special Field: Speciaal veld
+Subtitle: Ondertitel
+Tab: Tabblad
+Tab is Not Empty: Tabblad is niet leeg
+Tabs Menu: Tabbladmenu
+Template: Sjabloon
+Template Edit: Sjabloon bewerken
+Template Fields: Sjabloonvelden
+Template should have⠀<b>{{output}}</b>⠀placeholder.: Het sjabloon moet de plaatshouder⠀<b>{{output}}</b>⠀bevatten.
+Test Request: Verzoek testen
+Test Run: Testuitvoering
+Text: Tekst
+This action cannot be undone.: Deze actie kan niet ongedaan worden gemaakt.
+This field allows to insert text from clipboard: Met dit veld kunt u tekst van het klembord invoegen
+Too long: Te lang
+Too short: Te kort
+Turn On auto update: Automatisch bijwerken inschakelen
+Turn on history capture: Vastleggen van geschiedenis inschakelen
+Type:
+  Command: Opdracht
+  Request: Verzoek
+  Scraper: Scraper
+URL: URL
+Unsaved name: Niet-opgeslagen naam
+Unsaved note: Niet-opgeslagen notitie
+Unsaved subtitle: Niet-opgeslagen ondertitel
+Unsaved title: Niet-opgeslagen titel
+Update Link Card: Linkkaart bijwerken
+Use double curly brackets for {{field name}}. Use {{clipboard}} to add current clipboard value.: Gebruik dubbele accolades voor {{field name}}. Gebruik {{clipboard}} om de huidige klembordwaarde toe te voegen.
+Value: Waarde
+Values: Waarden
+Vertical Split: Verticale splitsing
+We need to open a new window where you can drag & drop file, path or application.: We moeten een nieuw venster openen waarin u een bestand, pad of applicatie kunt slepen en neerzetten.
+Web Link or Email might not be valid: Weblink of e-mail is mogelijk ongeldig
+Web or Email link is valid: Web- of e-maillink is geldig
+Website URL: Website-URL
+Website URL is valid: Website-URL is geldig
+Website URL might not be valid: Website-URL is mogelijk ongeldig
+Wrap output using {{output}} placeholder: Uitvoer omsluiten met de plaatshouder {{output}}
+You have no rules added: U hebt geen regels toegevoegd
+You'll need to clear this board of all clips and subboards before it can be deleted.: U moet alle clips en subborden van dit bord verwijderen voordat het kan worden verwijderd.
+You'll need to clear this tab of all boards before it can be deleted.: U moet alle borden van dit tabblad verwijderen voordat het kan worden verwijderd.
+filled template: ingevuld sjabloon
+new clips: nieuwe clips
+template: sjabloon
+'{{count}} fields found in template but missing from fields definition._one': '{{count}} veld gevonden in het sjabloon maar ontbreekt in de velddefinities.'
+'{{count}} fields found in template but missing from fields definition._other': '{{count}} velden gevonden in het sjabloon maar ontbreken in de velddefinities.'
+'{{count}} fields not found in the template._one': '{{count}} veld niet gevonden in het sjabloon.'
+'{{count}} fields not found in the template._other': '{{count}} velden niet gevonden in het sjabloon.'
+'{{type}} Field': '{{type}}-veld'
+'{{type}} field': '{{type}}-veld'
+Request error: Verzoek mislukt
+Error: Fout
+Filters: Filters
+'{{count}} fields found in template but missing from fields definition.': '{{count}} velden gevonden in het sjabloon maar ontbreken in de velddefinities.'
+Label Offset: Labelverschuiving
+Request url might not be valid: Request-URL is mogelijk ongeldig
+Request url is valid: Request-URL is geldig
+API Key's Value: Waarde van API-sleutel
+Remove all double quotes: Alle dubbele aanhalingstekens verwijderen
+Replace Value: Waarde vervangen
+Full Body Response: Volledige body van antwoord
+Full: Volledig
+Filtered Response: Gefilterd antwoord
+Filtered: Gefilterd
+No body returned for response: Geen body ontvangen in het antwoord
+Scrapping Rules: Scraping-regels
+Confirm to remove rules: Bevestig het verwijderen van de regels
+Remove: Verwijderen
+Return Result As: Resultaat teruggeven als
+Return Type: Teruggavetype
+ReturnType:
+  Array: Array
+  Text: Tekst
+Return Count Limit: Limiet voor aantal resultaten
+Limit: Limiet
+All (No Limit): Alle (geen limiet)
+First Only: Alleen eerste
+Last Only: Alleen laatste
+Text Separator: Tekstscheidingsteken
+ReturnSeparator:
+  Space: Spatie
+  Pipe: Verticale streep
+  Semicolon: Puntkomma
+  Comma: Komma
+  Tab: Tab
+  New Line: Nieuwe regel
+Found {{foundCount}} results: '{{foundCount}} resultaten gevonden'

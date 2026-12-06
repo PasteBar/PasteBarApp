@@ -1,0 +1,125 @@
+App restart required: Perlu mulai ulang
+Application Starts with Main Window Hidden: Aplikasi Dimulai dengan Jendela Utama Tersembunyi
+Auto-close window after action: Tutup otomatis jendela setelah tindakan
+Boards, saved clips and menu items panel visible: Papan, klip yang disimpan, dan panel item menu terlihat
+Both clipboard history and saved clips panels visible: Panel riwayat papan klip dan klip yang disimpan terlihat
+Change: Ubah
+Click Set/Change button to start recording: Klik tombol Atur/Ubah untuk mulai merekam
+Clipboard history panel visible: Panel riwayat papan klip terlihat
+Configure how the system tray icon responds to mouse clicks: Konfigurasikan bagaimana ikon baki sistem merespons klik mouse
+Configure the behavior of the Quick Paste window when selecting items: Konfigurasikan perilaku jendela Tempel Cepat saat memilih item
+Configure which items to preserve when clearing clipboard history (both manual and auto-clear operations).: Konfigurasikan item mana yang akan dipertahankan saat membersihkan riwayat papan klip (operasi manual dan hapus otomatis).
+Control which panels are visible in the main window: Kontrol panel mana yang terlihat di jendela utama
+Copy items only (no auto-paste): Salin item saja (tanpa tempel otomatis)
+Copy only from menu items: Salin hanya dari item menu
+Default Note Icon Type: Jenis Ikon Catatan Default
+Disable left-click context menu: Nonaktifkan menu konteks klik kiri
+Display navbar items only when the mouse hovers over the navigation bar to minimize visible UI elements: Tampilkan item bilah navigasi hanya saat mouse melayang di atas bilah navigasi untuk meminimalkan elemen UI yang terlihat
+Display persistent icons on clips that have notes to improve visual organization and make notes easier to discover.: Tampilkan ikon persisten pada klip yang memiliki catatan untuk meningkatkan organisasi visual dan membuat catatan lebih mudah ditemukan.
+Double-click toggles app visibility: Klik dua kali mengalihkan visibilitas aplikasi
+Double-clicking the tray icon shows or hides the main application window: Mengklik dua kali ikon baki menampilkan atau menyembunyikan jendela aplikasi utama
+Enable simplified, less boxy layout for a cleaner and more streamlined interface design: Aktifkan tata letak yang disederhanakan dan tidak terlalu kotak untuk desain antarmuka yang lebih bersih dan lebih ramping
+Enable single-click to copy/paste clipboard history items and saved clips instead of requiring double-click.: Aktifkan klik tunggal untuk menyalin/menempel item riwayat papan klip dan klip yang disimpan alih-alih memerlukan klik dua kali.
+Enabling either left-click option will disable the context menu to ensure proper functionality.: Mengaktifkan salah satu opsi klik kiri akan menonaktifkan menu konteks untuk memastikan fungsionalitas yang tepat.
+Global System OS Hotkeys: Tombol Cepat OS Sistem Global
+Hide Collections Navbar: Sembunyikan Bilah Navigasi Koleksi
+Hide collections menu dropdown on the navigation bar: Sembunyikan menu tarik-turun koleksi di bilah navigasi
+Hide collections menu on the navbar: Sembunyikan menu koleksi di bilah navigasi
+Hide the App Dock Icon: Sembunyikan Ikon Dok Aplikasi
+History Item Preview Max Lines: Baris Maks Pratinjau Item Riwayat
+'How to set hotkeys:': 'Cara mengatur tombol cepat:'
+Keep Items on Clear: Pertahankan Item saat Riwayat Dihapus
+Keep multiple clips open: Biarkan beberapa klip tetap terbuka
+Keep Pinned Items: Simpan Item yang Disematkan
+Keep saved clips open on any board when you open another one. When this is off, opening a clip closes the one that was open before.: Klip yang disimpan tetap terbuka di papan mana pun saat Anda membuka klip lain. Jika ini nonaktif, membuka sebuah klip akan menutup klip yang terbuka sebelumnya.
+Keep Starred Items: Simpan Item Berbintang
+Keep the main application window hidden when the app restarts. You can reopen it using the menu bar or taskbar menu, or using global hotkeys.: Biarkan jendela aplikasi utama tersembunyi saat aplikasi dimulai ulang. Anda dapat membukanya kembali menggunakan bilah menu atau menu bilah tugas, atau menggunakan tombol cepat global.
+Left-click toggles app visibility: Klik kiri mengalihkan visibilitas aplikasi
+Left-clicking the tray icon shows or hides the main application window: Mengklik kiri ikon baki menampilkan atau menyembunyikan jendela aplikasi utama
+No keys set: Tidak ada tombol yang diatur
+'Note: At least one panel must remain visible in main window.': 'Catatan: Setidaknya satu panel harus tetap terlihat di jendela utama.'
+Panel Visibility: Visibilitas Panel
+PasteBar Quick Paste: Tempel Cepat PasteBar
+Preserve pinned items when clearing history: Pertahankan item yang disematkan saat membersihkan riwayat
+Preserve starred items when clearing history: Pertahankan item berbintang saat membersihkan riwayat
+Press Backspace/Delete to clear the hotkey: Tekan Backspace/Delete untuk menghapus tombol cepat
+Press Escape to cancel: Tekan Escape untuk membatalkan
+Hotkey does not work: Tombol cepat tidak berfungsi
+Another app or the system already uses this hotkey.: Aplikasi lain atau sistem sudah menggunakan tombol cepat ini.
+PasteBar already uses this hotkey.: PasteBar sudah menggunakan tombol cepat ini.
+This hotkey cannot be read. Please set it again.: Tombol cepat ini tidak dapat dibaca. Silakan atur lagi.
+This key cannot be used.: Tombol ini tidak dapat digunakan.
+Add Ctrl, Alt or Cmd/Win.: Tambahkan Ctrl, Alt, atau Cmd/Win.
+Other apps need this hotkey. Please use another one.: Aplikasi lain memerlukan tombol cepat ini. Silakan gunakan yang lain.
+Press keys: Tekan tombol
+Press your desired key combination (e.g., Ctrl+Shift+V): Tekan kombinasi tombol yang Anda inginkan (mis., Ctrl+Shift+V)
+Press your key combination...: Tekan kombinasi tombol Anda...
+Prevents the context menu from appearing when left-clicking the tray icon: Mencegah menu konteks muncul saat mengklik kiri ikon baki
+Preview Max Lines: Baris Maks Pratinjau
+Quick Paste Window: Jendela Tempel Cepat
+Quick Paste Window Options: Opsi Jendela Tempel Cepat
+Recording...: Merekam...
+Remove PasteBar app icon from the macOS Dock while keeping the app running in the background. The app remains accessible via the menu bar icon. Requires an app restart to take effect.: Hapus ikon aplikasi PasteBar dari Dok macOS sambil menjaga aplikasi tetap berjalan di latar belakang. Aplikasi tetap dapat diakses melalui ikon bilah menu. Memerlukan restart aplikasi agar berlaku.
+Set: Atur
+Set system OS hotkeys to show/hide the main app window and quick paste window. Supports up to 3-key combinations.: Atur tombol cepat sistem untuk menampilkan atau menyembunyikan jendela utama dan jendela Tempel Cepat. Setiap kombinasi mendukung maksimal tiga tombol.
+Set the maximum number of lines to display in the preview of a history item: Atur jumlah baris maksimum untuk ditampilkan dalam pratinjau item riwayat
+Show Boards and Clips Panel Only: Tampilkan Panel Papan dan Klip Saja
+Show Both Panels: Tampilkan Kedua Panel
+Show History Panel Only: Tampilkan Panel Riwayat Saja
+Show Navbar Items Hover: Tampilkan Item saat Bilah Navigasi Disorot
+Show Note Icons on Clips: Tampilkan Ikon Catatan pada Klip
+Show Simplified Layout: Gunakan Tata Letak Sederhana
+Show collections menu on the navbar: Tampilkan menu koleksi di bilah navigasi
+Show navbar elements on hover only: Tampilkan item navigasi hanya saat bilah disorot
+Show/Hide Main App Window: Tampilkan/Sembunyikan Jendela Aplikasi Utama
+Show/Hide Quick Paste Window: Tampilkan/Sembunyikan Jendela Tempel Cepat
+Simplified Panel Layout: Tata Letak Panel yang Disederhanakan
+Single Click Copy/Paste: Salin/Tempel Sekali Klik
+Single Click Copy/Paste action: Tindakan Salin/Tempel Sekali Klik
+Set keyboard focus with a single click. Disables single-click copy/paste if set.: Atur fokus keyboard dengan sekali klik. Menonaktifkan salin/tempel sekali klik jika diatur.
+Single-Click Keyboard Focus: Fokus Keyboard Sekali Klik
+This sets the default icon type for new clips with notes. You can customize individual clips via the context menu.: Ini mengatur jenis ikon default untuk klip baru dengan catatan. Anda dapat menyesuaikan klip individual melalui menu konteks.
+Tray Icon Behavior on Windows: Perilaku Ikon Baki di Windows
+When enabled, clicking menu items will only copy content to clipboard instead of auto-pasting. This gives you more control over when and where content is pasted.: Saat diaktifkan, mengklik item menu hanya akan menyalin konten ke papan klip alih-alih menempel otomatis. Ini memberi Anda lebih banyak kontrol atas kapan dan di mana konten ditempel.
+When enabled, clicking or pressing Enter on items in Quick Paste window will only copy them to clipboard without automatically pasting.: Saat diaktifkan, mengklik atau menekan Enter pada item di jendela Tempel Cepat hanya akan menyalinnya ke papan klip tanpa menempel secara otomatis.
+When enabled, single click will copy/paste items in Quick Paste window. If global single click is also enabled, both settings work together.: Saat diaktifkan, sekali klik akan menyalin/menempel item di jendela Tempel Cepat. Jika klik tunggal global juga diaktifkan, kedua pengaturan bekerja bersama.
+When enabled, the Quick Paste window will automatically close after copying or pasting an item.: Saat diaktifkan, jendela Tempel Cepat akan otomatis tertutup setelah menyalin atau menempel item.
+Usage statistics: Statistik penggunaan
+Help improve PasteBar by sharing which features you use, along with your app version, operating system and an identifier that stays the same for this device. Clipboard contents and search text are never sent. You can turn this off at any time.: Bantu tingkatkan PasteBar dengan membagikan fitur yang Anda gunakan, beserta versi aplikasi, sistem operasi, dan pengenal yang tetap sama untuk perangkat ini. Isi papan klip dan teks pencarian tidak pernah dikirim. Anda dapat menonaktifkannya kapan saja.
+Could not save this setting.: Pengaturan ini tidak dapat disimpan.
+Try again: Coba lagi
+Question before deleting: Pertanyaan sebelum menghapus
+The second click on Delete confirms it. A double click can do that by accident. Without a question, only history items are deleted. Clips, boards and menu items always ask.: Klik kedua pada Hapus mengonfirmasi penghapusan. Klik ganda bisa mengonfirmasinya tanpa sengaja. Hanya item riwayat yang bisa dihapus tanpa konfirmasi. Penghapusan klip, papan, dan item menu selalu memerlukan konfirmasi.
+Ask, and confirm with a second click: Tanyakan, dan konfirmasi dengan klik kedua
+Ask, and ignore double clicks: Tanyakan, dan abaikan klik ganda
+Delete history items without asking: Hapus item riwayat tanpa bertanya
+Skip a Second Copy of the Same Text: Lewati Salinan Kedua dari Teks yang Sama
+'Some apps, such as Joplin, copy a text twice: as plain text, and right after that with Markdown signs. When this is on, the second one is not added to the history.': 'Beberapa aplikasi, seperti Joplin, menyalin teks dua kali: sebagai teks biasa, lalu segera setelahnya dengan tanda Markdown. Jika ini aktif, salinan kedua tidak ditambahkan ke riwayat.'
+Do not open links with a click: Jangan buka tautan dengan klik
+When enabled, links, emails and videos look and act like plain text in the Quick Paste window. A click only selects or pastes the item. Hold Ctrl, or Command on a Mac, to open them.: Saat diaktifkan, tautan, email, dan video terlihat dan berperilaku seperti teks biasa di jendela Tempel Cepat. Klik hanya memilih atau menempel item. Tahan Ctrl, atau Command di Mac, untuk membukanya.
+Maximum Number of History Items: Jumlah Maksimum Item Riwayat
+Delete the oldest items when the clipboard history has more than this number. Pinned and starred items are only kept if that is turned on below, and then they do not count.: Hapus item terlama saat riwayat papan klip berisi lebih dari jumlah ini. Item yang disematkan dan berbintang hanya disimpan jika opsi tersebut diaktifkan di bawah, dan item tersebut tidak dihitung.
+Number of items: Jumlah item
+This deletes the {{number}} oldest items from the clipboard history now. This cannot be undone.: Ini akan menghapus {{number}} item terlama dari riwayat papan klip sekarang. Tindakan ini tidak dapat dibatalkan.
+Compact Window: Jendela Ringkas
+Saves space in the window: Menghemat ruang di jendela
+Hide the times between history items: Sembunyikan waktu di antara item riwayat
+Show the number of hidden lines on the right: Tampilkan jumlah baris tersembunyi di sebelah kanan
+So that it does not cover the start of the last line: Agar tidak menutupi awal baris terakhir
+Hide the bar below the clipboard history: Sembunyikan bilah di bawah riwayat papan klip
+Move the mouse to the bottom of the history to show it. It also comes back while you drag or select items.: Gerakkan mouse ke bagian bawah riwayat untuk menampilkannya. Bilah juga muncul kembali saat Anda menyeret atau memilih item.
+Hide the search above the clipboard history: Sembunyikan pencarian di atas riwayat papan klip
+Move the mouse to the top of the history to show it. It stays while you search, and is hidden again when the search is empty.: Gerakkan mouse ke bagian atas riwayat untuk menampilkannya. Pencarian tetap terlihat selama Anda mencari, dan disembunyikan lagi saat pencarian kosong.
+Hide the title bar: Sembunyikan bilah judul
+Move the mouse to the top edge of the window to show it. Drag an empty place, such as between the panels, to move the window.: Gerakkan mouse ke tepi atas jendela untuk menampilkannya. Seret area kosong, misalnya di antara panel, untuk memindahkan jendela.
+Hide the window with Escape: Sembunyikan jendela dengan Escape
+Open menus, searches and selections are closed first: Menu, pencarian, dan pilihan yang terbuka ditutup terlebih dahulu
+Allow a smaller window: Izinkan jendela yang lebih kecil
+Down to 300 × 400, when only the clipboard history panel is shown: Hingga 300 × 400, saat hanya panel riwayat papan klip yang ditampilkan
+Find settings: Cari pengaturan
+No settings found: Tidak ada pengaturan yang ditemukan
+Turn on “{{name}}” first: Aktifkan “{{name}}” terlebih dahulu
+Board Sizes Reset: Atur Ulang Ukuran Papan
+Set the pinned board and the boards in all tabs back to their default sizes: Kembalikan papan yang disematkan dan papan di semua tab ke ukuran default
+Reset Board Sizes to Default: Atur Ulang Ukuran Papan ke Default
+The boards have their default sizes again: Papan telah kembali ke ukuran default

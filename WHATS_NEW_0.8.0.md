@@ -89,6 +89,7 @@ Hide the title bar and the times, close the window with Escape, and allow a smal
 ## Languages
 
 - Added Traditional Chinese, by 3134q108-del.
-- Added the missing translations, so all texts are there in all ten languages.
+- Added Japanese by dai, Brazilian Portuguese by gabrln, Indonesian by agrinfauzi and Dutch by jediha, from the PasteBar localization project.
+- Added the missing translations, so all texts are there in all fourteen languages.
 
 The full list is in the [change log](https://github.com/PasteBar/PasteBarApp/blob/main/CHANGELOG.md).
