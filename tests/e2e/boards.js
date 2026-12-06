@@ -542,8 +542,8 @@ async function main() {
       const heading = [...document.querySelectorAll('h1, h2, h3')].find(e =>
         /Meeting Notes/.test(e.innerText)
       )
-      let box = heading?.parentElement
-      while (box && !box.querySelector('img')) box = box.parentElement
+      // Only inside the announcement, never in the page below it
+      const box = heading?.closest('[role=dialog]')
       const image = [...(box?.querySelectorAll('img') ?? [])].some(
         i => i.naturalWidth > 0 && i.getBoundingClientRect().width > 0
       )

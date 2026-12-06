@@ -532,6 +532,48 @@ Changes on the Mac after `07c5fc4c` (one commit), tested by the owner in the dev
 - Local builds are signed ad hoc: after each new build, macOS asks for the accessibility permission again
   (`tccutil reset Accessibility app.anothervision.pasteBar.test`). Not a problem of the signed release.
 
+### Results of the review on Windows (2026-12-06): `9b21409c` (W20 to W25)
+
+Reviewed in full and tested on Windows 10 x64, on the commit as it came and again with the fixes below.
+
+- `cargo build`, `cargo test` (89 passed), `cargo clippy`: the commit changes no Rust, no new warning.
+- All page checks pass, also `tab-drag-run` (21) and `board-sizes-run` (now 12). `drag-run` "tab: to another board" failed once in
+  six runs here too: the old unsteady check the Mac report names.
+- The real program (debug build with the interface):
+  - `run.js` and `compare.js` against the last accepted run: every difference comes from what was added since then, by choice: the bar
+    below the history hidden by default (one more history line, its "Clipboard History / Paste Menu" switch is not in the text), the
+    What's New link in the settings, Board Sizes Reset and the switch of the bar in User Preferences, "Date and Time in Clips", the
+    What's New tour in the skipped list, the saved version of the announcement, and the side of the tray menu and of Quick Paste, which
+    depend on where the mouse is.
+  - `options.js` 47 of 47, `prepared.js` 22 of 22, `press-hotkeys.js` 15 of 15.
+  - New `boards.js` (30 checks), for the hand checks of W20 to W25 with a real mouse in the real program: a clip held over another tab
+    (passing over it does not open it), dropped on its board, Escape after the tab opened, dropped on the tab at once, onto an empty
+    sub-board of this tab and onto a sub-board of another tab; Manage > Move To > Tab > tab > board > sub-board, and a tab without
+    boards; the pinned board in small steps up and down, saved filling the group and the same after a restart; Board Sizes Reset (the
+    sizes go, the width of the history stays, the default size comes back); the announcement after an update with its title, logo and
+    four labels, "Maybe Later", and not again after a restart. The button of the website is only looked at: it would open the browser.
+  - A first start from nothing: the choice of the language, then the announcement, then the welcome tour at step 1 of 6. What's New is
+    not offered (saved as `WHATS_NEW_0_8_NOT_OFFERED`). The welcome tour on a late step, seen once on the Mac, did not happen here.
+
+Fixed on Windows (Codex review, each confirmed or covered by a check):
+
+| | Problem | Change |
+|---|---|---|
+| W26 | Escape after the other tab opened: the clip stayed on that tab and was missing on its own until the boards were loaded again. Loading changes nothing that the page notices, because the database still has the old places. Seen in the real program with the code of `9b21409c` | `Dashboard.tsx`: the places of all clips are copied when a drag begins; Escape puts every clip back there. Other changes made in the meantime (such as the result of a command clip) stay, and a move that was still waiting is cancelled |
+| W27 | A clip passed over another tab and came back to the open one before 600 ms: the other tab still opened, with the clip in it. The left tab also stayed marked | `Dashboard.tsx`: the timer stops and the mark goes when the open tab is under the clip again |
+| W28 | Help > Learn About TalkBar, and the announcement could not be loaded: the tours waited for it until a restart | `use-announcement.ts`: the request is cleared then |
+| W29 | Move To > Tab built the boards of all tabs each time the mouse went over a clip (the menu is made on hover) | `ClipsCardContextMenu.tsx`: the boards of a tab only when its submenu opens |
+| W30 | `board-sizes-run`: the case "0 pinned" still had two pinned clips | `clips.cjs` has `noPinned`, and the check counts the pinned clips first |
+
+**Left as they are (rare, in `docs/BACKLOG.md` if wanted):**
+- Move To > Tab shows boards two levels deep, as the menus of this tab always did. A board inside a sub-board is not offered.
+- A drop goes by where the mouse is. When the clip leaves the top of a board, that board gets shorter and a sub-board below moves up
+  under a mouse that does not move: the outline shows the clip in the sub-board, but it is dropped on the board around it. Any small
+  move of the mouse makes them agree. This is how the drag library works, also before 0.8.0.
+
+**For the Mac:** W26 and W27 by hand: hold a clip over another tab until it opens, press Escape: the clip is back on its tab at once,
+without a restart. Pass over another tab and back in less than a second: it does not open. `node boards.js` needs Windows.
+
 ## Part 2: Windows
 
 First look at [Changes after the Mac run](#changes-after-the-mac-run-what-to-review): four of them

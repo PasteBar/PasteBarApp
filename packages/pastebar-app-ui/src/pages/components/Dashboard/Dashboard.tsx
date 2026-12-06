@@ -317,8 +317,9 @@ function DashboardComponent({
     tabHoverRef.current = null
   }
   // The places of the clips when the drag began, for Escape. The database still has them, so loading
-  // them again may change nothing that the page would notice.
-  const itemsBeforeDragRef = useRef<Item[] | null>(null)
+  // them again may change nothing that the page would notice. Copied: a drag changes the items.
+  type Place = Pick<Item, 'tabId' | 'parentId' | 'orderNumber'>
+  const itemsBeforeDragRef = useRef<Map<UniqueIdentifier, Place> | null>(null)
   /** Escape: every clip back to its place, other changes made in the meantime stay */
   const restoreAfterDrag = () => {
     const before = itemsBeforeDragRef.current
@@ -327,10 +328,9 @@ function DashboardComponent({
     // A move that is still waiting would bring the cancelled places back
     const state = collectionsStore.getState()
     ;(state.setClipItemsDebounced as { cancel?: () => void }).cancel?.()
-    const places = new Map(before.map(item => [item.itemId, item]))
     setClipItems(
       state.clipItems.map(item => {
-        const was = places.get(item.itemId)
+        const was = before.get(item.itemId)
         return was
           ? {
               ...item,
@@ -1281,7 +1281,14 @@ function DashboardComponent({
 
   function onDragStart(event: DragStartEvent) {
     stopTabHover()
-    itemsBeforeDragRef.current = collectionsStore.getState().clipItems
+    itemsBeforeDragRef.current = new Map(
+      collectionsStore
+        .getState()
+        .clipItems.map(({ itemId, tabId, parentId, orderNumber }) => [
+          itemId,
+          { tabId, parentId, orderNumber },
+        ])
+    )
     if (!hasDraggableData(event.active)) return
     if (activeOverTabId.value) {
       activeOverTabId.value = null
