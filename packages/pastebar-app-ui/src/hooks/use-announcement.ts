@@ -5,7 +5,7 @@ import {
   isAnnouncementForced,
   loadAnnouncement,
 } from '~/announcement'
-import { isAnnouncementOpen, settingsStoreAtom } from '~/store'
+import { isAnnouncementOpen, isAnnouncementRequested, settingsStoreAtom } from '~/store'
 import { useAtomValue } from 'jotai'
 import { useTranslation } from 'react-i18next'
 
@@ -24,12 +24,14 @@ export function useAnnouncement(canShow: boolean) {
   // Closed, or it could not be loaded. Also when that cannot be saved.
   const [isDone, setIsDone] = useState(false)
 
+  const isRequested = isAnnouncementRequested.value
   const isWaiting =
     isAppReady &&
     window.isMainWindow &&
-    !isDone &&
     hasAnnouncement &&
-    (isSeen || isAnnouncementForced || APP_VERSION !== announcementShownIn)
+    (isRequested ||
+      (!isDone &&
+        (isSeen || isAnnouncementForced || APP_VERSION !== announcementShownIn)))
   const announcement = isWaiting && canShow ? loaded : null
   const isOpen = announcement !== null
 
@@ -73,6 +75,7 @@ export function useAnnouncement(canShow: boolean) {
     isWaiting,
     close: () => {
       setIsDone(true)
+      isAnnouncementRequested.value = false
       if (!isSeen) setOption('announcementShownIn', APP_VERSION)
     },
   }

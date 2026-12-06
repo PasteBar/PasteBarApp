@@ -30,6 +30,7 @@ import { BOARD, CLIP, TAB } from '~/libs/board-constants'
 import createBoardTree from '~/libs/create-board-tree'
 import {
   activeOverTabId,
+  collectionsStore,
   collectionsStoreAtom,
   createFirstBoard,
   currentNavigationContext,
@@ -135,6 +136,16 @@ export type UpdatedClip = {
   tabId?: string | null
   collectionId: string | null
   orderNumber: number
+}
+
+/** How long a dragged clip is held over another tab before that tab opens */
+const TAB_OPEN_DELAY = 600
+
+/** The first board of a tab, at the top of its page */
+function firstBoardOfTab(items: Item[], tabId: string) {
+  return items
+    .filter(item => item.isBoard && item.tabId === tabId && !item.parentId)
+    .sort((a, b) => a.orderNumber - b.orderNumber)[0]
 }
 
 function DashboardComponent({
@@ -293,16 +304,57 @@ function DashboardComponent({
     }
   }, [pinnedClips])
 
-  useEffect(() => {
-    if (pinnedClips.length > 0) {
-      pinnedClipsPanelRef?.current?.expand()
-    } else {
-      pinnedClipsPanelRef?.current?.collapse()
-    }
-  }, [pinnedClips, pinnedClipsPanelRef])
-
   const [activeDragBoard, setActiveDragBoard] = useState<Board | null>(null)
   const [activeDragClip, setActiveDragClip] = useState<Clip | null>(null)
+
+  // A clip held over another tab: which tab, and when it opens
+  const tabHoverRef = useRef<{
+    tabId: string
+    timer: ReturnType<typeof setTimeout>
+  } | null>(null)
+  const stopTabHover = () => {
+    if (tabHoverRef.current) clearTimeout(tabHoverRef.current.timer)
+    tabHoverRef.current = null
+  }
+
+  /**
+   * Puts the dragged clip at the top of the first board of another tab, while the drag goes on. The
+   * clip appears there under the same id, so it can be dropped on any board of that tab.
+   */
+  const moveDraggedClipToTab = (clipId: UniqueIdentifier, tabId: string) => {
+    const items = collectionsStore.getState().clipItems
+    const clip = items.find(item => item.itemId === clipId && item.isClip)
+    const board = firstBoardOfTab(items, tabId)
+    if (!clip || !board || clip.tabId === tabId) return false
+    const onBoard = items
+      .filter(item => item.parentId === board.itemId && item.itemId !== clip.itemId)
+      .sort((a, b) => a.orderNumber - b.orderNumber)
+    const order = new Map([clip, ...onBoard].map((item, index) => [item.itemId, index]))
+    setClipItems(
+      items.map(item =>
+        item.itemId === clip.itemId
+          ? { ...item, tabId, parentId: board.itemId, orderNumber: 0 }
+          : order.has(item.itemId)
+            ? { ...item, orderNumber: order.get(item.itemId)! }
+            : item
+      )
+    )
+    return true
+  }
+
+  /** After holding a clip over another tab for a moment, that tab opens with the clip in it */
+  const startTabHover = (clipId: UniqueIdentifier, tabId: string) => {
+    if (tabHoverRef.current?.tabId === tabId) return
+    stopTabHover()
+    const timer = setTimeout(() => {
+      tabHoverRef.current = null
+      if (moveDraggedClipToTab(clipId, tabId)) {
+        activeOverTabId.value = null
+        setCurrentTab(tabId)
+      }
+    }, TAB_OPEN_DELAY)
+    tabHoverRef.current = { tabId, timer }
+  }
 
   const DragOverCallback = useCallback(onDragOver, [
     isKeyAltPressedValue,
@@ -406,7 +458,17 @@ function DashboardComponent({
   const collisionDetectionStrategy: CollisionDetection = useCallback(
     args => {
       // Start by finding any intersecting droppable
-      const pointerIntersections = pointerWithin(args)
+      let pointerIntersections = pointerWithin(args)
+      // A clip goes to what is innermost under the pointer: a sub-board, not the board around it
+      if (activeDragClip && pointerIntersections.length > 1) {
+        const area = (id: UniqueIdentifier) => {
+          const rect = args.droppableRects.get(id)
+          return rect ? rect.width * rect.height : Infinity
+        }
+        pointerIntersections = [...pointerIntersections].sort(
+          (a, b) => area(a.id) - area(b.id)
+        )
+      }
       const intersections =
         pointerIntersections.length > 0
           ? // If there are droppables intersecting with the pointer, return those
@@ -501,6 +563,7 @@ function DashboardComponent({
       collisionDetection={collisionDetectionStrategy}
       onDragStart={onDragStart}
       onDragCancel={() => {
+        stopTabHover()
         setIsDragCancelled(true)
         setActiveDragBoard(null)
         setActiveDragClip(null)
@@ -523,7 +586,8 @@ function DashboardComponent({
           {isShowPinned && (
             <>
               <Panel
-                collapsible={true}
+                // Not collapsible: it keeps the size it is given, also while nothing is pinned
+                collapsible={false}
                 ref={pinnedClipsPanelRef}
                 defaultSize={12}
                 id="pinned-clips"
@@ -1188,6 +1252,7 @@ function DashboardComponent({
   )
 
   function onDragStart(event: DragStartEvent) {
+    stopTabHover()
     if (!hasDraggableData(event.active)) return
     if (activeOverTabId.value) {
       activeOverTabId.value = null
@@ -1201,6 +1266,7 @@ function DashboardComponent({
   }
 
   async function onDragEnd(event: DragEndEvent) {
+    stopTabHover()
     setActiveDragBoard(null)
     setActiveDragClip(null)
     setTimeout(() => {
@@ -1249,7 +1315,14 @@ function DashboardComponent({
       return
     }
 
-    if (over?.data.current?.type === TAB) {
+    // A clip that was moved to this tab while it was held over it is saved below, as on its board
+    const isClipInThisTab =
+      over?.data.current?.type === TAB &&
+      clipItems.some(
+        item => item.itemId === activeId && item.isClip && item.tabId === over.id
+      )
+
+    if (over?.data.current?.type === TAB && !isClipInThisTab) {
       const targetTabId = over.id
       const movingBoard = clipItems.find(item => item.itemId === activeId && item.isBoard)
       const movingClip = clipItems.find(item => item.itemId === activeId && item.isClip)
@@ -1396,9 +1469,12 @@ function DashboardComponent({
         const targetTabId = over.id.toString()
         const targetTabBoardTree = createBoardTree(clipItems, targetTabId)
 
-        let movedToBoardId = targetTabBoardTree.find(
-          board => board.name === t('Moved Clips Panel', { ns: 'dashboard' })
-        )?.id
+        // The top of its first board. A board for moved clips only when the tab has none.
+        let movedToBoardId: UniqueIdentifier | undefined =
+          firstBoardOfTab(clipItems, targetTabId)?.itemId ??
+          targetTabBoardTree.find(
+            board => board.name === t('Moved Clips Panel', { ns: 'dashboard' })
+          )?.id
 
         if (!movedToBoardId) {
           const targetTabColor = tabs.find(tab => tab.tabId === targetTabId)?.tabColor
@@ -1539,8 +1615,14 @@ function DashboardComponent({
       if (activeItem?.tabId !== over.id || currentTab !== over.id) {
         activeOverTabId.value = over.id.toString()
       }
-    } else if (activeOverTabId.value) {
-      activeOverTabId.value = null
+      // Not the tab that is open: the callback can hold an older one
+      const openTab = collectionsStore.getState().currentTab
+      if (active.data.current?.type === CLIP && over.id.toString() !== openTab) {
+        startTabHover(active.id, over.id.toString())
+      }
+    } else {
+      stopTabHover()
+      if (activeOverTabId.value) activeOverTabId.value = null
     }
 
     if (isOverPinnedZone) {
@@ -1591,7 +1673,13 @@ function DashboardComponent({
       const activeClip = newClipsOnSameBoard[activeIndex]
       const overClip = newClipsOnSameBoard[overIndex]
 
-      if (activeClip && overClip && activeClip.parentId === overClip.parentId) {
+      // Over a sub-board next to it: the clip goes into it, below
+      if (
+        activeClip &&
+        overClip &&
+        !overClip.isBoard &&
+        activeClip.parentId === overClip.parentId
+      ) {
         const clipsOnSameBoard = arrayMove(newClipsOnSameBoard, activeIndex, overIndex)
 
         const itemIdToNewIndexMap = new Map(

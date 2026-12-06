@@ -280,13 +280,18 @@ export default function ClipsCardContextMenuComponent({
     }
   }
 
-  const copyToBoard = async function (targetBoardId?: UniqueIdentifier, isMove = false) {
+  /** To a board of this tab, or of another one */
+  const copyToBoard = async function (
+    targetBoardId?: UniqueIdentifier,
+    isMove = false,
+    targetTabId: UniqueIdentifier = currentTab
+  ) {
     if (!currentCollectionId || !targetBoardId) {
       return
     }
 
     const boardId = targetBoardId.toString()
-    const tabId = currentTab.toString()
+    const tabId = targetTabId.toString()
 
     const newClipId = isMove
       ? itemId
@@ -1023,28 +1028,51 @@ export default function ClipsCardContextMenuComponent({
                     {t('CopyTo:::Tab', { ns: 'contextMenus' })}...
                   </ContextMenuSubTrigger>
                   <ContextMenuSubContent>
-                    {tabs.map(({ tabId, tabName, tabOrderNumber }) => (
-                      <ContextMenuItem
-                        key={tabId}
-                        onSelect={() => {
-                          copyToTab(tabId, true)
-                        }}
-                      >
-                        {currentTab === tabId ? (
-                          <Text className="font-semibold capitalize">
-                            {tabName
-                              ? tabName
-                              : `${t('Tab', { ns: 'dashboard' })} ${tabOrderNumber + 1}`}
-                          </Text>
+                    {tabs.map(({ tabId, tabName, tabOrderNumber }) => {
+                      const tabLabel = tabName
+                        ? tabName
+                        : `${t('Tab', { ns: 'dashboard' })} ${tabOrderNumber + 1}`
+                      const label =
+                        currentTab === tabId ? (
+                          <Text className="font-semibold capitalize">{tabLabel}</Text>
                         ) : (
-                          <span className="capitalize">
-                            {tabName
-                              ? tabName
-                              : `${t('Tab', { ns: 'dashboard' })} ${tabOrderNumber + 1}`}
-                          </span>
-                        )}
-                      </ContextMenuItem>
-                    ))}
+                          <span className="capitalize">{tabLabel}</span>
+                        )
+                      const tabBoards = createBoardTree(clipItems, tabId)
+                        .filter(b => b.id !== itemId)
+                        .sort((a, b) => a.orderNumber - b.orderNumber)
+                      // A tab without boards gets one for moved clips
+                      if (tabBoards.length === 0) {
+                        return (
+                          <ContextMenuItem
+                            key={tabId}
+                            onSelect={() => {
+                              copyToTab(tabId, true)
+                            }}
+                          >
+                            {label}
+                          </ContextMenuItem>
+                        )
+                      }
+                      return (
+                        <ContextMenuSub key={tabId}>
+                          <ContextMenuSubTrigger>{label}</ContextMenuSubTrigger>
+                          <ContextMenuSubContent>
+                            {tabBoards.map(board => (
+                              <RecursiveSubMenu
+                                key={board.id}
+                                board={board}
+                                level={0}
+                                itemId={itemId}
+                                onSelect={(boardId: UniqueIdentifier) => {
+                                  copyToBoard(boardId, true, tabId)
+                                }}
+                              />
+                            ))}
+                          </ContextMenuSubContent>
+                        </ContextMenuSub>
+                      )
+                    })}
                   </ContextMenuSubContent>
                 </ContextMenuSub>
                 {createBoardTree(clipItems, currentTab).filter(b => b.id !== itemId)

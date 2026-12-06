@@ -29,8 +29,10 @@ There is one announcement at a time. **Without `en.md` in this folder, there is 
    ```
 
    The title, the button, the url and the text are all needed. Links open in the browser. A language without a file gets English.
+   A line `tags: No account | No cloud | Local AI` is optional: each part is shown as a small label with a check mark under the title.
 2. If you like, add a picture: `image.svg`, `image.png`, `image.jpg` or `image.webp`. It is shown above the title, at most 620 points
-   wide, on a light and on a dark background.
+   wide, on a light and on a dark background. For a picture that only fits a light background, add one for the dark theme as
+   `image-dark.svg` (or `.png`, `.jpg`, `.webp`); it is shown instead while PasteBar is dark. An SVG needs `width` and `height`.
 3. Check it: `node run.js` in `tests/ui` fails when a language or a line is missing. For pictures in all languages, light and dark,
    in a large and in the smallest window:
 

@@ -335,6 +335,12 @@ div.note-content.release-notes {
   /* Not with overflow-y-auto, which does not scroll while a dialog is open */
   overflow-y: auto;
 }
+/* Only the text scrolls. In a low window everything does, so that the text is not squeezed away. */
+@media (max-height: 520px) {
+  .announcement-scroll {
+    flex: none;
+  }
+}
 .announcement-text {
   font-size: 1.0625rem;
   line-height: 1.6;

@@ -59,7 +59,7 @@ async function start({ example = true, label = 'main', settings = {}, trusted = 
 
 function checkFiles(folder, files) {
   const wrong = files.filter(name => {
-    if (/^image\.(svg|png|jpg|webp)$/.test(name)) return false
+    if (/^image(-dark)?\.(svg|png|jpg|webp)$/.test(name)) return false
     const [, head, body] = /^\s*---\r?\n([\s\S]*?)\r?\n---\r?\n([\s\S]*)$/.exec(fs.readFileSync(path.join(folder, name), 'utf8')) ?? []
     return !(LANGUAGES.includes(path.parse(name).name) && /^title: *\S/m.test(head) && /^button: *\S/m.test(head) && /^url: *https:\/\/\S+$/m.test(head) && body.trim())
   })
@@ -97,8 +97,19 @@ async function takePictures() {
   check('Enter and Space do not answer it', [await t.title(), await t.opened()], ['Meet Example App', []])
   await t.overlay.getByRole('link').click(); await t.wait()
   check('a link in the text opens in the browser, and it stays', [await t.title(), await t.opened()], ['Meet Example App', ['https://www.example.com/about']])
-  await t.overlay.getByRole('button', { name: 'Skip' }).click(); await t.wait()
-  check('Skip: gone, remembered, and the tour comes', [await t.title(), await t.saved(), (await t.opened()).length, await t.tour()], [null, VERSION, 1, true])
+  await t.overlay.getByRole('button', { name: 'Maybe Later' }).click(); await t.wait()
+  check('Maybe Later: gone, remembered, and the tour comes', [await t.title(), await t.saved(), (await t.opened()).length, await t.tour()], [null, VERSION, 1, true])
+  // Help > Learn About TalkBar shows it again, also when it was seen
+  const skipTours = t.page.getByText('Skip All Tours')
+  if (await skipTours.count()) await skipTours.first().click()
+  for (const time of ['once', 'again']) {
+    const help = t.page.locator('#navbar-help_tour')
+    await help.hover(); await help.click(); await t.page.waitForTimeout(600)
+    await t.page.getByRole('menuitem', { name: 'Learn About TalkBar' }).click(); await t.page.waitForTimeout(1500)
+    const shown = await t.title()
+    await t.overlay.getByRole('button', { name: 'Maybe Later' }).click(); await t.wait()
+    check(`Help > Learn About TalkBar shows it ${time}`, [shown, await t.title()], ['Meet Example App', null])
+  }
   await t.browser.close()
 
   t = await start()
@@ -110,7 +121,7 @@ async function takePictures() {
   // The screen reader gets the text too, for a moment
   const news = async () => (await t.page.getByText("What's New in PasteBar").count()) > 0
   const early = await news()
-  await t.overlay.getByRole('button', { name: 'Skip' }).click(); await t.wait()
+  await t.overlay.getByRole('button', { name: 'Maybe Later' }).click(); await t.wait()
   check('after an update, the tour of the new features comes after it', [early, await t.title(), await news(), await t.tour()], [false, null, true, false])
   await t.browser.close()
 
@@ -159,19 +170,20 @@ async function takePictures() {
   check('new installation: the language first', [await t.title(), await t.page.getByText('Please select your preferred language').count()], [null, 1])
   await t.page.getByRole('button', { name: 'Deutsch' }).click(); await t.wait()
   await t.page.locator('[role=dialog] button.bg-blue-500').click(); await t.wait()
-  check('then the announcement, in that language', [await t.title(), await t.overlay.getByRole('button').allInnerTexts()], ['Das ist Example App', ['', 'Überspringen', 'Kostenlos testen']])
-  await t.overlay.getByRole('button', { name: 'Überspringen' }).click(); await t.wait()
+  check('then the announcement, in that language', [await t.title(), await t.overlay.getByRole('button').allInnerTexts()], ['Das ist Example App', ['', 'Vielleicht später', 'Kostenlos testen']])
+  await t.overlay.getByRole('button', { name: 'Vielleicht später' }).click(); await t.wait()
   check('then the welcome tour', [await t.title(), await t.page.getByRole('button', { name: 'Alle Touren überspringen' }).count()], [null, 1])
   await t.browser.close()
 
   t = await start({ settings: { userSelectedLanguage: text('fr') } })
-  check('a language without a file: English text', [await t.title(), await t.overlay.getByRole('button').allInnerTexts()], ['Meet Example App', ['', 'Passer', 'Try it for free']])
+  check('a language without a file: English text', [await t.title(), await t.overlay.getByRole('button').allInnerTexts()], ['Meet Example App', ['', 'Peut-être plus tard', 'Try it for free']])
   await t.browser.close()
 
   t = await start({ viewport: { width: 300, height: 400 } })
   check('smallest window: both buttons are there, nothing is cut at the side', await t.overlay.evaluate(o => {
     const inside = [...o.querySelectorAll('button')].every(b => { const r = b.getBoundingClientRect(); return r.left >= 0 && r.right <= innerWidth && r.bottom <= innerHeight })
-    return [inside, [...o.querySelectorAll('*')].every(e => e.scrollWidth <= e.clientWidth + 1 || getComputedStyle(e).display === 'inline')]
+    // The parts of the scrollbar of the text are wider on purpose
+    return [inside, [...o.querySelectorAll('*')].filter(e => ![...e.classList].some(c => c.startsWith('simplebar'))).every(e => e.scrollWidth <= e.clientWidth + 1 || getComputedStyle(e).display === 'inline')]
   }), [true, true])
   const end = t.overlay.getByText('Read more about it')
   const isInView = () => end.evaluate(e => { const r = e.getBoundingClientRect(), b = e.closest('.announcement-body').getBoundingClientRect(); return r.top >= b.top && r.bottom <= b.bottom + 1 })
@@ -184,7 +196,7 @@ async function takePictures() {
   t = await start({ focus: false })
   await t.page.evaluate(() => { const invoke = window.__TAURI_INTERNALS__.invoke; window.__rejected = 0; window.__TAURI_INTERNALS__.invoke = (cmd, ...rest) => cmd === 'update_setting' ? (window.__rejected++, Promise.reject('read-only')) : invoke(cmd, ...rest) })
   const open = await t.title()
-  await t.overlay.getByRole('button', { name: 'Skip' }).click(); await t.wait()
+  await t.overlay.getByRole('button', { name: 'Maybe Later' }).click(); await t.wait()
   check('it goes also when that cannot be saved', [open, await t.title(), await t.page.evaluate(() => window.__rejected > 0), await t.saved()], ['Meet Example App', null, true, null])
   await t.browser.close()
 

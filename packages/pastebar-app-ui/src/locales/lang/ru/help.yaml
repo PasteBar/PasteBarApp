@@ -1,5 +1,6 @@
 Add Menu Item: Добавить пункт меню
 App Guided Tours: Туры по приложению
+Backup and Restore Settings: Резервное копирование и восстановление
 Board Panel: Панель досок
 Board Panel Header: Заголовок панели досок
 Boards and Clips: Доски и клипы
@@ -11,19 +12,23 @@ Clipboard History Settings: Настройки истории буфера
 Clipboard History Tour: Истории буфера тур
 Close Main Window: Закрыть главное окно
 Collections Menu: Меню коллекций
-Congratulations! You have finished <strong>all the tours</strong> and now ready to make the most of PasteBar's features. Remember, all tours always available from the <strong>Help > App Guided Tours</strong> menu in the navbar.: Отлично! Вы завершили этот тур. Готовы посмотреть еще? Нажмите 'Пропустить', если хотите изучать самостоятельно. Все туры всегда доступны в навигационном меню <strong>Помощь > Туры по приложению</strong>.
+? Congratulations! You have finished <strong>all the tours</strong> and now ready to make the most of PasteBar's features. Remember, all tours always available from the <strong>Help > App Guided Tours</strong> menu in the navbar.
+: Отлично! Вы завершили этот тур. Готовы посмотреть еще? Нажмите 'Пропустить', если хотите изучать самостоятельно. Все туры всегда доступны в навигационном меню <strong>Помощь > Туры по приложению</strong>.
 Contact Us Form: Форма обратной связи
 Create Dashboard Items: Создать элементы панели управления
 Dashboard Panel: Панель управления
 Dashboard Tabs: Вкладки панели управления
 Done: Готово
 Feature Highlights: Показ возможностей
-Feel free to explore the app on your own. If you need help or want to access the tours later, you can always find them in the <strong>Help > App Guided Tours</strong> menu in the navigation bar.: Вы можете самостоятельно разобраться в работе приложения. Если вам понадобится помощь или вы захотите пройти туры позже, вы всегда сможете найти их в навигационном меню <strong>Помощь > Туры по приложению</strong>.
+? Feel free to explore the app on your own. If you need help or want to access the tours later, you can always find them in the <strong>Help > App Guided Tours</strong> menu in the navigation bar.
+: Вы можете самостоятельно разобраться в работе приложения. Если вам понадобится помощь или вы захотите пройти туры позже, вы всегда сможете найти их в навигационном меню <strong>Помощь > Туры по приложению</strong>.
 Find Menu Items: Поиск в меню
+Find a Setting: Поиск настроек
 Find and Filter History: Поиск и фильтр истории
 Global Search: Глобальный поиск
 Got It: Понятно
-Great job! You have completed this tour. Ready to see more? Click <i>Skip</i> if you want to explore on your own. All tours always available from the <strong>Help > App Guided Tours</strong> menu in the navbar.: Отлично! Вы завершили этот тур. Готовы посмотреть еще? Нажмите <i>Пропустить</i>, если хотите изучать самостоятельно. Все туры всегда доступны в навигационном меню <strong>Помощь > Туры по приложению</strong>.
+? Great job! You have completed this tour. Ready to see more? Click <i>Skip</i> if you want to explore on your own. All tours always available from the <strong>Help > App Guided Tours</strong> menu in the navbar.
+: Отлично! Вы завершили этот тур. Готовы посмотреть еще? Нажмите <i>Пропустить</i>, если хотите изучать самостоятельно. Все туры всегда доступны в навигационном меню <strong>Помощь > Туры по приложению</strong>.
 Guided Tours Options: Настройки туров
 Help: Помощь
 Help Menu: Меню помощи
@@ -34,12 +39,14 @@ Let's get started: Готов к работе!
 Manage Collections Settings: Настройки управления коллекциями
 Manage Paste Menu Panel: Панель управления меню вставки
 Mark All Completed: Отметить как просмотренные
+'Maybe Later': 'Не сейчас'
 Menu Item: Пункт меню
 Menu Item Tree: Дерево пунктов меню
 Navigation Bar: Панель навигации
 Navigation Bar Menu: Меню панели навигации
 Navigation Bar Tour: Панель навигации тур
 Next: Далее
+Next Tour: Следующий тур
 Paste Menu: Меню вставки
 Paste Menu Panel: Панель меню вставки
 Paste Menu Tour: Меню вставки тур
@@ -66,13 +73,14 @@ Start Tour: Начать тур
 Support and Feedback: Поддержка и связь
 Tabs and Layout Menu: Меню вкладок и макета
 Title on Popover: Заголовок на всплывающем окне
+Toggle History Window: Окно с историей
 Toggle Inactive Menu Items: Показ неактивных элементы меню
 Toggle Pinned Board: Показ закрепленной доски
-Toggle History Window: Окно с историей
 Tour Completed: Тур завершен
 Tour Skipped: Тур пропущен
 Tour completed: Тур завершен
 Tour skipped: Тур пропущен
+TourCanSkip: Тур можно пропустить
 User Preferences: Пользовательские настройки
 View Menu: Меню просмотра
 Welcome to Paste Menu: Добро пожаловать в Меню вставки
@@ -83,12 +91,9 @@ WelcomePasteMenuDescription: WelcomePasteMenuDescription
 WelcomeTour: Давайте начнем с изучения панели истории буфера обмена.
 WelcomeTourCanSkip: Нажмите <i>Пропустить тур</i> если вы хотите разобраться в его работе сами. Если вам понадобится помощь, вы всегда сможете найти все туры в навигационном меню <strong>Помощь > Туры по приложению</strong>.
 WelcomeTourDescription: Пройдите тур по разделу, чтобы узнать о его функциях и возможностях.
+What's New in PasteBar: Что нового в PasteBar
+What's New in {{version}}: Что нового в {{version}}
+WhatsNewTourDescription: PasteBar обновлён. Хотите пройти короткий тур по новым функциям?
+WhatsNewTourEnded: Этот тур можно снова запустить в меню «Помощь» > «Туры по приложению».
 You have completed the tour: Вы завершили тур
-Next Tour: Следующий тур
-TourCanSkip: Тур можно пропустить
-What's New in PasteBar: 'Что нового в PasteBar'
-What's New in {{version}}: 'Что нового в {{version}}'
-WhatsNewTourDescription: 'PasteBar обновлён. Хотите пройти короткий тур по новым функциям?'
-WhatsNewTourEnded: 'Этот тур можно снова запустить в меню «Помощь» > «Туры по приложению».'
-Find a Setting: 'Поиск настроек'
-Backup and Restore Settings: 'Резервное копирование и восстановление'
+'Learn About TalkBar': 'Узнать о TalkBar'

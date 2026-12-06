@@ -52,6 +52,16 @@ import {
 const isDevelopment = import.meta.env.TAURI_ENV_DEBUG
 const isBrowser = true
 
+/** Sizes in percent fill the group: one for each panel, together 100 */
+function isWholeLayout(sizes: number[], count: number, units: Units) {
+  if (units !== 'percentages') return true
+  if (sizes.length !== count || sizes.some(size => !Number.isFinite(size) || size < 0)) {
+    return false
+  }
+  const total = sizes.reduce((sum, size) => sum + size, 0)
+  return Math.abs(total - 100) < 1
+}
+
 const debounceMap: {
   [key: string]: (
     autoSaveId: string,
@@ -309,19 +319,28 @@ function PanelGroupWithForwardedRef({
     if (autoSaveId) {
       const panelsArray = panelsMapToSortedArray(panels)
       defaultSizes = loadPanelLayout(autoSaveId, panelsArray, storage)
+      // A saved layout that does not fill the group (such as [4, 10]) looks right, because the sizes
+      // are shares of it, but every drag is then wrong: the panel only snaps to its limits, or stays
+      if (defaultSizes && !isWholeLayout(defaultSizes, panels.size, units)) {
+        defaultSizes = null
+      }
     }
 
-    if (defaultSizes != null) {
-      // Validate saved sizes in case something has changed since last render
-      // e.g. for pixel groups, this could be the size of the window
-      const validatedSizes = validatePanelGroupLayout({
-        groupId,
-        panels,
-        nextSizes: defaultSizes,
-        prevSizes: defaultSizes,
-        units,
-      })
+    // Validate saved sizes in case something has changed since last render
+    // e.g. for pixel groups, this could be the size of the window
+    const validatedSizes =
+      defaultSizes != null
+        ? validatePanelGroupLayout({
+            groupId,
+            panels,
+            nextSizes: defaultSizes,
+            prevSizes: defaultSizes,
+            units,
+          })
+        : null
 
+    // Also when the saved sizes broke the limits of a panel, and the fixed ones do not fill the group
+    if (validatedSizes != null && isWholeLayout(validatedSizes, panels.size, units)) {
       setSizes(validatedSizes)
     } else {
       const sizes = calculateDefaultLayout({
@@ -338,6 +357,10 @@ function PanelGroupWithForwardedRef({
     // If this panel has been configured to persist sizing information, save sizes to local storage.
     if (autoSaveId) {
       if (sizes.length === 0 || sizes.length !== panels.size) {
+        return
+      }
+      // Never saved: it would break the drags after the next start
+      if (!isWholeLayout(sizes, panels.size, units)) {
         return
       }
 
@@ -627,6 +650,10 @@ function PanelGroupWithForwardedRef({
     if (panel == null) {
       return
     }
+    // Not before the sizes are known: the result would be NaN, saved as null (PasteBar)
+    if (prevSizes.length !== panels.size) {
+      return
+    }
 
     const { collapsedSize, collapsible } = panel.current
     if (!collapsible) {
@@ -682,6 +709,10 @@ function PanelGroupWithForwardedRef({
 
     const panel = panels.get(id)
     if (panel == null) {
+      return
+    }
+    // Not before the sizes are known: the result would be NaN, saved as null (PasteBar)
+    if (prevSizes.length !== panels.size) {
       return
     }
 
@@ -745,6 +776,10 @@ function PanelGroupWithForwardedRef({
 
       const panel = panels.get(id)
       if (panel == null) {
+        return
+      }
+      // Not before the sizes are known (PasteBar)
+      if (prevSizes.length !== panels.size) {
         return
       }
 

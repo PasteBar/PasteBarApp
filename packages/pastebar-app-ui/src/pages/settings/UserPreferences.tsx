@@ -30,6 +30,8 @@ import { useTranslation } from 'react-i18next'
 import { Link } from 'react-router-dom'
 import AutoSize from 'react-virtualized-auto-sizer'
 
+import { resetBoardSizes } from '~/lib/board-sizes'
+
 import { ToastAction } from '~/components/ui/toast'
 import { useToast } from '~/components/ui/use-toast'
 import { LanguageFlag } from '~/components/atoms/language-flag'
@@ -819,6 +821,40 @@ export default function UserPreferences() {
                           </Text>
                         </div>
                       )}
+                    </CardContent>
+                  </Card>
+                </Box>
+
+                <Box className="animate-in fade-in max-w-xl mt-4">
+                  <Card data-setting="Board Sizes Reset">
+                    <CardHeader className="pb-2">
+                      <CardTitle className="animate-in fade-in text-md font-medium">
+                        {t('Board Sizes Reset', { ns: 'settings2' })}
+                      </CardTitle>
+                    </CardHeader>
+                    <CardContent>
+                      <Text className="text-sm text-muted-foreground mb-3">
+                        {t(
+                          'Set the pinned board and the boards in all tabs back to their default sizes',
+                          { ns: 'settings2' }
+                        )}
+                      </Text>
+                      <Button
+                        variant="secondary"
+                        size="sm"
+                        onClick={() => {
+                          resetBoardSizes()
+                          toast({
+                            id: 'board-sizes-reset',
+                            title: t('The boards have their default sizes again', {
+                              ns: 'settings2',
+                            }),
+                            duration: 3000,
+                          })
+                        }}
+                      >
+                        {t('Reset Board Sizes to Default', { ns: 'settings2' })}
+                      </Button>
                     </CardContent>
                   </Card>
                 </Box>

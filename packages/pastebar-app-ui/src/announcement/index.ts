@@ -10,6 +10,10 @@ export type Announcement = {
   url: string
   html: string
   image?: string
+  /** Shown instead of `image` when the app is dark */
+  imageDark?: string
+  /** Short points, shown as labels under the title */
+  tags: string[]
 }
 
 type Texts = Record<string, () => Promise<string>>
@@ -21,6 +25,13 @@ let texts: Texts = import.meta.glob<string>(['./*.md', '!./README.md'], {
 })
 let image = Object.values(
   import.meta.glob<string>('./image.{svg,png,jpg,webp}', {
+    query: '?url',
+    import: 'default',
+    eager: true,
+  })
+)[0]
+let imageDark: string | undefined = Object.values(
+  import.meta.glob<string>('./image-dark.{svg,png,jpg,webp}', {
     query: '?url',
     import: 'default',
     eager: true,
@@ -46,6 +57,7 @@ if (
     import: 'default',
     eager: true,
   })['./example/image.svg']
+  imageDark = undefined
 }
 
 export const hasAnnouncement = `./${DEFAULT_LOCALE}.md` in texts
@@ -60,7 +72,12 @@ function parse(file: string) {
       return [name.trim(), value.join(':').trim()]
     })
   )
-  return { title: fields.title, button: fields.button, url: fields.url, body }
+  // "tags: one | two | three"
+  const tags = (fields.tags ?? '')
+    .split('|')
+    .map(tag => tag.trim())
+    .filter(Boolean)
+  return { title: fields.title, button: fields.button, url: fields.url, tags, body }
 }
 
 async function toHtml(text: string) {
@@ -84,9 +101,9 @@ async function toHtml(text: string) {
 /** In the language, or in English when it is not translated */
 export async function loadAnnouncement(language: string): Promise<Announcement> {
   const load = texts[`./${language}.md`] ?? texts[`./${DEFAULT_LOCALE}.md`]
-  const { title, button, url, body } = parse(await load())
+  const { title, button, url, tags, body } = parse(await load())
   if (!title || !button || !url) {
     throw new Error('It needs a title, a button and a url')
   }
-  return { title, button, url, html: await toHtml(body), image }
+  return { title, button, url, tags, html: await toHtml(body), image, imageDark }
 }

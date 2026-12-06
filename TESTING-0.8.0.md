@@ -487,6 +487,51 @@ Fixed on Windows after the review, each also for the Mac:
 **For the Mac:** W12 to W15, W18 and W19 again on the Mac (W19: the settings tour in German at the smallest height), and QM16 with the history window on another space: it stays there, and the main
 window comes back. W17: drag the window by the title bar and release it at once, many times: it stays where it was released.
 
+### Results on a Mac (2026-12-05): review of `07c5fc4c`, and the changes after it: for the Windows agent
+
+**Review of the four Windows commits up to `07c5fc4c`:** read in full, nothing wrong. Notes: the change of `isInView` in
+`boarding-js/.../utils.ts` counts for every tour (an element in a part of the page that hides its overflow now counts as cut off, so
+a tour may scroll to it); during any tour the title bar is shown even when it is set to hidden (W12, intended). Rust: 83 tests pass,
+no new clippy warning. The release build (PasteBarTest) starts from an empty state: new database with all 7 migrations, default
+settings, copies are saved and code is detected.
+
+`drag-run` "tab: to another board" fails in about one run of three on the Mac. It failed as often before the changes of this week
+(2 of 5 at `efd5701a`), so it is an old unstable check, not a regression. It would be worth making it steady.
+
+Changes on the Mac after `07c5fc4c` (one commit), tested by the owner in the dev build and in PasteBarTest:
+
+| | Problem | Change | Systems |
+|---|---|---|---|
+| W20 | Pinned board: only snapped between its smallest and largest size, or could not be resized at all. Cause: a saved layout `{"1:4,2:10":[4,10]}` that does not add up to 100. How it came: the Dashboard called `collapse()` on the pinned panel before the group had its sizes, the result `[NaN, NaN]` was saved as `[null, null]` and loaded as the smallest sizes | `react-resizable-panels/src/PanelGroup.ts`: `isWholeLayout()`; a saved layout that does not add up to 100 (also after `validatePanelGroupLayout`) is not used, the default is; such a layout is never saved; `collapsePanel`, `expandPanel` and `resizePanel` do nothing before the sizes are known. `Dashboard.tsx`: the pinned board is not collapsible any more (owner's choice), and the effect that expanded or collapsed it is gone | All |
+| W21 | No way back to the default sizes of the boards | User Preferences > "Board Sizes Reset" (after "Panel Visibility"), button "Reset Board Sizes to Default": `lib/board-sizes.ts` removes `PanelGroup:sizes:ClipsDashboard` and `PanelGroup:sizes:*-panel-group-<n>` from localStorage, the history width stays. In Find settings (`settingsMap.ts`), 4 new keys in all 10 `settings2.yaml` | All |
+| W22 | A clip dropped on another tab went to a new board "Moved Clips Panel" | `Dashboard.tsx`: a clip held over another tab for 600 ms (`TAB_OPEN_DELAY`) is put at the top of the first board of that tab and the tab opens, while the drag goes on; it can be dropped on any board there. Dropped on the tab at once: the top of its first board. "Moved Clips Panel" only for a tab without boards. Escape puts it back (the clips are loaded again) | All |
+| W23 | A clip dragged onto a sub-board went to the board around it, unless the sub-board had a clip to aim at | `Dashboard.tsx`: for a dragged clip, the collision takes the smallest droppable under the pointer; a sub-board next to the clip is entered, not used to reorder the clip around it | All |
+| W24 | Menu of a clip, Manage > Move To > Tab: a tab went to "Moved Clips Panel" | `ClipsCardContextMenu.tsx`: a tab with boards opens its boards (and sub-boards); a tab without boards still gets "Moved Clips Panel". Copy To is unchanged | All |
+| W25 | The announcement of 0.8.0 had no content | `src/announcement/`: TalkBar in all 10 languages (owner's texts, without the platforms), the logo for light (`image.svg`) and dark (`image-dark.svg`), four labels (`tags:`). Russian opens talkbar.ru, the others talkbar.app. New in the overlay (`announcement-overlay.tsx`, `announcement/index.ts`, README): `image-dark.*` for the dark theme, the `tags:` line, only the text scrolls (SimpleBar) while the logo, title and labels stay; below 520 px of height everything scrolls (`globals.css`); "Skip" is "Maybe Later". Help > "Learn About TalkBar" shows it again (`NavBar.tsx`, `isAnnouncementRequested`, `use-announcement.ts`); only while there is an announcement | All |
+
+**What to check on Windows**
+- `node tests/ui/run.js`: two new files, `tab-drag-run` (21 checks: holding over a tab, dropping on it, Escape, passing over it,
+  sub-boards in this and the other tab, the menu with and without boards) and `board-sizes-run` (10: broken saved layouts, resizing
+  the pinned board with and without pinned clips, the reset button).
+- By hand:
+  - W20: resize the pinned board up and down in small steps, with and without pinned clips. Restart: the size stays.
+  - W21: User Preferences > Board Sizes Reset > Reset Board Sizes to Default, then back to the boards: default sizes; the width
+    of the history panel stays. Also in German (longest texts).
+  - W22: organize a board (long press) or the tab, drag a clip onto another tab, hold: the tab opens with the clip; drop it on any
+    board. Drop on a tab at once. Escape after the tab opened. Pass over a tab quickly: it does not open.
+  - W23: drag a clip onto an empty sub-board and onto one with clips, in this tab and in another tab.
+  - W24: Manage > Move To > Tab > a tab > a board and a sub-board; a tab without boards.
+  - W25: with `VITE_SHOW_ANNOUNCEMENT=true` in `packages/pastebar-app-ui/.env`: the TalkBar announcement in light and dark (the logo
+    changes), in a few languages, in a small window (only the text scrolls) and the smallest one; "Maybe Later"; the button opens
+    talkbar.app (talkbar.ru in Russian); Help > Learn About TalkBar shows it again. `announcement-run`: 34 checks.
+
+**Still open on the Mac**
+- A first start of the release build from an empty state: the welcome tour once began on a late step, and What's New ran after it
+  although it is not offered to a new installation. It could not be reproduced in the page checks, and may have come from automated
+  presses. To be checked by hand on a fresh start.
+- Local builds are signed ad hoc: after each new build, macOS asks for the accessibility permission again
+  (`tccutil reset Accessibility app.anothervision.pasteBar.test`). Not a problem of the signed release.
+
 ## Part 2: Windows
 
 First look at [Changes after the Mac run](#changes-after-the-mac-run-what-to-review): four of them

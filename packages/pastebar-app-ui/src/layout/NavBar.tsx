@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react'
 import { invoke } from '@tauri-apps/api/core'
+import { hasAnnouncement } from '~/announcement'
 import { switchLanguage } from '~/locales'
 import { LANGUAGES } from '~/locales/languges'
 import { GlobalSearch } from '~/pages/components/Dashboard/components/GlobalSearch'
@@ -9,6 +10,7 @@ import {
   availableVersionDate,
   availableVersionNumber,
   collectionsStoreAtom,
+  isAnnouncementRequested,
   isAppLocked,
   isCreatingMenuItem,
   isNavBarHovering,
@@ -2017,6 +2019,18 @@ export function NavBar() {
                       </MenubarItem>
                     )}
 
+                    {hasAnnouncement && (
+                      <>
+                        <MenubarSeparator />
+                        <MenubarItem
+                          onClick={() => {
+                            isAnnouncementRequested.value = true
+                          }}
+                        >
+                          {t('Learn About TalkBar', { ns: 'help' })}
+                        </MenubarItem>
+                      </>
+                    )}
                     <MenubarSeparator />
                     <MenubarSub>
                       <MenubarSubTrigger>

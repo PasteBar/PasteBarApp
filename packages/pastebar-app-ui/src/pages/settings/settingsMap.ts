@@ -418,6 +418,17 @@ export const SETTINGS_PAGES: { path: string; title: TextKey; settings: Setting[]
         },
       ]),
       {
+        title: ['settings2', 'Board Sizes Reset'],
+        texts: [
+          [
+            'settings2',
+            'Set the pinned board and the boards in all tabs back to their default sizes',
+          ],
+          ['settings2', 'Reset Board Sizes to Default'],
+        ],
+        words: 'reset resize height width layout default',
+      },
+      {
         id: 'isBottomBarHidden',
         title: ['settings2', 'Hide the bar below the clipboard history'],
         texts: [

@@ -29,6 +29,8 @@ export const resetPassCodeNumberOfTried = signal<number>(0)
 export const openActionConfirmModal = signal(false)
 export const openAboutPasteBarModal = signal(false)
 export const isAnnouncementOpen = signal(false)
+/** Help > the item of the announcement: shown again, also when it was seen */
+export const isAnnouncementRequested = signal(false)
 export const openContactUsFormModal = signal(false)
 export const openOnBoardingTourName = signal<AppTourType | null>(null)
 export const openProtectedContentModal = signal(false)
