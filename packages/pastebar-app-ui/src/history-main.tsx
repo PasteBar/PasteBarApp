@@ -18,7 +18,7 @@ import './styles/globals.css'
 import { ErrorBoundary } from 'react-error-boundary'
 import { createBrowserRouter, RouterProvider } from 'react-router-dom'
 
-import { fallbackRender } from './error'
+import { fallbackRender, rememberComponentStack } from './error'
 import main from './pages'
 
 const router = createBrowserRouter([
@@ -26,7 +26,7 @@ const router = createBrowserRouter([
     element: import.meta.env.DEV ? (
       <App />
     ) : (
-      <ErrorBoundary fallbackRender={fallbackRender}>
+      <ErrorBoundary fallbackRender={fallbackRender} onError={rememberComponentStack}>
         <App />
       </ErrorBoundary>
     ),

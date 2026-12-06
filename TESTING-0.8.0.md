@@ -632,6 +632,16 @@ Fixed on Windows (Codex review):
 **For the Mac:** the first start (step 2 above): welcome tour first, then the announcement. A hotkey that does not work at the first
 start: its message replaces the welcome tour, and the announcement still comes.
 
+### Found by the owner in the signed 0.8.0 build on Windows (2026-12-06)
+
+| | Problem | Change |
+|---|---|---|
+| W33 | The error page at step 7 of the tour What's New, and on Settings > Backup and Restore, whenever there is a backup in the list: `Cannot read properties of undefined (reading 'concat')`. `react-time-ago` keeps its defaults in `defaultProps`, which React 19 no longer applies to function components rendered with JSX. Not seen in development, because a debug build has its own data folder, without backups. The page checks had no backup either | `TimeAgo.tsx` gives the defaults explicitly. `settings-file-run.cjs` and the tour check now have a backup in the list. No other component of the app depends on `defaultProps` (checked in the built code) |
+| W34 | The error page was see-through in the light theme (70 % of a light red over a transparent window), and Quick Paste had no error page: an error left an empty window. Its report sent only the minified stack | Opaque background. Quick Paste shows the error page too (release builds only, as the other windows). The report adds the components, the window, the page, the build commit and the React version. `node scripts/decode-error-stack.cjs <report>` turns the stack into source lines, see `CLAUDE.md`. `error-page-run.cjs` checks it on a production build |
+
+**For the Mac (release build):** with at least one backup (Backup Now), go through the tour What's New (Help menu) to the end, and open
+Settings > Backup and Restore: the list shows "… ago" for each backup, with its date as a tooltip, and no error page.
+
 ## Part 2: Windows
 
 First look at [Changes after the Mac run](#changes-after-the-mac-run-what-to-review): four of them
