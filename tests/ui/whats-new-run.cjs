@@ -16,7 +16,9 @@ async function open(settings = {}, options = {}) {
   const errors = []
   page.on('pageerror', e => errors.push(String(e).slice(0, 200)))
   page.on('console', m => { if (m.type() === 'error') errors.push(m.text().slice(0, 200)) })
-  await page.evaluate(() => Object.assign(window.__commands, { list_backups: () => ({ backups: [], total_size: 0, total_size_formatted: '0 B' }) }))
+  // With a backup: its age in the list failed with React 19 in production builds, at the step of the settings file
+  const backup = 'pastebar-data-backup-2026-12-01-10-30.zip'
+  await page.evaluate(filename => Object.assign(window.__commands, { list_backups: () => ({ backups: [{ filename, full_path: `C:\\test\\${filename}`, created_date: 'then', size: 2048, size_formatted: '2 KB' }], total_size: 2048, total_size_formatted: '2 KB' }) }), backup)
   await page.waitForTimeout(1200)
   const popover = page.locator('#boarding-popover-item')
   return {

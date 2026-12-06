@@ -199,6 +199,9 @@ async function main() {
   equal('and it scrolls instead', ((await thumb())?.scroll ?? 0) > atThumb.scroll, true)
 
   console.log("-- What's New in the real program")
+  // With a backup in the list: its age failed with React 19 at the step of the settings file (W33)
+  const backupPath = await app.invoke('create_backup', { includeImages: false })
+  equal('a backup of the made-up data is made', typeof backupPath === 'string' && /pastebar-data-backup-.*\.zip$/.test(backupPath), true)
   await app.setting('appToursCompletedList', 'WHATS_NEW_0_8_TOUR')
   await goTo(page, '/app-settings/history')
   await sleep(1200)
@@ -226,6 +229,9 @@ async function main() {
   await page.keyboard.press('Escape')
   await sleep(800)
   equal('closed, and the title bar is hidden again', await page.evaluate(() => [document.querySelector('[role=dialog]') === null, document.documentElement.classList.contains('title-bar-hidden')]), [true, true])
+  await goTo(page, '/app-settings/backup-restore')
+  await sleep(1500)
+  equal('the backup page lists the backup with its age, no error page', await page.evaluate(() => [document.body.innerText.includes('Application Error'), /^(just now|\d+ minutes? ago)$/.test(document.querySelector('time')?.innerText ?? '')]), [false, true])
 
   console.log('-- the permission of macOS')
   equal('the command does nothing on Windows', await app.invoke('ask_osx_accessibility'), null)

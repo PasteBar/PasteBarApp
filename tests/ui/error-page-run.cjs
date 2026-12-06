@@ -23,10 +23,15 @@ const check = (name, got, want) => { all++; const ok = JSON.stringify(got) === J
   }
   // Nothing behind it shows through: the window of the app is transparent
   const background = await page.evaluate(() => getComputedStyle(document.querySelector('.w-screen.h-screen')).backgroundColor)
-  check('error page: its background is not transparent', /^rgba\(.*,\s*0?\.\d+\)$|^transparent$/.test(background) ? background : 'opaque', 'opaque')
+  // rgb(…) has no alpha; rgba(…, a) and color(… / a) are see-through unless a is 1
+  const alpha = (/^rgb\(/.test(background) ? 1 : Number((background.match(/[,/]\s*([\d.]+)\)$/) ?? [])[1] ?? 0))
+  check('error page: its background is not transparent', alpha === 1 ? 'opaque' : background, 'opaque')
 
+  // The next load of the list works, so trying again shows the page
+  await page.evaluate(() => { window.__commands.list_backups = () => ({ backups: [], total_size: 0, total_size_formatted: '0 B' }) })
   await page.getByRole('button', { name: 'Report and Try Again' }).click()
   await page.waitForTimeout(500)
+  check('report: says thank you', await page.getByText('Thank you for reporting the error.').count(), 1)
   const report = await page.evaluate(() => window.__report ?? null)
   const details = report?.componentStack ?? ''
   if (process.env.DEBUG) console.log(details)
@@ -41,8 +46,8 @@ const check = (name, got, want) => { all++; const ok = JSON.stringify(got) === J
     /\nBuild: \d+\.\d+\.\d+, commit ([0-9a-f]{12}\+?|unknown), React 19\.\d+\.\d+\n/.test(details),
     /\nSystem: Mozilla\//.test(details),
   ], [true, true, true])
-  await page.waitForTimeout(2200)
-  check('report: says thank you, then tries again', await title.count(), 1)
+  await page.waitForTimeout(2500)
+  check('report: then tries again, and the page is there', [await title.count(), await page.getByText('No backups found', { exact: true }).count()], [0, 1])
   await browser.close()
   console.log(`${pass} of ${all} passed`)
   process.exit(pass === all ? 0 : 1)

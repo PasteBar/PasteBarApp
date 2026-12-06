@@ -78,6 +78,7 @@ const shortSource = source => source.replace(/^.*?(packages\/pastebar-app-ui\/|n
 // "at name (https://tauri.localhost/assets/bundle.esm-D2T13jfs.js:67:1558)", also without the name or the address
 const FRAME = /^(\s*)(?:at\s+)?(?:(.+?)\s+\()?\S*?assets\/([^\s/()]+)-([A-Za-z0-9_-]{8})\.js:(\d+):(\d+)\)?\s*$/
 let decoded = 0
+let firstCode
 for (const line of report.split(/\r?\n/)) {
   const frame = line.match(FRAME)
   if (!frame) {
@@ -102,5 +103,18 @@ for (const line of report.split(/\r?\n/)) {
   console.log(`${indent}at ${where}`)
   const code = map.sourceContentFor(place.source, true)?.split(/\r?\n/)[place.line - 1]
   if (code) console.log(`${indent}     ${code.trim().slice(0, 140)}`)
+  firstCode ??= code ?? ''
 }
 console.log(`\n${decoded} lines of the stack decoded, with the maps in ${maps}`)
+
+// The maps come from a new build. Other settings (VITE_ variables, .env) can make other code with the same file names,
+// and then the lines are wrong. The first line has to contain what the error names.
+const named = report.match(/reading '([^']+)'|(\w+) is not a function|(\w+) is not defined/)
+const name = named && (named[1] ?? named[2] ?? named[3])
+if (name && firstCode !== undefined) {
+  console.log(
+    firstCode.includes(name)
+      ? `The first line contains "${name}", as the error says: the maps fit the build of the report.`
+      : `WARNING: the first line does not contain "${name}", which the error names. The build of the report was probably made with other code or settings, and the lines are not reliable.`
+  )
+}

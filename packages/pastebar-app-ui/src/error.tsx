@@ -17,14 +17,39 @@ import { themeStoreAtom, uiStoreAtom } from './store'
 
 /** The stacks of components React gives to `onError` of the ErrorBoundary, for the report */
 const componentStacks = new WeakMap<object, string>()
+/** The same for a thrown string or number, which cannot be a key of the WeakMap */
+let lastComponentStack: { error: unknown; stack: string } | undefined
 
 /** For `onError` of the ErrorBoundary: which components were rendered when the error happened */
 export function rememberComponentStack(
   error: unknown,
   info: { componentStack?: string | null }
 ) {
-  if (error !== null && typeof error === 'object' && info.componentStack) {
+  if (!info.componentStack) return
+  if (error !== null && (typeof error === 'object' || typeof error === 'function')) {
     componentStacks.set(error, info.componentStack)
+  } else {
+    lastComponentStack = { error, stack: info.componentStack }
+  }
+}
+
+function componentStackOf(error: unknown) {
+  if (error !== null && (typeof error === 'object' || typeof error === 'function')) {
+    return componentStacks.get(error)
+  }
+  return lastComponentStack && Object.is(lastComponentStack.error, error)
+    ? lastComponentStack.stack
+    : undefined
+}
+
+function describe(value: unknown) {
+  if (value instanceof Error) return value.stack || `${value.name}: ${value.message}`
+  try {
+    return `Thrown value (not an Error): ${
+      typeof value === 'object' ? JSON.stringify(value) : String(value)
+    }`
+  } catch {
+    return `Thrown value (not an Error): ${String(value)}`
   }
 }
 
@@ -41,16 +66,12 @@ function windowLabel() {
  * The minified stack can be read with `scripts/decode-error-stack.cjs` and the commit given here.
  */
 export function errorDetails(error: unknown) {
-  const err = error instanceof Error ? error : new Error(String(error))
-  const lines = [err.stack || `${err.name}: ${err.message}`]
-  const componentStack = componentStacks.get(err)
+  // A thrown value that is not an Error has no stack of its own: the components show where it was
+  const lines = [describe(error)]
+  const componentStack = componentStackOf(error)
   if (componentStack) lines.push('', `Components:${componentStack}`)
-  if (err.cause !== undefined) {
-    const cause =
-      err.cause instanceof Error
-        ? err.cause.stack || err.cause.message
-        : String(err.cause)
-    lines.push('', `Cause: ${cause}`)
+  if (error instanceof Error && error.cause !== undefined) {
+    lines.push('', `Cause: ${describe(error.cause)}`)
   }
   lines.push(
     '',
