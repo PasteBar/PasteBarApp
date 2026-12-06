@@ -675,6 +675,10 @@ function App() {
           onDismiss: () => {
             if (!isWithdrawn) setIsWelcomeAnswered(true)
           },
+          // Gone because another message came (such as a hotkey that does not work): as Later
+          onPushedOut: () => {
+            if (!isWithdrawn) setIsWelcomeAnswered(true)
+          },
           description: (
             <>
               {t(`WelcomeDescription`, { ns: 'help' })}

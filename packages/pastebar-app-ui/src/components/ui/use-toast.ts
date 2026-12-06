@@ -15,6 +15,8 @@ export type ToasterToast = {
   onOpenChange?: (open: boolean) => void
   duration?: number
   onDismiss?: () => void
+  /** When another toast pushes this one out before it was answered (only TOAST_LIMIT are shown) */
+  onPushedOut?: () => void
   action?: ToastActionElement
 }
 
@@ -57,6 +59,15 @@ interface State {
 }
 
 const toastTimeouts = new Map<string, ReturnType<typeof setTimeout>>()
+// The onPushedOut of each open toast that has one
+const pushedOutHandlers = new Map<string, () => void>()
+const cancelRemoval = (toastId: string) => {
+  const timeout = toastTimeouts.get(toastId)
+  if (timeout) {
+    clearTimeout(timeout)
+    toastTimeouts.delete(toastId)
+  }
+}
 const addToRemoveQueue = (toastId: string) => {
   if (toastTimeouts.has(toastId)) {
     return
@@ -131,6 +142,10 @@ const listeners: Array<(state: State) => void> = []
 let memoryState: State = { toasts: [] }
 
 function dispatch(action: Action) {
+  if (action.type === 'REMOVE_TOAST') {
+    if (action.toastId === undefined) pushedOutHandlers.clear()
+    else pushedOutHandlers.delete(action.toastId)
+  }
   memoryState = reducer(memoryState, action)
   listeners.forEach(listener => {
     listener(memoryState)
@@ -140,22 +155,39 @@ function dispatch(action: Action) {
 function toast({ ...props }: ToasterToast & { id?: string }) {
   const id = props?.id || genId()
 
-  const update = (props: ToasterToast) =>
+  const update = ({ onPushedOut, ...props }: ToasterToast) => {
+    if (onPushedOut) pushedOutHandlers.set(id, onPushedOut)
     dispatch({
       type: 'UPDATE_TOAST',
       toast: { ...props, id },
     })
+  }
   const dismiss = () => {
     dispatch({ type: 'DISMISS_TOAST', toastId: id })
+    if (pushedOutHandlers.get(id) === props.onPushedOut) pushedOutHandlers.delete(id)
     props.onDismiss?.()
+  }
+  const { onDismiss, onPushedOut, ...newProps } = props
+  const register = () => {
+    if (onPushedOut) pushedOutHandlers.set(id, onPushedOut)
+    else pushedOutHandlers.delete(id)
   }
 
   if (props.id) {
     const toastExists = memoryState.toasts.some(t => t.id === props.id)
     if (toastExists) {
+      // Shown again: the removal of the closed one must not take it away, and its X answers this one
+      cancelRemoval(id)
+      register()
       dispatch({
         type: 'UPDATE_TOAST',
-        toast: { ...props, open: true },
+        toast: {
+          ...newProps,
+          open: true,
+          onOpenChange: open => {
+            if (!open) dismiss()
+          },
+        },
       })
       return {
         id: props.id,
@@ -165,7 +197,15 @@ function toast({ ...props }: ToasterToast & { id?: string }) {
     }
   }
 
-  const { onDismiss, ...newProps } = props
+  // Only TOAST_LIMIT toasts are shown: the open ones this one pushes out
+  const pushedOut = memoryState.toasts
+    .slice(TOAST_LIMIT - 1)
+    .filter(item => item.open !== false && pushedOutHandlers.has(item.id))
+    .map(item => {
+      const handler = pushedOutHandlers.get(item.id)
+      pushedOutHandlers.delete(item.id)
+      return handler
+    })
 
   dispatch({
     type: 'ADD_TOAST',
@@ -179,6 +219,11 @@ function toast({ ...props }: ToasterToast & { id?: string }) {
       },
     },
   })
+  // A removal left from an earlier toast with this id must not take this one away
+  cancelRemoval(id)
+  register()
+  // Last, as they can open another toast
+  pushedOut.forEach(handler => handler?.())
 
   return {
     id: id,

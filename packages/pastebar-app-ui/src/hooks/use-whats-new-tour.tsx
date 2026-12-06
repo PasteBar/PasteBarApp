@@ -100,6 +100,12 @@ export function useWhatsNewTour(canShow: boolean) {
     if (!isDue || !canShow || sessionStorage.getItem(ANSWERED_KEY)) return
 
     let isWithdrawn = false
+    const answer = () => {
+      if (!isWithdrawn) {
+        sessionStorage.setItem(ANSWERED_KEY, 'true')
+        setIsAnswered(true)
+      }
+    }
     // Another id each time: one that is closed by a lock is removed later, and not the next one with it
     const offer = toast({
       id: `whats-new-tour-${++offers}`,
@@ -107,12 +113,9 @@ export function useWhatsNewTour(canShow: boolean) {
       duration: Infinity,
       description: <Offer onClose={() => offer.dismiss()} />,
       // With a button or the X
-      onDismiss: () => {
-        if (!isWithdrawn) {
-          sessionStorage.setItem(ANSWERED_KEY, 'true')
-          setIsAnswered(true)
-        }
-      },
+      onDismiss: answer,
+      // Gone because another message came (such as a hotkey that does not work): as Later
+      onPushedOut: answer,
     })
     return () => {
       isWithdrawn = true

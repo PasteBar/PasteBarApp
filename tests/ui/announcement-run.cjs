@@ -86,7 +86,7 @@ async function takePictures() {
   if (FILES.length) check('languages without a file', LANGUAGES.filter(code => !FILES.includes(`${code}.md`)), [])
 
   let t = await start({ example: false })
-  check('without the example: only a real one is shown', [await t.overlay.count(), await t.tour()], FILES.length ? [1, false] : [0, true])
+  check('without the example: only a real one is shown', [await t.overlay.count(), await t.tour()], FILES.length ? [1, false] : [0, false])
   await t.browser.close()
 
   // After an update
@@ -132,6 +132,13 @@ async function takePictures() {
   check('the welcome tour first, the announcement waits', [await t.tour(), await t.title()], [true, null])
   await t.page.getByRole('button', { name: 'Later', exact: true }).first().click(); await t.page.waitForTimeout(1500)
   check('Later on the welcome tour: then the announcement', [await t.tour(), await t.title()], [false, 'Meet Example App'])
+  await t.browser.close()
+
+  // Only one toast is shown: another one (such as the hotkey alert) pushes out the welcome tour, and nothing waits for it
+  t = await start({ settings: WELCOME })
+  await t.page.evaluate(async () => (await import('/src/components/ui/use-toast.ts')).toast({ title: 'Another message', duration: 1000 }))
+  await t.page.waitForTimeout(3000)
+  check('the welcome tour pushed out by another message: then the announcement', [await t.tour(), await t.title()], [false, 'Meet Example App'])
   await t.browser.close()
 
   t = await start({ settings: WELCOME })
