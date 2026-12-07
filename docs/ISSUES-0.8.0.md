@@ -41,6 +41,10 @@ Each got a comment that says what 0.8.0 does and where the option is. The texts 
 | #295 | Can't use Ctrl + ù to open PasteBar | completed | New hotkeys on all layouts. Asked to try and reopen if needed |
 | #293 | Open/preview multiple stored clips | completed | Option, Keep multiple clips open |
 | #289 | Security review finding: permissions | completed | Tauri 2 permissions for each window, stricter content security policy |
+| #290 | Copy or move multiple clips to another board or tab | completed | Copy To / Move To in the menu of the selected clips (closed later the same day, on the owner's word) |
+
+The localization repository got the texts of 0.8.0 in PasteBar/pastebar-localization#14 (four new languages, folder names
+as in the app, `review/` lists for native speakers).
 
 Closed before: #287 and #296 (cursor in the clip name), fixed in 0.8.0.
 
