@@ -3,13 +3,14 @@
 The state of the issues that 0.8.0 fixes or touches, and what is still to do after the release. Every text posted on GitHub is
 shown to the owner first. Never name the people who reported an issue.
 
-## After the release: to do
+## After the release (0.8.0 published on 2026-12-07)
 
-1. **Closed issues (below):** post a short comment with the link to the published release on each one, for example
-   "PasteBar 0.8.0 is released: https://github.com/PasteBar/PasteBarApp/releases/tag/v0.8.0". Show the text to the owner first.
-2. **Ask for a test (below):** a comment asking to try 0.8.0, and to tell us whether the problem is gone. Close only after a
-   confirmation, or after a long time without an answer, on the owner's word.
-3. **#300 winget:** update the winget manifest for 0.8.0.
+1. **Closed issues (below):** no extra comment with the release link (owner's decision): each already says what 0.8.0 does.
+2. **Ask for a test (below):** done on 2026-12-07, a comment on #307, #301, #215 and #319 asking to try 0.8.0. Close only
+   after a confirmation, or after a long time without an answer, on the owner's word.
+3. **#300 winget:** closed on 2026-12-07. winget had 0.7.0 already (`PasteBar.PasteBar`, updated by a community bot from our
+   releases, microsoft/winget-pkgs#420793), so 0.8.0 should come the same way. If it is not there after a week, submit it
+   with `wingetcreate update PasteBar.PasteBar` (x64 setup and msi, arm64 setup, as in the 0.7.0 manifest).
 4. Update the states in this file, and in `docs/PASTEBAR-USER-REQUESTS.md` (the column "not released yet").
 
 ## Closed on 2026-12-06, before the release (owner's word: "Now")

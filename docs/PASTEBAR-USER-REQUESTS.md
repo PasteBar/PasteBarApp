@@ -39,22 +39,22 @@ Priority while you work: **open bugs first, then the agreed features, then optio
 
 | # | Issue # | Title | Category | Reporter | Date | Platform | Sergey in chat | Status |
 |---|---------|-------|----------|----------|------|----------|----------------|--------|
-| 1 | #336 (existing) | Ignore near-simultaneous duplicate clipboard copies (Joplin) | Feature | Reporter B | 2026-09-18 | Windows (Joplin WYSIWYG) | Agreed to add it | **Done** in 0.8.0 as a setting (off), not released yet. Needs a test with the real Joplin |
-| 2 | #351 | `${date}` variable / template in clips | Feature | Reporter B | 2026-09-24 | Windows | Agreed, worth adding | **Done** in 0.8.0 as a setting (off), not released yet. With `{{date}}` instead of `${date}` |
-| 3 | #352 | Export only app settings | Feature | Reporter A | 2025-12-08 | Windows | — | **Done** in 0.8.0, not released yet |
-| 4 | #353 | Limit on number of clipboard history items | Feature | Reporter A | 2025-12-08 | Windows | — | **Done** in 0.8.0 as a setting (off), not released yet |
-| 5 | #354 | Show emails/links in Quick Paste as plain text | Feature | Reporter C | 2025-12-08 | Mac | Suggested not clicking the link; use keys or the copy icon | **Done** in 0.8.0 as a setting (off), not released yet |
-| 6 | #355 | Hide relative timestamps ("11 minutes ago") | Compact UI | Reporter A | 2025-12-08 | Windows 10 | Declined compact UI for now (use the current layout) | **Done** in 0.8.0 as a setting (off), not released yet |
-| 7 | #356 | Move "+ N lines" label to bottom-right | Compact UI | Reporter A | 2025-12-08 | Windows 10 | Declined compact UI for now | **Done** in 0.8.0 as a setting (off), not released yet |
-| 8 | #357 | Hide bottom bar (Clipboard History / Paste Menu) | Compact UI | Reporter A | 2025-12-08 | Windows 10 | Declined compact UI for now | **Done** in 0.8.0 as a setting (off), not released yet |
-| 9 | #358 | Hide window title bar / menu (View, Help) | Compact UI | Reporter A | 2025-12-08 | Windows 10 | Declined compact UI for now | **Done** in 0.8.0 as a setting (off), not released yet |
-| 10 | #359 | Close the main window with Esc | Compact UI | Reporter A | 2025-12-08 | Windows 10 | Declined compact UI for now | **Done** in 0.8.0 as a setting (off), not released yet |
-| 11 | #360 | Allow a smaller window (~300×400) | Compact UI | Reporter A | 2025-12-08 | Windows 10 | Declined compact UI for now | **Done** in 0.8.0 as a setting (off), not released yet |
-| 12 | #330 (existing) | Option to disable delete confirmation | Compact UI | Reporter A | 2025-12-08 | Windows 10 | Declined compact UI for now | **Done** in 0.8.0 as a setting (off), not released yet. With #330 |
-| 13 | #296, #287 (existing) | Cursor jumping in the clip name field | Bug | Reporter D | 2026-09-18 | — (most reported bug) | — | **Fixed** in 0.8.0, not released yet |
-| 14 | #361 | Slow drag-and-drop on boards with 40+ clips | Performance | Reporter D | 2026-09-19 to 2026-09-22 | Windows (i5-11400, 32 GB); offered to test | Planned to optimize for the next release | **Fixed** in 0.8.0, not released yet |
-| 15 | #362 | Quick Paste pinned clips: Down arrow closes the pinned section | Bug | Reporter B | 2026-09-24 | Windows 10 (two PCs); mostly fresh installs, faded after a day | Could not reproduce on Mac; would try Windows later | **Fixed** in 0.8.0, not released yet |
-| 16 | #363 | Hotkeys fail in the Windows portable build; Ctrl+~ shown as "CTRL + Undefined" | Bug | Reporter A | 2025-12-08 | Windows 10 portable | Suggested triple combos and trying the full install; hotkeys work on his Win10 | **Fixed** in 0.8.0, not released yet. Tested with a portable copy on Windows 10 |
+| 1 | #336 (existing) | Ignore near-simultaneous duplicate clipboard copies (Joplin) | Feature | Reporter B | 2026-09-18 | Windows (Joplin WYSIWYG) | Agreed to add it | **Done** in 0.8.0 as a setting (off), released on 2026-12-07. Needs a test with the real Joplin |
+| 2 | #351 | `${date}` variable / template in clips | Feature | Reporter B | 2026-09-24 | Windows | Agreed, worth adding | **Done** in 0.8.0 as a setting (off), released on 2026-12-07. With `{{date}}` instead of `${date}` |
+| 3 | #352 | Export only app settings | Feature | Reporter A | 2025-12-08 | Windows | — | **Done** in 0.8.0, released on 2026-12-07 |
+| 4 | #353 | Limit on number of clipboard history items | Feature | Reporter A | 2025-12-08 | Windows | — | **Done** in 0.8.0 as a setting (off), released on 2026-12-07 |
+| 5 | #354 | Show emails/links in Quick Paste as plain text | Feature | Reporter C | 2025-12-08 | Mac | Suggested not clicking the link; use keys or the copy icon | **Done** in 0.8.0 as a setting (off), released on 2026-12-07 |
+| 6 | #355 | Hide relative timestamps ("11 minutes ago") | Compact UI | Reporter A | 2025-12-08 | Windows 10 | Declined compact UI for now (use the current layout) | **Done** in 0.8.0 as a setting (off), released on 2026-12-07 |
+| 7 | #356 | Move "+ N lines" label to bottom-right | Compact UI | Reporter A | 2025-12-08 | Windows 10 | Declined compact UI for now | **Done** in 0.8.0 as a setting (off), released on 2026-12-07 |
+| 8 | #357 | Hide bottom bar (Clipboard History / Paste Menu) | Compact UI | Reporter A | 2025-12-08 | Windows 10 | Declined compact UI for now | **Done** in 0.8.0 as a setting (off), released on 2026-12-07 |
+| 9 | #358 | Hide window title bar / menu (View, Help) | Compact UI | Reporter A | 2025-12-08 | Windows 10 | Declined compact UI for now | **Done** in 0.8.0 as a setting (off), released on 2026-12-07 |
+| 10 | #359 | Close the main window with Esc | Compact UI | Reporter A | 2025-12-08 | Windows 10 | Declined compact UI for now | **Done** in 0.8.0 as a setting (off), released on 2026-12-07 |
+| 11 | #360 | Allow a smaller window (~300×400) | Compact UI | Reporter A | 2025-12-08 | Windows 10 | Declined compact UI for now | **Done** in 0.8.0 as a setting (off), released on 2026-12-07 |
+| 12 | #330 (existing) | Option to disable delete confirmation | Compact UI | Reporter A | 2025-12-08 | Windows 10 | Declined compact UI for now | **Done** in 0.8.0 as a setting (off), released on 2026-12-07. With #330 |
+| 13 | #296, #287 (existing) | Cursor jumping in the clip name field | Bug | Reporter D | 2026-09-18 | — (most reported bug) | — | **Fixed** in 0.8.0, released on 2026-12-07 |
+| 14 | #361 | Slow drag-and-drop on boards with 40+ clips | Performance | Reporter D | 2026-09-19 to 2026-09-22 | Windows (i5-11400, 32 GB); offered to test | Planned to optimize for the next release | **Fixed** in 0.8.0, released on 2026-12-07 |
+| 15 | #362 | Quick Paste pinned clips: Down arrow closes the pinned section | Bug | Reporter B | 2026-09-24 | Windows 10 (two PCs); mostly fresh installs, faded after a day | Could not reproduce on Mac; would try Windows later | **Fixed** in 0.8.0, released on 2026-12-07 |
+| 16 | #363 | Hotkeys fail in the Windows portable build; Ctrl+~ shown as "CTRL + Undefined" | Bug | Reporter A | 2025-12-08 | Windows 10 portable | Suggested triple combos and trying the full install; hotkeys work on his Win10 | **Fixed** in 0.8.0, released on 2026-12-07. Tested with a portable copy on Windows 10 |
 | 17 | #364 | Mac hotkey stops after a few uses; some 3-key combos never work | Bug | Reporter C | 2025-12-08 | Mac | Some combos (e.g. Command+/) are already taken; suggested Command+Control+V / P | **Rewritten** in 0.8.0, needs the test on a Mac |
 | 18 | #365 | Quick Paste not shown over a full-screen app on Mac | Bug (behavior dispute) | Reporter C | 2025-12-08 | Mac | Said it opens in another space and that is expected | An experiment for the Mac agent, does not hold up 0.8.0 |
 
@@ -93,7 +93,7 @@ Priority while you work: **open bugs first, then the agreed features, then optio
 - **Category:** Feature
 - **Reporter / date:** Reporter B, 24 September 2026
 - **Platform:** Windows (clip templates / daily snippets)
-- **Status:** **Done** on `feat/tauri-v2` as a setting that is off by default. Not released yet.
+- **Status:** **Done** on `feat/tauri-v2` as a setting that is off by default. Released in 0.8.0 on 2026-12-07.
 
 **What the user asked:** A date function in clips, so a daily template pastes with today's date already filled in, instead of going through Special Copy every time. (“По поводу функции date — было бы очень удобно.”)
 
@@ -117,7 +117,7 @@ Priority while you work: **open bugs first, then the agreed features, then optio
 - **Category:** Feature
 - **Reporter / date:** Reporter A, 8 December 2025
 - **Platform:** Windows
-- **Status:** **Done** on `feat/tauri-v2`. Not released yet. It is a new card with two buttons, and does nothing until somebody uses it.
+- **Status:** **Done** on `feat/tauri-v2`. Released in 0.8.0 on 2026-12-07. It is a new card with two buttons, and does nothing until somebody uses it.
 
 **What the user asked:** “Можно ли экспортировать только настройки приложения?” — export **only** the app settings, not the full clipboard database and images.
 
@@ -140,7 +140,7 @@ Priority while you work: **open bugs first, then the agreed features, then optio
 - **Category:** Feature
 - **Reporter / date:** Reporter A, 8 December 2025
 - **Platform:** Windows
-- **Status:** **Done** on `feat/tauri-v2` as a setting that is off by default. Not released yet.
+- **Status:** **Done** on `feat/tauri-v2` as a setting that is off by default. Released in 0.8.0 on 2026-12-07.
 
 **What the user asked:** He could not find a setting for a **maximum number of history items**. He only found a setting for how long items stay in history. (“Не нашёл настройки ограничения количества элементов в буфере… Увидел только настройку длительности нахождения элемента в буфере. Можно попросить добавить настройки?”)
 
@@ -164,7 +164,7 @@ Priority while you work: **open bugs first, then the agreed features, then optio
 - **Category:** Feature
 - **Reporter / date:** Reporter C, 8 December 2025
 - **Platform:** Mac
-- **Status:** **Done** on `feat/tauri-v2` as a setting that is off by default. Not released yet.
+- **Status:** **Done** on `feat/tauri-v2` as a setting that is off by default. Released in 0.8.0 on 2026-12-07.
 
 **What the user asked:** In the Quick Paste (fast) menu, emails appear as hyperlinks. Clicking one opens the Mail app. He wants them shown as ordinary text so a click does not launch Mail. (“вот тут гиперссылку превратить в обычный текст, чтобы по клику на нее не реагировало приложение mail”)
 
@@ -187,7 +187,7 @@ Priority while you work: **open bugs first, then the agreed features, then optio
 - **Category:** Compact UI
 - **Reporter / date:** Reporter A, 8 December 2025
 - **Platform:** Windows 10 (using PasteBar as a replacement for the Windows 10 clipboard history)
-- **Status:** **Done** on `feat/tauri-v2` as a setting that is off by default. Not released yet.
+- **Status:** **Done** on `feat/tauri-v2` as a setting that is off by default. Released in 0.8.0 on 2026-12-07.
 
 **What the user asked:** Ability to hide labels like «11 минут назад», to save vertical space.
 
@@ -206,7 +206,7 @@ Priority while you work: **open bugs first, then the agreed features, then optio
 - **Category:** Compact UI
 - **Reporter / date:** Reporter A, 8 December 2025
 - **Platform:** Windows 10
-- **Status:** **Done** on `feat/tauri-v2` as a setting that is off by default. Not released yet.
+- **Status:** **Done** on `feat/tauri-v2` as a setting that is off by default. Released in 0.8.0 on 2026-12-07.
 
 **What the user asked:** Move the «+ 8 строк» label to the **bottom-right** corner of the panel so the start of the last visible line stays readable.
 
@@ -225,7 +225,7 @@ Priority while you work: **open bugs first, then the agreed features, then optio
 - **Category:** Compact UI
 - **Reporter / date:** Reporter A, 8 December 2025
 - **Platform:** Windows 10
-- **Status:** **Done** on `feat/tauri-v2` as a setting that is **on** by default, as the owner decided on 4 December 2026. Not released yet.
+- **Status:** **Done** on `feat/tauri-v2` as a setting that is **on** by default, as the owner decided on 4 December 2026. Released in 0.8.0 on 2026-12-07.
 
 **What the user asked:** Ability to hide the bottom bar with the «История буфера» and «Меню вставки» buttons. He does not need it when using the app as a replacement for the Windows 10 advanced clipboard.
 
@@ -244,7 +244,7 @@ Priority while you work: **open bugs first, then the agreed features, then optio
 - **Category:** Compact UI
 - **Reporter / date:** Reporter A, 8 December 2025
 - **Platform:** Windows 10
-- **Status:** **Done** on `feat/tauri-v2` as a setting that is off by default. Not released yet.
+- **Status:** **Done** on `feat/tauri-v2` as a setting that is off by default. Released in 0.8.0 on 2026-12-07.
 
 **What the user asked:** Ability to hide the window title bar that contains View, Help, and similar menus, to save vertical space.
 
@@ -263,7 +263,7 @@ Priority while you work: **open bugs first, then the agreed features, then optio
 - **Category:** Compact UI
 - **Reporter / date:** Reporter A, 8 December 2025
 - **Platform:** Windows 10
-- **Status:** **Done** on `feat/tauri-v2` as a setting that is off by default. Not released yet.
+- **Status:** **Done** on `feat/tauri-v2` as a setting that is off by default. Released in 0.8.0 on 2026-12-07.
 
 **What the user asked:** Close the window with Esc, like the Windows 10 clipboard history.
 
@@ -282,7 +282,7 @@ Priority while you work: **open bugs first, then the agreed features, then optio
 - **Category:** Compact UI
 - **Reporter / date:** Reporter A, 8 December 2025
 - **Platform:** Windows 10
-- **Status:** **Done** on `feat/tauri-v2` as a setting that is off by default. Not released yet.
+- **Status:** **Done** on `feat/tauri-v2` as a setting that is off by default. Released in 0.8.0 on 2026-12-07.
 
 **What the user asked:** Allow shrinking the window to about **300×400** pixels. It is currently too large and covers too much of the screen when several apps are open.
 
@@ -301,7 +301,7 @@ Priority while you work: **open bugs first, then the agreed features, then optio
 - **Category:** Compact UI
 - **Reporter / date:** Reporter A, 8 December 2025
 - **Platform:** Windows 10
-- **Status:** **Done** on `feat/tauri-v2` as a setting that is off by default, together with #330. Not released yet.
+- **Status:** **Done** on `feat/tauri-v2` as a setting that is off by default, together with #330. Released in 0.8.0 on 2026-12-07.
 
 **What the user asked:** Ability to turn off the confirmation when deleting an item from the three-dot menu. (“Возможность отключить подтверждение для удаления элементов из списка (кнопка в виде трёх точек — Удалить).”)
 
@@ -320,7 +320,7 @@ Priority while you work: **open bugs first, then the agreed features, then optio
 - **Category:** Bug
 - **Reporter / date:** Reporter D, 18 September 2026
 - **Platform:** Not specified in the chat (widely reported)
-- **Status:** **Fixed** on `feat/tauri-v2`. Not released yet.
+- **Status:** **Fixed** on `feat/tauri-v2`. Released in 0.8.0 on 2026-12-07.
 
 **What the user asked:** While typing in the clip name field, the cursor jumps around. This was described as the most reported bug at the time.
 
@@ -346,7 +346,7 @@ Priority while you work: **open bugs first, then the agreed features, then optio
 - **Category:** Performance (bug)
 - **Reporter / date:** Reporter D, 19–22 September 2026
 - **Platform:** Windows, i5-11400 / 32 GB RAM. Reporter D offered to test a fix.
-- **Status:** **Fixed** on `feat/tauri-v2`, not released yet. Ask Reporter D to test it.
+- **Status:** **Fixed** on `feat/tauri-v2`, released on 2026-12-07. Ask Reporter D to test it.
 
 **What the user asked:** Drag-and-drop on a board becomes very laggy past about **40 clips**, each with **20–30 lines**, and often **never starts**. Moving clips from the context menu works fine.
 
@@ -370,7 +370,7 @@ Priority while you work: **open bugs first, then the agreed features, then optio
 - **Category:** Bug
 - **Reporter / date:** Reporter B, 24 September 2026
 - **Platform:** Windows 10, seen on two PCs; mostly on fresh installs; seemed to go away after a day of use
-- **Status:** **Fixed** on `feat/tauri-v2`, not released yet. Ask Reporter B to test it.
+- **Status:** **Fixed** on `feat/tauri-v2`, released on 2026-12-07. Ask Reporter B to test it.
 
 **What the user asked:** In Quick Paste, the first Down arrow inside the pinned clips section **closes the section** instead of moving to the next pinned clip. The bug was not stable.
 
@@ -396,7 +396,7 @@ Priority while you work: **open bugs first, then the agreed features, then optio
 - **Category:** Bug
 - **Reporter / date:** Reporter A, 8 December 2025
 - **Platform:** Windows 10, **portable** build
-- **Status:** **Fixed** on `feat/tauri-v2`. Not released yet. Ask Reporter A to test it.
+- **Status:** **Fixed** on `feat/tauri-v2`. Released in 0.8.0 on 2026-12-07. Ask Reporter A to test it.
 
 **What the user asked:** In the portable Win10 build, hotkeys for the main window and Quick Paste do not work. He tried Ctrl+~ (the installer showed it as **“CTRL + Undefined”**) and Ctrl+|. No other clipboard manager was running. Triple combos (Ctrl+Alt+P, Ctrl+Alt+V) also did not invoke the window, even though they appeared to be set.
 
