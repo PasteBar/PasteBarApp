@@ -15,7 +15,7 @@ Posted on 2026-12-07 (texts approved by the owner): the discussion "PasteBar App
 3. **#300 winget:** closed on 2026-12-07. winget had 0.7.0 already (`PasteBar.PasteBar`, updated by a community bot from our
    releases, microsoft/winget-pkgs#420793), so 0.8.0 should come the same way. If it is not there after a week, submit it
    with `wingetcreate update PasteBar.PasteBar` (x64 setup and msi, arm64 setup, as in the 0.7.0 manifest).
-4. Update the states in this file, and in `docs/PASTEBAR-USER-REQUESTS.md` (the column "not released yet").
+4. Update the states in this file. The one request still to verify (#364, hotkeys on a Mac) is in `docs/BACKLOG.md`.
 
 ## Closed on 2026-12-06, before the release (owner's word: "Now")
 

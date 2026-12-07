@@ -755,7 +755,7 @@ change Windows too.
 
 ## Part 5: requests from users
 
-For all systems. They are described in [PASTEBAR-USER-REQUESTS.md](docs/PASTEBAR-USER-REQUESTS.md). Everything new here
+For all systems. Their issues are listed in [ISSUES-0.8.0.md](docs/ISSUES-0.8.0.md). Everything new here
 is a setting that is **off by default** (only R30 is on), or a bug fix. So test two things each time: with the setting off, PasteBar is
 as before, and with it on, it does what is described. *Text like this says what is new code on a Mac.*
 

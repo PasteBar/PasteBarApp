@@ -111,6 +111,7 @@ Branch `v2/sync-client-data-db-level-encryption` (also the tag `archive/*`), las
 | #215 | ArcGIS cannot paste while PasteBar runs | Probably the same cause as #323, which is fixed in 0.8.0. Ask for a new test first |
 | #307 | Tray menu sometimes does not open (Windows 10) | In an automatic test, the menu of the old version opened only 5 of 9 times on repeated clicks, and the one of 0.8.0 every time. Ask for a new test |
 | #301 | PasteBar does not start, without a message | Possibly it was running, and starting it again did nothing. In 0.8.0 that opens the window. If it really cannot start, there is a message and a log. Ask for a new test |
+| #364 | macOS: a hotkey stops working after a few uses, some 3-key combinations never work | Hotkeys rewritten in 0.8.0 (registered in Rust on the main thread, the old one released when a new one is saved), but the old cause was never found. Still to do: use a free combination (Command+Control+V / P) many times on a Mac, after sleep and after changing it (TESTING-0.8.0.md R39 to R42). The issue is closed with a request to reopen |
 | #317, #295 | Hotkeys | Fixed with the new hotkeys in 0.8.0. Ask for a test with `Ctrl+ù` |
 | #319 | "System" theme is always dark on Windows 11 | Worked in all four combinations on Windows 11 26H1 ARM64. Tauri 2 reads the setting in another way. Ask the reporter (IoT Enterprise LTSC 24H2, build 26100) |
 | #300 | Update winget | With every release |
