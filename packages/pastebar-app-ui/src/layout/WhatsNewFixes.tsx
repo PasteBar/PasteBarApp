@@ -15,6 +15,8 @@ import {
 } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
 
+import { IS_APP_STORE } from '~/lib/distribution'
+
 import { Button } from '~/components/ui'
 
 /** The last screen of the tour. Its texts are in `tours.yaml`. */
@@ -39,7 +41,8 @@ export default function WhatsNewFixes({
     { name: 'dragging', Icon: GripVertical, isShown: true },
     { name: 'windows', Icon: AppWindow, isShown: true },
     { name: 'lock', Icon: Lock, isShown: true },
-    { name: 'data', Icon: FolderInput, isShown: true },
+    // The App Store build keeps its data in its container: no other folder
+    { name: 'data', Icon: FolderInput, isShown: !IS_APP_STORE },
     { name: 'copyOnWindows', Icon: ClipboardCheck, isShown: isWindows },
     { name: 'tahoe', Icon: ShieldCheck, isShown: isMacOSX },
   ].filter(({ isShown }) => isShown)
