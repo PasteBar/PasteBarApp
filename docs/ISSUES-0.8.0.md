@@ -64,4 +64,6 @@ Closed before: #287 and #296 (cursor in the clip name), fixed in 0.8.0.
   yet (`docs/BACKLOG.md`).
 - Feature requests in `docs/BACKLOG.md`: #332, #328, #327, #326, #318, #308, #305, #127, #116. (#290 was done in 0.8.0 and
   #300 closed after the release, see above.)
-- Questions and other: #335, #256, #138, #133, #129.
+- Questions and other: #335, #256, #138 and #129 closed with an answer on 2026-12-07 (texts approved by the owner). #133 is the
+  owner's pinned guide for translators: kept open, steps 4 and 5 updated (folder names without a dash, `review/`, all 17
+  tray keys).
