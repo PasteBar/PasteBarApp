@@ -62,6 +62,6 @@ Closed before: #287 and #296 (cursor in the clip name), fixed in 0.8.0.
 
 - #331 Old images on disk: deleting now removes the image files, but files left over from earlier versions are not cleaned up
   yet (`docs/BACKLOG.md`).
-- #300 winget manifest: after the release.
-- Feature requests in `docs/BACKLOG.md`: #332, #328, #327, #326, #318, #308, #305, #290, #127, #116.
+- Feature requests in `docs/BACKLOG.md`: #332, #328, #327, #326, #318, #308, #305, #127, #116. (#290 was done in 0.8.0 and
+  #300 closed after the release, see above.)
 - Questions and other: #335, #256, #138, #133, #129.
