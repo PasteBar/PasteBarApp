@@ -68,7 +68,7 @@ Priority while you work: **open bugs first, then the agreed features, then optio
 - **Reporter / date:** Reporter B, 18 September 2026
 - **Platform:** Windows, Joplin WYSIWYG editor
 - **Existing issue:** [#336](https://github.com/PasteBar/PasteBarApp/issues/336) — use this issue; do not open a new one
-- **Status:** **Done** on `feat/tauri-v2` as a setting that is off by default. Not released yet, and not tested with the real Joplin.
+- **Status:** **Done** on `feat/tauri-v2` as a setting that is off by default. Released in 0.8.0 on 2026-12-07; not tested with the real Joplin.
 
 **What the user asked:** When copying formatted text from Joplin's WYSIWYG editor, PasteBar saves **two clips at once** — Rich Text and Markdown. That clutters the Quick Paste panel and gets in the way of fast Ctrl+C. CopyQ keeps only one clip. Reporter B asked for a setting to ignore copies that arrive within a few milliseconds of each other.
 
