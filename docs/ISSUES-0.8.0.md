@@ -5,6 +5,10 @@ shown to the owner first. Never name the people who reported an issue.
 
 ## After the release (0.8.0 published on 2026-12-07)
 
+Posted on 2026-12-07 (texts approved by the owner): the discussion "PasteBar App Release 0.8.0"
+(https://github.com/orgs/PasteBar/discussions/367, as #283 for 0.7.0) and the pinned issue #368 with all requests and fixes of
+0.8.0 and a request to test.
+
 1. **Closed issues (below):** no extra comment with the release link (owner's decision): each already says what 0.8.0 does.
 2. **Ask for a test (below):** done on 2026-12-07, a comment on #307, #301, #215 and #319 asking to try 0.8.0. Close only
    after a confirmation, or after a long time without an answer, on the owner's word.
