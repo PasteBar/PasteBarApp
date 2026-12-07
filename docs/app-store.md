@@ -61,8 +61,10 @@ source ~/apple-signing/tauri-signing.env
 | `scripts/app-store.sh test` | a copy signed for this Mac only (ad hoc) with the sandbox, in `src-tauri/target/app-store/test`, to try before an upload |
 | `scripts/app-store.sh package` | embeds the profile, signs with Apple Distribution, and makes `src-tauri/target/app-store/PasteBar_<version>.pkg` with the installer certificate |
 
-`PASTEBAR_APP_STORE_BUILD_NUMBER` sets `CFBundleVersion` when the same version is uploaded again (it must grow with
-every upload). Without it, it is the version.
+`package` sets `CFBundleVersion`, the build number, in the app it signs: `PASTEBAR_APP_STORE_BUILD_NUMBER`, or
+without it the date and time (`20261206.220355`). On macOS it must be higher than that of every earlier upload of any
+version, and the 2024 builds were numbered this way (`20240904.41329`), so the version itself (`0.8.0`) would be
+refused. `package` prints the number to give with the upload.
 
 The first `package` can wait for the keychain password for the Apple Distribution key: enter it and choose
 **Always Allow**.

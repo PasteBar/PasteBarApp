@@ -63,7 +63,7 @@ check() {
 build() {
   cd "$ROOT"
   local extra=()
-  # CFBundleVersion must grow with every upload of the same version
+  # The build number is set again by "package"
   if [ -n "${PASTEBAR_APP_STORE_BUILD_NUMBER:-}" ]; then
     extra=(--config "{\"bundle\":{\"macOS\":{\"bundleVersion\":\"$PASTEBAR_APP_STORE_BUILD_NUMBER\"}}}")
   fi
@@ -139,6 +139,10 @@ package() {
   fresh_copy "$copy"
   # Readable by every user who installs it, and without the attributes of the downloaded file
   install -m 0644 "$PROFILE" "$copy/Contents/embedded.provisionprofile"
+  # CFBundleVersion must be higher than that of every earlier upload, of any version. The 2024 builds were
+  # numbered by date and time (20240904.41329), so the version itself (0.8.0) would be refused.
+  local build_number="${PASTEBAR_APP_STORE_BUILD_NUMBER:-$(date +%Y%m%d).$((10#$(date +%H%M%S)))}"
+  plutil -replace CFBundleVersion -string "$build_number" "$copy/Contents/Info.plist"
   xattr -cr "$copy"
   chmod -R u+rwX,go+rX,go-w "$copy"
   # The first signing can wait for the keychain password: enter it and choose Always Allow
