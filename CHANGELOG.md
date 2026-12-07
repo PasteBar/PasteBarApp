@@ -5,6 +5,8 @@
 ### Minor Changes
 
 - Moved PasteBar to Tauri 2
+- Added four languages: Japanese by dai, Brazilian Portuguese by gabrln, Indonesian by agrinfauzi and Dutch by jediha, from the PasteBar localization project. The texts added since they were translated are filled in, and the tray menu, time labels, dates and language detection on first run speak these languages too
+- Selected clips can be copied or moved to another tab or board: Copy To and Move To in the menu of the selection, as in the menu of one clip (#290)
 
 ### Patch Changes
 
@@ -77,7 +79,6 @@
 - Fixed deleted items staying in filtered history and Quick Paste search results
 - Fixed image files staying on disk after deleting images from history or clips
 - Added Traditional Chinese language by 3134q108-del
-- Added Japanese by dai, Brazilian Portuguese by gabrln, Indonesian by agrinfauzi and Dutch by jediha, from the PasteBar localization project. The texts added since they were translated are filled in, and the tray menu, time labels, dates and language detection on first run speak these languages too
 - Fixed the start of a long masked word being readable in the tray menu
 - Fixed the tray menu pasting after it opened a link or file, and pasting the name of an image instead of the image
 - Added History Window, Boards Window, Both Windows, Join Windows and Open Quick Paste to the tray menu

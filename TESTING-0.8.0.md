@@ -683,6 +683,19 @@ look Japanese (Hiragino), not Chinese. The tray menu is in Japanese too. Then Po
 Nederlands: each shows its flag in the menu, and no English text in the main window, the settings and Quick Paste. Back to
 English: all as before.
 
+### Copy and move selected clips (#290, 2026-12-06)
+
+| | Change |
+|---|---|
+| W44 | The menu of the selected clips (the icon with the number, next to the tabs) has **Copy To ...** and **Move To ...** after Star Selected, with Tab... and Board... as in the menu of one clip. The same texts, so all languages have them |
+| W45 | The clips go to the top of the target board in the order in which they were selected (the numbers on the clips). Copy To > Tab puts the copies on the board "Moved Clips Panel" of that tab, made first if it has none. Move To > Tab shows the boards of each tab. The other tab opens, and the selection ends |
+
+Page test: `tests/ui/selected-move-run.cjs` (14 checks). **By hand, on both systems:** select three clips of two
+boards (right click > Select), then:
+1. Move To > Tab > another tab > a board: the three are at the top of that board, in the order of selection, and gone from where they were.
+2. Copy To > Board > a board of this tab: three copies ("Copy of ...") at its top, the originals stay.
+3. Copy To > Tab > a tab: the copies are on "Moved Clips Panel" of that tab. Restart PasteBar: all of it is still there, in the same order.
+
 ## Part 2: Windows
 
 First look at [Changes after the Mac run](#changes-after-the-mac-run-what-to-review): four of them

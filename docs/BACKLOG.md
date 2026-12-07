@@ -160,6 +160,8 @@ Branch `v2/sync-client-data-db-level-encryption` (also the tag `archive/*`), las
 - `ClipEditWebScraping.tsx` has an untranslated `placeholder="Replace Value"`.
 - `esES` and `zhCN` are not locales that `Intl.PluralRules` knows, so i18next uses the text without `_one`/`_other` for them (Spanish shows the plural for 1). `ptBR` is mapped to `pt-BR` in `locales.ts` since 0.8.0; the same mapping for `es-ES` and `zh-CN` changes texts that users of those languages see, so check their `_one` texts first.
 - The ten languages before 0.8.0 keep `lang="en"` on the page, so screen readers read them with an English voice. The four new ones set their own (`DOCUMENT_LANGUAGES` in `locales.ts`). For the others, check spellcheck and Chinese fonts first.
+- Copy To / Move To > Board, in the menu of one clip and of selected clips: a board with sub-boards is chosen by clicking its name, which also opens its sub-boards. On a touch screen a tap meant to open the list chooses the board; by keyboard the board itself cannot be chosen. Better: the board as the first item in its own submenu.
+- Copy To / Move To of selected clips: a failed save of the order is only logged (`useUpdateMovedClipsInCollection` uses `mutate`, and `update_moved_clips_in_collection` returns "ok" also when a row fails), as everywhere clips are moved. A clip moved by hand onto the target board while a long copy runs can be put back, because the order is computed from the clips before the copy.
 - Native speakers for the machine-translated texts: lists in `pastebar-localization/review/`. Dutch is mostly machine-translated (the contributor's files were mostly the English template).
 
 **Hotkeys**
