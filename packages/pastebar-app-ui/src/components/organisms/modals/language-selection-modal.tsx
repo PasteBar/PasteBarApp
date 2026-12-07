@@ -44,6 +44,15 @@ const detectBrowserLanguage = (): string => {
     zh: 'zhCN',
     'zh-CN': 'zhCN',
     'zh-Hans': 'zhCN',
+    nl: 'nl',
+    'nl-NL': 'nl',
+    'nl-BE': 'nl',
+    pt: 'ptBR',
+    'pt-BR': 'ptBR',
+    id: 'id',
+    'id-ID': 'id',
+    ja: 'ja',
+    'ja-JP': 'ja',
   }
 
   const mappedLang = langMappings[browserLang] || langMappings[browserLang.split('-')[0]]

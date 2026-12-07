@@ -127,6 +127,10 @@ Each build has to be signed and notarized. Check with `spctl -a -vv` on each `Pa
    setup, the msi, and the `PasteBar.exe` inside the setup, the update zip and the portable zip.
 3. The version in the app's About is 0.8.0.
 4. Install over 0.7.0 once, from the installer, and start it: the clips, history and settings are there.
+5. The built interface has the contact address: `grep -l "undefined/contact" packages/pastebar-app-ui/dist-ui/assets/*.js`
+   finds nothing. It comes from `packages/pastebar-app-ui/.env.production` (in the repository since `0.8.0`); a build
+   without it has broken "contact us" links.
+6. With a backup in Settings > Backup and Restore, go through Help > What's New to the end: no error page.
 
 ## Upload
 

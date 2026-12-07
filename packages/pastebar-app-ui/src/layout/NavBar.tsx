@@ -1219,7 +1219,8 @@ export function NavBar() {
                   )
                 )} */}
               </MenubarSubTrigger>
-              <MenubarSubContent>
+              {/* 14 languages: in a small window the list scrolls instead of going off the screen */}
+              <MenubarSubContent className="max-h-[var(--radix-menubar-content-available-height)] overflow-y-auto">
                 {LANGUAGES.map(
                   ({
                     code,

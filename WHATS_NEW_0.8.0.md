@@ -1,6 +1,6 @@
 # PasteBar What's New in 0.8.0
 
-PasteBar 0.8.0 moves the app to Tauri 2 and brings many fixes and new options. **All new options are off by default**, so PasteBar works as before until you turn them on. Help > What's New in 0.8.0 shows a short tour of the new features.
+PasteBar 0.8.0 moves the app to Tauri 2, adds Japanese, Brazilian Portuguese, Indonesian and Dutch, and brings many fixes and new options. **All new options are off by default**, so PasteBar works as before until you turn them on. Help > What's New in 0.8.0 shows a short tour of the new features.
 
 Platforms: macOS (Apple Silicon and Intel), Windows x64 and Windows ARM64.
 
@@ -49,6 +49,7 @@ Hide the title bar and the times, close the window with Escape, and allow a smal
 
 ## Changed Behavior
 
+- Selected clips can be copied or moved to another tab or board: Copy To and Move To in the menu of the selection, as in the menu of one clip. They keep the order in which they were selected.
 - More space for the clipboard history: the bar below it is hidden and slides in when the mouse is at the bottom. A setting brings it back.
 - Ctrl+F (Cmd+F on Mac) goes to the search of the clipboard history.
 - Typing while a history item or a clip is selected starts a search. Found items can be reached with the arrow keys, and the search is cleared after one is copied or pasted.
@@ -62,6 +63,7 @@ Hide the title bar and the times, close the window with Escape, and allow a smal
 
 - PasteBar no longer has to be added to the accessibility list by hand. On macOS 27 the dialog names the list Device Control and Data Access.
 - Fixed a crash after using Quick Paste on macOS 26 Tahoe.
+- A paste without the Accessibility permission opens the window that asks for it, instead of doing nothing.
 - The main window comes back where it was after Quick Paste, without taking the focus from the app you pasted into. Quick Paste leaves the history window on another space where it is.
 - Fixed moving the window by its title bar, and the red, yellow and green buttons showing over the PasteBar logo.
 
@@ -88,6 +90,7 @@ Hide the title bar and the times, close the window with Escape, and allow a smal
 ## Languages
 
 - Added Traditional Chinese, by 3134q108-del.
-- Added the missing translations, so all texts are there in all ten languages.
+- Added Japanese by dai, Brazilian Portuguese by gabrln, Indonesian by agrinfauzi and Dutch by jediha, from the PasteBar localization project.
+- Added the missing translations, so all texts are there in all fourteen languages.
 
 The full list is in the [change log](https://github.com/PasteBar/PasteBarApp/blob/main/CHANGELOG.md).

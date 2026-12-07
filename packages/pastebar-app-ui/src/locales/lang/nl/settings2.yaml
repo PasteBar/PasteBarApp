@@ -1,0 +1,125 @@
+App restart required: Opnieuw starten vereist
+Application Starts with Main Window Hidden: Applicatie start met verborgen hoofdvenster
+Auto-close window after action: Venster automatisch sluiten na actie
+Boards, saved clips and menu items panel visible: Paneel met borden, opgeslagen clips en menu-items zichtbaar
+Both clipboard history and saved clips panels visible: Panelen met klembordgeschiedenis en opgeslagen clips beide zichtbaar
+Change: Wijzigen
+Click Set/Change button to start recording: Klik op de knop Instellen/Wijzigen om de opname te starten
+Clipboard history panel visible: Paneel klembordgeschiedenis zichtbaar
+Configure how the system tray icon responds to mouse clicks: Stel in hoe het systeemvakpictogram reageert op muisklikken
+Configure the behavior of the Quick Paste window when selecting items: Stel het gedrag van het venster Snel plakken in bij het selecteren van items
+Configure which items to preserve when clearing clipboard history (both manual and auto-clear operations).: Stel in welke items behouden blijven bij het wissen van de klembordgeschiedenis (zowel handmatig als bij automatisch wissen).
+Control which panels are visible in the main window: Bepaal welke panelen zichtbaar zijn in het hoofdvenster
+Copy items only (no auto-paste): Items alleen kopiëren (niet automatisch plakken)
+Copy only from menu items: Alleen kopiëren vanuit menu-items
+Default Note Icon Type: Standaardtype notitiepictogram
+Disable left-click context menu: Contextmenu bij linksklikken uitschakelen
+Display navbar items only when the mouse hovers over the navigation bar to minimize visible UI elements: Toon de items van de navigatiebalk alleen wanneer de muis boven de navigatiebalk is, om minder interface-elementen te tonen
+Display persistent icons on clips that have notes to improve visual organization and make notes easier to discover.: Toon vaste pictogrammen op clips met notities voor een betere visuele ordening en om notities makkelijker te vinden.
+Double-click toggles app visibility: Dubbelklikken toont/verbergt de app
+Double-clicking the tray icon shows or hides the main application window: Dubbelklikken op het systeemvakpictogram toont of verbergt het hoofdvenster van de applicatie
+Enable simplified, less boxy layout for a cleaner and more streamlined interface design: Vereenvoudigde, minder hoekige indeling inschakelen voor een rustiger en strakker ontwerp van de interface
+Enable single-click to copy/paste clipboard history items and saved clips instead of requiring double-click.: Met één klik items uit de klembordgeschiedenis en opgeslagen clips kopiëren/plakken in plaats van met een dubbelklik.
+Enabling either left-click option will disable the context menu to ensure proper functionality.: Als een van de opties voor linksklikken is ingeschakeld, wordt het contextmenu uitgeschakeld om een goede werking te garanderen.
+Global System OS Hotkeys: Globale systeemsneltoetsen
+Hide Collections Navbar: Collecties in navigatiebalk verbergen
+Hide collections menu dropdown on the navigation bar: Keuzemenu met collecties in de navigatiebalk verbergen
+Hide collections menu on the navbar: Collectiemenu in de navigatiebalk verbergen
+Hide the App Dock Icon: Het Dock-pictogram van de app verbergen
+History Item Preview Max Lines: Maximaal aantal regels in voorbeeld van geschiedenisitem
+'How to set hotkeys:': 'Sneltoetsen instellen:'
+Keep Items on Clear: Items behouden bij wissen
+Keep multiple clips open: Meerdere clips open houden
+Keep Pinned Items: Vastgezette items behouden
+Keep saved clips open on any board when you open another one. When this is off, opening a clip closes the one that was open before.: Houd opgeslagen clips op elk bord open wanneer u een andere opent. Als dit uit staat, sluit het openen van een clip de clip die eerder open was.
+Keep Starred Items: Gemarkeerde items behouden
+Keep the main application window hidden when the app restarts. You can reopen it using the menu bar or taskbar menu, or using global hotkeys.: Houd het hoofdvenster van de applicatie verborgen wanneer de app opnieuw start. U kunt het weer openen via het menu in de menubalk of taakbalk, of met globale sneltoetsen.
+Left-click toggles app visibility: Linksklikken toont/verbergt de app
+Left-clicking the tray icon shows or hides the main application window: Linksklikken op het systeemvakpictogram toont of verbergt het hoofdvenster van de applicatie
+No keys set: Geen toetsen ingesteld
+'Note: At least one panel must remain visible in main window.': 'Let op: er moet minstens één paneel zichtbaar blijven in het hoofdvenster.'
+Panel Visibility: Zichtbaarheid van panelen
+PasteBar Quick Paste: PasteBar Snel plakken
+Preserve pinned items when clearing history: Vastgezette items behouden bij het wissen van de geschiedenis
+Preserve starred items when clearing history: Gemarkeerde items behouden bij het wissen van de geschiedenis
+Press Backspace/Delete to clear the hotkey: Druk op Backspace/Delete om de sneltoets te wissen
+Press Escape to cancel: Druk op Escape om te annuleren
+Hotkey does not work: Sneltoets werkt niet
+Another app or the system already uses this hotkey.: Een andere app of het systeem gebruikt deze sneltoets al.
+PasteBar already uses this hotkey.: PasteBar gebruikt deze sneltoets al.
+This hotkey cannot be read. Please set it again.: Deze sneltoets kan niet worden gelezen. Stel hem opnieuw in.
+This key cannot be used.: Deze toets kan niet worden gebruikt.
+Add Ctrl, Alt or Cmd/Win.: Voeg Ctrl, Alt of Cmd/Win toe.
+Other apps need this hotkey. Please use another one.: Andere apps hebben deze sneltoets nodig. Gebruik een andere.
+Press keys: Druk op toetsen
+Press your desired key combination (e.g., Ctrl+Shift+V): Druk op de gewenste toetscombinatie (bijv. Ctrl+Shift+V)
+Press your key combination...: Druk op uw toetscombinatie...
+Prevents the context menu from appearing when left-clicking the tray icon: Voorkomt dat het contextmenu verschijnt bij linksklikken op het systeemvakpictogram
+Preview Max Lines: Max. voorbeeldregels
+Quick Paste Window: Venster Snel plakken
+Quick Paste Window Options: Opties venster Snel plakken
+Recording...: Opnemen...
+Remove PasteBar app icon from the macOS Dock while keeping the app running in the background. The app remains accessible via the menu bar icon. Requires an app restart to take effect.: Verwijder het PasteBar-pictogram uit het macOS Dock terwijl de app op de achtergrond blijft draaien. De app blijft bereikbaar via het pictogram in de menubalk. Vereist het opnieuw starten van de app.
+Set: Instellen
+Set system OS hotkeys to show/hide the main app window and quick paste window. Supports up to 3-key combinations.: Stel systeemsneltoetsen in om het hoofdvenster en het venster Snel plakken te tonen/verbergen. Combinaties van maximaal 3 toetsen worden ondersteund.
+Set the maximum number of lines to display in the preview of a history item: Stel het maximale aantal regels in dat in het voorbeeld van een geschiedenisitem wordt getoond
+Show Boards and Clips Panel Only: Alleen paneel met borden en clips tonen
+Show Both Panels: Beide panelen tonen
+Show History Panel Only: Alleen geschiedenispaneel tonen
+Show Navbar Items Hover: Items navigatiebalk tonen bij aanwijzen
+Show Note Icons on Clips: Notitiepictogrammen op clips tonen
+Show Simplified Layout: Vereenvoudigde indeling tonen
+Show collections menu on the navbar: Collectiemenu in de navigatiebalk tonen
+Show navbar elements on hover only: Elementen van de navigatiebalk alleen tonen bij aanwijzen
+Show/Hide Main App Window: Hoofdvenster van de app tonen/verbergen
+Show/Hide Quick Paste Window: Venster Snel plakken tonen/verbergen
+Simplified Panel Layout: Vereenvoudigde paneelindeling
+Single Click Copy/Paste: Kopiëren/plakken met één klik
+Single Click Copy/Paste action: Kopiëren/plakken met één klik
+Set keyboard focus with a single click. Disables single-click copy/paste if set.: Toetsenbordfocus instellen met één klik. Schakelt kopiëren/plakken met één klik uit als dit is ingesteld.
+Single-Click Keyboard Focus: Toetsenbordfocus met één klik
+This sets the default icon type for new clips with notes. You can customize individual clips via the context menu.: Dit stelt het standaardpictogramtype in voor nieuwe clips met notities. U kunt afzonderlijke clips aanpassen via het contextmenu.
+Tray Icon Behavior on Windows: Gedrag van systeemvakpictogram op Windows
+When enabled, clicking menu items will only copy content to clipboard instead of auto-pasting. This gives you more control over when and where content is pasted.: Als dit is ingeschakeld, kopieert klikken op menu-items de inhoud alleen naar het klembord in plaats van deze automatisch te plakken. Zo bepaalt u zelf wanneer en waar de inhoud wordt geplakt.
+When enabled, clicking or pressing Enter on items in Quick Paste window will only copy them to clipboard without automatically pasting.: Als dit is ingeschakeld, worden items in het venster Snel plakken bij klikken of Enter alleen naar het klembord gekopieerd, zonder ze automatisch te plakken.
+When enabled, single click will copy/paste items in Quick Paste window. If global single click is also enabled, both settings work together.: Als dit is ingeschakeld, kopieert/plakt één klik items in het venster Snel plakken. Als de globale instelling voor één klik ook is ingeschakeld, werken beide instellingen samen.
+When enabled, the Quick Paste window will automatically close after copying or pasting an item.: Als dit is ingeschakeld, sluit het venster Snel plakken automatisch na het kopiëren of plakken van een item.
+Usage statistics: Gebruiksstatistieken
+Help improve PasteBar by sharing which features you use, along with your app version, operating system and an identifier that stays the same for this device. Clipboard contents and search text are never sent. You can turn this off at any time.: Help PasteBar te verbeteren door te delen welke functies u gebruikt, samen met uw app-versie, besturingssysteem en een identificatie die voor dit apparaat hetzelfde blijft. De inhoud van het klembord en zoekteksten worden nooit verzonden. U kunt dit op elk moment uitschakelen.
+Could not save this setting.: Kan deze instelling niet opslaan.
+Try again: Opnieuw proberen
+Question before deleting: Vraag vóór verwijderen
+The second click on Delete confirms it. A double click can do that by accident. Without a question, only history items are deleted. Clips, boards and menu items always ask.: De tweede klik op Verwijderen bevestigt het. Een dubbelklik kan dat per ongeluk doen. Zonder vraag worden alleen geschiedenisitems verwijderd. Bij clips, borden en menu-items wordt altijd gevraagd.
+Ask, and confirm with a second click: Vragen, en bevestigen met een tweede klik
+Ask, and ignore double clicks: Vragen, en dubbelklikken negeren
+Delete history items without asking: Geschiedenisitems zonder vragen verwijderen
+Skip a Second Copy of the Same Text: Tweede kopie van dezelfde tekst overslaan
+'Some apps, such as Joplin, copy a text twice: as plain text, and right after that with Markdown signs. When this is on, the second one is not added to the history.': 'Sommige apps, zoals Joplin, kopiëren een tekst twee keer: als platte tekst en direct daarna met Markdown-tekens. Als dit aan staat, wordt de tweede niet aan de geschiedenis toegevoegd.'
+Do not open links with a click: Links niet openen met een klik
+When enabled, links, emails and videos look and act like plain text in the Quick Paste window. A click only selects or pastes the item. Hold Ctrl, or Command on a Mac, to open them.: Als dit is ingeschakeld, zien links, e-mails en video's er in het venster Snel plakken uit als platte tekst en gedragen ze zich ook zo. Een klik selecteert of plakt het item alleen. Houd Ctrl ingedrukt, of Command op een Mac, om ze te openen.
+Maximum Number of History Items: Maximaal aantal geschiedenisitems
+Delete the oldest items when the clipboard history has more than this number. Pinned and starred items are only kept if that is turned on below, and then they do not count.: Verwijder de oudste items wanneer de klembordgeschiedenis meer items heeft dan dit aantal. Vastgezette en gemarkeerde items worden alleen behouden als dat hieronder is ingeschakeld, en tellen dan niet mee.
+Number of items: Aantal items
+This deletes the {{number}} oldest items from the clipboard history now. This cannot be undone.: Dit verwijdert nu de {{number}} oudste items uit de klembordgeschiedenis. Dit kan niet ongedaan worden gemaakt.
+Compact Window: Compact venster
+Saves space in the window: Bespaart ruimte in het venster
+Hide the times between history items: De tijden tussen geschiedenisitems verbergen
+Show the number of hidden lines on the right: Het aantal verborgen regels rechts tonen
+So that it does not cover the start of the last line: Zodat het het begin van de laatste regel niet bedekt
+Hide the bar below the clipboard history: De balk onder de klembordgeschiedenis verbergen
+Move the mouse to the bottom of the history to show it. It also comes back while you drag or select items.: Beweeg de muis naar de onderkant van de geschiedenis om de balk te tonen. Hij komt ook terug terwijl u items sleept of selecteert.
+Hide the search above the clipboard history: Het zoekveld boven de klembordgeschiedenis verbergen
+Move the mouse to the top of the history to show it. It stays while you search, and is hidden again when the search is empty.: Beweeg de muis naar de bovenkant van de geschiedenis om het te tonen. Het blijft staan terwijl u zoekt en wordt weer verborgen als de zoekopdracht leeg is.
+Hide the title bar: De titelbalk verbergen
+Move the mouse to the top edge of the window to show it. Drag an empty place, such as between the panels, to move the window.: Beweeg de muis naar de bovenrand van het venster om de titelbalk te tonen. Sleep een lege plek, bijvoorbeeld tussen de panelen, om het venster te verplaatsen.
+Hide the window with Escape: Het venster verbergen met Escape
+Open menus, searches and selections are closed first: Open menu's, zoekopdrachten en selecties worden eerst gesloten
+Allow a smaller window: Een kleiner venster toestaan
+Down to 300 × 400, when only the clipboard history panel is shown: Tot 300 × 400, wanneer alleen het paneel klembordgeschiedenis wordt getoond
+Find settings: Instellingen zoeken
+No settings found: Geen instellingen gevonden
+Turn on “{{name}}” first: Schakel eerst “{{name}}” in
+Board Sizes Reset: Bordgroottes resetten
+Set the pinned board and the boards in all tabs back to their default sizes: Zet het vastgezette bord en de borden in alle tabbladen terug naar hun standaardgrootte
+Reset Board Sizes to Default: Bordgroottes terugzetten naar standaard
+The boards have their default sizes again: De borden hebben weer hun standaardgrootte

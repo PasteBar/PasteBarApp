@@ -238,7 +238,8 @@ export default function ClipsCardContextMenuComponent({
             collectionId: currentCollectionId,
           })
 
-      creatingClipItemBoardId.value = boardId
+      // Only for a copy, whose edit clears it: after a move it stayed and stopped Add Clip
+      if (!isMove) creatingClipItemBoardId.value = boardId
 
       const targetBoardTree = createBoardTree(
         clipItems,
@@ -302,7 +303,8 @@ export default function ClipsCardContextMenuComponent({
           collectionId: currentCollectionId,
         })
 
-    creatingClipItemBoardId.value = boardId
+    // Only for a copy, whose edit clears it: after a move it stayed and stopped Add Clip
+    if (!isMove) creatingClipItemBoardId.value = boardId
 
     const targetBoardTree = createBoardTree(
       clipItems,

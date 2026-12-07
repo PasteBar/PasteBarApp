@@ -1,0 +1,59 @@
+Auto Backup on Restore: Cadangkan Otomatis saat Pemulihan
+Available Backups: Cadangan Tersedia
+Backup Files: File Cadangan
+Backup Now: Cadangkan Sekarang
+Backup and Restore: Cadangkan dan Pulihkan
+Backup created successfully: Cadangan berhasil dibuat
+Backup deleted successfully: Cadangan berhasil dihapus
+Backup on Restore: Cadangkan saat Pemulihan
+Browse: Jelajahi
+Create Backup: Buat Cadangan
+Create a backup of your data?: Buat cadangan data Anda?
+Created: Dibuat
+Creating backup...: Membuat cadangan...
+Delete: Hapus
+Delete this backup? This action cannot be undone.: Hapus cadangan ini? Tindakan ini tidak dapat dibatalkan.
+Failed to create backup: Gagal membuat cadangan
+Failed to delete backup: Gagal menghapus cadangan
+Failed to load backup list: Gagal memuat daftar cadangan
+Failed to open backup folder: Gagal membuka folder cadangan
+Failed to restore backup: Gagal memulihkan cadangan
+Failed to select backup file: Gagal memilih file cadangan
+Include images in backup: Sertakan gambar dalam cadangan
+Invalid backup file: File cadangan tidak valid
+Loading backups...: Memuat cadangan...
+Move to another location?: Pindahkan ke lokasi lain?
+No backups found: Tidak ada cadangan yang ditemukan
+Restore: Pulihkan
+Restore Data: Pulihkan Data
+Restore completed. The application will restart.: Pemulihan selesai. Aplikasi akan dimulai ulang.
+Restore from "{{filename}}"? This will replace all current data.: Pulihkan dari "{{filename}}"? Ini akan menggantikan semua data saat ini.
+Restore from File...: Pulihkan dari File...
+Restore from {{filename}}? This will replace all current data.: Pulihkan dari {{filename}}? Ini akan mengganti semua data saat ini.
+Restored from {{filename}}: Dipulihkan dari {{filename}}
+Restoring a backup will automatically restart the application.: Memulihkan cadangan akan secara otomatis memulai ulang aplikasi.
+Restoring backup...: Memulihkan cadangan...
+Restoring...: Memulihkan...
+Select backup file: Pilih file cadangan
+Size: Ukuran
+The selected file is not a valid PasteBar backup: File yang dipilih bukan cadangan PasteBar yang valid
+This action cannot be undone. All current data will be replaced with the backup data.: Tindakan ini tidak dapat dibatalkan. Semua data saat ini akan diganti dengan data cadangan.
+This will create a backup file containing your database: Ini akan membuat file cadangan yang berisi basis data Anda
+This will replace all current data. Are you sure?: Ini akan menggantikan semua data saat ini. Apakah Anda yakin?
+Total backup space {{size}}: 'Total ruang cadangan: {{size}}'
+and images: dan gambar
+selected file: file yang dipilih
+will be permanently deleted.: akan dihapus secara permanen.
+Could not determine backup folder location from path {{path}}: Tidak dapat menentukan lokasi folder cadangan dari jalur {{path}}
+Failed to derive a valid backup folder location.: Gagal menentukan lokasi folder cadangan yang valid.
+Export and Import Settings: Ekspor dan Impor Pengaturan
+A file with your settings and hotkeys for another computer, without clips and history. The passcode and protected collections are not in it.: File berisi pengaturan dan tombol cepat Anda untuk komputer lain, tanpa klip dan riwayat. Kode sandi dan koleksi yang dilindungi tidak termasuk di dalamnya.
+Anyone who has the file can read your masked words, excluded words and apps, and global templates.: Siapa pun yang memiliki file ini dapat membaca kata yang disamarkan, kata dan aplikasi yang dikecualikan, serta templat global Anda.
+Export Settings: Ekspor Pengaturan
+Import Settings: Impor Pengaturan
+Settings exported: Pengaturan diekspor
+Failed to export the settings: Gagal mengekspor pengaturan
+Failed to import the settings: Gagal mengimpor pengaturan
+Settings file: File pengaturan
+This replaces your settings with the ones in the file and restarts PasteBar.: Ini mengganti pengaturan Anda dengan pengaturan dari file dan memulai ulang PasteBar.
+With these settings, old clipboard history items are deleted automatically.: Dengan pengaturan ini, item riwayat papan klip yang lama dihapus secara otomatis.

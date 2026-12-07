@@ -8,7 +8,9 @@ use std::sync::Arc;
 #[cfg(not(all(target_os = "macos", feature = "app-store")))]
 use auto_launch::{AutoLaunch, AutoLaunchBuilder};
 use serde::Serialize;
-use tauri::{AppHandle, Emitter, Manager, State, WebviewWindow};
+use tauri::{AppHandle, Manager, State, WebviewWindow};
+#[cfg(target_os = "macos")]
+use tauri::Emitter;
 
 use crate::db::{self, AppConstants};
 use crate::models::Setting;
@@ -239,6 +241,8 @@ extern "C" {
 pub fn can_press_keys(app: &AppHandle) -> bool {
   #[cfg(target_os = "macos")]
   if !ask_for_accessibility() {
+    // A paste from Quick Paste with "auto-close" off: its window stays on top and would cover the dialog
+    crate::quick_paste::close_shown_without_hiding(app);
     app_windows::spawn_open(app, app_windows::OpenWindows::MAIN);
     if let Err(e) = app.emit_to("main", "macosx-permissions-modal", "show") {
       eprintln!("Failed to show the accessibility dialog: {}", e);

@@ -1,0 +1,334 @@
+HISTORY_PANEL_TOUR:
+  - element: '#side-panel_tour'
+    popover:
+      title: Paneel klembordgeschiedenis
+      description: Dit paneel toont uw gekopieerde klembordgeschiedenis, zodat u er later snel bij kunt. Scroll door uw geschiedenis, zoek naar inhoud of filter op type. U kunt de grootte van dit paneel aanpassen.
+      prefferedSide: right
+  - element: '#history-find_tour'
+    popover:
+      title: Geschiedenis doorzoeken en filteren
+      description: Gebruik het zoekveld om snel specifieke items in uw klembordgeschiedenis te vinden. Filter de resultaten op type (tekst, afbeeldingen of links) om snel te vinden wat u nodig hebt. Kopieer een gevonden item opnieuw of sla het op in het bord. Druk op <b>Ctrl+F</b> (<b>Cmd+F</b> op een Mac) om te zoeken, of begin gewoon te typen wanneer een item met het toetsenbord is geselecteerd.
+      prefferedSide: bottom
+      alignment: center
+  - element: '#history-list_tour .history-item'
+    popover:
+      title: Item uit klembordgeschiedenis
+      description: Elk item in uw klembordgeschiedenis is inhoud die u eerder hebt gekopieerd. <b>Dubbelklik</b> op een item of klik op het pictogram om het weer naar het klembord te kopiëren. <b>Houd ingedrukt en sleep</b> om een opgeslagen clip te maken in het bordpaneel. <b>Klik met de rechtermuisknop</b> op een item voor meer opties in het contextmenu.
+      prefferedSide: right
+  - element: '#tabs-history_tour'
+    meta:
+      closeTourCssPosition: hidden
+    popover:
+      title: Navigatietabbladen geschiedenis/menu
+      description: Wissel tussen de weergaven Klembordgeschiedenis en Plakmenu om uw inhoud eenvoudig te beheren en te openen. Deze balk kan verborgen blijven tot u de muis naar de <b>onderkant van de geschiedenis</b> beweegt. U kunt dat wijzigen in de Gebruikersvoorkeuren.
+      alignment: center
+      prefferedSide: top
+  - element: '#history-menu-button_tour'
+    meta:
+      closeTourCssPosition: hidden
+    popover:
+      title: Menu voor geselecteerde geschiedenisitems
+      description: Gebruik dit menu om geselecteerde items in uw klembordgeschiedenis te beheren. U kunt items <b>meervoudig selecteren</b>, alles deselecteren, aan een bord toevoegen, verwijderen of de geschiedenis van bepaalde datums wissen.
+      alignment: end
+      prefferedSide: right
+  - element: .panel-resize_tour
+    popover:
+      title: Aanpasbare paneelweergave
+      description: Pas uw werkruimte aan door de paneelweergave naar wens te vergroten of te verkleinen. <b>Beweeg de muis</b> over de rand van het paneel tot de cursor voor het aanpassen van de grootte verschijnt, en <b>klik en sleep</b> dan om de paneelgrootte aan te passen.
+      prefferedSide: right
+DASHBOARD_CLIPS_TOUR:
+  - element: .clips-dashboard-panel_tour
+    meta:
+      closeTourCssPosition: hidden
+    popover:
+      title: Dashboardpaneel
+      description: Dit paneel is een centrale plek om uw opgeslagen clips te ordenen en te beheren. Maak eigen tabbladen en borden om uw inhoud te structureren. <b>Sleep</b> items uit uw klembordgeschiedenis hierheen om nieuwe clips te maken. Gebruik tabbladen om te wisselen tussen verschillende categorieën borden.
+      prefferedSide: left
+  - element: '#dashboard-tabs_tour'
+    popover:
+      title: Dashboardtabbladen
+      description: Maak eigen tabbladen en gebruik ze om door de verschillende delen van uw dashboard te navigeren. Wissel tussen categorieën om uw clips en inhoud snel te beheren en te openen.
+      alignment: center
+      prefferedSide: bottom
+  - element: '#dashboard-tabs-create-button_tour'
+    popover:
+      title: Dashboarditems maken
+      description: Maak nieuwe items voor uw dashboard. Voeg clips, borden of eigen tabbladen toe om uw inhoud te ordenen.
+      alignment: end
+      prefferedSide: bottom
+  - element: '#dashboard-tabs-context-menu_tour'
+    popover:
+      title: Menu tabbladen en indeling
+      description: <b>Klik met de rechtermuisknop</b> op de tabbladen of <b>klik op het menupictogram</b> om uw indeling te ordenen en uw tabbladen te beheren. U kunt bestaande tabbladen bewerken of de indeling van het dashboard aanpassen aan uw manier van werken.
+      alignment: end
+      prefferedSide: bottom
+  - element: .board-panel_tour
+    popover:
+      title: Bordpaneel
+      description: In dit bordpaneel ordent u uw opgeslagen clips voor snelle en eenvoudige toegang. <b>Sleep</b> items uit uw klembordgeschiedenis hierheen. Gebruik borden om uw inhoud efficiënt in te delen en te beheren.
+      alignment: center
+      prefferedSide: right
+  - element: .board-panel-header_tour
+    popover:
+      title: Koptekst van bordpaneel
+      description: <b>Dubbelklik</b> op de koptekst om het bordpaneel snel uit te vouwen of <b>klik met de rechtermuisknop</b> voor andere opties om het bord aan te passen en te beheren.
+      alignment: start
+      prefferedSide: right
+  - element: .clip_tour
+    popover:
+      title: Opgeslagen clip
+      description: Open de inhoud van opgeslagen clips snel. <b>Dubbelklik</b> of <b>klik op het klembordpictogram</b> om de inhoud te kopiëren. <b>Houd lang ingedrukt</b> om items te verplaatsen, of <b>klik met de rechtermuisknop</b> voor meer opties om uw clip aan te passen en te ordenen.
+      alignment: start
+      prefferedSide: right
+  - element: .panel-resize_tour
+    popover:
+      title: Aanpasbare paneelweergave
+      description: Pas uw werkruimte aan door de paneelweergave naar wens te vergroten of te verkleinen. <b>Beweeg de muis</b> over de rand van het paneel tot de cursor voor het aanpassen van de grootte verschijnt, en <b>klik en sleep</b> dan om de paneelgrootte aan te passen.
+      prefferedSide: right
+MENU_TOUR:
+  - element: '#side-panel_tour'
+    popover:
+      title: Plakmenupaneel
+      description: Met dit paneel beheert u het eigen plakmenu van de taakbalk of menubalk van uw systeem. <b>Houd ingedrukt en sleep</b> items om ze te verplaatsen, <b>dubbelklik</b> om de naam te wijzigen. <b>Houd</b> ALT of Command ingedrukt en klik op items om meerdere te selecteren.
+      prefferedSide: right
+  - element: '#menu-find_tour'
+    popover:
+      title: Menu-items zoeken
+      description: Gebruik de zoekbalk om snel specifieke menu-items te vinden. Typ trefwoorden om de items die u nodig hebt te filteren en te vinden.
+      prefferedSide: bottom
+      alignment: center
+  - element: div[role=treeitem]
+    popover:
+      title: Menuboom
+      description: Elk item in de menuboom kan afzonderlijk of in een groep worden verplaatst. <b>Dubbelklik</b> om de naam te wijzigen, <b>houd ingedrukt en sleep</b> om het te verplaatsen. <b>Houd</b> ALT of Command ingedrukt en klik om meerdere te selecteren.
+      prefferedSide: right
+  - element: '#tabs-menu_tour'
+    meta:
+      closeTourCssPosition: hidden
+    popover:
+      title: Navigatietabbladen geschiedenis/menu
+      description: Wissel tussen de weergaven Klembordgeschiedenis en Plakmenu om uw inhoud eenvoudig te beheren en te openen.
+      alignment: center
+      prefferedSide: top
+  - element: '#menu-icon-menu-button_tour'
+    meta:
+      closeTourCssPosition: hidden
+    popover:
+      title: Plakmenu voor geselecteerde items
+      description: Gebruik dit menu om meerdere geselecteerde menu-items te beheren. Selecteer meerdere items, deselecteer alles, bouw het systeemmenu opnieuw op of verwijder items om uw plakmenu snel te ordenen.
+      alignment: end
+      prefferedSide: right
+  - element: '#menu-main-list_tour'
+    meta:
+      closeTourCssPosition: hidden
+    popover:
+      title: Plakmenupaneel beheren
+      description: Met dit paneel beheert u alle actieve menu-items. Voeg items toe, bewerk ze of verwijder ze om uw plakmenu aan te passen. Maak nieuwe items of koppel bestaande clips. <b>Dubbelklik</b> om de inhoud naar het klembord te kopiëren en <b>klik met de rechtermuisknop</b> voor meer opties.
+      alignment: start
+      prefferedSide: left
+  - element: .menu-item_tour
+    popover:
+      title: Menu-item
+      description: Hier beheert u elk menu-item afzonderlijk. <b>Klik</b> op het uitvouwpictogram om de inhoud van het menu te zien. <b>Dubbelklik</b> om de inhoud naar het klembord te kopiëren en <b>klik met de rechtermuisknop</b> voor meer opties.
+      alignment: center
+      prefferedSide: bottom
+  - element: '#add-menu-item__tour'
+    popover:
+      title: Menu-item toevoegen
+      description: 'Klik op het plus-pictogram en kies waar u het nieuwe item wilt toevoegen: vóór of na het bestaande menu-item. U kunt een nieuw menu, submenu''s, scheidingslijnen, uitgeschakelde menu-items, menu-items uit de recente geschiedenis of een koppeling naar een opgeslagen clip maken.'
+      alignment: end
+      prefferedSide: bottom
+  - element: '#toggle-inactive-menu-items_tour'
+    popover:
+      title: Inactieve menu-items tonen/verbergen
+      description: Klik op dit pictogram om inactieve menu-items te tonen of te verbergen. Zo kunt u uw menu beheren en ordenen door u waar nodig op de actieve items te richten. Houd uw menu overzichtelijk en uw werkruimte opgeruimd voor meer efficiëntie.
+      alignment: start
+      prefferedSide: bottom
+  - element: .panel-resize_tour
+    popover:
+      title: Aanpasbare paneelweergave
+      description: Pas uw werkruimte aan door de paneelweergave naar wens te vergroten of te verkleinen. <b>Beweeg de muis</b> over de rand van het paneel tot de cursor voor het aanpassen van de grootte verschijnt, en <b>klik en sleep</b> dan om de paneelgrootte aan te passen.
+      prefferedSide: right
+NAVBAR_TOUR:
+  - element: '#navbar-panel_tour'
+    popover:
+      title: Navigatiebalk
+      description: De navigatiebalk geeft snel toegang tot de functies en instellingen van PasteBar. Gebruik hem om te wisselen tussen de weergaven Klembordgeschiedenis en Plakmenu's, uw collecties te openen, globaal te zoeken, het vastgezette bord te tonen of te verbergen, instellingen aan te passen en hulp te krijgen wanneer u die nodig hebt.
+      alignment: center
+      prefferedSide: bottom
+  - element: '#navbar-pastebar_tour'
+    popover:
+      title: PasteBar-menu
+      description: Het PasteBar-menu geeft snel toegang tot belangrijke functies en informatie. Hier kunt u controleren op updates, de instellingen openen, het app-scherm vergrendelen, het hoofdvenster sluiten of de applicatie afsluiten.
+      alignment: start
+      prefferedSide: bottom
+  - element: '#navbar-view_tour'
+    popover:
+      title: Menu Weergave
+      description: Gebruik het menu Weergave om naar uw klembordgeschiedenis en plakmenu te gaan, opties aan te passen, het kleurthema te wijzigen, de lettergrootte van de interface aan te passen en de taal te wijzigen. Open extra instellingen voor een persoonlijke ervaring.
+      alignment: start
+      prefferedSide: bottom
+  - element: '#navbar-collections_tour'
+    popover:
+      title: Collectiemenu
+      description: Met het collectiemenu wisselt u tussen verschillende collecties van clips, borden en tabbladen. Maak elke collectie en pas deze aan uw eigen behoeften aan, bijvoorbeeld om inhoud per project of categorie te ordenen.
+      alignment: center
+      prefferedSide: bottom
+  - element: '#navbar-toggle-history-split'
+    popover:
+      title: Geschiedenisvenster tonen/verbergen
+      description: Klik op dit pictogram om de klembordgeschiedenis in een apart venster te openen of te sluiten. Gebruik deze functie om uw klembordgeschiedenis los van het hoofdvenster te beheren. De vensters blijven apart tot u ze samenvoegt, en elk venster onthoudt zijn grootte en positie.
+      alignment: center
+      preferredSide: bottom
+  - element: '#navbar-search_tour'
+    popover:
+      title: Globaal zoeken
+      description: Gebruik globaal zoeken om snel clips, borden en menu-items in de actieve collectie te vinden. Typ trefwoorden om de resultaten te filteren en de inhoud die u nodig hebt snel te vinden. <b>Dubbelklik</b> op een clip om deze direct vanuit de zoekresultaten te kopiëren.
+      alignment: center
+      prefferedSide: bottom
+  - element: '#navbar-pinned_tour'
+    popover:
+      title: Vastgezet bord tonen/verbergen
+      description: Klik op dit pictogram om het vastgezette bord te tonen of te verbergen. Gebruik deze functie om uw werkruimte overzichtelijk te houden en u op de belangrijkste inhoud te richten.
+      alignment: end
+      prefferedSide: bottom
+  - element: '#navbar-help_tour'
+    popover:
+      title: Helpmenu
+      description: Open via het Helpmenu snel de rondleidingen en demonstraties van de functies. Ze geven stapsgewijze uitleg en voorbeelden, zodat u de functies en de interface van PasteBar goed leert kennen.
+      alignment: end
+      prefferedSide: bottom
+  - element: '#navbar-close-window_tour'
+    popover:
+      title: Hoofdvenster sluiten
+      description: Klik op het sluitpictogram om het hoofdvenster van PasteBar te sluiten, terwijl de functies beschikbaar blijven via het pictogram in de taakbalk of menubalk. U kunt het hoofdvenster altijd opnieuw openen via het hoofdmenu.
+      alignment: end
+      prefferedSide: bottom
+SETTINGS_TOUR:
+  - element: '#app-settings-find_tour'
+    popover:
+      title: Een instelling zoeken
+      description: Typ een woord om een instelling te vinden, in het Engels of in uw taal. <b>Klik</b> op een resultaat om naar de instelling te gaan.
+      alignment: start
+      prefferedSide: right
+  - element: '#app-settings-history_tour'
+    popover:
+      title: Instellingen klembordgeschiedenis
+      description: Pas de instellingen van uw klembordgeschiedenis aan om te bepalen hoe PasteBar uw gekopieerde inhoud vastlegt en beheert. Schakel functies in of uit zoals automatisch bijwerken, automatisch markeren, linkvoorbeelden, de lijst met stopwoorden en automatische detectie van programmeertalen. U kunt ook beperken hoeveel items de geschiedenis bewaart.
+      alignment: start
+      prefferedSide: right
+  - element: '#app-settings-collections_tour'
+    popover:
+      title: Instellingen collecties beheren
+      description: Gebruik Collecties beheren om uw collecties te ordenen en aan te passen. Voeg nieuwe collecties toe, bewerk bestaande en wissel ertussen zoals het bij uw manier van werken past. Beheer uw inhoud efficiënt door verwante clips, borden en tabbladen te groeperen.
+      alignment: start
+      prefferedSide: right
+  - element: '#app-settings-preferences_tour'
+    popover:
+      title: Gebruikersvoorkeuren
+      description: Pas de lettergrootte aan, wissel van kleurthema, wijzig de taal van de interface en stel automatisch starten in. Wissel de indeling van de panelen om, toon collectienamen in de navigatiebalk en beheer pop-ups met clipnotities. Bespaar ruimte met de opties voor een compact venster, en vul de huidige datum en tijd in uw clips in.
+      alignment: start
+      prefferedSide: right
+  - element: '#app-settings-backup-restore_tour'
+    popover:
+      title: Instellingen voor back-up en herstel
+      description: Maak een back-up van uw clips en geschiedenis, en herstel deze wanneer u die nodig hebt. U kunt ook alleen uw instellingen in een bestand opslaan en ze op een andere computer gebruiken.
+      alignment: start
+      prefferedSide: right
+  - element: '#app-settings-security_tour'
+    popover:
+      title: Beveiligingsinstellingen
+      description: Stel uw beveiliging in om uw gegevens te beschermen. Stel een toegangscode voor het vergrendelscherm en een herstelwachtwoord in. Bepaal het vastleggen van klembordgeschiedenis vanaf het vergrendelscherm en schakel automatisch vergrendelen bij inactiviteit in. Pas deze instellingen aan om de beveiliging van uw PasteBar-applicatie te verbeteren.
+      alignment: start
+      prefferedSide: right
+  - element: '#app-settings-back_tour'
+    popover:
+      title: Terug naar het hoofdscherm
+      description: Klik om vanuit de instellingen terug te gaan naar de hoofdweergave van de applicatie.
+      alignment: start
+      prefferedSide: right
+WHATS_NEW_0_8_TOUR:
+  - element: '#history-find_tour'
+    popover:
+      title: Zoeken met het toetsenbord
+      description: Druk op <b>Ctrl+F</b> (<b>Cmd+F</b> op een Mac) om in uw geschiedenis te zoeken. Of selecteer een item met het toetsenbord en begin gewoon te typen. Loop door de gevonden items met de <b>pijltoetsen</b> en druk op <b>Enter</b> om er een te gebruiken. De zoekopdracht wordt daarna gewist.
+      alignment: center
+      prefferedSide: bottom
+  - element: '#tabs-history_tour'
+    popover:
+      title: Meer ruimte voor uw geschiedenis
+      description: Deze balk kan nu verborgen blijven tot u de muis naar de <b>onderkant van de geschiedenis</b> beweegt. U kunt dat wijzigen in de Gebruikersvoorkeuren en daar ook het zoekveld bovenaan verbergen.
+      alignment: center
+      prefferedSide: top
+  - element: '#navbar-toggle-history-split'
+    popover:
+      title: Aparte vensters
+      description: Open uw geschiedenis en uw borden in aparte vensters. Ze <b>blijven nu apart tot u ze samenvoegt</b>, en elk venster onthoudt zijn grootte en positie. U kunt ze ook openen via het menu van het PasteBar-pictogram.
+      alignment: center
+      prefferedSide: bottom
+  - element: '#app-settings-find_tour'
+    meta:
+      path: /app-settings/history
+    popover:
+      title: Een instelling zoeken
+      description: Typ een woord om een instelling te vinden, in het Engels of in uw taal. <b>Klik</b> op een resultaat om naar de instelling te gaan.
+      alignment: start
+      prefferedSide: right
+  - element: '[data-setting="isHistoryLimitEnabled"]'
+    meta:
+      path: /app-settings/history
+    popover:
+      title: Beperk uw geschiedenis
+      description: Kies hoeveel items uw geschiedenis bewaart. Zijn er meer, dan worden de <b>oudste items verwijderd</b>. Dit staat uit tot u het inschakelt.
+      alignment: center
+      prefferedSide: bottom
+  - element: '#CompactWindow'
+    meta:
+      path: /app-settings/preferences
+    popover:
+      title: Compact venster
+      description: Deze opties besparen ruimte. Verberg de titelbalk of de tijden, sluit het venster met <b>Escape</b>, of sta een kleiner venster toe.
+      alignment: center
+      prefferedSide: top
+  - element: '[data-setting="isDatePlaceholdersEnabled"]'
+    meta:
+      path: /app-settings/preferences
+    popover:
+      title: Datum en tijd in clips
+      description: Zet de <b>huidige datum en tijd</b> in clips, sjablonen en menu-items. PasteBar vult ze in wanneer u kopieert of plakt.
+      alignment: center
+      prefferedSide: bottom
+  - element: '[data-setting="Export and Import Settings"]'
+    meta:
+      path: /app-settings/backup-restore
+    popover:
+      title: Neem uw instellingen mee
+      description: Sla uw instellingen op in een bestand en gebruik ze op een andere computer. Uw clips en uw geschiedenis zitten <b>niet</b> in dit bestand.
+      alignment: center
+      prefferedSide: top
+WHATS_NEW_0_8_FIXES:
+  heading: Ook opgelost in deze versie
+  quickPaste:
+    title: Snel plakken is sneller
+    text: Het opent veel sneller, onthoudt de letters die u meteen typt en opent op de juiste monitor.
+  hotkeys:
+    title: Betrouwbare sneltoetsen
+    text: Globale sneltoetsen werken met alle toetsenbordindelingen, en PasteBar laat het weten wanneer een andere app een sneltoets al gebruikt.
+  dragging:
+    title: Soepel slepen
+    text: Clips bewegen meteen, ook op borden met veel clips.
+  windows:
+    title: Vensters blijven zoals u ze achterliet
+    text: PasteBar opent niet meer heel klein, op de verkeerde plek of elke keer een beetje hoger.
+  lock:
+    title: Veiliger vergrendelscherm
+    text: Snel plakken en het geschiedenisvenster kunnen niet meer worden gebruikt terwijl PasteBar vergrendeld is.
+  data:
+    title: Uw gegevens verplaatsen
+    text: Het verplaatsen of kopiëren van de gegevens van PasteBar naar een andere map werkt nu ook als u afbeeldingen hebt.
+  copyOnWindows:
+    title: Kopiëren in andere apps
+    text: Dit mislukt niet meer doordat PasteBar tegelijkertijd het klembord leest.
+  tahoe:
+    title: macOS 26 Tahoe
+    text: PasteBar loopt niet meer vast nadat u Snel plakken hebt gebruikt.

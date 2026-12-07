@@ -18,8 +18,8 @@ There is one announcement at a time. **Without `en.md` in this folder, there is 
 
 ## Adding or changing it
 
-1. Write a file for each language in this folder: `en.md`, `esES.md`, `de.md`, `fr.md`, `it.md`, `tr.md`, `zhCN.md`, `ru.md`, `uk.md` and
-   `zhTW.md`. Each one looks like this:
+1. Write a file for each language in this folder: `en.md`, `esES.md`, `de.md`, `fr.md`, `it.md`, `tr.md`, `zhCN.md`, `ru.md`, `uk.md`,
+   `zhTW.md`, `nl.md`, `ptBR.md`, `id.md` and `ja.md`. Each one looks like this:
 
    ```markdown
    ---

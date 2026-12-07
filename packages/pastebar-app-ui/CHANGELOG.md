@@ -5,12 +5,14 @@
 ### Minor Changes
 
 - 1abc59d: Moved PasteBar to Tauri 2
+- Added four languages: Japanese by dai, Brazilian Portuguese by gabrln, Indonesian by agrinfauzi and Dutch by jediha, from the PasteBar localization project. The texts added since they were translated are filled in, and the tray menu, time labels, dates and language detection on first run speak these languages too
+- Selected clips can be copied or moved to another tab or board: Copy To and Move To in the menu of the selection, as in the menu of one clip (#290)
 
 ### Patch Changes
 
 - d42e535: On macOS PasteBar no longer has to be added to the accessibility list by hand: the dialog asks macOS, which adds PasteBar to the list, and only its switch has to be turned on
 - d42e535: On macOS 27 the dialog for the accessibility permission names the list Device Control and Data Access and shows it in its picture, and its button always opens that list
-- ca90b80: Added the missing translations, so all texts are there in all ten languages
+- ca90b80: Added the missing translations, so all texts are there in all fourteen languages
 - 9b21409: The announcement of this version presents TalkBar, with its logo for the light and the dark theme. Only its text scrolls in a small window, "Skip" is now "Maybe Later", and Help > Learn About TalkBar shows it again. It comes after the welcome tour in a new installation, and after What's New after an update
 - 216ef8b: Added a page that can present a new app or service after an update, with a button to skip it.
 - 77a5849: Fixed template values losing text after a "$" sign
@@ -40,7 +42,7 @@
 - f623644: Fixed labels of history items being stacked and sticking out of the row when an item has masked words
 - 8150917: Clicking the tray icon on Windows shows or hides PasteBar by default, and a right click opens the menu
 - 541e20f: Fixed history showing only the first 50 items when auto-update on capture is off
-- e917158: Windows and Quick Paste load faster: only the texts of English and of the selected language are loaded, not all ten languages
+- e917158: Windows and Quick Paste load faster: only the texts of English and of the selected language are loaded, not all languages
 - 6c5fd2c: Fixed Quick Paste and a newly opened history window being usable while PasteBar is locked
 - ca9d284: Fixed moving the window by its title bar on macOS: sometimes it did not move, or jumped with its corner under the mouse, for example after Quick Paste
 - 29a5d67: Fixed the main window staying closed on macOS after Quick Paste closed. It now comes back where it was, without taking the focus from the app you pasted into
@@ -89,6 +91,7 @@
 - b2d8ec8: Fixed the red, yellow and green window buttons of macOS showing over the PasteBar logo while a folder picker is open
 - 1abc59d: Fixed windows becoming a little higher each time they open on Windows
 - The error page is no longer see-through, appears in Quick Paste too instead of an empty window, and its report tells which components, window, page and build had the error
+- 6ad2947: macOS: a paste without the Accessibility permission no longer does nothing. PasteBar opens its window that asks for the permission, from every paste (the boards, the history, Quick Paste, the menu bar, form fill), also after the window at the start was skipped
 
 ## 0.7.0
 

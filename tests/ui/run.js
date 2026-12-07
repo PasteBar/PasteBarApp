@@ -30,7 +30,7 @@ async function main() {
   }
 
   let failed = 0
-  const names = ['texts-run', 'quickpaste-run', 'links-run', 'clips-run', 'drag-run', 'tab-drag-run', 'delete-run', 'dates-run', 'limit-run', 'compact-run', 'board-sizes-run', 'settings-file-run', 'find-run', 'history-find-run', 'languages-run', 'split-run', 'announcement-run', 'whats-new-run', 'tours-run', 'tauri2-run']
+  const names = ['texts-run', 'quickpaste-run', 'links-run', 'clips-run', 'drag-run', 'tab-drag-run', 'selected-move-run', 'delete-run', 'dates-run', 'limit-run', 'compact-run', 'board-sizes-run', 'settings-file-run', 'find-run', 'history-find-run', 'languages-run', 'split-run', 'announcement-run', 'whats-new-run', 'tours-run', 'tauri2-run']
   if (process.argv[3] && !names.includes(process.argv[3])) {
     console.error(`Unknown. There are: ${names.join(', ')}`)
     process.exit(1)

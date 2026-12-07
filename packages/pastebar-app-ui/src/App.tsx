@@ -5,10 +5,16 @@ import { LogicalSize } from '@tauri-apps/api/dpi'
 import { listen } from '@tauri-apps/api/event'
 import { type } from '@tauri-apps/plugin-os'
 import { NavBar } from '~/layout/NavBar'
+import { switchLanguage } from '~/locales'
 import { useAtomValue } from 'jotai'
 import { useTranslation } from 'react-i18next'
-import { switchLanguage } from '~/locales'
 import { Outlet, useLocation, useNavigate } from 'react-router-dom'
+
+import {
+  isAnalyticsAllowed,
+  trackMenuPasteUsed,
+  trackOnboardingCompleted,
+} from '~/lib/analytics'
 
 import { AnnouncementOverlay } from '~/components/organisms/announcement-overlay'
 import LanguageSelectionModal from '~/components/organisms/modals/language-selection-modal'
@@ -16,16 +22,11 @@ import { ThemeProvider } from '~/components/theme-provider'
 
 import { useAnalyticsTracking } from '~/hooks/use-analytics'
 import { useAnnouncement } from '~/hooks/use-announcement'
-import { useWhatsNewTour } from '~/hooks/use-whats-new-tour'
 import { useHotkeyAlert } from '~/hooks/use-hotkey-alert'
 import useKeyPressAlt from '~/hooks/use-keypress-alt'
 import { useSignal } from '~/hooks/use-signal'
-import {
-  isAnalyticsAllowed,
-  trackMenuPasteUsed,
-  trackOnboardingCompleted,
-} from '~/lib/analytics'
 import { IS_APP_STORE } from '~/lib/distribution'
+import { useWhatsNewTour } from '~/hooks/use-whats-new-tour'
 
 import debounce from './components/libs/react-resizable-panels/src/utils/debounce'
 import { Button, Flex } from './components/ui'
@@ -408,7 +409,10 @@ function App() {
       })
     }
 
-    if (!import.meta.env.TAURI_ENV_DEBUG || import.meta.env.VITE_ENABLE_DEV_AUTO_UPDATER) {
+    if (
+      !import.meta.env.TAURI_ENV_DEBUG ||
+      import.meta.env.VITE_ENABLE_DEV_AUTO_UPDATER
+    ) {
       // check for app update on app start
       settingsStore.checkForUpdate()
     }
@@ -475,7 +479,8 @@ function App() {
     })
 
     const listenToOSXPermissionUnlisten = listen('macosx-permissions-modal', e => {
-      if (e.payload === 'show') {
+      // Sent to the main window. The history window runs this page too, and would show a second dialog
+      if (e.payload === 'show' && appWindow.label === 'main') {
         openOSXSystemPermissionsModal.value = true
       }
     })

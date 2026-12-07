@@ -790,6 +790,23 @@ html[data-shows-links] .plain-links [data-opens-link] {
       'rlig' 1,
       'calt' 1;
   }
+  /* Japanese: kanji in Japanese shapes, not from the Chinese fonts above (lang is set in locales.ts) */
+  html:lang(ja),
+  html:lang(ja) body,
+  html:lang(ja) .font-sans {
+    font-family:
+      Inter,
+      'Yu Gothic UI',
+      'Meiryo UI',
+      Meiryo,
+      'Hiragino Sans',
+      'Hiragino Kaku Gothic ProN',
+      'Noto Sans JP',
+      -apple-system,
+      BlinkMacSystemFont,
+      'Segoe UI',
+      sans-serif;
+  }
 }
 
 body,

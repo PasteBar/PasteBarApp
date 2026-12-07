@@ -1,0 +1,75 @@
+Add Current Date/Time: Huidige datum/tijd toevoegen
+Add Line Numbers: Regelnummers toevoegen
+Add One Line Feed: Eén regeleinde toevoegen
+Add Two Line Feeds: Twee regeleinden toevoegen
+Base64 Decode: Base64 decoderen
+Base64 Encode: Base64 coderen
+CSV: CSV
+CSV to JSON: CSV naar JSON
+CSV to Markdown Table: CSV naar Markdown-tabel
+Capitalize Case: Eerste letter hoofdletter
+Code Formatting: Code-opmaak
+Count Characters: Tekens tellen
+Count Lines: Regels tellen
+Count Sentences: Zinnen tellen
+Count Words: Woorden tellen
+Data Conversion: Gegevensconversie
+Drag and drop category to prioritize its order in the special copy/paste menu.: Sleep een categorie om de volgorde ervan in het menu voor speciaal kopiëren/plakken te bepalen.
+Enable All: Alles inschakelen
+Enable special text transformation options for clipboard history items: Speciale teksttransformaties inschakelen voor items in de klembordgeschiedenis
+Enabled Operations: Ingeschakelde bewerkingen
+Encode/Decode: Coderen/decoderen
+Format Converter: Formaatconversie
+HTML: HTML
+HTML Decode: HTML decoderen
+HTML Encode: HTML coderen
+HTML to Markdown: HTML naar Markdown
+HTML to Plain Text: HTML naar platte tekst
+HTML to React Component: HTML naar React-component
+HTML to React JSX: HTML naar React JSX
+HTML to Text: HTML naar tekst
+JSON: JSON
+JSON Stringify: Als JSON serialiseren
+JSON to CSV: JSON naar CSV
+JSON to Markdown Table: JSON naar Markdown-tabel
+JSON to TOML: JSON naar TOML
+JSON to XML: JSON naar XML
+JSON to YAML: JSON naar YAML
+Markdown: Markdown
+Markdown to HTML: Markdown naar HTML
+Markdown to Text: Markdown naar tekst
+Operations: Bewerkingen
+PascalCase: PascalCase
+Prioritize Category Order: Volgorde van categorieën bepalen
+PrioritizeCategoryOrderNote: PrioritizeCategoryOrderNote
+Remove Duplicate Lines: Dubbele regels verwijderen
+Remove Extra Spaces: Extra spaties verwijderen
+Remove Line Feeds: Regeleinden verwijderen
+Reverse Text: Tekst omkeren
+Select Operations: Bewerkingen selecteren
+Sentence case: Alleen eerste letter groot
+Sort Lines Alphabetically: Regels alfabetisch sorteren
+Special Copy: Speciaal kopiëren
+Special Copy/Paste Operations: Bewerkingen voor speciaal kopiëren/plakken
+Special Paste: Speciaal plakken
+Special Settings: Speciale instellingen
+TOML: TOML
+TOML to JSON: TOML naar JSON
+Text Case: Hoofdlettergebruik
+Text Tools: Teksthulpmiddelen
+Title Case: Elk Woord Met Hoofdletter
+Trim White Space: Witruimte aan de randen wissen
+UPPER CASE: HOOFDLETTERS
+URL Decode: URL decoderen
+URL Encode: URL coderen
+Whitespace & Lines: Witruimte en regels
+XML: XML
+XML to JSON: XML naar JSON
+YAML: YAML
+YAML to JSON: YAML naar JSON
+camelCase: camelCase
+iNVERT cASE: hOOFDLETTERS oMKEREN
+kebab-case: kebab-case
+lower case: kleine letters
+snake_case: snake_case
+None: Geen

@@ -15,6 +15,10 @@ pub struct Translations {
   ru: HashMap<String, String>,
   zhCN: HashMap<String, String>,
   zhTW: HashMap<String, String>,
+  nl: HashMap<String, String>,
+  ptBR: HashMap<String, String>,
+  id: HashMap<String, String>,
+  ja: HashMap<String, String>,
 }
 
 static CURRENT_LANGUAGE: Lazy<RwLock<String>> = Lazy::new(|| RwLock::new("en".to_string()));
@@ -53,6 +57,10 @@ impl Translations {
       "esES" => Some(&self.esES),
       "zhCN" => Some(&self.zhCN),
       "zhTW" => Some(&self.zhTW),
+      "nl" => Some(&self.nl),
+      "ptBR" => Some(&self.ptBR),
+      "id" => Some(&self.id),
+      "ja" => Some(&self.ja),
       _ => Some(&self.en),
     }
   }
@@ -65,7 +73,7 @@ mod tests {
   #[test]
   fn every_language_has_all_tray_texts() {
     for lang in [
-      "de", "uk", "fr", "tr", "it", "esES", "ru", "zhCN", "zhTW",
+      "de", "uk", "fr", "tr", "it", "esES", "ru", "zhCN", "zhTW", "nl", "ptBR", "id", "ja",
     ] {
       let texts = TRANSLATIONS.get_lang(lang).unwrap();
       assert!(texts != &TRANSLATIONS.en, "{lang} uses English");

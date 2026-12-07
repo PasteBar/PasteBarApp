@@ -642,6 +642,60 @@ start: its message replaces the welcome tour, and the announcement still comes.
 **For the Mac (release build):** with at least one backup (Backup Now), go through the tour What's New (Help menu) to the end, and open
 Settings > Backup and Restore: the list shows "… ago" for each backup, with its date as a tooltip, and no error page.
 
+### Results of the review on Windows (2026-12-06): `6ad2947f` (a paste without the accessibility permission)
+
+Codex found five cases; all are changed. The macOS parts could not be compiled on Windows: **compile on the Mac first.**
+
+| | Problem | Change |
+|---|---|---|
+| W35 | A sequence paste (several selected history items or clips) never finished when a paste answered `no_accessibility`: its promise waited forever, so the selection was not cleared | A paste that did nothing ends the sequence, without `onPasted` (`use-copypaste-history-item.ts`, `use-copypaste-clip-item.ts`) |
+| W36 | Quick Paste with "Auto-close window after action" off: the dialog opened in the main window behind the Quick Paste window, which stays on top, and closing Quick Paste then hid PasteBar | `can_press_keys` first closes a Quick Paste window that is on the screen, without hiding PasteBar (`quick_paste::close_shown_without_hiding`, macOS only). A prepared, hidden window stays |
+| W37 | Form fill went on after a paste failed for want of the permission (taken away during a delay of the form): it pressed the keys of the field and wrote the next fields to the clipboard | It stops at that field and answers `no_accessibility` |
+| W38 | A form that only opens a link, or only waits, asked for the permission, although it presses no keys | Only a form with a field that pastes or presses keys asks |
+| W39 | In split windows the history window opened a second dialog, which stayed after "Later" in the main window | The event is used only in the window `main` (`App.tsx`) |
+
+**For the Mac (release or debug build), with the permission turned off** (System Settings > Privacy & Security >
+Accessibility, PasteBar off): the dialog appears once, in the main window, after each of these, and nothing is pasted:
+1. A paste of a history item, of a clip, and from the menu bar.
+2. Sequence pastes: with three pinned history items, paste them in sequence: the dialog appears once and the sequence
+   stops after the first item. With three selected clips on a board, paste them in sequence: the dialog appears once and
+   the selection is cleared. In both cases another paste works after "Later" (PasteBar does not hang).
+3. Quick Paste with "Auto-close window after action" **on**, and again with it **off**: the Quick Paste window closes,
+   and the main window with the dialog is in front, not hidden.
+4. Split windows (history and boards apart): only the main window shows the dialog.
+5. A form clip that only opens a link: the link opens, no dialog. A form with a text field: the dialog, and nothing typed.
+Then turn the permission on: all of the above paste as before.
+
+### Four new languages (2026-12-06): Japanese, Brazilian Portuguese, Indonesian, Dutch
+
+The community translated them in `pastebar-localization` (#7 dai, #8 gabrln, #9 agrinfauzi, #11 jediha), but they were never
+added to the app. Now they are, with the missing texts machine-translated and reviewed by Codex for meaning and length.
+
+| | Change |
+|---|---|
+| W40 | Codes `ja`, `ptBR`, `id`, `nl` in `languges.ts`, time labels, date formats, first-run detection, tray menu (`translations.yaml`), announcement files. Flags for nl, pt-BR and ja are pictures (the flag font of the app has none for them) |
+| W41 | Japanese uses Japanese fonts (`html:lang(ja)` in `globals.css`): Yu Gothic UI / Meiryo on Windows, Hiragino Sans on a Mac. The new languages set `lang` on the page; the ten older ones keep `lang="en"` as before |
+| W42 | Brazilian Portuguese plural forms come from `pt-BR` (`locales.ts`): "1 campo encontrado", not "1 campos" |
+| W43 | The language submenu (View > Language) scrolls in a small window, as it has 14 rows now |
+
+**For the Mac (release build):** View > Language > 日本語: the menus, settings and Quick Paste are in Japanese, and the kanji
+look Japanese (Hiragino), not Chinese. The tray menu is in Japanese too. Then Português (Brasil), Bahasa Indonesia and
+Nederlands: each shows its flag in the menu, and no English text in the main window, the settings and Quick Paste. Back to
+English: all as before.
+
+### Copy and move selected clips (#290, 2026-12-06)
+
+| | Change |
+|---|---|
+| W44 | The menu of the selected clips (the icon with the number, next to the tabs) has **Copy To ...** and **Move To ...** after Star Selected, with Tab... and Board... as in the menu of one clip. The same texts, so all languages have them |
+| W45 | The clips go to the top of the target board in the order in which they were selected (the numbers on the clips). Copy To > Tab puts the copies on the board "Moved Clips Panel" of that tab, made first if it has none. Move To > Tab shows the boards of each tab. The other tab opens, and the selection ends |
+
+Page test: `tests/ui/selected-move-run.cjs` (14 checks). **By hand, on both systems:** select three clips of two
+boards (right click > Select), then:
+1. Move To > Tab > another tab > a board: the three are at the top of that board, in the order of selection, and gone from where they were.
+2. Copy To > Board > a board of this tab: three copies ("Copy of ...") at its top, the originals stay.
+3. Copy To > Tab > a tab: the copies are on "Moved Clips Panel" of that tab. Restart PasteBar: all of it is still there, in the same order.
+
 ## Part 2: Windows
 
 First look at [Changes after the Mac run](#changes-after-the-mac-run-what-to-review): four of them
@@ -701,7 +755,7 @@ change Windows too.
 
 ## Part 5: requests from users
 
-For all systems. They are described in [PASTEBAR-USER-REQUESTS.md](docs/PASTEBAR-USER-REQUESTS.md). Everything new here
+For all systems. Their issues are listed in [ISSUES-0.8.0.md](docs/ISSUES-0.8.0.md). Everything new here
 is a setting that is **off by default** (only R30 is on), or a bug fix. So test two things each time: with the setting off, PasteBar is
 as before, and with it on, it does what is described. *Text like this says what is new code on a Mac.*
 

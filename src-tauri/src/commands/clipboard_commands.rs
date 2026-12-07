@@ -567,8 +567,21 @@ pub async fn run_form_fill(
   app_handle: AppHandle,
   form_options: FormOptions,
 ) -> Result<String, String> {
-  // It pastes and presses keys in another app
-  if !crate::commands::app_commands::can_press_keys(&app_handle) {
+  // It pastes and presses keys in another app. A form that only opens a link, or only waits, needs no permission.
+  let presses_keys = form_options
+    .fields
+    .iter()
+    .filter(|f| f.is_enable.unwrap_or(false))
+    .any(|f| {
+      if f.is_delay_only == Some(true) {
+        false
+      } else if f.is_press_keys_only == Some(true) {
+        f.press_keys_after_paste.is_some()
+      } else {
+        f.value.is_some()
+      }
+    });
+  if presses_keys && !crate::commands::app_commands::can_press_keys(&app_handle) {
     return Ok(crate::commands::app_commands::NO_ACCESSIBILITY.to_string());
   }
 
@@ -617,7 +630,11 @@ pub async fn run_form_fill(
 
       tokio::time::sleep(tokio::time::Duration::from_millis(300)).await;
 
-      paste_clipboard(&app_handle, 0);
+      // The permission can be turned off while the form runs: then PasteBar has opened its dialog, and stops
+      let pasted = paste_clipboard(&app_handle, 0);
+      if pasted != "ok" {
+        return Ok(pasted);
+      }
 
       // Handle key presses after paste
       if let Some(key_press) = &field.press_keys_after_paste {

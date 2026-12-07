@@ -102,7 +102,7 @@ Branch `v2/sync-client-data-db-level-encryption` (also the tag `archive/*`), las
 | Issue | Request | Notes |
 |---|---|---|
 | #330 | A second click must not confirm a delete | Done in 0.8.0, as a setting |
-| #290 | Move or copy several selected clips to another board or tab | Today only one is moved. Several can already be selected |
+| #290 | Move or copy several selected clips to another board or tab | Done in 0.8.0: Copy To / Move To in the menu of the selection |
 | #326 | Mask text copied from chosen apps, such as KeePass | Since 0.8.0 the app that copied is known also when it is in the background (Windows). A third choice next to "exclude": save it masked. Also respect `ExcludeClipboardContentFromMonitorProcessing`, `CanIncludeInClipboardHistory` (Windows) and `org.nspasteboard.ConcealedType` (macOS), which password managers set |
 | #336 | No second history entry with Markdown (Joplin) | Done in 0.8.0, as a setting |
 | #328 | Paste as plain text | Pasting from PasteBar is already plain. Say so in the help, or add a hotkey "paste as plain text" |
@@ -111,6 +111,7 @@ Branch `v2/sync-client-data-db-level-encryption` (also the tag `archive/*`), las
 | #215 | ArcGIS cannot paste while PasteBar runs | Probably the same cause as #323, which is fixed in 0.8.0. Ask for a new test first |
 | #307 | Tray menu sometimes does not open (Windows 10) | In an automatic test, the menu of the old version opened only 5 of 9 times on repeated clicks, and the one of 0.8.0 every time. Ask for a new test |
 | #301 | PasteBar does not start, without a message | Possibly it was running, and starting it again did nothing. In 0.8.0 that opens the window. If it really cannot start, there is a message and a log. Ask for a new test |
+| #364 | macOS: a hotkey stops working after a few uses, some 3-key combinations never work | Hotkeys rewritten in 0.8.0 (registered in Rust on the main thread, the old one released when a new one is saved), but the old cause was never found. Still to do: use a free combination (Command+Control+V / P) many times on a Mac, after sleep and after changing it (TESTING-0.8.0.md R39 to R42). The issue is closed with a request to reopen |
 | #317, #295 | Hotkeys | Fixed with the new hotkeys in 0.8.0. Ask for a test with `Ctrl+ù` |
 | #319 | "System" theme is always dark on Windows 11 | Worked in all four combinations on Windows 11 26H1 ARM64. Tauri 2 reads the setting in another way. Ask the reporter (IoT Enterprise LTSC 24H2, build 26100) |
 | #300 | Update winget | With every release |
@@ -158,6 +159,11 @@ Branch `v2/sync-client-data-db-level-encryption` (also the tag `archive/*`), las
 - Copy the new texts since #344 to the `pastebar-localization` repository (several open clips, joining windows, usage statistics, hotkeys).
 - To ask a native speaker: Traditional Chinese for New (新建立 or 新), Found (已找到 or 結果) and Usage statistics (使用統計資料 or 使用狀況統計). Turkish "Pano Penceresi" for the boards window, because "pano" also means clipboard.
 - `ClipEditWebScraping.tsx` has an untranslated `placeholder="Replace Value"`.
+- `esES` and `zhCN` are not locales that `Intl.PluralRules` knows, so i18next uses the text without `_one`/`_other` for them (Spanish shows the plural for 1). `ptBR` is mapped to `pt-BR` in `locales.ts` since 0.8.0; the same mapping for `es-ES` and `zh-CN` changes texts that users of those languages see, so check their `_one` texts first.
+- The ten languages before 0.8.0 keep `lang="en"` on the page, so screen readers read them with an English voice. The four new ones set their own (`DOCUMENT_LANGUAGES` in `locales.ts`). For the others, check spellcheck and Chinese fonts first.
+- Copy To / Move To > Board, in the menu of one clip and of selected clips: a board with sub-boards is chosen by clicking its name, which also opens its sub-boards. On a touch screen a tap meant to open the list chooses the board; by keyboard the board itself cannot be chosen. Better: the board as the first item in its own submenu.
+- Copy To / Move To of selected clips: a failed save of the order is only logged (`useUpdateMovedClipsInCollection` uses `mutate`, and `update_moved_clips_in_collection` returns "ok" also when a row fails), as everywhere clips are moved. A clip moved by hand onto the target board while a long copy runs can be put back, because the order is computed from the clips before the copy.
+- Native speakers for the machine-translated texts: lists in `pastebar-localization/review/`. Dutch is mostly machine-translated (the contributor's files were mostly the English template).
 
 **Hotkeys**
 - Windows: if another app already has a combination, it gets the keys, and the recording sees nothing. A message "Nothing arrived, another app may use these keys" after a few seconds would help.
@@ -170,6 +176,7 @@ Branch `v2/sync-client-data-db-level-encryption` (also the tag `archive/*`), las
 **macOS**
 - The app menu has no Cut, so Cmd+X may not work in text fields. Add `.cut()` in `main_window.rs`.
 
+- A form clip that is pasted (tray menu in paste mode, or a board clip) gets one more Cmd+V / Ctrl+V after the form, because `copy_clip_item` answers `ok` for a finished form and `copy_paste_clip_item_from_menu` and `copy_paste_clip_item` then paste. That pastes the last field once more, and on a Mac without the accessibility permission a form that only opens a link shows the dialog. Let a finished form answer its own value and skip that paste.
 - Clips wait for their paste on their own, because they can run a command. A clip and another item that are chosen within 3 seconds can both paste the second one. Solve it together with topic 1.
 
 **Moving the data to another folder** (`data_folder_service.rs`)

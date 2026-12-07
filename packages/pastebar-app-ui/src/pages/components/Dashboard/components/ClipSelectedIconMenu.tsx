@@ -33,6 +33,8 @@ import { Badge, Button, Flex, Text } from '~/components/ui'
 import { useDeleteItemsByIds, useUpdateItemByIds } from '~/hooks/queries/use-items'
 import { useCopyClipItem, usePasteClipItem } from '~/hooks/use-copypaste-clip-item'
 
+import { SelectedClipsCopyMoveMenu } from './SelectedClipsCopyMoveMenu'
+
 type ClipSelectedIconMenuProps = {
   selectedItemIds: UniqueIdentifier[]
   hasPinnedItemsInSelected: boolean
@@ -290,6 +292,11 @@ export const ClipSelectedIconMenu = ({
             <Text>{t('Remove Selected Star', { ns: 'common' })}</Text>
           </DropdownMenuItem>
         )}
+        <DropdownMenuSeparator />
+        <SelectedClipsCopyMoveMenu
+          selectedItemIds={selectedItemIds}
+          setSelectedItemIds={setSelectedItemIds}
+        />
         <DropdownMenuSeparator />
         <DropdownMenuItem
           disabled={selectedItemIds.length === 0}

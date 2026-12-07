@@ -2,9 +2,10 @@ import { useCallback, useRef } from 'react'
 import { UniqueIdentifier } from '@dnd-kit/core/dist/types'
 import { signal } from '@preact/signals-react'
 import { invoke } from '@tauri-apps/api/core'
-import { trackClipCopy } from '~/lib/analytics'
 import { settingsStoreAtom } from '~/store'
 import { useAtomValue } from 'jotai'
+
+import { trackClipCopy } from '~/lib/analytics'
 
 type UseClipboardProps = {
   successDuration?: number
@@ -154,7 +155,9 @@ export const usePasteClipItem = ({
     itemId: UniqueIdentifier,
     delayInSec?: number,
     isCopyOnly?: boolean
-  ): Promise<void> => {
+  ): Promise<boolean> => {
+    // Resolves with false when nothing was pasted (for example without the accessibility permission on macOS,
+    // where PasteBar then shows its dialog): a sequence stops there, and onPasted is not called
     return new Promise(async resolve => {
       delayInSec = delayInSec ?? copyPasteDelay
 
@@ -164,17 +167,25 @@ export const usePasteClipItem = ({
         if (delayInSec > 0) {
           await pasteCountdown(delayInSec)
         }
-        await executePasteAction(itemId, 0, isCopyOnly)
+        const isPasted = await executePasteAction(itemId, 0, isCopyOnly).then(
+          () => true,
+          () => false
+        )
+        if (!isPasted) {
+          pastedItem.value = ''
+          resolve(false)
+          return
+        }
         setTimeout(() => {
           requestAnimationFrame(() => {
             onPasted()
-            resolve()
+            resolve(true)
             pastedItem.value = ''
           })
         }, delay)
       } else {
         pastedItem.value = ''
-        resolve()
+        resolve(true)
       }
     })
   }
@@ -184,7 +195,9 @@ export const usePasteClipItem = ({
       itemIds = itemIds.reverse()
     }
     for (const historyId of itemIds) {
-      await handlePaste(historyId, copyPasteSequencePinnedDelay)
+      if (!(await handlePaste(historyId, copyPasteSequencePinnedDelay))) {
+        break
+      }
     }
   }
 

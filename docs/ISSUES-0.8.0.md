@@ -3,14 +3,19 @@
 The state of the issues that 0.8.0 fixes or touches, and what is still to do after the release. Every text posted on GitHub is
 shown to the owner first. Never name the people who reported an issue.
 
-## After the release: to do
+## After the release (0.8.0 published on 2026-12-07)
 
-1. **Closed issues (below):** post a short comment with the link to the published release on each one, for example
-   "PasteBar 0.8.0 is released: https://github.com/PasteBar/PasteBarApp/releases/tag/v0.8.0". Show the text to the owner first.
-2. **Ask for a test (below):** a comment asking to try 0.8.0, and to tell us whether the problem is gone. Close only after a
-   confirmation, or after a long time without an answer, on the owner's word.
-3. **#300 winget:** update the winget manifest for 0.8.0.
-4. Update the states in this file, and in `docs/PASTEBAR-USER-REQUESTS.md` (the column "not released yet").
+Posted on 2026-12-07 (texts approved by the owner): the discussion "PasteBar App Release 0.8.0"
+(https://github.com/orgs/PasteBar/discussions/367, as #283 for 0.7.0) and the pinned issue #368 with all requests and fixes of
+0.8.0 and a request to test.
+
+1. **Closed issues (below):** no extra comment with the release link (owner's decision): each already says what 0.8.0 does.
+2. **Ask for a test (below):** done on 2026-12-07, a comment on #307, #301, #215 and #319 asking to try 0.8.0. Close only
+   after a confirmation, or after a long time without an answer, on the owner's word.
+3. **#300 winget:** closed on 2026-12-07. winget had 0.7.0 already (`PasteBar.PasteBar`, updated by a community bot from our
+   releases, microsoft/winget-pkgs#420793), so 0.8.0 should come the same way. If it is not there after a week, submit it
+   with `wingetcreate update PasteBar.PasteBar` (x64 setup and msi, arm64 setup, as in the 0.7.0 manifest).
+4. Update the states in this file. The one request still to verify (#364, hotkeys on a Mac) is in `docs/BACKLOG.md`.
 
 ## Closed on 2026-12-06, before the release (owner's word: "Now")
 
@@ -41,6 +46,10 @@ Each got a comment that says what 0.8.0 does and where the option is. The texts 
 | #295 | Can't use Ctrl + ù to open PasteBar | completed | New hotkeys on all layouts. Asked to try and reopen if needed |
 | #293 | Open/preview multiple stored clips | completed | Option, Keep multiple clips open |
 | #289 | Security review finding: permissions | completed | Tauri 2 permissions for each window, stricter content security policy |
+| #290 | Copy or move multiple clips to another board or tab | completed | Copy To / Move To in the menu of the selected clips (closed later the same day, on the owner's word) |
+
+The localization repository got the texts of 0.8.0 in PasteBar/pastebar-localization#14 (four new languages, folder names
+as in the app, `review/` lists for native speakers).
 
 Closed before: #287 and #296 (cursor in the clip name), fixed in 0.8.0.
 
@@ -57,6 +66,8 @@ Closed before: #287 and #296 (cursor in the clip name), fixed in 0.8.0.
 
 - #331 Old images on disk: deleting now removes the image files, but files left over from earlier versions are not cleaned up
   yet (`docs/BACKLOG.md`).
-- #300 winget manifest: after the release.
-- Feature requests in `docs/BACKLOG.md`: #332, #328, #327, #326, #318, #308, #305, #290, #127, #116.
-- Questions and other: #335, #256, #138, #133, #129.
+- Feature requests in `docs/BACKLOG.md`: #332, #328, #327, #326, #318, #308, #305, #127, #116. (#290 was done in 0.8.0 and
+  #300 closed after the release, see above.)
+- Questions and other: #335, #256, #138 and #129 closed with an answer on 2026-12-07 (texts approved by the owner). #133 is the
+  owner's pinned guide for translators: kept open, steps 4 and 5 updated (folder names without a dash, `review/`, all 17
+  tray keys).

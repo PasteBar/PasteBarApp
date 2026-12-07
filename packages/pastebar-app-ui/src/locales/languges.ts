@@ -1,3 +1,6 @@
+import brFlagUrl from '~/assets/images/br-flag.svg'
+import jpFlagUrl from '~/assets/images/jp-flag.svg'
+import nlFlagUrl from '~/assets/images/nl-flag.svg'
 import zhTwFlagUrl from '~/assets/images/zhtw-flag.png'
 
 export const DEFAULT_LOCALE = 'en'
@@ -28,6 +31,17 @@ export const LANGUAGES: {
     flag: '🇷🇺',
   },
   { code: 'uk', name: 'Українська', flag: '🇺🇦', website: 'www.pastebar.app' },
+  // The flag font of the app has no flags for these three (it shows letters), so they come as pictures
+  { code: 'nl', name: 'Nederlands', flag: '🇳🇱', flagSrc: nlFlagUrl, website: 'www.pastebar.app' },
+  {
+    code: 'ptBR',
+    name: 'Português (Brasil)',
+    flag: '🇧🇷',
+    flagSrc: brFlagUrl,
+    website: 'www.pastebar.app',
+  },
+  { code: 'id', name: 'Bahasa Indonesia', flag: '🇮🇩', website: 'www.pastebar.app' },
+  { code: 'ja', name: '日本語', flag: '🇯🇵', flagSrc: jpFlagUrl, website: 'www.pastebar.app' },
   {
     code: 'zhTW',
     name: '繁體中文',

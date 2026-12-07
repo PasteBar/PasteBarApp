@@ -1,0 +1,28 @@
+Create New Template: Buat Templat Baru
+Create Template: Buat Templat
+Enter template content...: Masukkan konten templat...
+Enter template name (e.g., "signature", "email"): Masukkan nama templat (misalnya, "tanda tangan", "email")
+Global: Global
+Global Template: Templat Global
+Global Templates: Templat Global
+Preview usage: Pratinjau penggunaan
+Template Usage: Penggunaan Templat
+Template name already exists: Nama templat sudah ada. Silakan pilih nama yang berbeda.
+Template name cannot be changed after creation. Delete and recreate to change name.: Nama templat tidak dapat diubah setelah pembuatan. Hapus dan buat ulang untuk mengubah nama.
+Use Global Template: Gunakan Templat Global
+addTemplateButton: Tambah Templat
+confirmDeleteTemplateMessage: Apakah Anda yakin ingin menghapus templat global '{{name}}'?
+confirmDeleteTemplateTitle: Konfirmasi Hapus
+deleteTemplateButtonTooltip: Hapus Templat
+enableGlobalTemplatesLabel: Aktifkan Templat Global
+globalTemplatesDescription: Kelola cuplikan teks yang dapat digunakan kembali yang dapat disisipkan ke dalam klip apa pun menggunakan {{template_name}}.
+globalTemplatesTitle: Templat Global
+localTemplateConflictWarning: Templat global bernama '{{label}}' juga ada. Templat lokal akan lebih diutamakan dalam formulir klip ini.
+noGlobalTemplatesYet: Belum ada templat global yang ditentukan. Klik 'Tambah Templat' untuk membuatnya.
+templateEnabledLabel: Diaktifkan
+templateNameLabel: Nama
+templateValueLabel: Nilai
+Date and Time in Clips: Tanggal dan Waktu di Klip
+Write one of these words in a text clip, a template or a menu item, and the current date or time is filled in when you copy it. You can add a format after a colon. Clips with code and history items are not changed.: Tulis salah satu kata ini di klip teks, templat, atau item menu, dan tanggal atau waktu saat ini akan diisi saat Anda menyalinnya. Anda dapat menambahkan format setelah titik dua. Klip berisi kode dan item riwayat tidak diubah.
+Date format: Format tanggal
+Time format: Format waktu
