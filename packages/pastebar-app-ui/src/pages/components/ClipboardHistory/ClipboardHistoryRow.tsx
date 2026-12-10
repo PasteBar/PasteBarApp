@@ -54,7 +54,7 @@ import {
   highlightMatchedText,
   highlightWithPreviewMatchedText,
   hyperlinkText,
-  hyperlinkTextWithPreview,
+  HyperlinkTextWithPreview,
 } from '../helpers'
 import ContextMenuTrigger from './context-menu/ContextMenuTrigger'
 
@@ -223,6 +223,10 @@ export function ClipboardHistoryRowComponent({
     id: isPinnedTop ? `${clipboard?.historyId}::pinned` : clipboard?.historyId ?? 'id',
   })
 
+  // A row that moves keeps its pending measurements: they are for its old place when the index changed before they ran
+  const indexRef = useRef(index)
+  indexRef.current = index
+
   useLayoutEffect(() => {
     if (
       rowRef.current?.clientHeight &&
@@ -231,7 +235,9 @@ export function ClipboardHistoryRowComponent({
     ) {
       requestAnimationFrame(() => {
         requestAnimationFrame(() => {
-          rowRef?.current && setRowHeight(index, rowRef?.current.clientHeight + 4)
+          rowRef?.current &&
+            indexRef.current === index &&
+            setRowHeight(index, rowRef?.current.clientHeight + 4)
         })
       })
     }
@@ -262,10 +268,33 @@ export function ClipboardHistoryRowComponent({
       requestAnimationFrame(() => {
         index !== undefined &&
           rowRef?.current &&
+          indexRef.current === index &&
           setRowHeight(index, rowRef?.current.clientHeight + 4)
       })
     })
-  }, [isExpanded, isWrapText])
+    // The heights are kept by index, and a row stays mounted when it moves: measure it at its new place.
+    // Rows without contentElementRendered, such as videos, are measured only here.
+  }, [isExpanded, isWrapText, index])
+
+  // A mounted row can also change its height in place, such as a video when the history gets wider, or when its time
+  // is shown or hidden: measure it again then
+  const setRowHeightRef = useRef(setRowHeight)
+  setRowHeightRef.current = setRowHeight
+  useEffect(() => {
+    const element = rowRef.current
+    if (!element || index === undefined || typeof ResizeObserver === 'undefined') {
+      return
+    }
+    let height = element.clientHeight
+    const observer = new ResizeObserver(() => {
+      if (element.clientHeight !== height) {
+        height = element.clientHeight
+        setRowHeightRef.current(index, height + 4)
+      }
+    })
+    observer.observe(element)
+    return () => observer.disconnect()
+  }, [index])
 
   useEffect(() => {
     if (showKeyboardNavContextMenuHistoryId.value === clipboard?.historyId) {
@@ -515,6 +544,10 @@ export function ClipboardHistoryRowComponent({
           onOpenChange={isOpen => {
             contextMenuOpen.value = isOpen
             showHistoryDeleteConfirmationId.value = null
+            // Closing the menu cancels its delete confirmation, and with it the timer that ends the highlight
+            if (!isOpen) {
+              isDeleteConfirmationFromContext.value = false
+            }
             // Reset he keyboard nav signal when menu opens
             if (
               !isOpen &&
@@ -914,16 +947,18 @@ export function ClipboardHistoryRowComponent({
                       </code>
                     ) : (
                       <code className="justify-start cursor-pointer whitespace-pre">
-                        {searchTerm
-                          ? highlightWithPreviewMatchedText(stringValue ?? '', searchTerm)
-                          : hyperlinkTextWithPreview({
-                              previewLinkCard: !hasLinkCard && isLinkCardPreviewEnabled,
-                              isPreviewError: hasClipboardHistoryURLErrors,
-                              value: valuePreview ?? '',
-                              links: clipboard.arrLinks,
-                              itemId: null,
-                              historyId: clipboard.historyId,
-                            })}
+                        {searchTerm ? (
+                          highlightWithPreviewMatchedText(stringValue ?? '', searchTerm)
+                        ) : (
+                          <HyperlinkTextWithPreview
+                            previewLinkCard={!hasLinkCard && isLinkCardPreviewEnabled}
+                            isPreviewError={hasClipboardHistoryURLErrors}
+                            value={valuePreview ?? ''}
+                            links={clipboard.arrLinks}
+                            itemId={null}
+                            historyId={clipboard.historyId}
+                          />
+                        )}
                         {isMp3 && (
                           <PlayButton
                             src={stringValue}

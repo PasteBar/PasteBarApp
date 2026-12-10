@@ -1,4 +1,12 @@
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
+import {
+  useCallback,
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+  type CSSProperties,
+  type ReactNode,
+} from 'react'
 import {
   defaultDropAnimation,
   DndContext,
@@ -67,7 +75,7 @@ import { flushSync } from 'react-dom'
 import { useHotkeys } from 'react-hotkeys-hook'
 import { useTranslation } from 'react-i18next'
 import { useLocation, useNavigate } from 'react-router-dom'
-import { VariableSizeList } from 'react-window'
+import { VariableSizeList, type ListChildComponentProps } from 'react-window'
 import InfiniteLoader from 'react-window-infinite-loader'
 import useResizeObserver from 'use-resize-observer'
 
@@ -212,6 +220,17 @@ const loadPrismComponents = async () => {
     import('~/libs/prismjs/components/prism-path'),
   ])
   Prism.languages['shell'] = Prism.languages['shell-session']
+}
+
+// A row of the history list. Its content comes from the page as itemData, so the row stays the same component.
+function HistoryListRow({
+  data: renderRow,
+  index,
+  style,
+}: ListChildComponentProps<
+  (props: { index: number; style: CSSProperties }) => ReactNode
+>) {
+  return <>{renderRow({ index, style })}</>
 }
 
 export default function ClipboardHistoryPage() {
@@ -2080,6 +2099,98 @@ export default function ClipboardHistoryPage() {
   const isMainWindow = window.isMainWindow
   const isHistoryWindow = window.isHistoryWindow
 
+  // react-window uses the children of the list as the component of each row. An inline function there is a new
+  // component on every render of this page, so React would unmount and mount all rows each time.
+  const renderHistoryListRow = ({
+    index,
+    style,
+  }: {
+    index: number
+    style: CSSProperties
+  }) => {
+    const clipboard = clipboardHistory[index]
+    const { historyId, showTimeAgo, timeAgo } = clipboard
+
+    return (
+      <ClipboardHistoryRow
+        isScrolling={isScrolling}
+        isLargeView={historyId === showLargeViewHistoryId.value}
+        isWindows={isWindows}
+        isAutoGenerateLinkCardsEnabled={isAutoGenerateLinkCardsEnabled}
+        largeViewItemId={showLargeViewHistoryId.value}
+        isLinkCardPreviewEnabled={isAutoPreviewLinkCardsEnabled}
+        setLargeViewItemId={historyId => {
+          showLargeViewHistoryId.value = historyId
+        }}
+        hasClipboardHistoryURLErrors={clipboardHistoryIdsURLErrors.includes(historyId)}
+        addToGenerateLinkMetaDataInProgress={addToGenerateLinkMetaDataInProgress}
+        removeToGenerateLinkMetaDataInProgress={removeToGenerateLinkMetaDataInProgress}
+        addToClipboardHistoryIdsURLErrors={addToClipboardHistoryIdsURLErrors}
+        hasGenerateLinkMetaDataInProgress={clipboardHistoryGenerateLinkMetaDataInProgress.includes(
+          historyId
+        )}
+        setHistoryFilters={setHistoryFilters}
+        setAppFilters={setAppFilters}
+        setSelectHistoryItem={setSelectHistoryItem}
+        selectedHistoryItems={selectedHistoryItems}
+        setSelectedHistoryItems={setSelectedHistoryItems}
+        onCopy={setCopiedItem}
+        onCopyPaste={setPastedItem}
+        pastingCountDown={
+          historyId === pastedItemValue
+            ? pastingCountDown
+            : historyId === specialPastedItemValue
+              ? specialPastingCountDown
+              : undefined
+        }
+        isPasted={historyId === pastedItemValue || historyId === specialPastedItemValue}
+        isKeyboardSelected={
+          (currentNavigationContext.value === 'history' ||
+            currentNavigationContext.value === null) &&
+          historyId === keyboardSelectedItemId.value
+        }
+        isCopied={historyId === copiedItemValue || historyId === specialCopiedItemValue}
+        isSaved={historyId === savingItem}
+        setSavingItem={setSavingItem}
+        key={historyId}
+        isDeleting={hasIsDeleting(historyId)}
+        isOverPinned={
+          historyId === dragOverPinnedId ||
+          (Boolean(dragOverPinnedId) &&
+            Boolean(activeDragId) &&
+            selectedHistoryItems.includes(historyId))
+        }
+        isSelected={selectedHistoryItems.includes(historyId)}
+        setBrokenImageItem={setBrokenImageItem}
+        isBrokenImage={brokenImageItems.includes(historyId)}
+        showTimeAgo={showTimeAgo && !isHistoryTimeHidden}
+        timeAgo={timeAgo}
+        isMoreLinesOnRight={isMoreLinesOnRight}
+        isExpanded={expandedItems.includes(historyId)}
+        isWrapText={wrappedTextItems.includes(historyId)}
+        searchTerm={hasSearchOrFilter ? debouncedSearchTerm : ''}
+        showSelectHistoryItems={showSelectHistoryItems}
+        invalidateClipboardHistoryQuery={() => {
+          invalidateClipboardHistoryQuery()
+          doRefetchFindClipboardHistory()
+        }}
+        setExpanded={setExpanded}
+        setWrapText={setWrapText}
+        isDark={isDark}
+        setRowHeight={setRowHeight}
+        clipboard={clipboard}
+        removeLinkMetaData={removeLinkMetaData}
+        generateLinkMetaData={generateLinkMetaData}
+        isSingleClickToCopyPaste={isSingleClickToCopyPaste}
+        isSingleClickKeyboardFocus={isSingleClickKeyboardFocus}
+        historyPreviewLineLimit={historyPreviewLineLimit}
+        index={index}
+        setKeyboardHistorySelectedItemId={setKeyboardHistorySelectedItemId}
+        style={style}
+      />
+    )
+  }
+
   return (
     <MainContainer>
       <DndContext
@@ -3159,141 +3270,9 @@ export default function ClipboardHistoryPage() {
                                           scrollableNodeRef
                                         )}
                                         innerRef={contentNodeRef}
+                                        itemData={renderHistoryListRow}
                                       >
-                                        {({ index, style }) => {
-                                          const clipboard = clipboardHistory[index]
-                                          const { historyId, showTimeAgo, timeAgo } =
-                                            clipboard
-
-                                          return (
-                                            <ClipboardHistoryRow
-                                              isScrolling={isScrolling}
-                                              isLargeView={
-                                                historyId === showLargeViewHistoryId.value
-                                              }
-                                              isWindows={isWindows}
-                                              isAutoGenerateLinkCardsEnabled={
-                                                isAutoGenerateLinkCardsEnabled
-                                              }
-                                              largeViewItemId={
-                                                showLargeViewHistoryId.value
-                                              }
-                                              isLinkCardPreviewEnabled={
-                                                isAutoPreviewLinkCardsEnabled
-                                              }
-                                              setLargeViewItemId={historyId => {
-                                                showLargeViewHistoryId.value = historyId
-                                              }}
-                                              hasClipboardHistoryURLErrors={clipboardHistoryIdsURLErrors.includes(
-                                                historyId
-                                              )}
-                                              addToGenerateLinkMetaDataInProgress={
-                                                addToGenerateLinkMetaDataInProgress
-                                              }
-                                              removeToGenerateLinkMetaDataInProgress={
-                                                removeToGenerateLinkMetaDataInProgress
-                                              }
-                                              addToClipboardHistoryIdsURLErrors={
-                                                addToClipboardHistoryIdsURLErrors
-                                              }
-                                              hasGenerateLinkMetaDataInProgress={clipboardHistoryGenerateLinkMetaDataInProgress.includes(
-                                                historyId
-                                              )}
-                                              setHistoryFilters={setHistoryFilters}
-                                              setAppFilters={setAppFilters}
-                                              setSelectHistoryItem={setSelectHistoryItem}
-                                              selectedHistoryItems={selectedHistoryItems}
-                                              setSelectedHistoryItems={
-                                                setSelectedHistoryItems
-                                              }
-                                              onCopy={setCopiedItem}
-                                              onCopyPaste={setPastedItem}
-                                              pastingCountDown={
-                                                historyId === pastedItemValue
-                                                  ? pastingCountDown
-                                                  : historyId === specialPastedItemValue
-                                                    ? specialPastingCountDown
-                                                    : undefined
-                                              }
-                                              isPasted={
-                                                historyId === pastedItemValue ||
-                                                historyId === specialPastedItemValue
-                                              }
-                                              isKeyboardSelected={
-                                                (currentNavigationContext.value ===
-                                                  'history' ||
-                                                  currentNavigationContext.value ===
-                                                    null) &&
-                                                historyId === keyboardSelectedItemId.value
-                                              }
-                                              isCopied={
-                                                historyId === copiedItemValue ||
-                                                historyId === specialCopiedItemValue
-                                              }
-                                              isSaved={historyId === savingItem}
-                                              setSavingItem={setSavingItem}
-                                              key={historyId}
-                                              isDeleting={hasIsDeleting(historyId)}
-                                              isOverPinned={
-                                                historyId === dragOverPinnedId ||
-                                                (Boolean(dragOverPinnedId) &&
-                                                  Boolean(activeDragId) &&
-                                                  selectedHistoryItems.includes(
-                                                    historyId
-                                                  ))
-                                              }
-                                              isSelected={selectedHistoryItems.includes(
-                                                historyId
-                                              )}
-                                              setBrokenImageItem={setBrokenImageItem}
-                                              isBrokenImage={brokenImageItems.includes(
-                                                historyId
-                                              )}
-                                              showTimeAgo={showTimeAgo && !isHistoryTimeHidden}
-                                              timeAgo={timeAgo}
-                                              isMoreLinesOnRight={isMoreLinesOnRight}
-                                              isExpanded={expandedItems.includes(
-                                                historyId
-                                              )}
-                                              isWrapText={wrappedTextItems.includes(
-                                                historyId
-                                              )}
-                                              searchTerm={
-                                                hasSearchOrFilter
-                                                  ? debouncedSearchTerm
-                                                  : ''
-                                              }
-                                              showSelectHistoryItems={
-                                                showSelectHistoryItems
-                                              }
-                                              invalidateClipboardHistoryQuery={() => {
-                                                invalidateClipboardHistoryQuery()
-                                                doRefetchFindClipboardHistory()
-                                              }}
-                                              setExpanded={setExpanded}
-                                              setWrapText={setWrapText}
-                                              isDark={isDark}
-                                              setRowHeight={setRowHeight}
-                                              clipboard={clipboard}
-                                              removeLinkMetaData={removeLinkMetaData}
-                                              generateLinkMetaData={generateLinkMetaData}
-                                              isSingleClickToCopyPaste={
-                                                isSingleClickToCopyPaste
-                                              }
-                                              isSingleClickKeyboardFocus={
-                                                isSingleClickKeyboardFocus
-                                              }
-                                              historyPreviewLineLimit={
-                                                historyPreviewLineLimit
-                                              }
-                                              index={index}
-                                              setKeyboardHistorySelectedItemId={
-                                                setKeyboardHistorySelectedItemId
-                                              }
-                                              style={style}
-                                            />
-                                          )
-                                        }}
+                                        {HistoryListRow}
                                       </VariableSizeList>
                                     )
                                   }}

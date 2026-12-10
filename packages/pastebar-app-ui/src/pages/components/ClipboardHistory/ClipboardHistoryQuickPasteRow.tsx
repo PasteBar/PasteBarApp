@@ -36,7 +36,7 @@ import {
   highlightMatchedText,
   highlightWithPreviewMatchedText,
   hyperlinkText,
-  hyperlinkTextWithPreview,
+  HyperlinkTextWithPreview,
 } from '../helpers'
 
 interface ClipboardHistoryQuickPasteRowProps {
@@ -741,17 +741,20 @@ export function ClipboardHistoryQuickPasteRowComponent({
                     </code>
                   ) : (
                     <code className="justify-start cursor-pointer whitespace-pre">
-                      {searchTerm
-                        ? highlightWithPreviewMatchedText(textValue ?? '', searchTerm)
-                        : hyperlinkTextWithPreview({
-                            previewLinkCard:
-                              !hasLinkCard && isLinkCardPreviewEnabled && !isPlainLinks,
-                            isPreviewError: hasClipboardHistoryURLErrors,
-                            value: valuePreview ?? '',
-                            links: clipboard.arrLinks,
-                            itemId: null,
-                            historyId: clipboard.historyId,
-                          })}
+                      {searchTerm ? (
+                        highlightWithPreviewMatchedText(textValue ?? '', searchTerm)
+                      ) : (
+                        <HyperlinkTextWithPreview
+                          previewLinkCard={
+                            !hasLinkCard && isLinkCardPreviewEnabled && !isPlainLinks
+                          }
+                          isPreviewError={hasClipboardHistoryURLErrors}
+                          value={valuePreview ?? ''}
+                          links={clipboard.arrLinks}
+                          itemId={null}
+                          historyId={clipboard.historyId}
+                        />
+                      )}
                       {isMp3 && (
                         <PlayButton
                           src={textValue}

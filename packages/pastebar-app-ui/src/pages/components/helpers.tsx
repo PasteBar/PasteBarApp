@@ -1,3 +1,4 @@
+import { useEffect } from 'react'
 import { UniqueIdentifier } from '@dnd-kit/core'
 import { TooltipPortal } from '@radix-ui/react-tooltip'
 import { openUrl } from '@tauri-apps/plugin-opener'
@@ -120,7 +121,9 @@ export function hyperlinkText(value: string | null, links: string[] | string) {
   )
 }
 
-export function hyperlinkTextWithPreview({
+// A component, not a function to call: it has hooks, and the rows show it only in some of their renders (not when an
+// item is expanded or found by a search)
+export function HyperlinkTextWithPreview({
   value,
   links,
   isPreviewError,
@@ -136,11 +139,18 @@ export function hyperlinkTextWithPreview({
   itemId: UniqueIdentifier | null | undefined
 }) {
   const { t } = useTranslation()
+  // Before the return: the same hooks on every render
+  const hidePreview = useSignal<boolean>(false)
+  const openLinkIndex = useSignal<number | null>(null)
+  // A card that comes while a preview is open removes the tooltip without a close: start closed when it is back
+  useEffect(() => {
+    if (!previewLinkCard) {
+      openLinkIndex.value = null
+    }
+  }, [previewLinkCard])
   if (!value || !Array.isArray(links) || !links.length) {
     return value
   }
-
-  const hidePreview = useSignal<boolean>(false)
 
   const parts = links.reduce(
     (accumulatedParts, link) => {
@@ -158,7 +168,18 @@ export function hyperlinkTextWithPreview({
   return parts.map((part, index) =>
     links.includes(part) ? (
       previewLinkCard ? (
-        <Tooltip key={index}>
+        <Tooltip
+          key={index}
+          // Closed when the preview is hidden after Add Link Card. The next hover opens it again, for a retry when no
+          // card was made
+          open={openLinkIndex.value === index && !hidePreview.value}
+          onOpenChange={isOpen => {
+            openLinkIndex.value = isOpen ? index : null
+            if (isOpen) {
+              hidePreview.value = false
+            }
+          }}
+        >
           <TooltipTrigger asChild>
             <span
               data-opens-link
