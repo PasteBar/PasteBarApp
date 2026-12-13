@@ -12,6 +12,8 @@ Add to: 追加先
 Add to Menu: メニューに追加
 AddTo:
   Add to Exclude and Delete: このアプリを除外し、項目を削除
+  Add to Secret Apps and Mask: 'シークレットアプリに追加してマスク'
+  Remove from Secret Apps: 'シークレットアプリから削除'
   Add to Filter by Source: このアプリで絞り込む
   Add to Ignore: 無視リストに追加
   Clip on Board: ボード上のクリップ
@@ -108,3 +110,7 @@ Use Global Setting: グローバル設定を使用
 View: 表示
 not a code: テキストに変更
 Edit Image: 画像を編集
+'Clips Show': 'クリップの表示'
+'Title': 'タイトル'
+'Title and Content': 'タイトルと内容'
+'Content Only': '内容のみ'

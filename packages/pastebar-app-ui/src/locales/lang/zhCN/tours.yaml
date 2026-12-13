@@ -252,7 +252,37 @@ SETTINGS_TOUR:
       alignment: start
       prefferedSide: right
 
-WHATS_NEW_0_8_TOUR:
+WHATS_NEW_0_8_1_TOUR:
+  - element: .board-panel-header_tour
+    popover:
+      title: '剪辑显示'
+      description: '在面板菜单中，<b>剪辑显示</b>会在标题下方或代替标题显示剪辑内容，无需逐个打开剪辑即可查看。编辑面板时也可以选择。'
+      alignment: start
+      prefferedSide: right
+  - element: '[data-setting="isSecretAppListEnabled"]'
+    meta:
+      path: /app-settings/history
+    popover:
+      title: '密钥应用列表'
+      description: '从此列表中的应用（例如密码管理器）复制的文本会保存为<b>密钥</b>并被遮盖。也可以从该应用复制的历史项目菜单中添加应用。在你开启之前保持关闭。'
+      alignment: center
+      prefferedSide: bottom
+  - element: '[data-setting="isPasteHidesPasteBar"]'
+    meta:
+      path: /app-settings/preferences
+    popover:
+      title: '粘贴到 PasteBar 之前的应用'
+      description: '开启后，从主窗口或历史窗口粘贴会<b>隐藏 PasteBar</b>，并像快速粘贴一样立即粘贴到你正在使用的应用中。在你开启之前保持关闭。'
+      alignment: center
+      prefferedSide: bottom
+  - element: '[data-setting="isQuickPasteHidesWindows"]'
+    meta:
+      path: /app-settings/preferences
+    popover:
+      title: '快速粘贴打开时隐藏 PasteBar'
+      description: '在 Windows 上，快速粘贴和快速粘贴剪辑打开时可以像在 macOS 上一样<b>隐藏主窗口</b>，关闭后它会回来。在你开启之前保持关闭。'
+      alignment: center
+      prefferedSide: bottom
   - element: '#history-find_tour'
     popover:
       title: '用键盘查找'
@@ -312,8 +342,29 @@ WHATS_NEW_0_8_TOUR:
       alignment: center
       prefferedSide: top
 
-WHATS_NEW_0_8_FIXES:
+WHATS_NEW_0_8_1_INTRO:
+  new: '新功能'
+  play: '再次播放'
+  quickClipPaste:
+    title: '快速粘贴剪辑'
+    text: '一个新窗口，可将面板中的任意剪辑粘贴到你正在使用的应用中，就像快速粘贴之于历史记录。用<strong>方向键</strong>在标签页、面板和剪辑之间移动，按<strong>Enter</strong>粘贴，或直接输入以查找剪辑。也可以从<strong>视图 > 快速粘贴剪辑窗口</strong>打开。'
+    hotkey: '设置快捷键，即可在任何应用中打开它'
+  quickPaste:
+    title: '快速粘贴'
+    text: '快速粘贴会在你正在使用的应用上方打开剪贴板历史记录。用<strong>方向键</strong>选择一项，按<strong>Enter</strong>将其粘贴到那里，或直接输入以查找。'
+    hotkey: '设置快捷键，即可在任何应用中打开它'
+
+WHATS_NEW_0_8_1_FIXES:
   heading: '此版本还修复了'
+  forms:
+    title: '表单中的复选框'
+    text: '粘贴后按键新增多种顺序的Space 和 Tab，可勾选复选框并转到下一个字段。按键前的文本不再丢失。'
+  historyMenu:
+    title: '更稳定的历史窗口'
+    text: '历史项目菜单和筛选菜单不再因错误使窗口停止。'
+  done:
+    title: '完成会保存你的编辑'
+    text: '在面板上点击完成，会保存仍处于打开状态的标题、副标题或剪辑名称。'
   quickPaste:
     title: '更快的 Quick Paste'
     text: '打开速度快得多，会保留您立即输入的字母，并在正确的显示器上打开。'

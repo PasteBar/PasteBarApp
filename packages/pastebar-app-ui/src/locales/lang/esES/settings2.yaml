@@ -9,6 +9,8 @@ Hide collections menu dropdown on the navigation bar: Ocultar menú desplegable 
 Hide collections menu on the navbar: Ocultar menú de colecciones en la barra de navegación
 Hide the App Dock Icon: Ocultar el icono de la aplicación en el Dock
 Keep multiple clips open: Mantener varios clips abiertos
+Default border size for new clips: 'Grosor del borde predeterminado para clips nuevos'
+The left border of a clip that is added to a board, also from the history. Each clip can still get its own size where its color is chosen.: 'El borde izquierdo de un clip que se añade a un tablero, también desde el historial. Cada clip puede tener su propio grosor donde se elige su color.'
 ? Keep saved clips open on any board when you open another one. When this is off, opening a clip closes the one that was open before.
 : Los clips guardados siguen abiertos en cualquier tablero al abrir otro. Si está desactivado, al abrir un clip se cierra el que estaba abierto.
 Keep the main application window hidden when the app restarts. You can reopen it using the menu bar or taskbar menu, or using global hotkeys.: Mantener la ventana principal de la aplicación oculta al reiniciar. Puedes reabrirla usando la barra de menú o el menú de la barra de tareas, o usando atajos de teclado globales.
@@ -37,7 +39,9 @@ Show collections menu on the navbar: Mostrar menú de colecciones en la barra de
 Show navbar elements on hover only: Mostrar elementos de la barra solo al pasar el ratón
 Show/Hide Main App Window: Mostrar/Ocultar ventana principal
 Show/Hide Quick Paste Window: Mostrar/Ocultar ventana de pegado rápido
+Show/Hide Quick Clip Paste Window: "Mostrar/Ocultar ventana de pegado rápido de clips"
 Quick Paste Window: Ventana de pegado rápido
+Quick Clip Paste Window: "Ventana de pegado rápido de clips"
 Show Note Icons on Clips: Mostrar iconos de notas en clips
 Display persistent icons on clips that have notes to improve visual organization and make notes easier to discover.: Mostrar iconos persistentes en clips que tienen notas para mejorar la organización visual y hacer que las notas sean más fáciles de descubrir.
 Default Note Icon Type: Tipo de icono de nota predeterminado
@@ -133,3 +137,13 @@ Try again: 'Reintentar'
 'Set the pinned board and the boards in all tabs back to their default sizes': 'Restablece el tablero fijado y los tableros de todas las pestañas a su tamaño predeterminado'
 'Reset Board Sizes to Default': 'Restablecer los tamaños predeterminados'
 'The boards have their default sizes again': 'Los tableros vuelven a tener su tamaño predeterminado'
+'Secret Apps List': 'Lista de aplicaciones secretas'
+'Text copied from the applications listed below is saved as Secret, so it is masked in the history and in the menus. Case insensitive.': 'El texto copiado desde las aplicaciones de la lista se guarda como Secreto, por lo que aparece enmascarado en el historial y en los menús. No distingue mayúsculas y minúsculas.'
+'Concealed Copies Are Secret': 'Las copias ocultas son secretas'
+'Password managers such as KeePass, KeePassXC, Bitwarden and 1Password mark the passwords they copy as concealed. When this is on, such a copy is saved as Secret, from any app.': 'Los gestores de contraseñas como KeePass, KeePassXC, Bitwarden y 1Password marcan como ocultas las contraseñas que copian. Si está activado, esa copia se guarda como Secreto, desde cualquier aplicación.'
+'Paste Into the App Before PasteBar': 'Pegar en la aplicación anterior a PasteBar'
+'A paste from the main window or the history window hides PasteBar and pastes at once into the app that was in front of it, as Quick Paste does, without the paste delay. A paste with its own delay, and the paste of several selected items, work as before.': 'Al pegar desde la ventana principal o la ventana del historial, PasteBar se oculta y pega al instante en la aplicación que estaba delante, como hace el pegado rápido, sin el retraso de pegado. Un pegado con su propio retraso y el pegado de varios elementos seleccionados funcionan como antes.'
+'Hide PasteBar While Quick Paste Is Open': 'Ocultar PasteBar mientras el pegado rápido está abierto'
+'Opening Quick Paste or Quick Clip Paste hides the main window and the history window, as on macOS. When it closes, they come back behind the app you pasted into.': 'Al abrir el pegado rápido o el pegado rápido de clips se ocultan la ventana principal y la ventana del historial, como en macOS. Al cerrarlo, vuelven detrás de la aplicación en la que pegaste.'
+'Quick Paste and Quick Clip Paste Options': 'Opciones de pegado rápido y pegado rápido de clips'
+'Configure the behavior of the Quick Paste and Quick Clip Paste windows when selecting items. The same options apply to both windows.': 'Configure el comportamiento de las ventanas de pegado rápido y de pegado rápido de clips al seleccionar elementos. Las mismas opciones se aplican a ambas ventanas.'

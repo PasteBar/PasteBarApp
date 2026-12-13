@@ -1,0 +1,58 @@
+# Made-up clips and history for the demos of the What's New tour, in its first screens. They are not texts of the
+# app, and are loaded only when the tour opens: write examples that a user of your language would copy.
+# Keep the same number of tabs, boards, clips and history items: the demo moves through them by their place.
+quickClipPaste:
+  collection: Kliplerim
+  tabs:
+  - name: İş
+    boards:
+    - name: E-posta Yanıtları
+      clips:
+      - name: Teşekkürler
+        text: Mesajınız için teşekkürler! Bugün içinde dönüş yapacağım.
+      - name: Toplantı Saatleri
+        text: Salı veya perşembe saat 14.00’ten sonra müsaitim. Hangisi size uyar?
+      - name: İmza
+        text: Saygılarımla, Ayşe Yılmaz
+    - name: Proje
+      clips:
+      - name: Durum
+        text: Yeni sürüm teste hazır. Yayın cuma günü için planlandı.
+      - name: Toplantı Bağlantısı
+        text: https://meet.example.com/ekip-haftalik
+  - name: Kişisel
+    boards:
+    - name: Adresler
+      clips:
+      - name: Ev
+        text: 'Akçaağaç Sok. No: 42, 34000 İstanbul'
+      - name: Ofis
+        text: 'Cumhuriyet Cad. No: 100, Kat 4, 34000 İstanbul'
+    - name: Yanıtlar
+      clips:
+      - name: Yoldayım
+        text: Yoldayım, 10 dakikaya oradayım!
+      - name: Doğum Günü
+        text: Doğum günün kutlu olsun! Harika bir yıl dilerim.
+      - name: Geri Arama
+        text: Kusura bakma, aramanı kaçırdım. Bir saat sonra seni ararım.
+  - name: Kod
+    boards:
+    - name: Git
+      clips:
+      - name: Durum
+        text: git status
+      - name: Pull
+        text: git pull --rebase
+    - name: SQL
+      clips:
+      - name: Son Siparişler
+        text: SELECT * FROM orders ORDER BY created_at DESC LIMIT 10;
+quickPaste:
+  history:
+  - Yoldayım, 10 dakikaya oradayım!
+  - https://www.example.com/blog/baslarken
+  - 'Sipariş numarası: 4815-1623-42'
+  - Saat 15.00’te İstiklal Caddesi’ndeki kafede buluşalım.
+  - Pijamalı hasta yağız şoföre çabucak güvendi.
+  - AB 1234 sefer sayılı uçuş 9.45’te 12 numaralı kapıdan kalkıyor.

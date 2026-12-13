@@ -12,6 +12,8 @@ Add to: a ekle
 Add to Menu: Menüye ekle
 AddTo:
   Add to Exclude and Delete: Hariç tut ve sil
+  Add to Secret Apps and Mask: 'Gizli uygulamalara ekle ve maskele'
+  Remove from Secret Apps: 'Gizli uygulamalardan kaldır'
   Add to Filter by Source: Kaynaklara Göre Filtreye Ekle
   Add to Ignore: Yoksay'a ekle
   Clip on Board: Panoya kırp
@@ -108,3 +110,7 @@ Note Icon Types File: Dosya
 Note Icon Types Message: Mesaj
 Note Icon Types Notebook: Defter
 'Edit Image': 'Resmi Düzenle'
+'Clips Show': 'Kliplerde Göster'
+'Title': 'Başlık'
+'Title and Content': 'Başlık ve İçerik'
+'Content Only': 'Yalnızca İçerik'

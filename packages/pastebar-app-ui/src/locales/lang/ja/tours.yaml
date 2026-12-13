@@ -247,7 +247,37 @@ SETTINGS_TOUR:
       description: 設定画面からメインアプリ画面に戻ります。
       alignment: start
       prefferedSide: right
-WHATS_NEW_0_8_TOUR:
+WHATS_NEW_0_8_1_TOUR:
+  - element: .board-panel-header_tour
+    popover:
+      title: 'クリップの表示'
+      description: 'ボードのメニューの<b>クリップの表示</b>で、クリップの内容をタイトルの下に、またはタイトルの代わりに表示できます。各クリップを開かずに内容が見えます。ボードの編集時にも選べます。'
+      alignment: start
+      prefferedSide: right
+  - element: '[data-setting="isSecretAppListEnabled"]'
+    meta:
+      path: /app-settings/history
+    popover:
+      title: 'シークレットアプリのリスト'
+      description: 'このリストのアプリ（パスワードマネージャーなど）からコピーしたテキストは<b>シークレット</b>として保存され、マスクされます。そのアプリからコピーした履歴項目のメニューからもアプリを追加できます。オンにするまではオフです。'
+      alignment: center
+      prefferedSide: bottom
+  - element: '[data-setting="isPasteHidesPasteBar"]'
+    meta:
+      path: /app-settings/preferences
+    popover:
+      title: 'PasteBar の前のアプリに貼り付ける'
+      description: 'オンにすると、メインまたは履歴ウィンドウからの貼り付けで<b>PasteBar が隠れ</b>、クイックペーストのように使用中のアプリへすぐに貼り付けます。オンにするまではオフです。'
+      alignment: center
+      prefferedSide: bottom
+  - element: '[data-setting="isQuickPasteHidesWindows"]'
+    meta:
+      path: /app-settings/preferences
+    popover:
+      title: 'クイックペースト表示中は PasteBar を隠す'
+      description: 'Windows では、クイックペーストとクイッククリップペーストが開いている間、macOS と同じように<b>メインウィンドウを隠せます</b>。閉じると戻ります。オンにするまでオフです。'
+      alignment: center
+      prefferedSide: bottom
   - element: '#history-find_tour'
     popover:
       title: キーボードで検索
@@ -306,8 +336,29 @@ WHATS_NEW_0_8_TOUR:
       description: 設定をファイルに保存して、別のコンピューターで使用できます。クリップと履歴はこのファイルに<b>含まれません</b>。
       alignment: center
       prefferedSide: top
-WHATS_NEW_0_8_FIXES:
+WHATS_NEW_0_8_1_INTRO:
+  new: '新機能'
+  play: 'もう一度再生'
+  quickClipPaste:
+    title: 'クイッククリップペースト'
+    text: '履歴のクイックペーストのように、ボードのどのクリップでも作業中のアプリに貼り付けられる新しいウィンドウです。<strong>矢印キー</strong>でタブ、ボード、クリップを移動し、<strong>Enter</strong>で貼り付けます。入力するとクリップを検索できます。<strong>表示 > クイッククリップペーストウィンドウ</strong>からも開けます。'
+    hotkey: 'ホットキーを設定すると、どのアプリからでも開けます'
+  quickPaste:
+    title: 'クイックペースト'
+    text: 'クイックペーストは、作業中のアプリの上にクリップボード履歴を開きます。<strong>矢印キー</strong>で項目を選び、<strong>Enter</strong>でそこに貼り付けます。入力すると検索できます。'
+    hotkey: 'ホットキーを設定すると、どのアプリからでも開けます'
+
+WHATS_NEW_0_8_1_FIXES:
   heading: このバージョンでのその他の修正
+  forms:
+    title: 'フォームのチェックボックス'
+    text: 'ペースト後のキー入力に Space と Tab のさまざまな順序が加わり、チェックボックスにチェックを入れて次の項目へ進めます。キー入力の前のテキストが失われなくなりました。'
+  historyMenu:
+    title: 'より安定した履歴ウィンドウ'
+    text: '履歴項目のメニューとフィルターメニューで、ウィンドウがエラーで止まらなくなりました。'
+  done:
+    title: '完了で編集を保存'
+    text: 'ボードの完了で、開いたままのタイトル、サブタイトル、クリップ名を保存します。'
   quickPaste:
     title: より速いクイックペースト
     text: 開くのが大幅に速くなり、入力した文字をすぐに受け付け、正しいモニターで開くようになりました。

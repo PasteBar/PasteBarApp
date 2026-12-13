@@ -35,6 +35,7 @@ import { keepFirstClipboardHistoryPage } from './hooks/queries/use-history-items
 import { copiedItem, pastedItem } from './hooks/use-copypaste-history-item'
 import { NavBarHistoryWindow } from './layout/NavBarHistoryWindow'
 import { TitleBar } from './layout/TitleBar'
+import GetStarted from './layout/whats-new/GetStarted'
 import WhatsNewTour from './layout/WhatsNewTour'
 import { appReady, splitWindows } from './lib/commands'
 import { appWindow } from './lib/window'
@@ -44,7 +45,11 @@ import {
   clipboardHistoryStoreAtom,
   DEFAULT_SPECIAL_PASTE_CATEGORIES,
   DEFAULT_SPECIAL_PASTE_OPERATIONS,
+  forgetLaterMask,
+  GET_STARTED,
+  HISTORY_MASKED_EVENT,
   isAppLocked,
+  isGetStartedOpen,
   listenToAudioPlayerEvents,
   listenToSettingsStoreEvents,
   listenToSignalStoreEvents,
@@ -52,11 +57,14 @@ import {
   openOSXSystemPermissionsModal,
   readOptions,
   settingsStoreAtom,
+  ShownText,
   themeStoreAtom,
   uiStoreAtom,
   WHATS_NEW_NOT_OFFERED,
   WHATS_NEW_TOUR,
+  withMaskedItem,
 } from './store'
+import { ClipboardHistoryItem } from './types/history'
 
 const appIdleEvents = ['mousemove', 'keydown', 'scroll', 'keypress', 'mousedown']
 
@@ -80,12 +88,36 @@ function App() {
 
   useHotkeyAlert(settingsStore.isAppReady)
 
+  // A new installation, after the language: Quick Clip Paste and Quick Paste with their hotkeys, before the
+  // welcome tour and the announcement. Saved, so that they still come after a restart, as macOS can ask for one
+  // when the permission is given. In every window: the welcome tour waits for them there too.
+  const isGetStartedDue = Boolean(
+    settingsStore.isAppReady &&
+      !settingsStore.isFirstRun &&
+      settingsStore.appToursSkippedList?.includes(WHATS_NEW_NOT_OFFERED) &&
+      !settingsStore.appToursCompletedList?.includes(GET_STARTED) &&
+      !settingsStore.appToursSkippedList?.includes(GET_STARTED) &&
+      !settingsStore.appToursCompletedList?.includes(APP_TOURS.historyPanelTour) &&
+      !settingsStore.appToursSkippedList?.includes(APP_TOURS.historyPanelTour)
+  )
+  // Only in the main window. A signal: the keys of the pages behind them are off, as for other dialogs.
+  const canShowGetStarted =
+    window.isMainWindow &&
+    isGetStartedDue &&
+    permissionsTrustedSignal.value === true &&
+    !openOSXSystemPermissionsModal.value &&
+    !isAppLocked.value
+  useEffect(() => {
+    isGetStartedOpen.value = canShowGetStarted
+  }, [canShowGetStarted])
+
   // After an update, before the announcement
   const { isOffered: isWhatsNewOffered, isPending: isWhatsNewPending } = useWhatsNewTour(
     permissionsTrustedSignal.value === true &&
       !openOSXSystemPermissionsModal.value &&
       openOnBoardingTourName.value === null &&
-      !isAppLocked.value
+      !isAppLocked.value &&
+      !isGetStartedDue
   )
 
   // The welcome tour was put off with Later in this session: not asked again, and the announcement comes
@@ -108,10 +140,11 @@ function App() {
       !isAppLocked.value &&
       !isWelcomePending &&
       !isWhatsNewPending &&
-      !isTourToastOpen
+      !isTourToastOpen &&
+      !isGetStartedDue
   )
 
-  // The tour of the new features is only for people who update
+  // The tour of the new features is only for people who update. A new installation gets its screens with a demo.
   const endFirstRun = async () => {
     await settingsStore.setAppToursSkippedList([
       ...settingsStore.appToursSkippedList,
@@ -417,6 +450,38 @@ function App() {
       settingsStore.checkForUpdate()
     }
 
+    // Made Secret or not, in any window: its rows change at once. The last change of an item counts,
+    // also when the text of an earlier one comes later.
+    const maskChanges = new Map<string, number>()
+    const listenToMaskedUnlisten = listen<{ historyId: string; isMasked: boolean }>(
+      HISTORY_MASKED_EVENT,
+      ({ payload }) => {
+        const change = (maskChanges.get(payload.historyId) ?? 0) + 1
+        maskChanges.set(payload.historyId, change)
+        if (payload.isMasked) {
+          clipboardHistoryStore.maskShownClipboardHistory(payload.historyId)
+          // The pinned panel shows its own list: masked at once too, before it is fetched again
+          queryClient.setQueriesData<ClipboardHistoryItem[]>(
+            { queryKey: ['get_clipboard_history_pinned'] },
+            list => withMaskedItem(list, payload.historyId)
+          )
+        } else {
+          // Also when its text below cannot be read: the refetched lists show it as it is now
+          forgetLaterMask(payload.historyId)
+          // Its text, also where the refetched pages do not reach: older rows and search results
+          // As the lists show it: its Auto Masking Words stay masked
+          invoke<ShownText | null>('get_shown_clipboard_history_by_id', {
+            historyId: payload.historyId,
+          }).then(item => {
+            if (item && maskChanges.get(payload.historyId) === change)
+              clipboardHistoryStore.unmaskShownClipboardHistory(payload.historyId, item)
+          })
+        }
+        queryClient.invalidateQueries({ queryKey: ['get_clipboard_history'] })
+        queryClient.invalidateQueries({ queryKey: ['get_clipboard_history_pinned'] })
+      }
+    )
+
     const listenToClipboardUnlisten = listen(
       'clipboard://clipboard-monitor/update',
       async e => {
@@ -566,6 +631,9 @@ function App() {
       listenToClipboardUnlisten.then(unlisten => {
         unlisten()
       })
+      listenToMaskedUnlisten.then(unlisten => {
+        unlisten()
+      })
 
       listenToMenuItemUnlisten.then(unlisten => {
         unlisten()
@@ -656,7 +724,8 @@ function App() {
       (settingsStore.isFirstRun && showLanguageSelectionModal.value) ||
       openOSXSystemPermissionsModal.value === true ||
       isWhatsNewOffered ||
-      isWelcomeAnswered
+      isWelcomeAnswered ||
+      isGetStartedDue
     ) {
       return () => {
         welcomeTourToast?.dismiss()
@@ -741,6 +810,7 @@ function App() {
     openOSXSystemPermissionsModal.value, // Added dependency
     isWhatsNewOffered,
     isWelcomeAnswered,
+    isGetStartedDue,
     settingsStore.appToursCompletedList,
     settingsStore.appToursSkippedList,
     settingsStore, // For setAppToursSkippedList and accessing properties
@@ -780,6 +850,16 @@ function App() {
               endFirstRun()
             }}
             onLanguageSelected={handleLanguageSelected}
+          />
+        )}
+        {canShowGetStarted && (
+          <GetStarted
+            onClose={() =>
+              settingsStore.setAppToursCompletedList([
+                ...(settingsStore.appToursCompletedList ?? []),
+                GET_STARTED,
+              ])
+            }
           />
         )}
         {/* It starts again after the unlocking */}

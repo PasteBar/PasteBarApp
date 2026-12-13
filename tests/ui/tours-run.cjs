@@ -4,7 +4,7 @@ const path = require('node:path')
 const { start } = require('./clips.cjs')
 let pass = 0, all = 0
 const check = (name, got, want) => { all++; const ok = JSON.stringify(got) === JSON.stringify(want); if (ok) pass++; console.log(`${ok ? 'PASS' : 'FAIL'}  ${name}: ${JSON.stringify(got)}${ok ? '' : `   expected: ${JSON.stringify(want)}`}`) }
-const DONE = 'HISTORY_PANEL_TOUR,MENU_TOUR,DASHBOARD_CLIPS_TOUR,NAVBAR_TOUR,SETTINGS_TOUR,WHATS_NEW_0_8_TOUR'
+const DONE = 'HISTORY_PANEL_TOUR,MENU_TOUR,DASHBOARD_CLIPS_TOUR,NAVBAR_TOUR,SETTINGS_TOUR,WHATS_NEW_0_8_1_TOUR'
 
 // name, its place in the Help menu after "What's New", the number of its steps, and the ones that are new or say more
 const TOURS = [

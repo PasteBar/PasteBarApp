@@ -30,6 +30,8 @@ History Item Preview Max Lines: History Item Preview Max Lines
 'How to set hotkeys:': 'How to set hotkeys:'
 Keep Items on Clear: Keep Items on Clear
 Keep multiple clips open: Keep multiple clips open
+Default border size for new clips: 'Default border size for new clips'
+The left border of a clip that is added to a board, also from the history. Each clip can still get its own size where its color is chosen.: 'The left border of a clip that is added to a board, also from the history. Each clip can still get its own size where its color is chosen.'
 Keep Pinned Items: Keep Pinned Items
 ? Keep saved clips open on any board when you open another one. When this is off, opening a clip closes the one that was open before.
 : Keep saved clips open on any board when you open another one. When this is off, opening a clip closes the one that was open before.
@@ -59,6 +61,7 @@ Press your key combination...: Press your key combination...
 Prevents the context menu from appearing when left-clicking the tray icon: Prevents the context menu from appearing when left-clicking the tray icon
 Preview Max Lines: Preview Max Lines
 Quick Paste Window: Quick Paste Window
+Quick Clip Paste Window: "Quick Clip Paste Window"
 Quick Paste Window Options: Quick Paste Window Options
 Recording...: Recording...
 ? Remove PasteBar app icon from the macOS Dock while keeping the app running in the background. The app remains accessible via the menu bar icon. Requires an app restart to take effect.
@@ -76,6 +79,7 @@ Show collections menu on the navbar: Show collections menu on the navbar
 Show navbar elements on hover only: Show navbar elements on hover only
 Show/Hide Main App Window: Show/Hide Main App Window
 Show/Hide Quick Paste Window: Show/Hide Quick Paste Window
+Show/Hide Quick Clip Paste Window: "Show/Hide Quick Clip Paste Window"
 Simplified Panel Layout: Simplified Panel Layout
 Single Click Copy/Paste: Single Click Copy/Paste
 Single Click Copy/Paste action: Single Click Copy/Paste action
@@ -135,3 +139,13 @@ Try again: 'Try again'
 'Set the pinned board and the boards in all tabs back to their default sizes': 'Set the pinned board and the boards in all tabs back to their default sizes'
 'Reset Board Sizes to Default': 'Reset Board Sizes to Default'
 'The boards have their default sizes again': 'The boards have their default sizes again'
+'Secret Apps List': 'Secret Apps List'
+'Text copied from the applications listed below is saved as Secret, so it is masked in the history and in the menus. Case insensitive.': 'Text copied from the applications listed below is saved as Secret, so it is masked in the history and in the menus. Case insensitive.'
+'Concealed Copies Are Secret': 'Concealed Copies Are Secret'
+'Password managers such as KeePass, KeePassXC, Bitwarden and 1Password mark the passwords they copy as concealed. When this is on, such a copy is saved as Secret, from any app.': 'Password managers such as KeePass, KeePassXC, Bitwarden and 1Password mark the passwords they copy as concealed. When this is on, such a copy is saved as Secret, from any app.'
+'Paste Into the App Before PasteBar': 'Paste Into the App Before PasteBar'
+'A paste from the main window or the history window hides PasteBar and pastes at once into the app that was in front of it, as Quick Paste does, without the paste delay. A paste with its own delay, and the paste of several selected items, work as before.': 'A paste from the main window or the history window hides PasteBar and pastes at once into the app that was in front of it, as Quick Paste does, without the paste delay. A paste with its own delay, and the paste of several selected items, work as before.'
+'Hide PasteBar While Quick Paste Is Open': 'Hide PasteBar While Quick Paste Is Open'
+'Opening Quick Paste or Quick Clip Paste hides the main window and the history window, as on macOS. When it closes, they come back behind the app you pasted into.': 'Opening Quick Paste or Quick Clip Paste hides the main window and the history window, as on macOS. When it closes, they come back behind the app you pasted into.'
+'Quick Paste and Quick Clip Paste Options': 'Quick Paste and Quick Clip Paste Options'
+'Configure the behavior of the Quick Paste and Quick Clip Paste windows when selecting items. The same options apply to both windows.': 'Configure the behavior of the Quick Paste and Quick Clip Paste windows when selecting items. The same options apply to both windows.'

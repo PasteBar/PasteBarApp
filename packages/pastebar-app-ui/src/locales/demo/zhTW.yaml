@@ -1,0 +1,58 @@
+# Made-up clips and history for the demos of the What's New tour, in its first screens. They are not texts of the
+# app, and are loaded only when the tour opens: write examples that a user of your language would copy.
+# Keep the same number of tabs, boards, clips and history items: the demo moves through them by their place.
+quickClipPaste:
+  collection: 我的片段
+  tabs:
+  - name: 工作
+    boards:
+    - name: 郵件回覆
+      clips:
+      - name: 致謝
+        text: 感謝你的來信！我今天會回覆你。
+      - name: 會議時間
+        text: 我週二或週四下午兩點以後有空，哪天方便？
+      - name: 簽名
+        text: 敬祝 順心，陳怡君
+    - name: 專案
+      clips:
+      - name: 進度
+        text: 新版本已可以測試，預計週五發布。
+      - name: 會議連結
+        text: https://meet.example.com/team-weekly
+  - name: 個人
+    boards:
+    - name: 地址
+      clips:
+      - name: 家
+        text: 台北市大安區楓林路42號
+      - name: 公司
+        text: 台北市中正區忠孝東路100號4樓
+    - name: 回覆
+      clips:
+      - name: 在路上
+        text: 我在路上了，10分鐘到！
+      - name: 生日快樂
+        text: 生日快樂！祝你新的一年一切順利。
+      - name: 回電
+        text: 抱歉錯過你的電話，一小時後回電給你。
+  - name: 程式碼
+    boards:
+    - name: Git
+      clips:
+      - name: 狀態
+        text: git status
+      - name: 拉取
+        text: git pull --rebase
+    - name: SQL
+      clips:
+      - name: 最新訂單
+        text: SELECT * FROM orders ORDER BY created_at DESC LIMIT 10;
+quickPaste:
+  history:
+  - 我在路上了，10分鐘到！
+  - https://www.example.com/blog/getting-started
+  - 訂單編號：4815-1623-42
+  - 下午三點在忠孝東路的咖啡廳見。
+  - 敏捷的棕色狐狸跳過了懶狗。
+  - AB 1234 航班 9:45 從 12 號登機門起飛。

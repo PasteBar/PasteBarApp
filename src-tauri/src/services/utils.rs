@@ -192,6 +192,16 @@ pub fn mask_value(value: &str) -> String {
     .join(" ")
 }
 
+/// A Secret clip made from a history item has its value in one `[mask]`: the link inside it, to open or copy.
+/// Any other value is as it is.
+pub fn without_mask_wrapper(value: &str) -> &str {
+  value
+    .strip_prefix("[mask]")
+    .and_then(|inner| inner.strip_suffix("[/mask]"))
+    .filter(|inner| !inner.contains("[mask]") && !inner.contains("[/mask]"))
+    .unwrap_or(value)
+}
+
 pub fn remove_special_bbcode_tags(text: &str) -> String {
   let bbcode_patterns = vec![
     r"\[copy\](.+?)\[/copy\]",
@@ -204,7 +214,19 @@ pub fn remove_special_bbcode_tags(text: &str) -> String {
     // Add more patterns here if necessary
   ];
 
-  let mut result = text.to_string();
+  // A Secret clip made from a history item of several lines is in one `[mask]` around the whole text: taken
+  // off as the clip shows it. Tags written over several lines inside a text stay, as in code.
+  let mut result = match text
+    .strip_prefix("[mask]")
+    .and_then(|t| t.strip_suffix("[/mask]"))
+  {
+    Some(inner)
+      if inner.contains('\n') && !inner.contains("[mask]") && !inner.contains("[/mask]") =>
+    {
+      inner.to_string()
+    }
+    _ => text.to_string(),
+  };
 
   for pattern in bbcode_patterns {
     let re = Regex::new(pattern).unwrap();
@@ -323,6 +345,38 @@ pub fn ask_save_path(app_handle: &tauri::AppHandle, file_name: &str) -> Option<P
 #[cfg(test)]
 mod tests {
   use super::*;
+
+  #[test]
+  fn a_secret_link_opens_without_its_mask() {
+    assert_eq!(
+      without_mask_wrapper("[mask]https://a.com/x[/mask]"),
+      "https://a.com/x"
+    );
+    assert_eq!(
+      without_mask_wrapper("https://a.com/[mask]"),
+      "https://a.com/[mask]"
+    );
+    assert_eq!(
+      without_mask_wrapper("[mask]a[/mask] [mask]b[/mask]"),
+      "[mask]a[/mask] [mask]b[/mask]"
+    );
+  }
+
+  #[test]
+  fn mask_tags_over_several_lines_are_removed() {
+    // A Secret made from a history item of several lines is copied as it was
+    assert_eq!(
+      remove_special_bbcode_tags("[mask]line one\nline two[/mask]"),
+      "line one\nline two"
+    );
+    assert_eq!(remove_special_bbcode_tags("[b]x[/b] [mask]y[/mask]"), "x y");
+    // Written inside a text over several lines, as in code: kept
+    assert_eq!(
+      remove_special_bbcode_tags("let a = \"[mask]\";\nlet b = \"[/mask]\";"),
+      "let a = \"[mask]\";\nlet b = \"[/mask]\";"
+    );
+    assert_eq!(remove_special_bbcode_tags("a [blank]b\nc[/blank] d"), "a [blank]b\nc[/blank] d");
+  }
 
   fn text_setting(name: &str, text: Option<&str>, enabled: Option<bool>) -> (String, Setting) {
     (

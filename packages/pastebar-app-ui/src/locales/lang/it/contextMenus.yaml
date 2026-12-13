@@ -12,6 +12,8 @@ Add to: Aggiungi a
 Add to Menu: Aggiungi al Menu
 AddTo:
   Add to Exclude and Delete: Aggiungi a Escludi ed Elimina
+  Add to Secret Apps and Mask: 'Aggiungi alle app segrete e maschera'
+  Remove from Secret Apps: 'Rimuovi dalle app segrete'
   Add to Filter by Source: Aggiungi al Filtro per Fonte
   Clip on Board: Clip sulla Bacheca
   Paste Menu: Menu Incolla
@@ -108,3 +110,7 @@ Note Icon Types File: File
 Note Icon Types Message: Messaggio
 Note Icon Types Notebook: Taccuino
 'Edit Image': 'Modifica immagine'
+'Clips Show': 'I clip mostrano'
+'Title': 'Titolo'
+'Title and Content': 'Titolo e contenuto'
+'Content Only': 'Solo contenuto'

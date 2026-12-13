@@ -78,9 +78,11 @@ function start() {
 /** A prepared window is hidden, and can wait for hours until the user opens it. */
 async function startWhenOpened() {
   let isStarted = false
-  const startOnce = async () => {
+  const startOnce = async (mode?: string) => {
     if (isStarted) return
     isStarted = true
+    // The mode it was opened in, for its page
+    if (mode) window.quickPasteMode = mode
 
     // The texts of the language that the page started with
     await i18nReady.catch(() => {})
@@ -95,7 +97,7 @@ async function startWhenOpened() {
     start()
   }
 
-  await listen('quickpaste-opened', startOnce)
+  await listen<string>('quickpaste-opened', ({ payload }) => startOnce(payload))
   if (await invoke<boolean>('is_quickpaste_open')) {
     startOnce()
   }

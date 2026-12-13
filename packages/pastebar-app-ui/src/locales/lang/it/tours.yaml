@@ -252,7 +252,37 @@ SETTINGS_TOUR:
       alignment: start
       prefferedSide: right
 
-WHATS_NEW_0_8_TOUR:
+WHATS_NEW_0_8_1_TOUR:
+  - element: .board-panel-header_tour
+    popover:
+      title: 'I clip mostrano'
+      description: 'Nel menu di una bacheca, <b>I clip mostrano</b> mostra il contenuto delle sue clip sotto i titoli, o al loro posto, così lo vedi senza aprire ogni clip. Puoi sceglierlo anche quando modifichi una bacheca.'
+      alignment: start
+      prefferedSide: right
+  - element: '[data-setting="isSecretAppListEnabled"]'
+    meta:
+      path: /app-settings/history
+    popover:
+      title: 'Elenco app segrete'
+      description: 'Il testo copiato dalle app di questo elenco, come il tuo gestore di password, viene salvato come <b>Segreto</b> e mascherato. Puoi anche aggiungere un’app dal menu di un elemento della cronologia copiato da essa. È disattivato finché non lo attivi.'
+      alignment: center
+      prefferedSide: bottom
+  - element: '[data-setting="isPasteHidesPasteBar"]'
+    meta:
+      path: /app-settings/preferences
+    popover:
+      title: 'Incolla nell’app prima di PasteBar'
+      description: 'Attivalo e incollare dalla finestra principale o della cronologia <b>nasconde PasteBar</b> e incolla subito nell’app che stavi usando, come Incolla rapido. È disattivato finché non lo attivi.'
+      alignment: center
+      prefferedSide: bottom
+  - element: '[data-setting="isQuickPasteHidesWindows"]'
+    meta:
+      path: /app-settings/preferences
+    popover:
+      title: 'Nascondi PasteBar mentre Incolla rapido è aperto'
+      description: 'Su Windows, Incolla rapido e Incolla rapido clip possono <b>nascondere la finestra principale</b> mentre sono aperti, come su macOS. Torna quando si chiudono. È disattivato finché non lo attivi.'
+      alignment: center
+      prefferedSide: bottom
   - element: '#history-find_tour'
     popover:
       title: 'Cercare con la tastiera'
@@ -312,8 +342,29 @@ WHATS_NEW_0_8_TOUR:
       alignment: center
       prefferedSide: top
 
-WHATS_NEW_0_8_FIXES:
+WHATS_NEW_0_8_1_INTRO:
+  new: 'Nuovo'
+  play: 'Riproduci di nuovo'
+  quickClipPaste:
+    title: 'Incolla rapido clip'
+    text: 'Una nuova finestra per incollare qualsiasi clip delle tue bacheche nell’app in cui stai lavorando, come fa Incolla rapido per la cronologia. Spostati tra schede, bacheche e clip con le <strong>frecce</strong> e premi <strong>Invio</strong> per incollare, o digita per trovare una clip. Puoi aprirla anche da <strong>Visualizza > Finestra incolla rapido clip</strong>.'
+    hotkey: 'Imposta una scorciatoia per aprirla da qualsiasi app'
+  quickPaste:
+    title: 'Incolla rapido'
+    text: 'Incolla rapido apre la cronologia degli appunti sopra l’app in cui stai lavorando. Scegli un elemento con le <strong>frecce</strong> e premi <strong>Invio</strong> per incollarlo lì, o digita per trovarlo.'
+    hotkey: 'Imposta una scorciatoia per aprirlo da qualsiasi app'
+
+WHATS_NEW_0_8_1_FIXES:
   heading: 'Corretto anche in questa versione'
+  forms:
+    title: 'Caselle di controllo nei moduli'
+    text: 'Pressione Tasto Dopo Incolla ha Space e Tab in vari ordini, per spuntare una casella e passare al campo successivo. Il testo prima di una pressione di tasto non va più perso.'
+  historyMenu:
+    title: 'Finestra della cronologia più stabile'
+    text: 'Il menu degli elementi della cronologia e il menu dei filtri non fermano più la finestra con un errore.'
+  done:
+    title: 'Fatto salva le tue modifiche'
+    text: 'Fatto su una bacheca salva un titolo, un sottotitolo o un nome di clip ancora aperto.'
   quickPaste:
     title: 'Quick Paste più veloce'
     text: 'Si apre molto più in fretta, conserva le lettere scritte subito e si apre sul monitor giusto.'

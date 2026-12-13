@@ -30,6 +30,8 @@ History Item Preview Max Lines: 歷史項目預覽最大行數
 'How to set hotkeys:': '如何設定快捷鍵：'
 Keep Items on Clear: 清除時保留項目
 Keep multiple clips open: 同時開啟多個片段
+Default border size for new clips: '新片段的預設邊框大小'
+The left border of a clip that is added to a board, also from the history. Each clip can still get its own size where its color is chosen.: '新增到看板的片段（包括從歷史記錄新增的）的左邊框。每個片段仍可在選擇顏色的地方設定自己的大小。'
 Keep Pinned Items: 保留已釘選項目
 ? Keep saved clips open on any board when you open another one. When this is off, opening a clip closes the one that was open before.
 : 開啟其他片段時，任何看板上已開啟的片段都會保持開啟。關閉此選項後，開啟一個片段會關閉先前開啟的片段。
@@ -59,6 +61,7 @@ Press your key combination...: 按下您的按鍵組合...
 Prevents the context menu from appearing when left-clicking the tray icon: 防止左鍵點擊系統匣圖示時出現快顯選單
 Preview Max Lines: 預覽最大行數
 Quick Paste Window: 快速貼上視窗
+Quick Clip Paste Window: "快速貼上片段視窗"
 Quick Paste Window Options: 快速貼上視窗選項
 Recording...: 錄製中...
 ? Remove PasteBar app icon from the macOS Dock while keeping the app running in the background. The app remains accessible via the menu bar icon. Requires an app restart to take effect.
@@ -76,6 +79,7 @@ Show collections menu on the navbar: 在導覽列上顯示收藏集選單
 Show navbar elements on hover only: 僅在懸停時顯示導覽列元素
 Show/Hide Main App Window: 顯示/隱藏主應用程式視窗
 Show/Hide Quick Paste Window: 顯示/隱藏快速貼上視窗
+Show/Hide Quick Clip Paste Window: "顯示/隱藏快速貼上片段視窗"
 Simplified Panel Layout: 簡化面板版面配置
 Single Click Copy/Paste: 單擊複製/貼上
 Single Click Copy/Paste action: 單擊複製/貼上操作
@@ -135,3 +139,13 @@ Try again: '重試'
 'Set the pinned board and the boards in all tabs back to their default sizes': '將已釘選看板和所有分頁中的看板恢復為預設大小'
 'Reset Board Sizes to Default': '恢復預設大小'
 'The boards have their default sizes again': '看板已恢復預設大小'
+'Secret Apps List': '密鑰應用程式清單'
+'Text copied from the applications listed below is saved as Secret, so it is masked in the history and in the menus. Case insensitive.': '從下列應用程式複製的文字會儲存為密鑰，因此在歷史記錄和選單中會被遮蓋。不區分大小寫。'
+'Concealed Copies Are Secret': '隱藏的複製內容視為密鑰'
+'Password managers such as KeePass, KeePassXC, Bitwarden and 1Password mark the passwords they copy as concealed. When this is on, such a copy is saved as Secret, from any app.': 'KeePass、KeePassXC、Bitwarden 和 1Password 等密碼管理器會將其複製的密碼標記為隱藏。開啟後，來自任何應用程式的此類複製內容都會儲存為密鑰。'
+'Paste Into the App Before PasteBar': '貼到 PasteBar 之前的應用程式'
+'A paste from the main window or the history window hides PasteBar and pastes at once into the app that was in front of it, as Quick Paste does, without the paste delay. A paste with its own delay, and the paste of several selected items, work as before.': '從主視窗或歷史視窗貼上時，會像快速貼上一樣隱藏 PasteBar，並立即貼到它之前位於前景的應用程式中，沒有貼上延遲。帶有自身延遲的貼上以及多個選取項目的貼上與以前相同。'
+'Hide PasteBar While Quick Paste Is Open': '快速貼上開啟時隱藏 PasteBar'
+'Opening Quick Paste or Quick Clip Paste hides the main window and the history window, as on macOS. When it closes, they come back behind the app you pasted into.': '開啟快速貼上或快速貼上片段時，會像在 macOS 上一樣隱藏主視窗和歷史視窗。關閉後，它們會回到你貼上的應用程式後面。'
+'Quick Paste and Quick Clip Paste Options': '快速貼上和快速貼上片段選項'
+'Configure the behavior of the Quick Paste and Quick Clip Paste windows when selecting items. The same options apply to both windows.': '設定選取項目時快速貼上視窗和快速貼上片段視窗的行為。相同的選項適用於這兩個視窗。'

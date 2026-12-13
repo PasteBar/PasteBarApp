@@ -38,6 +38,26 @@ impl KeybdKey {
     sleep(Duration::from_millis(100));
   }
 
+  pub fn press_space(self) {
+    let event_source = CGEventSource::new(CGEventSourceStateID::CombinedSessionState)
+      .expect("Could not create CGEventSource.");
+
+    // Space (key code 0x31) with no modifier flags, down and up
+    let mut space_event = CGEvent::new_keyboard_event(event_source.clone(), 0x31, true)
+      .expect("Could not create CGEvent for SPACE key press.");
+    space_event.set_flags(CGEventFlags::empty());
+    space_event.post(CGEventTapLocation::HID);
+
+    sleep(Duration::from_millis(50));
+
+    let mut space_event = CGEvent::new_keyboard_event(event_source.clone(), 0x31, false)
+      .expect("Could not create CGEvent for SPACE key release.");
+    space_event.set_flags(CGEventFlags::empty());
+    space_event.post(CGEventTapLocation::HID);
+
+    sleep(Duration::from_millis(100));
+  }
+
   pub fn press_enter(self) {
     let event_source = CGEventSource::new(CGEventSourceStateID::CombinedSessionState)
       .expect("Could not create CGEventSource.");

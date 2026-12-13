@@ -29,6 +29,10 @@ impl KeybdKey {
     send_enter_input(self);
   }
 
+  pub fn press_space(self) {
+    send_space_input();
+  }
+
   /// Returns true if a given `KeybdKey` is currently pressed (in the down position).
   pub fn is_pressed(self) -> bool {
     ((unsafe { GetAsyncKeyState(u64::from(self) as i32) }) >> 15) != 0
@@ -478,5 +482,37 @@ fn send_tab_input(_key_code: KeybdKey) {
       &mut input_tabup as LPINPUT,
       std::mem::size_of::<INPUT>() as c_int,
     );
+  }
+}
+
+/// Space down and up by its virtual key. A browser ticks a checkbox when Space comes up, so the key up must be a real
+/// Space up (not a scan code)
+fn send_space_input() {
+  let key_input = |flags: DWORD| {
+    let mut input: INPUT_u = unsafe { std::mem::zeroed() };
+    unsafe {
+      *input.ki_mut() = KEYBDINPUT {
+        wVk: VK_SPACE as u16,
+        wScan: 0,
+        dwFlags: flags,
+        time: 0,
+        dwExtraInfo: 0,
+      };
+    }
+    INPUT {
+      type_: INPUT_KEYBOARD,
+      u: input,
+    }
+  };
+
+  let mut space_down = key_input(0);
+  let mut space_up = key_input(KEYEVENTF_KEYUP);
+
+  unsafe {
+    SendInput(1, &mut space_down as LPINPUT, std::mem::size_of::<INPUT>() as c_int);
+  }
+  std::thread::sleep(std::time::Duration::from_millis(50));
+  unsafe {
+    SendInput(1, &mut space_up as LPINPUT, std::mem::size_of::<INPUT>() as c_int);
   }
 }

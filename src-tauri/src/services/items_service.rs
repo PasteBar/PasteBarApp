@@ -132,43 +132,57 @@ pub fn update_item_by_id(item_id: String, updated_data: UpdatedItemData) -> Stri
     || updated_data.is_text.is_some()
     || updated_data.is_image.is_some();
 
-  if updated_data.is_command.is_some()
+  let result = if updated_data.is_command.is_some()
     || updated_data.is_web_scraping.is_some()
     || updated_data.is_web_request.is_some()
   {
-    let _ = diesel::update(items.find(item_id))
+    diesel::update(items.find(item_id))
       .set((
         updated_data,
         command_request_output.eq::<Option<String>>(None),
         command_request_last_run_at.eq::<Option<i64>>(None),
       ))
-      .execute(connection);
+      .execute(connection)
   } else if updated_data.command_request_output.is_some() {
-    let _ = diesel::update(items.find(item_id))
+    diesel::update(items.find(item_id))
       .set((
         updated_data,
         command_request_last_run_at.eq(chrono::Utc::now().timestamp_millis()),
       ))
-      .execute(connection);
+      .execute(connection)
   } else if should_update_timestamps {
-    let _ = diesel::update(items.find(item_id))
+    diesel::update(items.find(item_id))
       .set((
         updated_data,
         updated_at.eq(chrono::Utc::now().timestamp_millis()),
         updated_date.eq(chrono::Utc::now().naive_utc()),
       ))
-      .execute(connection);
+      .execute(connection)
   } else {
     // debug_output(|| {
     // println!("Updated_data: {:?}", updated_data);
     // });
 
-    let _ = diesel::update(items.find(item_id))
+    diesel::update(items.find(item_id))
       .set(updated_data)
-      .execute(connection);
-  }
+      .execute(connection)
+  };
 
-  "ok".to_string()
+  // Said, so an edit that was not saved can stay open
+  match result {
+    Ok(0) => "Item not found".to_string(),
+    Ok(_) => "ok".to_string(),
+    // Nothing to change, as before
+    Err(diesel::result::Error::QueryBuilderError(error))
+      if error.is::<diesel::result::EmptyChangeset>() =>
+    {
+      "ok".to_string()
+    }
+    Err(error) => {
+      eprintln!("Failed to update the item: {}", error);
+      format!("Failed to update the item: {}", error)
+    }
+  }
 }
 
 pub fn update_item_value_by_id(item_id: String, value_text: Option<String>) -> String {
@@ -182,6 +196,62 @@ pub fn update_item_value_by_id(item_id: String, value_text: Option<String>) -> S
     .execute(connection);
 
   "ok".to_string()
+}
+
+/// The value of a Secret history item put into a clip: the clip is Secret too, in the same write, and its value
+/// is in `[mask]` as when a clip is made from it. It becomes a text clip, which shows it masked: as a path, link,
+/// code, command, request or image it would show or use the text as it is.
+pub fn update_item_value_secret_by_id(item_id: String, value_text: String) -> String {
+  let connection = &mut establish_pool_db_connection();
+  // In one write: the text, Secret, and no image any more. Its file goes after it is saved, when no other clip
+  // or history item has it.
+  let saved = connection.transaction::<_, diesel::result::Error, _>(|connection| {
+    let old_image = items
+      .find(&item_id)
+      .select((is_image, image_path_full_res))
+      .first::<ItemWithImage>(connection)?;
+    diesel::update(items.find(&item_id))
+      .set((
+        value.eq(Some(format!("[mask]{}[/mask]", value_text))),
+        crate::schema::items::is_masked.eq(Some(true)),
+        crate::schema::items::is_text.eq(Some(true)),
+        crate::schema::items::is_path.eq(Some(false)),
+        crate::schema::items::is_link.eq(Some(false)),
+        crate::schema::items::is_code.eq(Some(false)),
+        is_image.eq(Some(false)),
+        crate::schema::items::is_image_data.eq(Some(false)),
+        crate::schema::items::is_form.eq(Some(false)),
+        crate::schema::items::is_template.eq(Some(false)),
+        crate::schema::items::is_command.eq(Some(false)),
+        crate::schema::items::is_web_request.eq(Some(false)),
+        crate::schema::items::is_web_scraping.eq(Some(false)),
+        crate::schema::items::is_video.eq(Some(false)),
+        crate::schema::items::is_file.eq(Some(false)),
+        updated_at.eq(chrono::Utc::now().timestamp_millis()),
+        updated_date.eq(chrono::Utc::now().naive_utc()),
+      ))
+      .execute(connection)?;
+    diesel::update(items.find(&item_id))
+      .set((
+        image_path_full_res.eq::<Option<String>>(None),
+        image_data_url.eq::<Option<String>>(None),
+        image_height.eq::<Option<i32>>(None),
+        image_width.eq::<Option<i32>>(None),
+        image_hash.eq::<Option<String>>(None),
+        image_type.eq::<Option<String>>(None),
+        image_preview_height.eq::<Option<i32>>(None),
+      ))
+      .execute(connection)?;
+    Ok(old_image.image_path_full_res)
+  });
+  match saved {
+    Ok(old_path) => {
+      let image_paths: Vec<String> = old_path.into_iter().collect();
+      delete_unused_image_files(connection, &image_paths);
+      "ok".to_string()
+    }
+    Err(e) => format!("Failed to update the clip: {}", e),
+  }
 }
 
 pub fn update_item_image_by_id(

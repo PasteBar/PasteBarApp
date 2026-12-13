@@ -10,10 +10,13 @@ const read = file => JSON.parse(fs.readFileSync(file, 'utf8'))
 
 const text = value => JSON.stringify(value) ?? 'missing'
 
-// "to" limits an accepted difference to one kind of new value
-const accepted = read(path.join(__dirname, 'accepted.json')).map(({ path, to, reason }) => ({
-  matches: (where, value) =>
-    new RegExp(path).test(where) && (to === undefined || new RegExp(to).test(text(value))),
+// "to" limits an accepted difference to one kind of new value. "replace" ([pattern, with]) accepts only that change:
+// the old value with it replaced is the new value, so any other change in the same text is still a difference.
+const accepted = read(path.join(__dirname, 'accepted.json')).map(({ path, to, replace, reason }) => ({
+  matches: (where, old, value) =>
+    new RegExp(path).test(where) &&
+    (to === undefined || new RegExp(to).test(text(value))) &&
+    (replace === undefined || text(old).replace(new RegExp(replace[0], 'g'), replace[1]) === text(value)),
   reason,
 }))
 
@@ -45,7 +48,7 @@ function show(a, b) {
 let unexpected = 0
 const known = new Map()
 for (const { where, a, b } of differences) {
-  const reason = accepted.find(({ matches }) => matches(where, b))?.reason
+  const reason = accepted.find(({ matches }) => matches(where, a, b))?.reason
   if (reason) {
     known.set(reason, (known.get(reason) || 0) + 1)
     continue

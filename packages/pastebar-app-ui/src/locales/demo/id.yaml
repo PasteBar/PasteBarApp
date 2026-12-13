@@ -1,0 +1,58 @@
+# Made-up clips and history for the demos of the What's New tour, in its first screens. They are not texts of the
+# app, and are loaded only when the tour opens: write examples that a user of your language would copy.
+# Keep the same number of tabs, boards, clips and history items: the demo moves through them by their place.
+quickClipPaste:
+  collection: Klip Saya
+  tabs:
+  - name: Kerja
+    boards:
+    - name: Balasan Email
+      clips:
+      - name: Terima Kasih
+        text: Terima kasih atas pesan Anda! Saya akan membalas hari ini.
+      - name: Jadwal Rapat
+        text: Saya bisa hari Selasa atau Kamis setelah pukul 14.00. Apakah salah satunya cocok?
+      - name: Tanda Tangan
+        text: Salam hangat, Dewi Lestari
+    - name: Proyek
+      clips:
+      - name: Status
+        text: Versi baru siap diuji. Rilis direncanakan hari Jumat.
+      - name: Tautan Rapat
+        text: https://meet.example.com/tim-mingguan
+  - name: Pribadi
+    boards:
+    - name: Alamat
+      clips:
+      - name: Rumah
+        text: Jl. Melati No. 42, Jakarta 12345
+      - name: Kantor
+        text: Jl. Sudirman No. 100, Lantai 4, Jakarta 10220
+    - name: Balasan
+      clips:
+      - name: Dalam Perjalanan
+        text: Saya sedang di jalan, sampai dalam 10 menit!
+      - name: Selamat Ulang Tahun
+        text: Selamat ulang tahun! Semoga tahun ini penuh kebahagiaan.
+      - name: Telepon Balik
+        text: Maaf, saya melewatkan panggilanmu. Saya telepon balik satu jam lagi.
+  - name: Kode
+    boards:
+    - name: Git
+      clips:
+      - name: Status
+        text: git status
+      - name: Pull
+        text: git pull --rebase
+    - name: SQL
+      clips:
+      - name: Pesanan Terakhir
+        text: SELECT * FROM orders ORDER BY created_at DESC LIMIT 10;
+quickPaste:
+  history:
+  - Saya sedang di jalan, sampai dalam 10 menit!
+  - https://www.example.com/blog/memulai
+  - 'Nomor pesanan: 4815-1623-42'
+  - Kita bertemu di kafe di Jalan Merdeka pukul 15.00.
+  - Muharjo seorang xenofobia universal yang takut pada warga jazirah.
+  - Penerbangan AB 1234 berangkat pukul 09.45 dari gerbang 12.

@@ -9,6 +9,8 @@ Hide collections menu dropdown on the navigation bar: Скрыть выпада�
 Hide collections menu on the navbar: Скрыть меню коллекций на панели навигации
 Hide the App Dock Icon: Скрыть иконку приложения в Dock
 Keep multiple clips open: Несколько открытых клипов
+Default border size for new clips: 'Размер границ нового клипа по умолчанию'
+The left border of a clip that is added to a board, also from the history. Each clip can still get its own size where its color is chosen.: 'Левая граница клипа, добавленного на доску, в том числе из истории. Каждому клипу можно задать свой размер там, где выбирается его цвет.'
 ? Keep saved clips open on any board when you open another one. When this is off, opening a clip closes the one that was open before.
 : Сохранённые клипы остаются открытыми на любой доске, когда вы открываете другой. Если выключено, при открытии клипа предыдущий закрывается.
 Keep the main application window hidden when the app restarts. You can reopen it using the menu bar or taskbar menu, or using global hotkeys.: Держать главное окно приложения скрытым при перезапуске. Вы можете открыть его через меню в строке меню или панели задач, или используя глобальные горячие клавиши.
@@ -36,6 +38,7 @@ Show collections menu on the navbar: Показывать меню коллек�
 Show navbar elements on hover only: Показывать элементы панели только при наведении
 Show/Hide Main App Window: Показать/Скрыть главное окно
 Show/Hide Quick Paste Window: Показать/Скрыть окно быстрой вставки
+Show/Hide Quick Clip Paste Window: "Показать/Скрыть окно быстрой вставки клипов"
 PasteBar Quick Paste: PasteBar Быстрая Вставка
 Show Note Icons on Clips: Показывать иконку заметок на клипах
 Display persistent icons on clips that have notes to improve visual organization and make notes easier to discover.: Отображать постоянные значки на клипах с заметками для улучшения визуальной организации и облегчения поиска заметок.
@@ -58,6 +61,7 @@ Single Click Copy/Paste: Копирование/вставка одним кли
 Set keyboard focus with a single click. Disables single-click copy/paste if set.: Установить фокус клавиатуры одним кликом. Отключает копирование/вставку одним кликом, если установлено.
 Single-Click Keyboard Focus: Фокус клавиатуры одним кликом
 Quick Paste Window: Окно быстрой вставки
+Quick Clip Paste Window: "Окно быстрой вставки клипов"
 Quick Paste Window Options: Параметры окна быстрой вставки
 Configure the behavior of the Quick Paste window when selecting items: Настроить поведение окна быстрой вставки при выборе элементов
 Configure how the system tray icon responds to mouse clicks: Настроить, как иконка системного трея реагирует на клики мыши
@@ -134,3 +138,13 @@ Try again: 'Повторить'
 'Set the pinned board and the boards in all tabs back to their default sizes': 'Вернуть закреплённой доске и доскам во всех вкладках размеры по умолчанию'
 'Reset Board Sizes to Default': 'Вернуть размеры по умолчанию'
 'The boards have their default sizes again': 'У досок снова размеры по умолчанию'
+'Secret Apps List': 'Список секретных приложений'
+'Text copied from the applications listed below is saved as Secret, so it is masked in the history and in the menus. Case insensitive.': 'Текст, скопированный из приложений из списка ниже, сохраняется как секрет, поэтому он скрыт маской в истории и в меню. Без учёта регистра.'
+'Concealed Copies Are Secret': 'Скрытые копии — секретные'
+'Password managers such as KeePass, KeePassXC, Bitwarden and 1Password mark the passwords they copy as concealed. When this is on, such a copy is saved as Secret, from any app.': 'Менеджеры паролей, такие как KeePass, KeePassXC, Bitwarden и 1Password, помечают скопированные пароли как скрытые. Если включено, такая копия из любого приложения сохраняется как секрет.'
+'Paste Into the App Before PasteBar': 'Вставлять в приложение перед PasteBar'
+'A paste from the main window or the history window hides PasteBar and pastes at once into the app that was in front of it, as Quick Paste does, without the paste delay. A paste with its own delay, and the paste of several selected items, work as before.': 'Вставка из главного окна или окна истории скрывает PasteBar и сразу вставляет в приложение, которое было на переднем плане перед ним, как это делает быстрая вставка, без задержки вставки. Вставка со своей задержкой и вставка нескольких выбранных элементов работают как раньше.'
+'Hide PasteBar While Quick Paste Is Open': 'Скрывать PasteBar, пока открыта быстрая вставка'
+'Opening Quick Paste or Quick Clip Paste hides the main window and the history window, as on macOS. When it closes, they come back behind the app you pasted into.': 'При открытии быстрой вставки или быстрой вставки клипов главное окно и окно истории скрываются, как в macOS. После закрытия они возвращаются за приложение, в которое вы вставили.'
+'Quick Paste and Quick Clip Paste Options': 'Параметры быстрой вставки и быстрой вставки клипов'
+'Configure the behavior of the Quick Paste and Quick Clip Paste windows when selecting items. The same options apply to both windows.': 'Настройте поведение окон быстрой вставки и быстрой вставки клипов при выборе элементов. Одни и те же параметры действуют в обоих окнах.'

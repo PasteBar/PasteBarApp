@@ -212,7 +212,11 @@ export default function PasteMenuPage() {
           orderNumber = 0,
         } = creatingNewMenuItem.value as CreateMenuItem
 
-        const nameFromMetadata = clipboardHistoryItem?.linkMetadata?.linkTitle
+        // Not for a Secret: the page of the link would show again in the menu
+        const linkMetadata = clipboardHistoryItem?.isMasked
+          ? null
+          : clipboardHistoryItem?.linkMetadata
+        const nameFromMetadata = linkMetadata?.linkTitle
         const newName = nameFromMetadata
           ? nameFromMetadata
           : type === CreateItemType.FOLDER
@@ -310,9 +314,9 @@ export default function PasteMenuPage() {
               item: newMenuData,
             })
 
-        if (clipboardHistoryItem?.linkMetadata?.metadataId && !isLinkToClip) {
+        if (linkMetadata?.metadataId && !isLinkToClip) {
           await invoke('copy_link_metadata_to_new_item_id', {
-            metadataId: clipboardHistoryItem.linkMetadata.metadataId,
+            metadataId: linkMetadata.metadataId,
             itemId: newMenuId,
           })
         }

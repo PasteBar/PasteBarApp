@@ -877,9 +877,6 @@ export function NavBar() {
                 {isSplitPanelView
                   ? t('Join Windows', { ns: 'common' })
                   : t('Open History Window', { ns: 'common' })}
-                <MenubarShortcut className="ml-2">
-                  <Shortcut keys="CTRL+N" />
-                </MenubarShortcut>
               </MenubarItem>
             )}
 
@@ -891,9 +888,16 @@ export function NavBar() {
               }}
             >
               {t('Quick Paste Window', { ns: 'settings2' })}
-              <MenubarShortcut className="ml-2">
-                <Shortcut keys="CTRL+P" />
-              </MenubarShortcut>
+            </MenubarItem>
+
+            <MenubarItem
+              onClick={async () => {
+                await invoke('open_quickclip_window').catch(e =>
+                  console.error('Failed to open Quick Clip Paste', e)
+                )
+              }}
+            >
+              {t('Quick Clip Paste Window', { ns: 'settings2' })}
             </MenubarItem>
 
             {playerSongs.length > 0 && (

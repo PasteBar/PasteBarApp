@@ -22,7 +22,7 @@ interface UseSpecialCopyPasteOptions {
 export const useSpecialCopyPasteHistoryItem = ({
   delay = 800,
 }: UseSpecialCopyPasteOptions = {}) => {
-  const { copyPasteDelay } = useAtomValue(settingsStoreAtom)
+  const { copyPasteDelay, isPasteHidesPasteBar } = useAtomValue(settingsStoreAtom)
   const countdownRef = useRef<NodeJS.Timeout | undefined>(undefined)
 
   // Special copy function - applies transformation and copies to clipboard
@@ -94,9 +94,17 @@ export const useSpecialCopyPasteHistoryItem = ({
   )
 
   // Execute paste action with transformed text
-  const executePasteAction = (text: string, delay = 0): Promise<void> => {
+  const executePasteAction = (
+    text: string,
+    delay = 0,
+    isHidingPasteBar = false
+  ): Promise<void> => {
     return new Promise((resolve, reject) => {
-      invoke('copy_paste', { text, delay })
+      // PasteBar is hidden first, and the text is pasted into the app that was in front of it
+      ;(isHidingPasteBar
+        ? invoke('paste_and_hide', { text })
+        : invoke('copy_paste', { text, delay })
+      )
         .then(res => {
           if (res === 'ok') {
             resolve()
@@ -120,8 +128,13 @@ export const useSpecialCopyPasteHistoryItem = ({
     delaySeconds?: number
   ): Promise<void> => {
     try {
-      delaySeconds = delaySeconds ?? copyPasteDelay
-      
+      // Only a paste without its own delay
+      const isHidingPasteBar =
+        delaySeconds === undefined &&
+        isPasteHidesPasteBar &&
+        (window.isMainWindow || window.isHistoryWindow)
+      delaySeconds = isHidingPasteBar ? 0 : delaySeconds ?? copyPasteDelay
+
       if (!value || !historyId) {
         console.warn('No value or historyId to paste')
         return
@@ -139,8 +152,8 @@ export const useSpecialCopyPasteHistoryItem = ({
       }
 
       // Execute paste with transformed text (only if transformation succeeded)
-      await executePasteAction(transformedText, 0)
-      
+      await executePasteAction(transformedText, 0, isHidingPasteBar)
+
       // Clear the signal after a short delay
       setTimeout(() => {
         requestAnimationFrame(() => {

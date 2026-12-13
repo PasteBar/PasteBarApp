@@ -1067,9 +1067,11 @@ function DashboardComponent({
               defaultHeight={panelHeight > 0 ? panelHeight - 20 : undefined}
             >
               {({ height: fullHeight }: { height: number }) => {
-                // It ends below the edge of the window on Windows, which is transparent
-                const height =
-                  isWindows && (isSimplifiedLayout || isSplitPanelView)
+                // It ends below the edge of the window on Windows, which is transparent. Not measured yet in
+                // the first render: no height then, instead of NaN.
+                const height = !Number.isFinite(fullHeight)
+                  ? undefined
+                  : isWindows && (isSimplifiedLayout || isSplitPanelView)
                     ? fullHeight - 5
                     : fullHeight
                 return (
@@ -1099,7 +1101,9 @@ function DashboardComponent({
                               className="mb-3"
                               style={{
                                 height:
-                                  currentTabLayout === 'full' ? height - 12 : undefined,
+                                  height !== undefined && currentTabLayout === 'full'
+                                    ? height - 12
+                                    : undefined,
                               }}
                               direction="horizontal"
                             >
@@ -1132,7 +1136,10 @@ function DashboardComponent({
                         <PanelGroup
                           key={'expaned-board'}
                           style={{
-                            height: isFullyExpandViewBoardValue ? height - 14 : undefined,
+                            height:
+                              height !== undefined && isFullyExpandViewBoardValue
+                                ? height - 14
+                                : undefined,
                           }}
                           direction="horizontal"
                         >

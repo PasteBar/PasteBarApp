@@ -1,10 +1,14 @@
 import { useEffect } from 'react'
 import { type UniqueIdentifier } from '@dnd-kit/core'
+import { useQueryClient } from '@tanstack/react-query'
+import { invoke } from '@tauri-apps/api/core'
+import { BOARD } from '~/libs/board-constants'
 import {
   closeEdit,
   isBoardNameEditing,
   isFullyExpandViewBoard,
   MAX_ITEM_NAME_LENGTH,
+  openBoardEditSave,
   showBoardNameNotSavedError,
   showExpandViewBoardId,
 } from '~/store'
@@ -19,8 +23,8 @@ import { Box, Button, Flex, Text } from '~/components/ui'
 import { useUpdateItemById } from '~/hooks/queries/use-items'
 import { useSignal } from '~/hooks/use-signal'
 
-import { BOARD } from '~/libs/board-constants'
 import ColorSelector from './ColorSelector'
+import { CLIPS_SHOW_CHOICES, getClipsShow, withClipsShow } from './utils'
 
 export function BoardEdit({
   boardName = '',
@@ -30,6 +34,7 @@ export function BoardEdit({
   boardId,
   boardColor,
   boardBorderWidth,
+  boardItemOptions,
 }: {
   boardName: string
   boardSubtitle: string
@@ -38,6 +43,7 @@ export function BoardEdit({
   boardId: UniqueIdentifier
   boardColor: string | null
   boardBorderWidth: number
+  boardItemOptions?: string | null
 }) {
   const { t } = useTranslation()
   const renameError = useSignal(false)
@@ -64,6 +70,7 @@ export function BoardEdit({
   }, [isSubtitleEditing.value])
 
   const { updateItemById } = useUpdateItemById()
+  const queryClient = useQueryClient()
 
   useEffect(() => {
     if (isNameEditing.value) {
@@ -75,7 +82,52 @@ export function BoardEdit({
     }
   }, [isNameEditing.value, scrollRef?.current])
 
+  // Done of the board saves what is still open here, as the Save of each would. It waits until it is saved, and
+  // fails when it is not: then the edit stays open.
+  useEffect(() => {
+    const saveItem = async (updatedItem: Record<string, unknown>) => {
+      try {
+        const result = await invoke('update_item_by_id', { updatedItem })
+        if (result === 'ok') {
+          queryClient.invalidateQueries({
+            queryKey: ['get_active_collection_with_clips'],
+          })
+          return true
+        }
+        console.error('Failed to save the board', result)
+      } catch (error) {
+        console.error('Failed to save the board', error)
+      }
+      return false
+    }
+    const save = async () => {
+      if (isNameEditing.value) {
+        if (renameEdit.value.length > MAX_ITEM_NAME_LENGTH) {
+          renameError.value = true
+          return false
+        }
+        if (!(await saveItem({ name: renameEdit.value, itemId: boardId }))) {
+          return false
+        }
+      }
+      if (isSubtitleEditing.value) {
+        if (!(await saveItem({ description: subtitleEdit.value, itemId: boardId }))) {
+          return false
+        }
+      }
+      showBoardNameNotSavedError.value = false
+      return true
+    }
+    openBoardEditSave.current = { boardId, save }
+    return () => {
+      if (openBoardEditSave.current?.save === save) {
+        openBoardEditSave.current = null
+      }
+    }
+  }, [boardId, queryClient])
+
   const isEditing = isNameEditing.value || isSubtitleEditing.value
+  const clipsShow = getClipsShow(boardItemOptions)
 
   return (
     <Flex className="flex-col w-full">
@@ -417,6 +469,41 @@ export function BoardEdit({
             </Flex>
           </Flex>
         )}
+      </Flex>
+      {/* As Clips Show in the board menu: what the closed clips of the board show */}
+      <Flex className="justify-start items-center flex-wrap w-full mt-2 gap-1 text-gray-500">
+        <Text className="!text-mute text-sm mr-1 whitespace-nowrap">
+          {t('Clips Show', { ns: 'contextMenus' })}:
+        </Text>
+        {CLIPS_SHOW_CHOICES.map(([choice, label]) => {
+          const isSelected = clipsShow === choice
+          return (
+            <Button
+              key={choice}
+              variant="outline"
+              size="mini"
+              aria-pressed={isSelected}
+              className={`px-2 py-0.5 h-auto text-xs whitespace-nowrap ${
+                isSelected
+                  ? 'bg-white dark:bg-slate-700 text-blue-500 dark:!text-blue-400 font-semibold border-blue-300 dark:border-blue-500'
+                  : 'text-gray-500 dark:text-gray-400 border-transparent hover:bg-white/70 dark:hover:bg-slate-700/70'
+              }`}
+              onClick={() => {
+                if (isSelected) {
+                  return
+                }
+                updateItemById({
+                  updatedItem: {
+                    itemOptions: withClipsShow(boardItemOptions, choice),
+                    itemId: boardId,
+                  },
+                })
+              }}
+            >
+              {t(label, { ns: 'contextMenus' })}
+            </Button>
+          )
+        })}
       </Flex>
     </Flex>
   )

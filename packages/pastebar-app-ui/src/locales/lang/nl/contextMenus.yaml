@@ -12,6 +12,8 @@ Add to: Toevoegen aan
 Add to Menu: Toevoegen aan menu
 AddTo:
   Add to Exclude and Delete: App uitsluiten en item verwijderen
+  Add to Secret Apps and Mask: 'Toevoegen aan geheime apps en maskeren'
+  Remove from Secret Apps: 'Verwijderen uit geheime apps'
   Add to Filter by Source: Filteren op deze app
   Add to Ignore: Toevoegen aan negeerlijst
   Clip on Board: Clip op bord
@@ -108,3 +110,7 @@ Use Global Setting: Globale instelling gebruiken
 View: Weergave
 not a code: geen code
 Edit Image: Afbeelding bewerken
+'Clips Show': 'Clips tonen'
+'Title': 'Titel'
+'Title and Content': 'Titel en inhoud'
+'Content Only': 'Alleen inhoud'

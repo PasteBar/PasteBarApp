@@ -12,6 +12,8 @@ Add to: Tambahkan ke
 Add to Menu: Tambahkan ke Menu
 AddTo:
   Add to Exclude and Delete: Kecualikan Aplikasi dan Hapus Item
+  Add to Secret Apps and Mask: 'Tambahkan ke Aplikasi Rahasia dan Samarkan'
+  Remove from Secret Apps: 'Hapus dari Aplikasi Rahasia'
   Add to Filter by Source: Filter menurut Sumber Ini
   Add to Ignore: Tambahkan ke Abaikan
   Clip on Board: Klip di Papan
@@ -108,3 +110,7 @@ Use Global Setting: Gunakan Pengaturan Global
 View: Tampilan
 not a code: bukan kode
 Edit Image: Edit Gambar
+'Clips Show': 'Klip Menampilkan'
+'Title': 'Judul'
+'Title and Content': 'Judul dan Isi'
+'Content Only': 'Hanya Isi'

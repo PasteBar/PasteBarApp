@@ -1,0 +1,58 @@
+# Made-up clips and history for the demos of the What's New tour, in its first screens. They are not texts of the
+# app, and are loaded only when the tour opens: write examples that a user of your language would copy.
+# Keep the same number of tabs, boards, clips and history items: the demo moves through them by their place.
+quickClipPaste:
+  collection: Meus clipes
+  tabs:
+  - name: Trabalho
+    boards:
+    - name: Respostas de e-mail
+      clips:
+      - name: Obrigado
+        text: Obrigado pela mensagem! Retorno ainda hoje.
+      - name: Horários
+        text: Estou livre na terça ou na quinta depois das 14h. Algum desses dias funciona para você?
+      - name: Assinatura
+        text: Atenciosamente, Ana Souza
+    - name: Projeto
+      clips:
+      - name: Status
+        text: A nova versão está pronta para testes. O lançamento está previsto para sexta-feira.
+      - name: Link da reunião
+        text: https://meet.example.com/equipe-semanal
+  - name: Pessoal
+    boards:
+    - name: Endereços
+      clips:
+      - name: Casa
+        text: Rua das Flores, 42, São Paulo - SP, 01234-567
+      - name: Escritório
+        text: Av. Paulista, 100, 4º andar, São Paulo - SP, 01310-100
+    - name: Respostas
+      clips:
+      - name: A caminho
+        text: Estou a caminho, chego em 10 minutos!
+      - name: Aniversário
+        text: Feliz aniversário! Desejo a você um ano maravilhoso.
+      - name: Retorno
+        text: Desculpe, perdi sua ligação. Te ligo de volta em uma hora.
+  - name: Código
+    boards:
+    - name: Git
+      clips:
+      - name: Status
+        text: git status
+      - name: Pull
+        text: git pull --rebase
+    - name: SQL
+      clips:
+      - name: Últimos pedidos
+        text: SELECT * FROM orders ORDER BY created_at DESC LIMIT 10;
+quickPaste:
+  history:
+  - Estou a caminho, chego em 10 minutos!
+  - https://www.example.com/blog/primeiros-passos
+  - 'Número do pedido: 4815-1623-42'
+  - Vamos nos encontrar no café da Rua Augusta às 15h.
+  - Jane quer LP, fax, CD, giz, TV e bom whisky.
+  - O voo AB 1234 sai às 9h45 do portão 12.

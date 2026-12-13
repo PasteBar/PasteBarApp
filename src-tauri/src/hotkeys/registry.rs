@@ -12,15 +12,17 @@ use super::Problem;
 pub enum HotkeyAction {
   ToggleWindows,
   QuickPaste,
+  QuickClipPaste,
 }
 
 impl HotkeyAction {
-  pub const ALL: [Self; 2] = [Self::ToggleWindows, Self::QuickPaste];
+  pub const ALL: [Self; 3] = [Self::ToggleWindows, Self::QuickPaste, Self::QuickClipPaste];
 
   pub fn setting_name(self) -> &'static str {
     match self {
       Self::ToggleWindows => "hotKeysShowHideMainAppWindow",
       Self::QuickPaste => "hotKeysShowHideQuickPasteWindow",
+      Self::QuickClipPaste => "hotKeysShowHideQuickClipPasteWindow",
     }
   }
 }

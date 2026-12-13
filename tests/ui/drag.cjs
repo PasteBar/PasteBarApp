@@ -58,6 +58,9 @@ async function start({ count, lines = 30, multiple = false, slow = 1 }) {
 const rightClick = async (page, name, ...action) => {
   if (name.startsWith('big')) await centre(page, name)
   const box = await page.getByText(name, { exact: true }).first().boundingBox()
+  // From outside: the pointer can already be on the target, such as after Skip All Tours, without an enter that React
+  // saw (the button it left was removed). Clips and rows take the menu only after their mouseenter
+  await page.mouse.move(0, 0)
   await page.mouse.move(box.x + 5, box.y + box.height / 2, { steps: 2 })
   await page.waitForTimeout(300)
   await page.mouse.click(box.x + 8, box.y + box.height / 2, { button: 'right' })

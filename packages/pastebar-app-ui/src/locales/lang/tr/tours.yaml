@@ -252,7 +252,37 @@ SETTINGS_TOUR:
       alignment: start
       prefferedSide: right
 
-WHATS_NEW_0_8_TOUR:
+WHATS_NEW_0_8_1_TOUR:
+  - element: .board-panel-header_tour
+    popover:
+      title: 'Kliplerde Göster'
+      description: 'Bir panonun menüsündeki <b>Kliplerde Göster</b>, kliplerin içeriğini başlıklarının altında ya da yerine gösterir; böylece her klibi açmadan görürsünüz. Bunu bir panoyu düzenlerken de seçebilirsiniz.'
+      alignment: start
+      prefferedSide: right
+  - element: '[data-setting="isSecretAppListEnabled"]'
+    meta:
+      path: /app-settings/history
+    popover:
+      title: 'Gizli Uygulamalar Listesi'
+      description: 'Bu listedeki uygulamalardan, örneğin parola yöneticinizden kopyalanan metin <b>Gizli</b> olarak kaydedilir ve maskelenir. Bir uygulamayı, ondan kopyalanan bir geçmiş öğesinin menüsünden de ekleyebilirsiniz. Siz açana kadar kapalıdır.'
+      alignment: center
+      prefferedSide: bottom
+  - element: '[data-setting="isPasteHidesPasteBar"]'
+    meta:
+      path: /app-settings/preferences
+    popover:
+      title: 'PasteBar’dan Önceki Uygulamaya Yapıştır'
+      description: 'Bunu açın; ana pencereden veya geçmiş penceresinden yapıştırma <b>PasteBar’ı gizler</b> ve Hızlı Yapıştır gibi kullandığınız uygulamaya hemen yapıştırır. Siz açana kadar kapalıdır.'
+      alignment: center
+      prefferedSide: bottom
+  - element: '[data-setting="isQuickPasteHidesWindows"]'
+    meta:
+      path: /app-settings/preferences
+    popover:
+      title: 'Hızlı Yapıştır Açıkken PasteBar’ı Gizle'
+      description: 'Windows’ta Hızlı Yapıştır ve Hızlı Klip Yapıştır, açıkken macOS’ta olduğu gibi <b>ana pencereyi gizleyebilir</b>. Kapandıklarında geri gelir. Siz açana kadar kapalıdır.'
+      alignment: center
+      prefferedSide: bottom
   - element: '#history-find_tour'
     popover:
       title: 'Klavye ile bulma'
@@ -312,8 +342,29 @@ WHATS_NEW_0_8_TOUR:
       alignment: center
       prefferedSide: top
 
-WHATS_NEW_0_8_FIXES:
+WHATS_NEW_0_8_1_INTRO:
+  new: 'Yeni'
+  play: 'Tekrar oynat'
+  quickClipPaste:
+    title: 'Hızlı Klip Yapıştır'
+    text: 'Hızlı Yapıştır’ın geçmiş için yaptığı gibi, panolarınızdaki herhangi bir klibi çalıştığınız uygulamaya yapıştırmak için yeni bir pencere. Sekmeler, panolar ve klipler arasında <strong>ok tuşlarıyla</strong> gezinin ve yapıştırmak için <strong>Enter</strong>’a basın ya da bir klip bulmak için yazmaya başlayın. <strong>Görünüm > Hızlı Klip Yapıştır Penceresi</strong> ile de açabilirsiniz.'
+    hotkey: 'Her uygulamadan açmak için bir kısayol belirleyin'
+  quickPaste:
+    title: 'Hızlı Yapıştır'
+    text: 'Hızlı Yapıştır, pano geçmişinizi çalıştığınız uygulamanın üzerinde açar. <strong>Ok tuşlarıyla</strong> bir öğe seçin ve oraya yapıştırmak için <strong>Enter</strong>’a basın ya da bulmak için yazmaya başlayın.'
+    hotkey: 'Her uygulamadan açmak için bir kısayol belirleyin'
+
+WHATS_NEW_0_8_1_FIXES:
   heading: 'Bu sürümde ayrıca düzeltilenler'
+  forms:
+    title: 'Formlarda onay kutuları'
+    text: 'Yapıştırdıktan Sonra Tuşa Basma artık Space ve Tab’ı farklı sıralarla sunar; bir onay kutusunu işaretleyip sonraki alana geçebilirsiniz. Tuşa basmadan önceki metin artık kaybolmuyor.'
+  historyMenu:
+    title: 'Daha kararlı geçmiş penceresi'
+    text: 'Geçmiş öğelerinin menüsü ve filtre menüsü artık pencereyi bir hatayla durdurmuyor.'
+  done:
+    title: 'Tamamlandı düzenlemelerinizi kaydeder'
+    text: 'Bir panoda Tamamlandı, hâlâ açık olan başlığı, alt başlığı veya klip adını kaydeder.'
   quickPaste:
     title: 'Daha hızlı Quick Paste'
     text: 'Çok daha hızlı açılır, hemen yazdığınız harfleri korur ve doğru monitörde açılır.'

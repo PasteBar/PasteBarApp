@@ -44,7 +44,8 @@ function getModifiersLabel(
   return names.filter(Boolean).join('')
 }
 
-export default function HotkeySettings() {
+/** `actions`: only these hotkeys, as the What's New tour shows one; all without it */
+export default function HotkeySettings({ actions }: { actions?: HotkeyAction[] } = {}) {
   const { t } = useTranslation()
   const { isWindows, isMacOSX } = useAtomValue(uiStoreAtom)
 
@@ -180,9 +181,13 @@ export default function HotkeySettings() {
     setRecording(action)
   }
 
+  const shownHotkeys = actions
+    ? hotkeys.filter(({ action }) => actions.includes(action))
+    : hotkeys
+
   return (
     <>
-      {hotkeys.map(({ action, label, problem: savedProblem }) => {
+      {shownHotkeys.map(({ action, label, problem: savedProblem }) => {
         const isRecording = recording === action
         const problem =
           error?.action === action ? error.problem : isRecording ? null : savedProblem

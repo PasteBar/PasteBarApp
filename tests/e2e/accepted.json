@@ -126,5 +126,24 @@
     "path": "^sync/settings/locked/main$",
     "to": "Clips with code and history items are not changed",
     "reason": "New settings of 0.8.0, all off by default, and the export of the settings"
+  },
+  {
+    "path": "^pages/pages//app-settings/[\\w/-]+/text$",
+    "replace": ["What's New in 0\\.8\\.0", "What's New in 0.8.1"],
+    "reason": "0.8.1: the What's New link of the settings is for 0.8.1"
+  },
+  {
+    "path": "^pages/pages//app-settings/preferences/controls/(switch|input|button)$",
+    "to": "^(37|6|65)$",
+    "reason": "0.8.1: Paste Into the App Before PasteBar, Hide PasteBar While Quick Paste Is Open (Windows), and the hotkey of Quick Clip Paste (its field and its Set button), in User Preferences"
+  },
+  {
+    "path": "^data/read/settings/json/settings/announcementShownIn/valueText$",
+    "to": "^\"?0\\.8\\.1\"?$",
+    "reason": "A build made before the version was raised is run with E2E_APP_VERSION=0.8.0: its announcement is answered for 0.8.0"
+  },
+  {
+    "path": "^sync/settings/labels/(3[4-9])$",
+    "reason": "0.8.1: the setting Paste Into the App Before PasteBar, the labels after it move down one"
   }
 ]

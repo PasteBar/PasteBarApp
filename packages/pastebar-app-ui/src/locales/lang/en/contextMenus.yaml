@@ -12,6 +12,8 @@ Add to: Add to
 Add to Menu: Add to Menu
 AddTo:
   Add to Exclude and Delete: Add to Exclude and Delete
+  Add to Secret Apps and Mask: 'Add to Secret Apps and Mask'
+  Remove from Secret Apps: 'Remove from Secret Apps'
   Add to Filter by Source: Add to Filter by Source
   Add to Ignore: Add to Ignore
   Clip on Board: Clip on Board
@@ -108,3 +110,7 @@ Use Global Setting: Use Global Setting
 View: View
 not a code: not a code
 "Edit Image": "Edit Image"
+'Clips Show': 'Clips Show'
+'Title': 'Title'
+'Title and Content': 'Title and Content'
+'Content Only': 'Content Only'

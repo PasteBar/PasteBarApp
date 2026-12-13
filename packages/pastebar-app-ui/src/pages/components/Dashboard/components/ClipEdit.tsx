@@ -1,10 +1,14 @@
 import { useEffect, useRef } from 'react'
 import { UniqueIdentifier } from '@dnd-kit/core'
+import { useQueryClient } from '@tanstack/react-query'
+import { invoke } from '@tauri-apps/api/core'
+import { CLIP } from '~/libs/board-constants'
 import {
   closeEdit,
   forceSaveClipNameEditingError,
   forceSaveEditClipName,
   isClipNameEditing,
+  openClipEditSaves,
   showLargeViewClipId,
   themeStoreAtom,
 } from '~/store'
@@ -30,7 +34,6 @@ import { MAX_ITEM_NAME_LENGTH, MINIMAL_ITEM_NAME_LENGTH } from '~/store/constant
 import { useUpdateItemById } from '~/hooks/queries/use-items'
 import { useSignal } from '~/hooks/use-signal'
 
-import { CLIP } from '~/libs/board-constants'
 import ColorSelector from './ColorSelector'
 
 export function ClipEditName({
@@ -59,12 +62,69 @@ export function ClipEditName({
   const isDark = themeDark()
 
   const { updateItemById } = useUpdateItemById()
+  const queryClient = useQueryClient()
   const isNameEditing = useSignal(isClipNameEditing.value)
   const isNoteEditing = useSignal(false)
+
+  // Done of the board: saves what is open, waits until it is saved, and fails when it is not
+  useEffect(() => {
+    const saveItem = async (updatedItem: Record<string, unknown>) => {
+      try {
+        const result = await invoke('update_item_by_id', { updatedItem })
+        if (result === 'ok') {
+          queryClient.invalidateQueries({
+            queryKey: ['get_active_collection_with_clips'],
+          })
+          return true
+        }
+        console.error('Failed to save the clip', result)
+      } catch (error) {
+        console.error('Failed to save the clip', error)
+      }
+      return false
+    }
+    const save = async () => {
+      if (!isNameEditing.value && !isNoteEditing.value) {
+        return true
+      }
+      // The name only while it is edited: a rename that was cancelled is not saved
+      if (
+        isNameEditing.value &&
+        (!renameEdit.value.length || renameEdit.value.length > MAX_ITEM_NAME_LENGTH)
+      ) {
+        renameError.value = true
+        return false
+      }
+      if (
+        isNoteEditing.value &&
+        !(await saveItem({ description: noteEdit.value, itemId: clipId }))
+      ) {
+        return false
+      }
+      if (isNameEditing.value) {
+        if (!(await saveItem({ name: renameEdit.value, itemId: clipId }))) {
+          return false
+        }
+        // A clip in the paste menu of the tray shows its new name there too
+        invoke('build_system_menu')
+      }
+      isNoteEditing.value = false
+      isNameEditing.value = false
+      return true
+    }
+    openClipEditSaves.add(save)
+    return () => {
+      openClipEditSaves.delete(save)
+    }
+  }, [clipId, queryClient])
 
   useEffect(() => {
     renameError.value = false
     isClipNameEditing.value = isNameEditing.value
+    // The input opens with the saved name, and so does its draft
+    if (isNameEditing.value) {
+      renameEdit.value = name ?? ''
+    }
   }, [isNameEditing.value])
 
   useEffect(() => {

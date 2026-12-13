@@ -32,6 +32,7 @@ use crate::services::settings_service::AppSettings;
 use crate::services::settings_service::SettingsMap;
 use crate::services::utils::{
   self, apply_global_templates, ensure_url_or_email_prefix, remove_special_bbcode_tags,
+  without_mask_wrapper,
 };
 use crate::{app_lock, quick_paste};
 
@@ -552,6 +553,8 @@ fn copy_or_open_menu_item(
   let value = item.value.as_deref().unwrap_or("");
 
   if item.is_link.unwrap_or(false) {
+    // A Secret link opens and copies its URL, not its mask
+    let value = without_mask_wrapper(value);
     if !is_copy_only {
       opener::open(ensure_url_or_email_prefix(value))
         .map_err(|e| format!("Failed to open url: {}", e))?;

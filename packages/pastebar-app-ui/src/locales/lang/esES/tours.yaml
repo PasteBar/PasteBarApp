@@ -252,7 +252,37 @@ SETTINGS_TOUR:
       alignment: start
       prefferedSide: right
 
-WHATS_NEW_0_8_TOUR:
+WHATS_NEW_0_8_1_TOUR:
+  - element: .board-panel-header_tour
+    popover:
+      title: 'Los clips muestran'
+      description: 'En el menú de un tablero, <b>Los clips muestran</b> enseña el contenido de sus clips bajo sus títulos, o en su lugar, para verlo sin abrir cada clip. También puedes elegirlo al editar un tablero.'
+      alignment: start
+      prefferedSide: right
+  - element: '[data-setting="isSecretAppListEnabled"]'
+    meta:
+      path: /app-settings/history
+    popover:
+      title: 'Lista de aplicaciones secretas'
+      description: 'El texto copiado de las aplicaciones de esta lista, como tu gestor de contraseñas, se guarda como <b>Secreto</b> y se enmascara. También puedes añadir una aplicación desde el menú de un elemento del historial copiado de ella. Está desactivado hasta que lo actives.'
+      alignment: center
+      prefferedSide: bottom
+  - element: '[data-setting="isPasteHidesPasteBar"]'
+    meta:
+      path: /app-settings/preferences
+    popover:
+      title: 'Pegar en la aplicación anterior a PasteBar'
+      description: 'Actívalo y al pegar desde la ventana principal o del historial <b>PasteBar se oculta</b> y pega de inmediato en la aplicación que usabas, como el pegado rápido. Está desactivado hasta que lo actives.'
+      alignment: center
+      prefferedSide: bottom
+  - element: '[data-setting="isQuickPasteHidesWindows"]'
+    meta:
+      path: /app-settings/preferences
+    popover:
+      title: 'Ocultar PasteBar mientras el pegado rápido está abierto'
+      description: 'En Windows, el pegado rápido y el pegado rápido de clips pueden <b>ocultar la ventana principal</b> mientras están abiertos, como en macOS. Vuelve al cerrarlos. Está desactivado hasta que lo actives.'
+      alignment: center
+      prefferedSide: bottom
   - element: '#history-find_tour'
     popover:
       title: 'Buscar con el teclado'
@@ -312,8 +342,29 @@ WHATS_NEW_0_8_TOUR:
       alignment: center
       prefferedSide: top
 
-WHATS_NEW_0_8_FIXES:
+WHATS_NEW_0_8_1_INTRO:
+  new: 'Nuevo'
+  play: 'Reproducir de nuevo'
+  quickClipPaste:
+    title: 'Pegado rápido de clips'
+    text: 'Una nueva ventana para pegar cualquier clip de tus tableros en la aplicación en la que trabajas, como hace el pegado rápido con el historial. Muévete por pestañas, tableros y clips con las <strong>flechas</strong> y pulsa <strong>Enter</strong> para pegar, o simplemente escribe para encontrar un clip. También puedes abrirla desde <strong>Ver > Ventana de pegado rápido de clips</strong>.'
+    hotkey: 'Define un atajo para abrirla desde cualquier aplicación'
+  quickPaste:
+    title: 'Pegado rápido'
+    text: 'El pegado rápido abre tu historial del portapapeles sobre la aplicación en la que trabajas. Elige un elemento con las <strong>flechas</strong> y pulsa <strong>Enter</strong> para pegarlo allí, o simplemente escribe para encontrarlo.'
+    hotkey: 'Define un atajo para abrirlo desde cualquier aplicación'
+
+WHATS_NEW_0_8_1_FIXES:
   heading: 'También corregido en esta versión'
+  forms:
+    title: 'Casillas en formularios'
+    text: 'Pulsación después de pegar tiene Space y Tab en varios órdenes, para marcar una casilla y pasar al siguiente campo. El texto antes de una pulsación ya no se pierde.'
+  historyMenu:
+    title: 'Ventana de historial más estable'
+    text: 'El menú de los elementos del historial y el menú de filtros ya no detienen la ventana con un error.'
+  done:
+    title: 'Hecho guarda tus cambios'
+    text: 'Hecho en un tablero guarda un título, un subtítulo o un nombre de clip que sigue abierto.'
   quickPaste:
     title: 'Quick Paste más rápido'
     text: 'Se abre mucho más rápido, conserva las letras que escribes enseguida y se abre en el monitor correcto.'

@@ -1,7 +1,7 @@
 import { invoke } from '@tauri-apps/api/core'
 import type { TFunction } from 'i18next'
 
-export type HotkeyAction = 'toggleWindows' | 'quickPaste'
+export type HotkeyAction = 'toggleWindows' | 'quickPaste' | 'quickClipPaste'
 
 export type HotkeyProblem =
   | 'unavailable'
@@ -64,9 +64,14 @@ export function clearHotkey(action: HotkeyAction) {
 }
 
 export function getHotkeyName(t: TFunction, action: HotkeyAction) {
-  return action === 'toggleWindows'
-    ? t('Show/Hide Main App Window', { ns: 'settings2' })
-    : t('Show/Hide Quick Paste Window', { ns: 'settings2' })
+  switch (action) {
+    case 'toggleWindows':
+      return t('Show/Hide Main App Window', { ns: 'settings2' })
+    case 'quickPaste':
+      return t('Show/Hide Quick Paste Window', { ns: 'settings2' })
+    case 'quickClipPaste':
+      return t('Show/Hide Quick Clip Paste Window', { ns: 'settings2' })
+  }
 }
 
 export function getHotkeyProblemText(t: TFunction, problem: HotkeyProblem) {

@@ -12,6 +12,8 @@ Add to: Добавить в
 Add to Menu: Добавить в меню
 AddTo:
   Add to Exclude and Delete: Добавить в исключения и удалить
+  Add to Secret Apps and Mask: 'Добавить в секретные приложения и скрыть'
+  Remove from Secret Apps: 'Удалить из секретных приложений'
   Add to Filter by Source: Добавить в фильтр по источнику
   Clip on Board: Клипы
   Paste Menu: Меню
@@ -108,3 +110,7 @@ Note Icon Types File: Файл
 Note Icon Types Message: Сообщение
 Note Icon Types Notebook: Блокнот
 'Edit Image': 'Редактировать изображение'
+'Clips Show': 'Клипы показывают'
+'Title': 'Название'
+'Title and Content': 'Название и содержимое'
+'Content Only': 'Только содержимое'

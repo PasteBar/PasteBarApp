@@ -9,7 +9,12 @@ import React, {
 import { UniqueIdentifier } from '@dnd-kit/core'
 import { invoke } from '@tauri-apps/api/core'
 import { listen } from '@tauri-apps/api/event'
-import { isKeyAltPressed, isKeyCtrlPressed, settingsStoreAtom } from '~/store'
+import {
+  isKeyAltPressed,
+  isKeyCtrlPressed,
+  settingsStore,
+  settingsStoreAtom,
+} from '~/store'
 import { useAtomValue } from 'jotai'
 import { throttle } from 'lodash-es'
 import { ArrowDownFromLine, ArrowUpToLine, Search } from 'lucide-react'
@@ -29,6 +34,7 @@ import ToolTip from '~/components/atoms/tooltip'
 import { Box, ButtonGhost, Flex, Input, Text } from '~/components/ui'
 
 import { clipboardHistoryStoreAtom } from '~/store/clipboardHistoryStore'
+import { HISTORY_MASKED_EVENT } from '~/store/constants'
 import { isQuickPasteSelectionMoved } from '~/store/signalStore'
 import { themeStoreAtom } from '~/store/themeStore'
 import { uiStoreAtom } from '~/store/uiStore'
@@ -39,10 +45,7 @@ import {
   useInfiniteClipboardHistory,
   useMovePinnedClipboardHistoryUpDown,
 } from '~/hooks/queries/use-history-items'
-import {
-  useCopyPasteHistoryItem,
-  usePasteHistoryItem,
-} from '~/hooks/use-copypaste-history-item'
+import { useCopyPasteHistoryItem } from '~/hooks/use-copypaste-history-item'
 import { useDebounce } from '~/hooks/use-debounce'
 import { useShowLinksWithKey } from '~/hooks/use-show-links-with-key'
 import { useSignal } from '~/hooks/use-signal'
@@ -108,18 +111,28 @@ async function invokeCopyPasteHistoryItem(
   historyId: UniqueIdentifier,
   isQuickPasteCopyOnly: boolean,
   isQuickPasteAutoClose: boolean,
-  handleCopyHistoryItem: (id: UniqueIdentifier) => void,
-  handlePasteHistoryItem: (id: UniqueIdentifier, delay?: number) => void
+  handleCopyHistoryItem: (id: UniqueIdentifier) => void
 ) {
   try {
+    // The window can stay open: changed in another window meanwhile, the options count at once
+    try {
+      const { settings } = JSON.parse(await invoke<string>('get_app_settings'))
+      isQuickPasteCopyOnly = settings.isQuickPasteCopyOnly?.valueBool ?? false
+      isQuickPasteAutoClose = settings.isQuickPasteAutoClose?.valueBool ?? true
+      settingsStore.setState({ isQuickPasteCopyOnly, isQuickPasteAutoClose })
+    } catch (error) {
+      // Without them, a paste could go to an app after Copy only was turned on
+      console.error('Failed to read the settings', error)
+      return
+    }
     if (isQuickPasteCopyOnly) {
       handleCopyHistoryItem(historyId)
     } else {
-      if (isQuickPasteAutoClose) {
-        await invoke('quickpaste_hide_paste_close', { historyId })
-      } else {
-        handlePasteHistoryItem(historyId, 0)
-      }
+      // Without auto close it comes back after the paste. Open, it would get the paste itself.
+      await invoke('quickpaste_hide_paste_close', {
+        historyId,
+        keepOpen: !isQuickPasteAutoClose,
+      })
     }
   } catch (error) {
     console.error('Error copying/pasting history item:', error)
@@ -180,21 +193,12 @@ export default function ClipboardHistoryQuickPastePage() {
   const [copiedHistoryItem, handleCopyHistoryItem] = useCopyPasteHistoryItem({
     delay: 100,
     onCopied: () => {
-      if (isQuickPasteAutoClose) {
+      // As read just before the copy, also when changed in another window
+      if (settingsStore.getState().isQuickPasteAutoClose) {
         appWindow.destroy()
       }
     },
   })
-
-  const [pastedHistoryItem, pastingCountDown, handlePasteHistoryItem] =
-    usePasteHistoryItem({
-      delay: 100,
-      onPasted: () => {
-        if (isQuickPasteAutoClose) {
-          appWindow.destroy()
-        }
-      },
-    })
 
   // Create wrapper functions for the row component
   const onCopyHistoryItem = useCallback(
@@ -210,16 +214,10 @@ export default function ClipboardHistoryQuickPastePage() {
         historyId,
         isQuickPasteCopyOnly,
         isQuickPasteAutoClose,
-        handleCopyHistoryItem,
-        handlePasteHistoryItem
+        handleCopyHistoryItem
       )
     },
-    [
-      isQuickPasteCopyOnly,
-      isQuickPasteAutoClose,
-      handleCopyHistoryItem,
-      handlePasteHistoryItem,
-    ]
+    [isQuickPasteCopyOnly, isQuickPasteAutoClose, handleCopyHistoryItem]
   )
 
   const {
@@ -352,7 +350,13 @@ export default function ClipboardHistoryQuickPastePage() {
     ? JSON.stringify([debouncedSearchTerm, historyFilters, codeFilters, appFilters])
     : ''
   // Until the results of a new search arrive, the list still has the previous ones
-  const isListCurrent = !hasSearchOrFilter || clipboardHistory === currentSearchResults
+  // Its rows masked since are still these results
+  const { foundClipboardHistorySource } = useAtomValue(clipboardHistoryStoreAtom)
+  const isListCurrent =
+    !hasSearchOrFilter ||
+    clipboardHistory === currentSearchResults ||
+    (Boolean(currentSearchResults) &&
+      foundClipboardHistorySource === currentSearchResults)
   // One letter does not search
   const isSearchCurrent =
     isListCurrent &&
@@ -449,8 +453,7 @@ export default function ClipboardHistoryQuickPastePage() {
         itemId,
         isQuickPasteCopyOnly,
         isQuickPasteAutoClose,
-        handleCopyHistoryItem,
-        handlePasteHistoryItem
+        handleCopyHistoryItem
       )
     },
     {
@@ -473,8 +476,7 @@ export default function ClipboardHistoryQuickPastePage() {
         itemId,
         isQuickPasteCopyOnly,
         isQuickPasteAutoClose,
-        handleCopyHistoryItem,
-        handlePasteHistoryItem
+        handleCopyHistoryItem
       )
     },
     {
@@ -553,6 +555,17 @@ export default function ClipboardHistoryQuickPastePage() {
       })
     }
   }, [doRefetchFindClipboardHistory])
+
+  // Made Secret or not in any window: the Secret filter finds it, or no longer does
+  useEffect(() => {
+    if (!historyFilters.includes('secret')) return
+    const listenToMaskedUnlisten = listen(HISTORY_MASKED_EVENT, () => {
+      refetchFindClipboardHistory()
+    })
+    return () => {
+      listenToMaskedUnlisten.then(unlisten => unlisten())
+    }
+  }, [historyFilters, refetchFindClipboardHistory])
 
   useEffect(() => {
     const loadComponents = async () => {
@@ -671,8 +684,7 @@ export default function ClipboardHistoryQuickPastePage() {
         selectedItemId,
         isQuickPasteCopyOnly,
         isQuickPasteAutoClose,
-        handleCopyHistoryItem,
-        handlePasteHistoryItem
+        handleCopyHistoryItem
       )
     }
   }
@@ -1366,7 +1378,10 @@ const SearchInput = React.memo(
         onKeyDown={e => {
           // Allow navigation keys, Escape and Ctrl+P to bubble up
           if (
-            !((e.ctrlKey || e.metaKey) && (e.code === 'KeyP' || e.key.toLowerCase() === 'p')) &&
+            !(
+              (e.ctrlKey || e.metaKey) &&
+              (e.code === 'KeyP' || e.key.toLowerCase() === 'p')
+            ) &&
             !keyEscape.includes(e.key) &&
             !keyUp.includes(e.key) &&
             !keyDown.includes(e.key) &&

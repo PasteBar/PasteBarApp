@@ -252,7 +252,37 @@ SETTINGS_TOUR:
       alignment: start
       prefferedSide: right
 
-WHATS_NEW_0_8_TOUR:
+WHATS_NEW_0_8_1_TOUR:
+  - element: .board-panel-header_tour
+    popover:
+      title: 'Clips Show'
+      description: 'In the menu of a board, <b>Clips Show</b> shows the content of its clips under their titles, or instead of them, so you see them without opening each clip. You can also choose it when you edit a board.'
+      alignment: start
+      prefferedSide: right
+  - element: '[data-setting="isSecretAppListEnabled"]'
+    meta:
+      path: /app-settings/history
+    popover:
+      title: 'Secret Apps List'
+      description: 'Text copied from the apps in this list, such as your password manager, is saved as <b>Secret</b> and masked. You can also add an app from the menu of a history item copied from it. This is off until you turn it on.'
+      alignment: center
+      prefferedSide: bottom
+  - element: '[data-setting="isPasteHidesPasteBar"]'
+    meta:
+      path: /app-settings/preferences
+    popover:
+      title: 'Paste Into the App Before PasteBar'
+      description: 'Turn this on and a paste from the main or history window <b>hides PasteBar</b> and pastes at once into the app you were using, as Quick Paste does. This is off until you turn it on.'
+      alignment: center
+      prefferedSide: bottom
+  - element: '[data-setting="isQuickPasteHidesWindows"]'
+    meta:
+      path: /app-settings/preferences
+    popover:
+      title: 'Hide PasteBar While Quick Paste Is Open'
+      description: 'On Windows, Quick Paste and Quick Clip Paste can <b>hide the main window</b> while they are open, as on macOS. It comes back when they close. This is off until you turn it on.'
+      alignment: center
+      prefferedSide: bottom
   - element: '#history-find_tour'
     popover:
       title: 'Find with the Keyboard'
@@ -312,8 +342,29 @@ WHATS_NEW_0_8_TOUR:
       alignment: center
       prefferedSide: top
 
-WHATS_NEW_0_8_FIXES:
+WHATS_NEW_0_8_1_INTRO:
+  new: 'New'
+  play: 'Play Again'
+  quickClipPaste:
+    title: 'Quick Clip Paste'
+    text: 'A new window to paste any clip of your boards into the app you are working in, as Quick Paste does for your history. Move through tabs, boards and clips with the <strong>arrow keys</strong> and press <strong>Enter</strong> to paste, or just type to find a clip. You can also open it from <strong>View > Quick Clip Paste Window</strong>.'
+    hotkey: 'Set a hotkey to open it from any app'
+  quickPaste:
+    title: 'Quick Paste'
+    text: 'Quick Paste opens your clipboard history over the app you are working in. Choose an item with the <strong>arrow keys</strong> and press <strong>Enter</strong> to paste it there, or just type to find it.'
+    hotkey: 'Set a hotkey to open it from any app'
+
+WHATS_NEW_0_8_1_FIXES:
   heading: 'Also Fixed in This Version'
+  forms:
+    title: 'Checkboxes in forms'
+    text: 'Key Press After Paste has Space and Tab in several orders, to tick a checkbox and go on to the next field. The text before a key press is no longer lost.'
+  historyMenu:
+    title: 'Steadier history window'
+    text: 'The menu of history items and the filter menu no longer stop the window with an error.'
+  done:
+    title: 'Done saves your edits'
+    text: 'Done on a board saves a title, a subtitle or a clip name that is still open.'
   quickPaste:
     title: 'Faster Quick Paste'
     text: 'It opens much faster, keeps the letters you type right away, and opens on the right monitor.'

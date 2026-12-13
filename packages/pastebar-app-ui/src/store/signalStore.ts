@@ -11,7 +11,6 @@ import { CreateDashboardItemType, CreateMenuItem } from '~/types/menu'
 
 import { ACTION_TYPE_COMFIRMATION_MODAL, APP_TOURS, WHATS_NEW_TOUR } from './constants'
 import { Song, SongSourceType } from './playerStore'
-
 import { settingsStore } from './settingsStore'
 
 type ValueOf<T> = T[keyof T]
@@ -29,6 +28,8 @@ export const resetPassCodeNumberOfTried = signal<number>(0)
 export const openActionConfirmModal = signal(false)
 export const openAboutPasteBarModal = signal(false)
 export const isAnnouncementOpen = signal(false)
+/** A new installation: Quick Clip Paste and Quick Paste with their hotkeys, after the language */
+export const isGetStartedOpen = signal(false)
 /** Help > the item of the announcement: shown again, also when it was seen */
 export const isAnnouncementRequested = signal(false)
 export const openContactUsFormModal = signal(false)
@@ -96,6 +97,12 @@ export const isFullyExpandViewBoard = signal(false)
 export const createFirstBoard = signal(false)
 export const isBoardNameEditing = signal(false)
 export const showBoardNameNotSavedError = signal(false)
+/** Set by the edit view of a board: saves its open title and subtitle. False when the title cannot be saved */
+export const openBoardEditSave: {
+  current: { boardId: UniqueIdentifier; save: () => Promise<boolean> } | null
+} = { current: null }
+/** Done of a board saves the clip names and notes still open, and waits for each: false when one is not saved */
+export const openClipEditSaves = new Set<() => Promise<boolean>>()
 export const highLightBoardId = signal<UniqueIdentifier | null>(null)
 
 // Menu Signals
@@ -219,6 +226,7 @@ export const isAnyModalOpen = computed(
     openActionConfirmModal.value ||
     openAboutPasteBarModal.value ||
     isAnnouncementOpen.value ||
+    isGetStartedOpen.value ||
     openContactUsFormModal.value ||
     openOSXSystemPermissionsModal.value ||
     showInvalidTrackWarningAddSong.value ||
@@ -335,83 +343,89 @@ if (!window.isQuickPasteWindow) {
   })
 }
 
-export const listenToSignalStoreEvents = listenToWindows('signal-store-sync', async event => {
-  const { payload } = event
-  const { signal, value } = payload as {
-    signal: string
-    value:
-      | string
-      | boolean
-      | number
-      | null
-      | UniqueIdentifier
-      | UniqueIdentifier[]
-      | CreateDashboardItemType
-  }
-  if (
-    (window.isHistoryWindow && event.windowLabel !== 'history') ||
-    (window.isMainWindow && event.windowLabel !== 'main')
-  ) {
-    if (signal === 'showLargeViewHistoryId' && showLargeViewHistoryId.value !== value) {
-      if (window.isMainWindow) {
-        emit('navigate-main', {
-          location: '/history',
-        })
-        const isVisible = await appWindow.isVisible()
-        if (!isVisible) {
-          // appWindow.show()
-        }
-      }
-
-      showLargeViewHistoryId.value = value as UniqueIdentifier | null
-      return
+export const listenToSignalStoreEvents = listenToWindows(
+  'signal-store-sync',
+  async event => {
+    const { payload } = event
+    const { signal, value } = payload as {
+      signal: string
+      value:
+        | string
+        | boolean
+        | number
+        | null
+        | UniqueIdentifier
+        | UniqueIdentifier[]
+        | CreateDashboardItemType
     }
-    if (signal === 'hasDashboardItemCreate' && hasDashboardItemCreate.value !== value) {
-      hasDashboardItemCreate.value = value as CreateDashboardItemType | null
-      return
-    }
-
     if (
-      signal === 'createClipHistoryItemIds' &&
-      !compareIdArrays(createClipHistoryItemIds.value, value as UniqueIdentifier[] | null)
+      (window.isHistoryWindow && event.windowLabel !== 'history') ||
+      (window.isMainWindow && event.windowLabel !== 'main')
     ) {
-      console.log('createClipHistoryItemIds.value', createClipHistoryItemIds.value)
-      // Not when it is cleared, which the history window also does when it loads
-      if (window.isMainWindow && Array.isArray(value) && value.length > 0) {
-        if (!(await appWindow.isVisible()) || (await appWindow.isMinimized())) {
-          showWindow()
+      if (signal === 'showLargeViewHistoryId' && showLargeViewHistoryId.value !== value) {
+        if (window.isMainWindow) {
+          emit('navigate-main', {
+            location: '/history',
+          })
+          const isVisible = await appWindow.isVisible()
+          if (!isVisible) {
+            // appWindow.show()
+          }
         }
+
+        showLargeViewHistoryId.value = value as UniqueIdentifier | null
+        return
       }
-      createClipHistoryItemIds.value = value as UniqueIdentifier[] | null
-      return
-    }
-
-    if (signal === 'isCreatingMenuItem' && isCreatingMenuItem.value !== value) {
-      isCreatingMenuItem.value = value as boolean
-      return
-    }
-
-    if (
-      signal === 'createMenuItemFromHistoryId' &&
-      createMenuItemFromHistoryId.value !== value
-    ) {
-      if (window.isMainWindow) {
-        if (
-          value &&
-          (!(await appWindow.isVisible()) || (await appWindow.isMinimized()))
-        ) {
-          showWindow()
-        }
-        createMenuItemFromHistoryId.value = value as string | null
+      if (signal === 'hasDashboardItemCreate' && hasDashboardItemCreate.value !== value) {
+        hasDashboardItemCreate.value = value as CreateDashboardItemType | null
+        return
       }
 
-      return
-    }
+      if (
+        signal === 'createClipHistoryItemIds' &&
+        !compareIdArrays(
+          createClipHistoryItemIds.value,
+          value as UniqueIdentifier[] | null
+        )
+      ) {
+        console.log('createClipHistoryItemIds.value', createClipHistoryItemIds.value)
+        // Not when it is cleared, which the history window also does when it loads
+        if (window.isMainWindow && Array.isArray(value) && value.length > 0) {
+          if (!(await appWindow.isVisible()) || (await appWindow.isMinimized())) {
+            showWindow()
+          }
+        }
+        createClipHistoryItemIds.value = value as UniqueIdentifier[] | null
+        return
+      }
 
-    if (signal === 'isAppLocked' && isAppLocked.value !== value) {
-      isAppLocked.value = value as boolean
+      if (signal === 'isCreatingMenuItem' && isCreatingMenuItem.value !== value) {
+        isCreatingMenuItem.value = value as boolean
+        return
+      }
 
-      return
+      if (
+        signal === 'createMenuItemFromHistoryId' &&
+        createMenuItemFromHistoryId.value !== value
+      ) {
+        if (window.isMainWindow) {
+          if (
+            value &&
+            (!(await appWindow.isVisible()) || (await appWindow.isMinimized()))
+          ) {
+            showWindow()
+          }
+          createMenuItemFromHistoryId.value = value as string | null
+        }
+
+        return
+      }
+
+      if (signal === 'isAppLocked' && isAppLocked.value !== value) {
+        isAppLocked.value = value as boolean
+
+        return
+      }
     }
   }
-})
+)

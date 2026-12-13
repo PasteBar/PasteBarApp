@@ -247,7 +247,37 @@ SETTINGS_TOUR:
       description: Klik om vanuit de instellingen terug te gaan naar de hoofdweergave van de applicatie.
       alignment: start
       prefferedSide: right
-WHATS_NEW_0_8_TOUR:
+WHATS_NEW_0_8_1_TOUR:
+  - element: .board-panel-header_tour
+    popover:
+      title: 'Clips tonen'
+      description: 'In het menu van een bord toont <b>Clips tonen</b> de inhoud van de clips onder hun titels, of in plaats daarvan, zodat je die ziet zonder elke clip te openen. Je kunt het ook kiezen bij het bewerken van een bord.'
+      alignment: start
+      prefferedSide: right
+  - element: '[data-setting="isSecretAppListEnabled"]'
+    meta:
+      path: /app-settings/history
+    popover:
+      title: 'Lijst met geheime apps'
+      description: 'Tekst die je kopieert uit de apps in deze lijst, zoals je wachtwoordbeheerder, wordt als <b>Geheim</b> opgeslagen en gemaskeerd. Je kunt een app ook toevoegen via het menu van een geschiedenisitem dat eruit gekopieerd is. Dit staat uit tot je het aanzet.'
+      alignment: center
+      prefferedSide: bottom
+  - element: '[data-setting="isPasteHidesPasteBar"]'
+    meta:
+      path: /app-settings/preferences
+    popover:
+      title: 'Plakken in de app vóór PasteBar'
+      description: 'Zet dit aan en plakken vanuit het hoofd- of geschiedenisvenster <b>verbergt PasteBar</b> en plakt meteen in de app die je gebruikte, zoals Snel plakken. Dit staat uit tot je het aanzet.'
+      alignment: center
+      prefferedSide: bottom
+  - element: '[data-setting="isQuickPasteHidesWindows"]'
+    meta:
+      path: /app-settings/preferences
+    popover:
+      title: 'PasteBar verbergen zolang Snel plakken open is'
+      description: 'Op Windows kunnen Snel plakken en Snel clips plakken <b>het hoofdvenster verbergen</b> zolang ze open zijn, zoals op macOS. Het komt terug als ze sluiten. Dit staat uit tot je het aanzet.'
+      alignment: center
+      prefferedSide: bottom
   - element: '#history-find_tour'
     popover:
       title: Zoeken met het toetsenbord
@@ -306,8 +336,29 @@ WHATS_NEW_0_8_TOUR:
       description: Sla uw instellingen op in een bestand en gebruik ze op een andere computer. Uw clips en uw geschiedenis zitten <b>niet</b> in dit bestand.
       alignment: center
       prefferedSide: top
-WHATS_NEW_0_8_FIXES:
+WHATS_NEW_0_8_1_INTRO:
+  new: 'Nieuw'
+  play: 'Opnieuw afspelen'
+  quickClipPaste:
+    title: 'Snel clips plakken'
+    text: 'Een nieuw venster om elke clip van je borden te plakken in de app waarin je werkt, zoals Snel plakken dat doet voor de geschiedenis. Ga met de <strong>pijltjestoetsen</strong> door tabbladen, borden en clips en druk op <strong>Enter</strong> om te plakken, of typ om een clip te vinden. Je kunt het ook openen via <strong>Weergave > Venster Snel clips plakken</strong>.'
+    hotkey: 'Stel een sneltoets in om het vanuit elke app te openen'
+  quickPaste:
+    title: 'Snel plakken'
+    text: 'Snel plakken opent je klembordgeschiedenis boven de app waarin je werkt. Kies een item met de <strong>pijltjestoetsen</strong> en druk op <strong>Enter</strong> om het daar te plakken, of typ om het te vinden.'
+    hotkey: 'Stel een sneltoets in om het vanuit elke app te openen'
+
+WHATS_NEW_0_8_1_FIXES:
   heading: Ook opgelost in deze versie
+  forms:
+    title: 'Selectievakjes in formulieren'
+    text: 'Toetsaanslag na plakken heeft Space en Tab in meerdere volgordes, om een vakje aan te vinken en naar het volgende veld te gaan. De tekst vóór een toetsaanslag gaat niet meer verloren.'
+  historyMenu:
+    title: 'Stabieler geschiedenisvenster'
+    text: 'Het menu van geschiedenisitems en het filtermenu stoppen het venster niet meer met een fout.'
+  done:
+    title: 'Klaar slaat je wijzigingen op'
+    text: 'Klaar op een bord slaat een titel, ondertitel of clipnaam op die nog open is.'
   quickPaste:
     title: Snel plakken is sneller
     text: Het opent veel sneller, onthoudt de letters die u meteen typt en opent op de juiste monitor.

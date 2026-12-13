@@ -38,12 +38,17 @@ function fakeTauri({ total, pinned, autoUpdate, pinnedStoredInReverse, saved, fi
     get_app_settings: () => JSON.stringify({ settings, constants: { APP_DETECT_LANGUAGES_SUPPORTED: [], appDetectLanguagesSupported: [] }, permissionstrusted: true }),
     get_clipboard_history: ({ limit, offset }) => db.items.slice(offset, offset + limit),
     get_clipboard_history_pinned: () => pins,
+    get_shown_clipboard_history_by_id: ({ historyId }) => db.items.find(i => i.historyId === historyId) ?? null,
     find_clipboard_histories_by_value_or_filters: ({ query }) =>
       db.items.filter(i => i.value.includes(query)).slice(0, 100),
     get_bool_setting: () => false,
-    get_hotkeys: () => [{ action: 'toggleWindows', label: 'Ctrl+Alt+K', problem: null }, { action: 'quickPaste', label: null, problem: null }],
+    get_hotkeys: () => [{ action: 'toggleWindows', label: 'Ctrl+Alt+K', problem: null }, { action: 'quickPaste', label: null, problem: null }, { action: 'quickClipPaste', label: null, problem: null }],
   }
   window.__calls = []
+  // Saved settings, to change in another window
+  window.__settings = settings
+  // The fake commands of the history, to change in a test
+  window.__historyCommands = commands
   window.__TAURI_METADATA__ = { __windows: [{ label: 'quickpaste' }], __currentWindow: { label: 'quickpaste' } }
   window.__TAURI_IPC__ = async message => {
     const { cmd, callback, error, ...args } = message
@@ -70,6 +75,22 @@ function fakeTauri({ total, pinned, autoUpdate, pinnedStoredInReverse, saved, fi
     window.__emit('clipboard://clipboard-monitor/update', 'clipboard update')
     return item.historyId
   }
+  // Made Secret, as the database gives it then
+  const unmasked = {}
+  // quiet: made Secret in another window, which tells every window with the event of masking only
+  window.__mask = (id, quiet) => {
+    const item = db.items.find(i => i.historyId === id)
+    unmasked[id] = { value: item.value, valuePreview: item.valuePreview }
+    Object.assign(item, { isMasked: true, value: '********', valuePreview: '********' })
+    if (quiet) window.__emit('history://masked', { historyId: id, isMasked: true })
+    else window.__emit('clipboard://clipboard-monitor/update', 'clipboard update')
+  }
+  // Not Secret any more, in another window, which tells every window
+  window.__unmask = id => {
+    const item = db.items.find(i => i.historyId === id)
+    Object.assign(item, { isMasked: false, ...unmasked[id] })
+    window.__emit('history://masked', { historyId: id, isMasked: false })
+  }
   // Copied again, or deleted without telling this window
   window.__recapture = id => {
     const old = db.items.find(i => i.historyId === id)
@@ -92,13 +113,15 @@ function fakeTauri({ total, pinned, autoUpdate, pinnedStoredInReverse, saved, fi
 
 // saved: settings as they are in the database, such as { isQuickPasteCopyOnly: { valueBool: true } }
 // first: changes to the first items of the history, such as [{ value: 'a text' }]
-async function open({ total = 300, pinned = 0, autoUpdate = true, pinnedStoredInReverse = false, saved = {}, first = [] } = {}) {
+// mode: the mode that the backend gives the window when it opens it
+async function open({ total = 300, pinned = 0, autoUpdate = true, pinnedStoredInReverse = false, saved = {}, first = [], mode } = {}) {
   const browser = await chromium.launch({ channel: 'chrome', headless: true })
   const page = await browser.newPage({ viewport: { width: 310, height: 420 } })
   const errors = []
   page.on('pageerror', e => errors.push(String(e).slice(0, 200)))
   await page.addInitScript(fakeTauri, { total, pinned, autoUpdate, pinnedStoredInReverse, saved, first })
   await page.addInitScript(tauri2.shim, tauri2.options())
+  if (mode) await page.addInitScript(m => { window.quickPasteMode = m }, mode)
   await page.goto(URL)
   await page.waitForSelector('[role=option]', { timeout: 60000 })
   await page.waitForTimeout(800)

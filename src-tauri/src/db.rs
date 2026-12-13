@@ -428,3 +428,27 @@ pub fn get_config_file_path() -> PathBuf {
 //     },
 //   ))
 // }
+
+#[cfg(test)]
+mod tests {
+  use super::*;
+
+  #[derive(QueryableByName)]
+  struct IndexName {
+    #[diesel(sql_type = diesel::sql_types::Text)]
+    name: String,
+  }
+
+  /// All migrations run on a new database, and the last one finds the Secret items by an index
+  #[test]
+  fn migrations_run_and_index_secret_items() {
+    let mut connection = SqliteConnection::establish(":memory:").unwrap();
+    connection.run_pending_migrations(MIGRATIONS).unwrap();
+    let names: Vec<IndexName> = diesel::sql_query(
+      "SELECT name FROM sqlite_master WHERE type = 'index' AND tbl_name = 'clipboard_history'",
+    )
+    .load(&mut connection)
+    .unwrap();
+    assert!(names.iter().any(|index| index.name == "idx_is_masked"));
+  }
+}

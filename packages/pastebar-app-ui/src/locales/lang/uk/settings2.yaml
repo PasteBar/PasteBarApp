@@ -9,12 +9,15 @@ Hide collections menu dropdown on the navigation bar: Приховати вип�
 Hide collections menu on the navbar: Приховати меню колекцій на панелі навігації
 Hide the App Dock Icon: Приховати іконку додатку в Dock
 Keep multiple clips open: Кілька відкритих кліпів
+Default border size for new clips: 'Розмір межі нового кліпу за замовчуванням'
+The left border of a clip that is added to a board, also from the history. Each clip can still get its own size where its color is chosen.: 'Ліва межа кліпу, доданого на дошку, також з історії. Кожному кліпу можна задати власний розмір там, де вибирається його колір.'
 ? Keep saved clips open on any board when you open another one. When this is off, opening a clip closes the one that was open before.
 : Збережені кліпи залишаються відкритими на будь-якій дошці, коли ви відкриваєте інший. Якщо вимкнено, під час відкриття кліпу попередній закривається.
 Keep the main application window hidden when the app restarts. You can reopen it using the menu bar or taskbar menu, or using global hotkeys.: Тримати головне вікно додатку прихованим при перезапуску. Ви можете відкрити його через меню в рядку меню або панелі завдань, або використовуючи глобальні гарячі клавіші.
 No keys set: Клавіші не встановлені
 Press keys: Натисніть клавіші
 Quick Paste Window: Вікно швидкої вставки
+Quick Clip Paste Window: "Вікно швидкої вставки кліпів"
 Remove PasteBar app icon from the macOS Dock while keeping the app running in the background. The app remains accessible via the menu bar icon. Requires an app restart to take effect.: Видалити іконку PasteBar з macOS Dock, залишаючи додаток запущеним у фоні. Додаток залишається доступним через іконку в рядку меню. Потрібен перезапуск додатку.
 Set: Встановити
 Set system OS hotkeys to show/hide the main app window and quick paste window: Встановити системні гарячі клавіші для показу/приховування головного вікна та вікна швидкої вставки. Підтримує комбінації до 3 клавіш.
@@ -37,6 +40,7 @@ Show collections menu on the navbar: Показувати меню колекц�
 Show navbar elements on hover only: Показувати елементи панелі тільки при наведенні
 Show/Hide Main App Window: Показати/Приховати головне вікно
 Show/Hide Quick Paste Window: Показати/Приховати вікно швидкої вставки
+Show/Hide Quick Clip Paste Window: "Показати/Приховати вікно швидкої вставки кліпів"
 PasteBar Quick Paste: PasteBar Швидка Вставка
 Show Note Icons on Clips: Показувати іконки заміток на кліпах
 Display persistent icons on clips that have notes to improve visual organization and make notes easier to discover.: Відображати постійні іконки на кліпах з замітками для покращення візуальної організації та полегшення пошуку заміток.
@@ -134,3 +138,13 @@ Try again: 'Повторити'
 'Set the pinned board and the boards in all tabs back to their default sizes': 'Повернути закріпленій дошці та дошкам у всіх вкладках розміри за замовчуванням'
 'Reset Board Sizes to Default': 'Повернути розміри за замовчуванням'
 'The boards have their default sizes again': 'Дошки знову мають розміри за замовчуванням'
+'Secret Apps List': 'Список секретних застосунків'
+'Text copied from the applications listed below is saved as Secret, so it is masked in the history and in the menus. Case insensitive.': 'Текст, скопійований із застосунків зі списку нижче, зберігається як секрет, тому він прихований маскою в історії та в меню. Без урахування регістру.'
+'Concealed Copies Are Secret': 'Приховані копії — секретні'
+'Password managers such as KeePass, KeePassXC, Bitwarden and 1Password mark the passwords they copy as concealed. When this is on, such a copy is saved as Secret, from any app.': 'Менеджери паролів, як-от KeePass, KeePassXC, Bitwarden і 1Password, позначають скопійовані паролі як приховані. Якщо ввімкнено, така копія з будь-якого застосунку зберігається як секрет.'
+'Paste Into the App Before PasteBar': 'Вставляти в застосунок перед PasteBar'
+'A paste from the main window or the history window hides PasteBar and pastes at once into the app that was in front of it, as Quick Paste does, without the paste delay. A paste with its own delay, and the paste of several selected items, work as before.': 'Вставлення з головного вікна або вікна історії приховує PasteBar і одразу вставляє в застосунок, який був на передньому плані перед ним, як це робить швидка вставка, без затримки вставлення. Вставлення з власною затримкою та вставлення кількох вибраних елементів працюють як раніше.'
+'Hide PasteBar While Quick Paste Is Open': 'Приховувати PasteBar, поки відкрита швидка вставка'
+'Opening Quick Paste or Quick Clip Paste hides the main window and the history window, as on macOS. When it closes, they come back behind the app you pasted into.': 'Відкриття швидкої вставки або швидкої вставки кліпів приховує головне вікно і вікно історії, як у macOS. Після закриття вони повертаються позаду застосунку, у який ви вставили.'
+'Quick Paste and Quick Clip Paste Options': 'Параметри швидкої вставки і швидкої вставки кліпів'
+'Configure the behavior of the Quick Paste and Quick Clip Paste windows when selecting items. The same options apply to both windows.': 'Налаштуйте поведінку вікон швидкої вставки і швидкої вставки кліпів під час вибору елементів. Ті самі параметри діють в обох вікнах.'

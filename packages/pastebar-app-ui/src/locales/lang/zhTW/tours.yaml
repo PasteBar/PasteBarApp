@@ -252,7 +252,37 @@ SETTINGS_TOUR:
       alignment: start
       prefferedSide: right
 
-WHATS_NEW_0_8_TOUR:
+WHATS_NEW_0_8_1_TOUR:
+  - element: .board-panel-header_tour
+    popover:
+      title: '剪輯顯示'
+      description: '在看板選單中，<b>剪輯顯示</b>會在標題下方或取代標題顯示片段內容，無需逐一開啟片段即可查看。編輯看板時也可以選擇。'
+      alignment: start
+      prefferedSide: right
+  - element: '[data-setting="isSecretAppListEnabled"]'
+    meta:
+      path: /app-settings/history
+    popover:
+      title: '密鑰應用程式清單'
+      description: '從此清單中的應用程式（例如密碼管理器）複製的文字會儲存為<b>密鑰</b>並被遮蓋。也可以從該應用程式複製的歷史項目選單中新增應用程式。在你開啟之前保持關閉。'
+      alignment: center
+      prefferedSide: bottom
+  - element: '[data-setting="isPasteHidesPasteBar"]'
+    meta:
+      path: /app-settings/preferences
+    popover:
+      title: '貼到 PasteBar 之前的應用程式'
+      description: '開啟後，從主視窗或歷史視窗貼上會<b>隱藏 PasteBar</b>，並像快速貼上一樣立即貼到你正在使用的應用程式。在你開啟之前保持關閉。'
+      alignment: center
+      prefferedSide: bottom
+  - element: '[data-setting="isQuickPasteHidesWindows"]'
+    meta:
+      path: /app-settings/preferences
+    popover:
+      title: '快速貼上開啟時隱藏 PasteBar'
+      description: '在 Windows 上，快速貼上和快速貼上片段開啟時可以像在 macOS 上一樣<b>隱藏主視窗</b>，關閉後它會回來。在你開啟之前保持關閉。'
+      alignment: center
+      prefferedSide: bottom
   - element: '#history-find_tour'
     popover:
       title: '用鍵盤尋找'
@@ -312,8 +342,29 @@ WHATS_NEW_0_8_TOUR:
       alignment: center
       prefferedSide: top
 
-WHATS_NEW_0_8_FIXES:
+WHATS_NEW_0_8_1_INTRO:
+  new: '新功能'
+  play: '再次播放'
+  quickClipPaste:
+    title: '快速貼上片段'
+    text: '一個新視窗，可將看板中的任何片段貼到你正在使用的應用程式中，就像快速貼上之於歷史記錄。用<strong>方向鍵</strong>在分頁、看板和片段之間移動，按<strong>Enter</strong>貼上，或直接輸入以尋找片段。也可以從<strong>檢視 > 快速貼上片段視窗</strong>開啟。'
+    hotkey: '設定快速鍵，即可在任何應用程式中開啟它'
+  quickPaste:
+    title: '快速貼上'
+    text: '快速貼上會在你正在使用的應用程式上方開啟剪貼簿歷史記錄。用<strong>方向鍵</strong>選擇一項，按<strong>Enter</strong>將其貼到那裡，或直接輸入以尋找。'
+    hotkey: '設定快速鍵，即可在任何應用程式中開啟它'
+
+WHATS_NEW_0_8_1_FIXES:
   heading: '此版本也修正了'
+  forms:
+    title: '表單中的核取方塊'
+    text: '貼上後按鍵新增多種順序的Space 和 Tab，可勾選核取方塊並前往下一個欄位。按鍵前的文字不再遺失。'
+  historyMenu:
+    title: '更穩定的歷史視窗'
+    text: '歷史項目選單和篩選選單不再因錯誤使視窗停止。'
+  done:
+    title: '完成會儲存你的編輯'
+    text: '在看板上按完成，會儲存仍在開啟狀態的標題、副標題或片段名稱。'
   quickPaste:
     title: '更快的 Quick Paste'
     text: '開啟速度快得多，會保留您立即輸入的字母，並在正確的螢幕上開啟。'

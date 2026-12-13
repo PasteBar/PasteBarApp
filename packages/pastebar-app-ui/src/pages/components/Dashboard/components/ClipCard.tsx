@@ -64,7 +64,7 @@ import {
 import { useTranslation } from 'react-i18next'
 
 import { shownOpenClips } from '~/lib/find-in-page'
-import { ensureUrlPrefix } from '~/lib/utils'
+import { ensureUrlPrefix, maskValue } from '~/lib/utils'
 
 import mergeRefs from '~/components/atoms/merge-refs'
 import PlayButtonClipTitle from '~/components/atoms/play-button/PlayButtonClipTitle'
@@ -96,7 +96,13 @@ import { ClipEditName } from './ClipEdit'
 import { ClipEditContent } from './ClipEditContent'
 import ClipIcon from './ClipIcon'
 import ClipsCardContextMenu from './context-menus/ClipsCardContextMenu'
-import { getNoteIconComponent, getNoteOptions, shouldShowNoteIcon } from './utils'
+import {
+  ClipsShow,
+  getClipContentText,
+  getNoteIconComponent,
+  getNoteOptions,
+  shouldShowNoteIcon,
+} from './utils'
 
 export type ClipType = 'clip'
 export type ClipDropZoneType = 'clip::dropzone'
@@ -109,6 +115,10 @@ export const ClipFormKeyPress = [
   'EnterEnter',
   'TabEnter',
   'TabTabEnter',
+  'Space',
+  'TabSpace',
+  'SpaceTab',
+  'TabSpaceTab',
 ] as const
 
 export type ClipFormTemplateOptions = {
@@ -324,6 +334,8 @@ interface ClipCardProps {
   isDragPreview?: boolean
   isKeyboardSelected?: boolean
   isSingleClickToCopyPaste?: boolean
+  /** From the options of its board: what the clip shows when it is closed */
+  clipsShow?: ClipsShow
 }
 
 export interface ClipDragData {
@@ -365,6 +377,7 @@ export function ClipCard({
   setSelectedItemId = () => {},
   isKeyboardSelected = false,
   isSingleClickToCopyPaste = false,
+  clipsShow = 'title',
 }: ClipCardProps) {
   const { t } = useTranslation()
   const { isNoteIconsEnabled, defaultNoteIconType } = useAtomValue(settingsStoreAtom)
@@ -624,8 +637,102 @@ export function ClipCard({
 
   const isEditing = isClipNameEditing || isClipEdit
 
+  // "Clips Show" of the board: a closed clip shows its content, under its title or instead of it
+  const isContentShown =
+    clipsShow !== 'title' && !isShowDetails && !isEditing && !isDragPreview
+  const contentText = isContentShown ? getClipContentText(clip) : null
+  // Not the picture of a secret
+  const contentImage =
+    isContentShown && clip.isImage && !clip.isLink && !clip.isMasked && clip.imageDataUrl
+      ? clip.imageDataUrl
+      : null
+  const contentImageElement = contentImage ? (
+    <img
+      src={contentImage}
+      alt={clip.name}
+      title={clip.name}
+      draggable={false}
+      className="max-h-16 max-w-full rounded-sm object-contain"
+    />
+  ) : null
+  const isTitleReplaced =
+    clipsShow === 'content' && (contentText !== null || contentImage !== null)
+  // With Content Only the content takes the place of the title, which is its tooltip. Links and paths still open
+  const shownName = !isTitleReplaced ? (
+    clipName
+  ) : contentImageElement ? (
+    contentImageElement
+  ) : (
+    <span
+      title={clip.name}
+      className={`whitespace-pre-wrap break-words ${
+        clip.isCode ? 'font-mono text-[13px]' : ''
+      }`}
+    >
+      {contentText}
+    </span>
+  )
+
   const copyDisabled =
     isSearch.value || isEditing || isShowOrganizeLayoutValue || canReorangeItems
+
+  // On the title, and on the content that a board can show under it
+  const onHeaderClickCapture = (e: React.MouseEvent) => {
+    // Clicks in the title and note fields belong to the editor
+    if (isEditing) return
+
+    if (e.shiftKey) {
+      e.preventDefault()
+      e.stopPropagation()
+      if (isShowOrganizeLayoutValue || canReorangeItems) {
+        return
+      }
+      if (!isShowDetails) {
+        setIsClipOpen(clip.id, true)
+      } else if (showLargeViewClipId.value === clip.id) {
+        showLargeViewClipId.value = null
+      } else {
+        setIsClipOpen(clip.id, false)
+      }
+    } else if (isSingleClickToCopyPaste && !copyDisabled) {
+      // Check if click is on context menu button or its children
+      const isContextMenuClick =
+        contextMenuButtonRef.current &&
+        (contextMenuButtonRef.current.contains(e.target as Node) ||
+          contextMenuButtonRef.current === e.target)
+
+      if (isContextMenuClick) {
+        return // Don't copy/paste if clicking on context menu
+      }
+
+      // Single-click copy mode
+      if (e.altKey || e.metaKey) {
+        if (clip.isForm) {
+          setPastedItem(clip.id, undefined, true)
+        } else {
+          setPastedItem(clip.id)
+        }
+      } else {
+        setCopiedItem(clip.id)
+      }
+    }
+  }
+
+  const onHeaderDoubleClickCapture = (e: React.MouseEvent) => {
+    if (copyDisabled || e.shiftKey || isSingleClickToCopyPaste) {
+      e.preventDefault()
+      return
+    }
+    if (e.altKey || e.metaKey) {
+      if (clip.isForm) {
+        setPastedItem(clip.id, undefined, true)
+        return
+      }
+      setPastedItem(clip.id)
+    } else {
+      setCopiedItem(clip.id)
+    }
+  }
 
   const showNotesToolTip = useMemo(
     () =>
@@ -773,61 +880,8 @@ export function ClipCard({
             <CardHeaderWithRef
               title={titleText}
               {...(isEditing ? {} : longPressHandlers)}
-              onClickCapture={e => {
-                // Clicks in the title and note fields belong to the editor
-                if (isEditing) return
-
-                if (e.shiftKey) {
-                  e.preventDefault()
-                  e.stopPropagation()
-                  if (isShowOrganizeLayoutValue || canReorangeItems) {
-                    return
-                  }
-                  if (!isShowDetails) {
-                    setIsClipOpen(clip.id, true)
-                  } else if (showLargeViewClipId.value === clip.id) {
-                    showLargeViewClipId.value = null
-                  } else {
-                    setIsClipOpen(clip.id, false)
-                  }
-                } else if (isSingleClickToCopyPaste && !copyDisabled) {
-                  // Check if click is on context menu button or its children
-                  const isContextMenuClick =
-                    contextMenuButtonRef.current &&
-                    (contextMenuButtonRef.current.contains(e.target as Node) ||
-                      contextMenuButtonRef.current === e.target)
-
-                  if (isContextMenuClick) {
-                    return // Don't copy/paste if clicking on context menu
-                  }
-
-                  // Single-click copy mode
-                  if (e.altKey || e.metaKey) {
-                    if (clip.isForm) {
-                      setPastedItem(clip.id, undefined, true)
-                    } else {
-                      setPastedItem(clip.id)
-                    }
-                  } else {
-                    setCopiedItem(clip.id)
-                  }
-                }
-              }}
-              onDoubleClickCapture={e => {
-                if (copyDisabled || e.shiftKey || isSingleClickToCopyPaste) {
-                  e.preventDefault()
-                  return
-                }
-                if (e.altKey || e.metaKey) {
-                  if (clip.isForm) {
-                    setPastedItem(clip.id, undefined, true)
-                    return
-                  }
-                  setPastedItem(clip.id)
-                } else {
-                  setCopiedItem(clip.id)
-                }
-              }}
+              onClickCapture={onHeaderClickCapture}
+              onDoubleClickCapture={onHeaderDoubleClickCapture}
               className={`overflow-hidden px-2.5 pr-1 py-1 break-words whitespace-pre-wrap flex gap-2 items-center justify-start flex-row ${
                 canReorangeClips ? 'cursor-grab' : 'cursor-pointer'
               } ${isLargeView ? 'min-h-[30px]' : ''}`}
@@ -911,10 +965,10 @@ export function ClipCard({
                                 }
                                 openUrl(ensureUrlPrefix(arrLinks[0]))
                               }}
-                              title={arrLinks[0]}
+                              title={clip.isMasked ? undefined : arrLinks[0]}
                               className="underline decoration-slate-400 hover:decoration-blue-700 hover:text-blue-700 dark:hover:decoration-blue-400 dark:hover:text-blue-400 cursor-pointer"
                             >
-                              {clipName}
+                              {shownName}
                             </span>
                           ) : clip.isLink && clip.value ? (
                             <span
@@ -931,16 +985,19 @@ export function ClipCard({
                                   message(
                                     t('Provided link {{clipValue}} might be invalid!', {
                                       ns: 'common',
-                                      clipValue: clip.value,
+                                      // A Secret one is not shown
+                                      clipValue: clip.isMasked
+                                        ? maskValue(clip.value)
+                                        : clip.value,
                                     }),
                                     'Warning'
                                   )
                                 }
                               }}
-                              title={clip.value}
+                              title={clip.isMasked ? undefined : clip.value}
                               className="underline decoration-slate-400 hover:decoration-blue-700 hover:text-blue-700 dark:hover:decoration-blue-400 dark:hover:text-blue-400 cursor-pointer"
                             >
-                              {clipName}
+                              {shownName}
                             </span>
                           ) : clip.isPath && clip.value ? (
                             <span
@@ -961,10 +1018,10 @@ export function ClipCard({
                               title={clip.value}
                               className="underline decoration-slate-400 hover:decoration-blue-700 hover:text-blue-700 dark:hover:decoration-blue-400 dark:hover:text-blue-400 cursor-pointer"
                             >
-                              {clipName}
+                              {shownName}
                             </span>
                           ) : (
-                            clipName
+                            shownName
                           )}
                           {shouldShowNoteIconResult && (
                             <ToolTipNotes
@@ -1505,6 +1562,28 @@ export function ClipCard({
                   )
                 ))}
             </CardHeaderWithRef>
+            {clipsShow === 'titleAndContent' && (contentImageElement || contentText) && (
+              // Clicks here copy and paste as on the title
+              <Box
+                className={`px-3 pb-2 -mt-1 ${
+                  canReorangeClips ? 'cursor-grab' : 'cursor-pointer'
+                }`}
+                onClickCapture={onHeaderClickCapture}
+                onDoubleClickCapture={onHeaderDoubleClickCapture}
+              >
+                {contentImageElement ? (
+                  contentImageElement
+                ) : (
+                  <Text
+                    className={`!text-slate-500 dark:!text-slate-400 !text-xs whitespace-pre-wrap break-words line-clamp-3 ${
+                      clip.isCode ? 'font-mono' : ''
+                    }`}
+                  >
+                    {contentText}
+                  </Text>
+                )}
+              </Box>
+            )}
             {isShowDetails && !isClipEdit ? (
               <ClipCardBody
                 isImage={clip.isImage}

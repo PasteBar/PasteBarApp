@@ -1,6 +1,8 @@
 en:
   quick_paste_copied_only: "PasteBar could not switch back to the previous app. The item was copied, so you can paste it with ⌘V."
+  paste_copied_only_ctrl_v: "PasteBar could not switch back to the previous app. The item was copied, so you can paste it with Ctrl+V."
   quick_paste_failed: "PasteBar could not paste or copy the item. Please try again."
+  form_stopped: "Another app came in front, so PasteBar stopped filling the form. Some fields may already be filled: check the form before you run it again."
   add_first_item_here: Add First Item Here
   disable_history_capture: Disable History Capture
   enable_history_capture: Enable History Capture
@@ -16,10 +18,13 @@ en:
   join_windows: "Join Windows"
   open_quick_paste: "Open Quick Paste"
   quick_paste_title: "PasteBar Quick Paste"
+  quick_clip_paste_title: "PasteBar Quick Clip Paste"
 
 de:
   quick_paste_copied_only: "PasteBar konnte nicht zur vorherigen App zurückkehren. Das Element wurde kopiert und kann mit ⌘V eingefügt werden."
+  paste_copied_only_ctrl_v: "PasteBar konnte nicht zur vorherigen App zurückkehren. Das Element wurde kopiert und kann mit Ctrl+V eingefügt werden."
   quick_paste_failed: "PasteBar konnte das Element weder einfügen noch kopieren. Bitte versuchen Sie es erneut."
+  form_stopped: "Eine andere App kam in den Vordergrund, daher hat PasteBar das Ausfüllen des Formulars beendet. Einige Felder sind eventuell schon ausgefüllt: Prüfen Sie das Formular, bevor Sie es erneut ausführen."
   add_first_item_here: Menü hier hinzufügen
   disable_history_capture: Zwischenablageerfassung deaktivieren
   enable_history_capture: Zwischenablageerfassung aktivieren
@@ -35,10 +40,13 @@ de:
   join_windows: "Fenster zusammenführen"
   open_quick_paste: "Schnelleinfügen öffnen"
   quick_paste_title: "PasteBar Schnelleinfügen"
+  quick_clip_paste_title: "PasteBar Clip-Schnelleinfügen"
 
 esES:
   quick_paste_copied_only: "PasteBar no pudo volver a la aplicación anterior. El elemento se copió y puedes pegarlo con ⌘V."
+  paste_copied_only_ctrl_v: "PasteBar no pudo volver a la aplicación anterior. El elemento se copió y puedes pegarlo con Ctrl+V."
   quick_paste_failed: "PasteBar no pudo pegar ni copiar el elemento. Inténtalo de nuevo."
+  form_stopped: "Otra aplicación pasó al frente, así que PasteBar dejó de rellenar el formulario. Puede que algunos campos ya estén rellenados: revisa el formulario antes de volver a ejecutarlo."
   add_first_item_here: Añadir menú aquí
   disable_history_capture: Desactivar captura del portapapeles
   enable_history_capture: Activar captura del portapapeles
@@ -54,10 +62,13 @@ esES:
   join_windows: "Unir ventanas"
   open_quick_paste: "Abrir pegado rápido"
   quick_paste_title: "Pegado rápido PasteBar"
+  quick_clip_paste_title: "Pegado rápido de clips PasteBar"
 
 fr:
   quick_paste_copied_only: "PasteBar n'a pas pu revenir à l'application précédente. L'élément a été copié, vous pouvez le coller avec ⌘V."
+  paste_copied_only_ctrl_v: "PasteBar n'a pas pu revenir à l'application précédente. L'élément a été copié, vous pouvez le coller avec Ctrl+V."
   quick_paste_failed: "PasteBar n'a pas pu coller ni copier l'élément. Veuillez réessayer."
+  form_stopped: "Une autre application est passée au premier plan, PasteBar a donc arrêté de remplir le formulaire. Certains champs sont peut-être déjà remplis : vérifiez le formulaire avant de le relancer."
   add_first_item_here: Ajouter menu ici
   disable_history_capture: Désactiver capture du presse-papiers
   enable_history_capture: Activer capture du presse-papiers
@@ -73,10 +84,13 @@ fr:
   join_windows: "Réunir les fenêtres"
   open_quick_paste: "Ouvrir le collage rapide"
   quick_paste_title: "Collage rapide PasteBar"
+  quick_clip_paste_title: "Collage rapide de clips PasteBar"
 
 it:
   quick_paste_copied_only: "PasteBar non è riuscito a tornare all'app precedente. L'elemento è stato copiato e puoi incollarlo con ⌘V."
+  paste_copied_only_ctrl_v: "PasteBar non è riuscito a tornare all'app precedente. L'elemento è stato copiato e puoi incollarlo con Ctrl+V."
   quick_paste_failed: "PasteBar non è riuscito a incollare né a copiare l'elemento. Riprova."
+  form_stopped: "Un'altra app è passata in primo piano, quindi PasteBar ha interrotto la compilazione del modulo. Alcuni campi potrebbero essere già compilati: controlla il modulo prima di eseguirlo di nuovo."
   add_first_item_here: Aggiungi primo elemento
   disable_history_capture: Disattiva cronologia
   enable_history_capture: Attiva cronologia
@@ -92,10 +106,13 @@ it:
   join_windows: "Unisci finestre"
   open_quick_paste: "Apri Incolla rapido"
   quick_paste_title: "Incolla rapido PasteBar"
+  quick_clip_paste_title: "Incolla rapido clip PasteBar"
 
 uk:
   quick_paste_copied_only: "PasteBar не зміг повернутися до попередньої програми. Елемент скопійовано, його можна вставити за допомогою ⌘V."
+  paste_copied_only_ctrl_v: "PasteBar не зміг повернутися до попередньої програми. Елемент скопійовано, його можна вставити за допомогою Ctrl+V."
   quick_paste_failed: "PasteBar не зміг вставити або скопіювати елемент. Спробуйте ще раз."
+  form_stopped: "Інша програма стала активною, тому PasteBar припинив заповнювати форму. Деякі поля вже можуть бути заповнені: перевірте форму, перш ніж запускати її знову."
   add_first_item_here: Додати сюди меню
   disable_history_capture: Вимкнути захоплення буфера
   enable_history_capture: Увімкнути захоплення буфера
@@ -111,10 +128,13 @@ uk:
   join_windows: "Об'єднати вікна"
   open_quick_paste: "Відкрити швидку вставку"
   quick_paste_title: "PasteBar Швидка Вставка"
+  quick_clip_paste_title: "PasteBar Швидка вставка кліпів"
 
 ru:
   quick_paste_copied_only: "PasteBar не смог вернуться в предыдущее приложение. Элемент скопирован, его можно вставить с помощью ⌘V."
+  paste_copied_only_ctrl_v: "PasteBar не смог вернуться в предыдущее приложение. Элемент скопирован, его можно вставить с помощью Ctrl+V."
   quick_paste_failed: "PasteBar не смог вставить или скопировать элемент. Попробуйте ещё раз."
+  form_stopped: "Другое приложение стало активным, поэтому PasteBar прекратил заполнять форму. Некоторые поля уже могут быть заполнены: проверьте форму, прежде чем запускать её снова."
   add_first_item_here: Добавить сюда меню
   disable_history_capture: Отключить захват буфера
   enable_history_capture: Включить захват буфера
@@ -130,10 +150,13 @@ ru:
   join_windows: "Объединить окна"
   open_quick_paste: "Открыть быструю вставку"
   quick_paste_title: "PasteBar Быстрая Вставка"
+  quick_clip_paste_title: "PasteBar Быстрая вставка клипов"
 
 zhCN:
   quick_paste_copied_only: "PasteBar 无法切换回之前的应用。该项目已复制，您可以按 ⌘V 粘贴。"
+  paste_copied_only_ctrl_v: "PasteBar 无法切换回之前的应用。该项目已复制，您可以按 Ctrl+V 粘贴。"
   quick_paste_failed: "PasteBar 无法粘贴或复制该项目，请重试。"
+  form_stopped: "另一个应用切换到了前台，因此 PasteBar 已停止填写表单。部分字段可能已经填写：请先检查表单，然后再重新运行。"
   add_first_item_here: 在此添加第一个项目
   disable_history_capture: 禁用历史记录捕获
   enable_history_capture: 启用历史记录捕获
@@ -149,10 +172,13 @@ zhCN:
   join_windows: "合并窗口"
   open_quick_paste: "打开快速粘贴"
   quick_paste_title: "PasteBar 快速粘贴"
+  quick_clip_paste_title: "PasteBar 快速粘贴剪辑"
 
 tr:
   quick_paste_copied_only: "PasteBar önceki uygulamaya dönemedi. Öğe kopyalandı, ⌘V ile yapıştırabilirsiniz."
+  paste_copied_only_ctrl_v: "PasteBar önceki uygulamaya dönemedi. Öğe kopyalandı, Ctrl+V ile yapıştırabilirsiniz."
   quick_paste_failed: "PasteBar öğeyi yapıştıramadı veya kopyalayamadı. Lütfen tekrar deneyin."
+  form_stopped: "Başka bir uygulama öne geldiği için PasteBar formu doldurmayı durdurdu. Bazı alanlar zaten doldurulmuş olabilir: formu yeniden çalıştırmadan önce kontrol edin."
   add_first_item_here: İlk Öğeyi Buraya Ekle
   disable_history_capture: Geçmiş Yakalamayı Devre Dışı Bırak
   enable_history_capture: Geçmiş Yakalamayı Etkinleştir
@@ -168,6 +194,7 @@ tr:
   join_windows: "Pencereleri Birleştir"
   open_quick_paste: "Hızlı Yapıştırı Aç"
   quick_paste_title: "PasteBar Hızlı Yapıştır"
+  quick_clip_paste_title: "PasteBar Hızlı Klip Yapıştır"
 
 zhTW:
   add_first_item_here: 在此新增第一個項目
@@ -180,13 +207,16 @@ zhTW:
   unlock_pastebar: 解鎖 PasteBar
   quit: 結束
   quick_paste_copied_only: "PasteBar 無法切換回先前的應用程式。該項目已複製，您可以按 ⌘V 貼上。"
+  paste_copied_only_ctrl_v: "PasteBar 無法切換回先前的應用程式。該項目已複製，您可以按 Ctrl+V 貼上。"
   quick_paste_failed: "PasteBar 無法貼上或複製該項目，請再試一次。"
+  form_stopped: "另一個應用程式切換到了前景，因此 PasteBar 已停止填寫表單。部分欄位可能已經填寫：請先檢查表單，再重新執行。"
   history_window: "歷史視窗"
   boards_window: "看板視窗"
   both_windows: "兩個視窗"
   join_windows: "合併視窗"
   open_quick_paste: "開啟快速貼上"
   quick_paste_title: "PasteBar 快速貼上"
+  quick_clip_paste_title: "PasteBar 快速貼上片段"
 nl:
   add_first_item_here: "Voeg hier het eerste item toe"
   disable_history_capture: "Geschiedenisvastlegging uitschakelen"
@@ -198,13 +228,16 @@ nl:
   unlock_pastebar: "PasteBar ontgrendelen"
   quit: "Afsluiten"
   quick_paste_copied_only: "PasteBar kon niet terugschakelen naar de vorige app. Het item is gekopieerd, dus u kunt het plakken met ⌘V."
+  paste_copied_only_ctrl_v: "PasteBar kon niet terugschakelen naar de vorige app. Het item is gekopieerd, dus u kunt het plakken met Ctrl+V."
   quick_paste_failed: "PasteBar kon het item niet plakken of kopiëren. Probeer het opnieuw."
+  form_stopped: "Een andere app kwam naar voren, dus PasteBar is gestopt met het invullen van het formulier. Sommige velden zijn mogelijk al ingevuld: controleer het formulier voordat u het opnieuw uitvoert."
   history_window: "Geschiedenisvenster"
   boards_window: "Bordenvenster"
   both_windows: "Beide vensters"
   join_windows: "Vensters samenvoegen"
   open_quick_paste: "Snel plakken openen"
   quick_paste_title: "PasteBar Snel plakken"
+  quick_clip_paste_title: "PasteBar Snel clips plakken"
 ptBR:
   add_first_item_here: "Adicionar Primeiro Item Aqui"
   disable_history_capture: "Desativar Captura de Histórico"
@@ -216,13 +249,16 @@ ptBR:
   unlock_pastebar: "Desbloquear PasteBar"
   quit: "Sair"
   quick_paste_copied_only: "O PasteBar não conseguiu voltar ao app anterior. O item foi copiado, então você pode colá-lo com ⌘V."
+  paste_copied_only_ctrl_v: "O PasteBar não conseguiu voltar ao app anterior. O item foi copiado, então você pode colá-lo com Ctrl+V."
   quick_paste_failed: "O PasteBar não conseguiu colar nem copiar o item. Tente novamente."
+  form_stopped: "Outro aplicativo veio para a frente, então o PasteBar parou de preencher o formulário. Alguns campos podem já estar preenchidos: verifique o formulário antes de executá-lo novamente."
   history_window: "Janela de Histórico"
   boards_window: "Janela de Painéis"
   both_windows: "Ambas as Janelas"
   join_windows: "Juntar Janelas"
   open_quick_paste: "Abrir Colagem Rápida"
   quick_paste_title: "PasteBar Colagem Rápida"
+  quick_clip_paste_title: "PasteBar Colagem Rápida de Clipes"
 id:
   add_first_item_here: "Tambahkan item pertama di sini"
   disable_history_capture: "Nonaktifkan perekaman riwayat"
@@ -234,13 +270,16 @@ id:
   unlock_pastebar: "Buka kunci PasteBar"
   quit: "Keluar"
   quick_paste_copied_only: "PasteBar tidak dapat kembali ke aplikasi sebelumnya. Item sudah disalin, jadi Anda dapat menempelkannya dengan ⌘V."
+  paste_copied_only_ctrl_v: "PasteBar tidak dapat kembali ke aplikasi sebelumnya. Item sudah disalin, jadi Anda dapat menempelkannya dengan Ctrl+V."
   quick_paste_failed: "PasteBar tidak dapat menempelkan atau menyalin item. Silakan coba lagi."
+  form_stopped: "Aplikasi lain muncul di depan, jadi PasteBar berhenti mengisi formulir. Beberapa kolom mungkin sudah terisi: periksa formulir sebelum menjalankannya lagi."
   history_window: "Jendela Riwayat"
   boards_window: "Jendela Papan"
   both_windows: "Kedua Jendela"
   join_windows: "Gabungkan Jendela"
   open_quick_paste: "Buka Tempel Cepat"
   quick_paste_title: "PasteBar Tempel Cepat"
+  quick_clip_paste_title: "PasteBar Tempel Cepat Klip"
 ja:
   add_first_item_here: "最初のアイテムをここに追加"
   disable_history_capture: "履歴の監視を無効にする"
@@ -252,10 +291,13 @@ ja:
   unlock_pastebar: "PasteBar をアンロックする"
   quit: "終了する"
   quick_paste_copied_only: "PasteBar は前のアプリに戻れませんでした。アイテムはコピーされているので、⌘V で貼り付けできます。"
+  paste_copied_only_ctrl_v: "PasteBar は前のアプリに戻れませんでした。アイテムはコピーされているので、Ctrl+V で貼り付けできます。"
   quick_paste_failed: "PasteBar はアイテムを貼り付けることもコピーすることもできませんでした。もう一度お試しください。"
+  form_stopped: "別のアプリが前面に来たため、PasteBar はフォームの入力を中止しました。一部の欄はすでに入力されている可能性があります。もう一度実行する前にフォームを確認してください。"
   history_window: "履歴ウィンドウ"
   boards_window: "ボードウィンドウ"
   both_windows: "両方のウィンドウ"
   join_windows: "ウィンドウを結合"
   open_quick_paste: "クイックペーストを開く"
   quick_paste_title: "PasteBar クイックペースト"
+  quick_clip_paste_title: "PasteBar クイッククリップペースト"

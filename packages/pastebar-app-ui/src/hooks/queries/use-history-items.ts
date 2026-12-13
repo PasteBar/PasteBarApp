@@ -8,6 +8,7 @@ import {
   clipboardHistoryStore,
   clipboardHistoryStoreAtom,
   settingsStore,
+  withLaterMasks,
 } from '~/store'
 import { useAtomValue } from 'jotai'
 
@@ -30,10 +31,12 @@ export function useGetClipboardHistoriesWithinDateRange() {
 }
 
 export function useGetPinnedClipboardHistories() {
-  const { data: pinnedClipboardHistory = [] } = useInvokeQuery<
+  const { data: pinnedFetched = [] } = useInvokeQuery<
     Record<string, unknown>,
     ClipboardHistoryItem[]
   >('get_clipboard_history_pinned')
+  // Made Secret while they were fetched: masked as the other lists are
+  const pinnedClipboardHistory = withLaterMasks(pinnedFetched)
 
   pinnedClipboardHistory.forEach(clipboard => {
     if (clipboard.links) {

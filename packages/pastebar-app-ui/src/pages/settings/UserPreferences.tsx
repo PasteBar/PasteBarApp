@@ -120,6 +120,7 @@ export default function UserPreferences() {
     isSingleClickToCopyPaste,
     isMultipleClipsOpenEnabled,
     setIsMultipleClipsOpenEnabled,
+    newClipBorderWidth,
     deleteConfirmation,
     isQuickPastePlainLinks,
     setOption,
@@ -1014,6 +1015,29 @@ export default function UserPreferences() {
                   </Card>
                 </Box>
 
+                <OptionSwitchCard
+                  name="isPasteHidesPasteBar"
+                  title={t('Paste Into the App Before PasteBar', { ns: 'settings2' })}
+                  description={t(
+                    'A paste from the main window or the history window hides PasteBar and pastes at once into the app that was in front of it, as Quick Paste does, without the paste delay. A paste with its own delay, and the paste of several selected items, work as before.',
+                    { ns: 'settings2' }
+                  )}
+                />
+
+                {/* On macOS they are always hidden */}
+                {isWindows && (
+                  <OptionSwitchCard
+                    name="isQuickPasteHidesWindows"
+                    title={t('Hide PasteBar While Quick Paste Is Open', {
+                      ns: 'settings2',
+                    })}
+                    description={t(
+                      'Opening Quick Paste or Quick Clip Paste hides the main window and the history window, as on macOS. When it closes, they come back behind the app you pasted into.',
+                      { ns: 'settings2' }
+                    )}
+                  />
+                )}
+
                 <Box className="animate-in fade-in max-w-xl mt-4">
                   <Card
                     data-setting="Keep multiple clips open"
@@ -1043,6 +1067,83 @@ export default function UserPreferences() {
                           { ns: 'settings2' }
                         )}
                       </Text>
+                    </CardContent>
+                  </Card>
+                </Box>
+
+                <Box className="animate-in fade-in max-w-xl mt-4">
+                  <Card data-setting="Default border size for new clips">
+                    <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-1">
+                      <CardTitle
+                        id="new-clip-border-width-title"
+                        className="animate-in fade-in text-md font-medium w-full"
+                      >
+                        {t('Default border size for new clips', { ns: 'settings2' })}
+                      </CardTitle>
+                    </CardHeader>
+                    <CardContent>
+                      <Text className="text-sm text-muted-foreground">
+                        {t(
+                          'The left border of a clip that is added to a board, also from the history. Each clip can still get its own size where its color is chosen.',
+                          { ns: 'settings2' }
+                        )}
+                      </Text>
+                      {/* As the sizes where the color of a clip is chosen */}
+                      <div
+                        role="radiogroup"
+                        aria-labelledby="new-clip-border-width-title"
+                        className="mt-3 flex gap-2"
+                        // As other radio buttons: the arrows choose the next or the previous size
+                        onKeyDown={event => {
+                          const step = {
+                            ArrowRight: 1,
+                            ArrowDown: 1,
+                            ArrowLeft: -1,
+                            ArrowUp: -1,
+                          }[event.key]
+                          if (!step) return
+                          event.preventDefault()
+                          event.stopPropagation()
+                          // From the focused size: a second press can come before the page has the first one
+                          const focused = (event.target as HTMLElement)
+                            .closest('[data-border-width]')
+                            ?.getAttribute('data-border-width')
+                          const from =
+                            focused != null ? Number(focused) : newClipBorderWidth
+                          const width = (from + step + 6) % 6
+                          setOption('newClipBorderWidth', width)
+                          event.currentTarget
+                            .querySelector<HTMLButtonElement>(
+                              `[data-border-width="${width}"]`
+                            )
+                            ?.focus()
+                        }}
+                      >
+                        {[0, 1, 2, 3, 4, 5].map(width => {
+                          const isChosen = newClipBorderWidth === width
+                          return (
+                            <button
+                              key={width}
+                              type="button"
+                              role="radio"
+                              aria-checked={isChosen}
+                              // One stop for Tab, on the chosen size
+                              tabIndex={isChosen ? 0 : -1}
+                              data-border-width={width}
+                              onClick={() => setOption('newClipBorderWidth', width)}
+                              className={`flex h-[30px] w-[36px] items-center justify-center rounded-lg bg-slate-50 text-xs font-medium text-slate-500 dark:bg-slate-800 dark:text-slate-300 border-slate-200 dark:border-slate-700 border-l-slate-500 dark:border-l-slate-400 ${
+                                width > 0 ? 'border' : 'border-0'
+                              } border-l-[${width}px] ${
+                                isChosen
+                                  ? 'ring-2 ring-blue-400 ring-offset-1 ring-offset-white dark:ring-blue-600 dark:ring-offset-gray-900 !text-blue-600 dark:!text-blue-400'
+                                  : 'hover:bg-white dark:hover:bg-slate-700'
+                              }`}
+                            >
+                              {width}
+                            </button>
+                          )
+                        })}
+                      </div>
                     </CardContent>
                   </Card>
                 </Box>
@@ -1527,13 +1628,15 @@ export default function UserPreferences() {
                   <Card data-setting="Quick Paste Window Options">
                     <CardHeader className="pb-2">
                       <CardTitle className="animate-in fade-in text-md font-medium">
-                        {t('Quick Paste Window Options', { ns: 'settings2' })}
+                        {t('Quick Paste and Quick Clip Paste Options', {
+                          ns: 'settings2',
+                        })}
                       </CardTitle>
                     </CardHeader>
                     <CardContent>
                       <Text className="text-sm text-muted-foreground mb-4">
                         {t(
-                          'Configure the behavior of the Quick Paste window when selecting items',
+                          'Configure the behavior of the Quick Paste and Quick Clip Paste windows when selecting items. The same options apply to both windows.',
                           {
                             ns: 'settings2',
                           }

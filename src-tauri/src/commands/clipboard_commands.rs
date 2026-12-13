@@ -12,7 +12,7 @@ use crate::services::shell_service::{
 };
 use crate::services::utils::{
   apply_global_templates, ensure_url_or_email_prefix, ensure_url_prefix, mask_value,
-  remove_special_bbcode_tags,
+  remove_special_bbcode_tags, without_mask_wrapper,
 };
 use crate::{constants, services::items_service::get_item_by_id};
 use arboard::{Clipboard, ImageData};
@@ -37,6 +37,12 @@ pub enum ClipFormKeyPress {
   EnterEnter,
   TabEnter,
   TabTabEnter,
+  // Space ticks the checkbox in focus; Tab, Space the one after the field. With a Tab after it, the focus goes
+  // on to the next field.
+  Space,
+  TabSpace,
+  SpaceTab,
+  TabSpaceTab,
 }
 
 #[derive(Debug, Serialize, Deserialize)]
@@ -193,6 +199,44 @@ pub async fn copy_clip_item(
   item_id: String,
   copy_from_menu: bool,
 ) -> String {
+  copy_clip_item_with(app_handle, item_id, copy_from_menu, None, FormRun::All, None, &mut Ran::default())
+    .await
+}
+
+/// What `copy_clip_item_with` found in the clip that it ran
+#[derive(Default)]
+pub(crate) struct Ran {
+  pub is_form: bool,
+  /// Its options, with the keys to press after the paste: the paste presses the keys of this clip
+  pub item_options: Option<String>,
+}
+
+/// Which forms a copy runs. Decided on the clip that it reads, which an edit cannot change meanwhile.
+#[derive(Clone, Copy, PartialEq)]
+enum FormRun {
+  All,
+  /// None: their key presses would go to the window in front
+  Refused,
+  /// Only a form that opens its link and presses no keys: there is no window to press them in
+  WithoutKeys,
+}
+
+/// The answer when a clip was changed in another window since it was chosen, and was not run. Said as a failed
+/// paste.
+pub(crate) const CLIP_CHANGED: &str = "The clip was changed since it was chosen";
+
+/// `copy_clip_item`; a form it runs stops when another app comes in front than `form_target`. `ran`: what
+/// the clip it read is. `shown`: the fields of the clip as the page showed it (CLIP_RUN_FIELDS); the clip
+/// that is read here, and runs, must be so still.
+async fn copy_clip_item_with(
+  app_handle: AppHandle,
+  item_id: String,
+  copy_from_menu: bool,
+  form_target: Option<isize>,
+  form_run: FormRun,
+  shown: Option<&serde_json::Value>,
+  ran: &mut Ran,
+) -> String {
   // Fetch the item from the database
   let item = match get_item_by_id(item_id.clone()) {
     Ok(i) => i,
@@ -201,12 +245,19 @@ pub async fn copy_clip_item(
       return "Item not found".to_string();
     }
   };
+  // Changed in another window since it was chosen, as a command or a form for example: not run
+  if shown.is_some_and(|shown| !is_same_run(&item, shown)) {
+    return CLIP_CHANGED.to_string();
+  }
+  ran.is_form = item.is_form == Some(true);
+  ran.item_options = item.item_options.clone();
 
   let manager = app_handle.clipboard();
 
   if let (Some(true), true) = (item.is_link, copy_from_menu) {
     match &item.value {
-      Some(link) => match opener::open(ensure_url_or_email_prefix(link)) {
+      // A Secret link opens its URL, not its mask
+      Some(link) => match opener::open(ensure_url_or_email_prefix(without_mask_wrapper(link))) {
         Ok(_) => return "link_or_app".to_string(),
         Err(e) => return format!("Failed to open url: {}", e),
       },
@@ -258,6 +309,9 @@ pub async fn copy_clip_item(
       return "Template options are not provided".to_string();
     }
   } else if let Some(true) = item.is_form {
+    if form_run == FormRun::Refused {
+      return "A form is not copied".to_string();
+    }
     if let Some(form_options) = &item.form_template_options {
       let all_options: FormTemplateOptions =
         serde_json::from_str(&form_options).unwrap_or_else(|_| FormTemplateOptions {
@@ -269,7 +323,10 @@ pub async fn copy_clip_item(
           template_options: Vec::new(),
         });
 
-      run_form_fill(app_handle, all_options.form_options)
+      if form_run == FormRun::WithoutKeys && form_presses_keys(&all_options.form_options) {
+        return form_stopped(&app_handle).unwrap_or_else(|e| e);
+      }
+      fill_form(app_handle, all_options.form_options, form_target)
         .await
         .unwrap_or_else(|e| e)
     } else {
@@ -312,6 +369,10 @@ pub async fn copy_clip_item(
       .await
       {
         Ok(response) => {
+          // Locked while it ran: the result is not put on the clipboard
+          if crate::app_lock::is_locked(&app_handle) {
+            return LOCKED.to_string();
+          }
           if let Err(e) = manager.write_text(&response) {
             return write_error(e);
           }
@@ -352,6 +413,10 @@ pub async fn copy_clip_item(
       match run_web_scraping(request).await {
         Ok(response) => {
           let content = response.scrapped_body.unwrap_or(response.body);
+          // Locked while it ran: the result is not put on the clipboard
+          if crate::app_lock::is_locked(&app_handle) {
+            return LOCKED.to_string();
+          }
           if let Err(e) = manager.write_text(&content) {
             return write_error(e);
           }
@@ -399,6 +464,10 @@ pub async fn copy_clip_item(
             return "Web request failed".to_string();
           }
 
+          // Locked while it ran: the result is not put on the clipboard
+          if crate::app_lock::is_locked(&app_handle) {
+            return LOCKED.to_string();
+          }
           if let Err(e) = manager.write_text(&content) {
             return write_error(e);
           }
@@ -492,6 +561,8 @@ pub async fn copy_paste_clip_item_from_menu(
           if delay > 0 {
             tokio::time::sleep(tokio::time::Duration::from_secs(delay as u64)).await;
           }
+          // As form fill does: the clipboard monitor of PasteBar reads the copy first
+          tokio::time::sleep(tokio::time::Duration::from_millis(300)).await;
 
           let result = paste_clipboard(&app_handle, 0);
           if result != "ok" {
@@ -500,7 +571,7 @@ pub async fn copy_paste_clip_item_from_menu(
 
           tokio::time::sleep(tokio::time::Duration::from_millis(300)).await;
 
-          simulate_key_press(&key_press).await;
+          simulate_key_press(&key_press, None).await;
 
           return "ok".to_string();
         }
@@ -532,43 +603,168 @@ pub async fn copy_paste_clip_item(
   if is_copy_only {
     return "ok".to_string();
   }
-  // Get the item by id
-  let item = match get_item_by_id(item_id.clone()) {
+  paste_copied_clip_item(&app_handle, &item_id, delay, None, None).await
+}
+
+/// The paste of `copy_paste_clip_item`, once the clip is on the clipboard: with its key press after paste
+/// `target`: the app the paste is for, from `foreground_target`. When another one comes in front before the paste,
+/// the clip stays copied only; after the paste, its key press is not sent. `None`: no check, as after a paste delay,
+/// when the user chooses where it goes.
+pub(crate) async fn paste_copied_clip_item(
+  app_handle: &AppHandle,
+  item_id: &str,
+  delay: i32,
+  target: Option<isize>,
+  // The options of the clip that was run and copied (`Ran`): changed since, a request ran meanwhile, its keys
+  // would be others than the ones of that clip. Then it stays copied only.
+  ran_options: Option<&Option<String>>,
+) -> String {
+  let item = match get_item_by_id(item_id.to_string()) {
     Ok(i) => i,
     Err(e) => {
       eprintln!("Failed to find item: {}", e);
       return "Item not found".to_string();
     }
   };
+  if ran_options.is_some_and(|options| *options != item.item_options) {
+    return copied_only(app_handle);
+  }
+  // Locked while it was copied, a request can take seconds
+  if crate::app_lock::is_locked(app_handle) {
+    return LOCKED.to_string();
+  }
 
   if let Some(item_options) = item.item_options {
     if let Ok(item_field) = serde_json::from_str::<ItemField>(&item_options) {
       if let Some(key_press) = item_field.press_keys_after_paste {
-        let result = paste_clipboard(&app_handle, delay);
+        // As form fill does: the clipboard monitor of PasteBar reads the copy first. Pasted at once, the app
+        // can find the clipboard open, paste nothing, and only get the key press.
+        tokio::time::sleep(tokio::time::Duration::from_millis(300)).await;
+        if crate::app_lock::is_locked(app_handle) {
+          return LOCKED.to_string();
+        }
+        if is_target_gone(target) {
+          return copied_only(app_handle);
+        }
+        let result = paste_clipboard(app_handle, delay);
         if result != "ok" {
           return result;
         }
 
         tokio::time::sleep(tokio::time::Duration::from_millis(300)).await;
 
-        // Simulate the key press
-        simulate_key_press(&key_press).await;
+        // Simulate the key press, not in another app, and not when PasteBar was locked meanwhile
+        if !crate::app_lock::is_locked(app_handle) && !is_target_gone(target) {
+          simulate_key_press(&key_press, target).await;
+        }
 
         return "ok".to_string();
       }
     }
   }
 
-  paste_clipboard(&app_handle, delay)
+  // Not into another app that came in front while the item was read
+  if is_target_gone(target) {
+    return copied_only(app_handle);
+  }
+  paste_clipboard(app_handle, delay)
 }
 
-#[tauri::command(async)]
-pub async fn run_form_fill(
-  app_handle: AppHandle,
-  form_options: FormOptions,
-) -> Result<String, String> {
-  // It pastes and presses keys in another app. A form that only opens a link, or only waits, needs no permission.
-  let presses_keys = form_options
+/// What is in front, to paste into: the window on Windows, the app and its front window on macOS. `None`
+/// when it cannot be read.
+pub(crate) fn foreground_target() -> Option<isize> {
+  #[cfg(target_os = "windows")]
+  {
+    Some(unsafe { winapi::um::winuser::GetForegroundWindow() } as isize).filter(|hwnd| *hwnd != 0)
+  }
+  // The app in front and its front window: another window of the same app, such as a second browser
+  // window, is another target too
+  #[cfg(not(target_os = "windows"))]
+  {
+    active_win_pos_rs::get_active_window().ok().map(|window| {
+      let window_number = window.window_id.parse::<u32>().unwrap_or(0);
+      (((window.process_id as i64) << 32) | window_number as i64) as isize
+    })
+  }
+}
+
+/// Something else than `target` is in front now, or nothing can be read any more. Not when `target` was
+/// not known: then it is pasted as before.
+pub(crate) fn is_target_gone(target: Option<isize>) -> bool {
+  // Nothing to compare with: the window in front is not read
+  let Some(target) = target else {
+    return false;
+  };
+  foreground_target() != Some(target)
+}
+
+/// `target` is a PasteBar window (on macOS, PasteBar itself): a paste would go to PasteBar
+pub(crate) fn is_pastebar_target(app_handle: &AppHandle, target: Option<isize>) -> bool {
+  let Some(target) = target else {
+    return false;
+  };
+  #[cfg(target_os = "windows")]
+  {
+    app_handle
+      .webview_windows()
+      .values()
+      .any(|window| window.hwnd().is_ok_and(|own| own.0 as isize == target))
+  }
+  // The process, without the window number
+  #[cfg(not(target_os = "windows"))]
+  {
+    let _ = app_handle;
+    (target as i64 >> 32) == std::process::id() as i64
+  }
+}
+
+/// The answer when PasteBar was locked while a paste waited or ran: nothing more is pasted or pressed
+pub(crate) const LOCKED: &str = "locked";
+
+/// PasteBar was locked meanwhile, or another app came in front: a form stops before its next step
+fn form_stop(app_handle: &AppHandle, target: Option<isize>) -> Option<Result<String, String>> {
+  if crate::app_lock::is_locked(app_handle) {
+    return Some(Ok(LOCKED.to_string()));
+  }
+  is_target_gone(target).then(|| form_stopped(app_handle))
+}
+
+/// Pastes what was copied, unless another app came in front meanwhile: then it stays on the clipboard
+pub(crate) fn paste_copied(app_handle: &AppHandle, copy_result: String, target: Option<isize>) -> String {
+  if copy_result != "ok" {
+    return copy_result;
+  }
+  // Locked while it was copied
+  if crate::app_lock::is_locked(app_handle) {
+    return LOCKED.to_string();
+  }
+  if is_target_gone(target) {
+    return copied_only(app_handle);
+  }
+  paste_clipboard(app_handle, 0)
+}
+
+/// The clip stays on the clipboard, to paste by hand
+pub(crate) fn copied_only(app_handle: &AppHandle) -> String {
+  use tauri_plugin_dialog::DialogExt;
+  app_handle
+    .dialog()
+    .message(crate::services::translations::translations::Translations::get(
+      // With the paste shortcut of each
+      if cfg!(target_os = "macos") {
+        "quick_paste_copied_only"
+      } else {
+        "paste_copied_only_ctrl_v"
+      },
+    ))
+    .title("PasteBar")
+    .show(|_| {});
+  crate::quick_paste::COPIED_ONLY.to_string()
+}
+
+/// It pastes and presses keys in another app. A form that only opens a link, or only waits, needs no permission.
+fn form_presses_keys(form_options: &FormOptions) -> bool {
+  form_options
     .fields
     .iter()
     .filter(|f| f.is_enable.unwrap_or(false))
@@ -580,8 +776,132 @@ pub async fn run_form_fill(
       } else {
         f.value.is_some()
       }
-    });
-  if presses_keys && !crate::commands::app_commands::can_press_keys(&app_handle) {
+    })
+}
+
+/// What decides what a clip does when it runs, named as the clips list gives them to the page
+pub(crate) const CLIP_RUN_FIELDS: [&str; 16] = [
+  "value",
+  // Copied when it has no value
+  "name",
+  "imagePathFullRes",
+  // A new image under the same path
+  "imageHash",
+  // Its dates are not filled in
+  "isCode",
+  "isForm",
+  "isTemplate",
+  "isCommand",
+  "isWebRequest",
+  "isWebScraping",
+  "isLink",
+  "isPath",
+  "isImage",
+  "formTemplateOptions",
+  "requestOptions",
+  "itemOptions",
+];
+
+/// Whether the clip is saved as the page showed it (`shown`, its CLIP_RUN_FIELDS): changed in another window
+/// since, as a command or a form for example, it would do something else than the clip that was chosen.
+fn is_same_run(item: &crate::models::Item, shown: &serde_json::Value) -> bool {
+  let Ok(saved) = serde_json::to_value(item) else {
+    return false;
+  };
+  let null = serde_json::Value::Null;
+  CLIP_RUN_FIELDS
+    .iter()
+    .all(|field| saved.get(*field).unwrap_or(&null) == shown.get(*field).unwrap_or(&null))
+}
+
+/// A form that only opens a link, or only waits, presses no keys: it needs no permission for that
+// Used by the macOS paste only: on Windows the paste reads the clip once, see copy_clip_item_without_keys
+#[cfg_attr(not(target_os = "macos"), allow(dead_code))]
+pub(crate) fn is_form_without_keys(item_id: &str) -> bool {
+  get_item_by_id(item_id.to_string()).is_ok_and(|item| {
+    item.is_form == Some(true)
+      && item
+        .form_template_options
+        .and_then(|options| serde_json::from_str::<FormTemplateOptions>(&options).ok())
+        .is_some_and(|options| !form_presses_keys(&options.form_options))
+  })
+}
+
+/// Runs a clip as `copy_clip_item` does, for a paste into `target` (Quick Paste, or the paste that
+/// hides PasteBar). A form stops when another app comes in front than `target`. Returns the result, and
+/// whether the clip that ran was a form.
+pub(crate) async fn copy_clip_item_for(
+  app_handle: AppHandle,
+  item_id: String,
+  target: Option<isize>,
+  shown: Option<&serde_json::Value>,
+) -> (String, Ran) {
+  let mut ran = Ran::default();
+  let result =
+    copy_clip_item_with(app_handle, item_id, false, target, FormRun::All, shown, &mut ran).await;
+  (result, ran)
+}
+
+/// Runs a clip when no window can be pasted into: a form that presses keys stops, one that only opens its link
+/// opens it. Returns the result, and whether the clip was a form.
+pub(crate) async fn copy_clip_item_without_keys(
+  app_handle: AppHandle,
+  item_id: String,
+  shown: Option<&serde_json::Value>,
+) -> (String, bool) {
+  let mut ran = Ran::default();
+  let result = copy_clip_item_with(
+    app_handle,
+    item_id,
+    false,
+    None,
+    FormRun::WithoutKeys,
+    shown,
+    &mut ran,
+  )
+  .await;
+  (result, ran.is_form)
+}
+
+/// Copies a clip, and does not run it when it is a form: its key presses would go to the window in front
+pub(crate) async fn copy_clip_item_not_form(
+  app_handle: AppHandle,
+  item_id: String,
+  shown: Option<&serde_json::Value>,
+) -> String {
+  copy_clip_item_with(app_handle, item_id, false, None, FormRun::Refused, shown, &mut Ran::default())
+    .await
+}
+
+/// Another app came in front while a form fills its fields: the rest is not typed into it
+pub(crate) fn form_stopped(app_handle: &AppHandle) -> Result<String, String> {
+  use tauri_plugin_dialog::DialogExt;
+  eprintln!("Form stopped: another app came in front");
+  app_handle
+    .dialog()
+    .message(crate::services::translations::translations::Translations::get(
+      "form_stopped",
+    ))
+    .title("PasteBar")
+    .show(|_| {});
+  Ok(crate::quick_paste::FORM_STOPPED.to_string())
+}
+
+#[tauri::command(async)]
+pub async fn run_form_fill(
+  app_handle: AppHandle,
+  form_options: FormOptions,
+) -> Result<String, String> {
+  fill_form(app_handle, form_options, None).await
+}
+
+/// Fills a form. With a `target`, it stops when another app comes in front than that one.
+async fn fill_form(
+  app_handle: AppHandle,
+  form_options: FormOptions,
+  mut target: Option<isize>,
+) -> Result<String, String> {
+  if form_presses_keys(&form_options) && !crate::commands::app_commands::can_press_keys(&app_handle) {
     return Ok(crate::commands::app_commands::NO_ACCESSIBILITY.to_string());
   }
 
@@ -592,6 +912,13 @@ pub async fn run_form_fill(
       opener::open(ensure_url_prefix(open_url))
         .map_err(|e| format!("Failed to open url: {}", e))?;
       tokio::time::sleep(tokio::time::Duration::from_secs(1)).await;
+      // The page that was opened is filled. Stopped when no app in front can be read then.
+      if target.is_some() {
+        target = foreground_target();
+        if target.is_none() {
+          return form_stopped(&app_handle);
+        }
+      }
     }
   }
 
@@ -617,18 +944,30 @@ pub async fn run_form_fill(
     if let Some(true) = field.is_press_keys_only {
       if let Some(value) = &field.press_keys_after_paste {
         tokio::time::sleep(tokio::time::Duration::from_millis(300)).await;
-        simulate_key_press(value).await;
+        if let Some(stop) = form_stop(&app_handle, target) {
+          return stop;
+        }
+        if !simulate_key_press(value, target).await {
+          return form_stopped(&app_handle);
+        }
       }
       continue;
     }
     if let Some(value) = &field.value {
       tokio::time::sleep(tokio::time::Duration::from_millis(300)).await;
+      // Not even copied when another app came in front during a delay: it would replace what was copied there
+      if let Some(stop) = form_stop(&app_handle, target) {
+        return stop;
+      }
 
       manager
         .write_text(value.clone())
         .map_err(|e| format!("Failed to write to clipboard: {}", e))?;
 
       tokio::time::sleep(tokio::time::Duration::from_millis(300)).await;
+      if let Some(stop) = form_stop(&app_handle, target) {
+        return stop;
+      }
 
       // The permission can be turned off while the form runs: then PasteBar has opened its dialog, and stops
       let pasted = paste_clipboard(&app_handle, 0);
@@ -639,7 +978,12 @@ pub async fn run_form_fill(
       // Handle key presses after paste
       if let Some(key_press) = &field.press_keys_after_paste {
         tokio::time::sleep(tokio::time::Duration::from_millis(300)).await;
-        simulate_key_press(key_press).await;
+        if let Some(stop) = form_stop(&app_handle, target) {
+          return stop;
+        }
+        if !simulate_key_press(key_press, target).await {
+          return form_stopped(&app_handle);
+        }
       }
     }
   }
@@ -795,35 +1139,80 @@ fn handle_response(app_handle: &AppHandle, item_id: String, content: String) {
   let _ = app_handle.emit("clips://clips-monitor/update", "update".to_string());
 }
 
-async fn simulate_key_press(key_press: &ClipFormKeyPress) {
+/// One key of a "Key Press After Paste"
+#[derive(Clone, Copy)]
+enum FormKey {
+  Tab,
+  Enter,
+  Space,
+}
+
+/// The keys of a "Key Press After Paste", in order
+fn form_keys(key_press: &ClipFormKeyPress) -> &'static [FormKey] {
   match key_press {
-    ClipFormKeyPress::Enter => {
-      VKey.press_enter();
+    ClipFormKeyPress::Enter => &[FormKey::Enter],
+    ClipFormKeyPress::Tab => &[FormKey::Tab],
+    ClipFormKeyPress::TabTab => &[FormKey::Tab, FormKey::Tab],
+    ClipFormKeyPress::EnterEnter => &[FormKey::Enter, FormKey::Enter],
+    ClipFormKeyPress::TabTabTab => &[FormKey::Tab, FormKey::Tab, FormKey::Tab],
+    ClipFormKeyPress::TabEnter => &[FormKey::Tab, FormKey::Enter],
+    ClipFormKeyPress::TabTabEnter => &[FormKey::Tab, FormKey::Tab, FormKey::Enter],
+    ClipFormKeyPress::Space => &[FormKey::Space],
+    ClipFormKeyPress::TabSpace => &[FormKey::Tab, FormKey::Space],
+    ClipFormKeyPress::SpaceTab => &[FormKey::Space, FormKey::Tab],
+    ClipFormKeyPress::TabSpaceTab => &[FormKey::Tab, FormKey::Space, FormKey::Tab],
+  }
+}
+
+/// Presses the keys. With a `target`, it stops before a key when another app came in front, and answers false.
+async fn simulate_key_press(key_press: &ClipFormKeyPress, target: Option<isize>) -> bool {
+  for (index, key) in form_keys(key_press).iter().enumerate() {
+    if index > 0 && is_target_gone(target) {
+      return false;
     }
-    ClipFormKeyPress::Tab => {
-      VKey.press_tab();
+    match key {
+      FormKey::Tab => VKey.press_tab(),
+      FormKey::Enter => VKey.press_enter(),
+      FormKey::Space => VKey.press_space(),
     }
-    ClipFormKeyPress::TabTab => {
-      VKey.press_tab();
-      VKey.press_tab();
+  }
+  true
+}
+
+#[cfg(test)]
+mod clip_run_tests {
+  use super::*;
+
+  fn item(fields: serde_json::Value) -> crate::models::Item {
+    let mut all = serde_json::json!({
+      "itemId": "c1", "name": "c1", "isActive": true, "isDisabled": false, "isDeleted": false,
+      "isFolder": false, "isSeparator": false, "isBoard": false, "isMenu": false, "isClip": true,
+      "layoutSplit": 1, "createdAt": 0, "updatedAt": 0,
+      "createdDate": "2026-12-11T00:00:00", "updatedDate": "2026-12-11T00:00:00"
+    });
+    all.as_object_mut().unwrap().extend(fields.as_object().unwrap().clone());
+    serde_json::from_value(all).unwrap()
+  }
+
+  #[test]
+  fn every_run_field_is_a_field_of_a_clip() {
+    // A name that is not one would never be equal to what the page shows: no clip would run
+    let saved = serde_json::to_value(item(serde_json::json!({}))).unwrap();
+    for field in CLIP_RUN_FIELDS {
+      assert!(saved.get(field).is_some(), "{} is not a field of a clip", field);
     }
-    ClipFormKeyPress::EnterEnter => {
-      VKey.press_enter();
-      VKey.press_enter();
-    }
-    ClipFormKeyPress::TabTabTab => {
-      VKey.press_tab();
-      VKey.press_tab();
-      VKey.press_tab();
-    }
-    ClipFormKeyPress::TabEnter => {
-      VKey.press_tab();
-      VKey.press_enter();
-    }
-    ClipFormKeyPress::TabTabEnter => {
-      VKey.press_tab();
-      VKey.press_tab();
-      VKey.press_enter()
-    }
+  }
+
+  #[test]
+  fn a_clip_runs_only_as_it_was_shown() {
+    let text = item(serde_json::json!({ "value": "hello", "isText": true }));
+    // As the page shows it: the fields it does not have are null
+    assert!(is_same_run(&text, &serde_json::json!({ "name": "c1", "value": "hello", "isCommand": null })));
+    assert!(is_same_run(&text, &serde_json::json!({ "name": "c1", "value": "hello" })));
+    // Changed into a command, its text changed, or renamed (its name is copied when it has no value)
+    let command = item(serde_json::json!({ "value": "echo hi", "isCommand": true }));
+    assert!(!is_same_run(&command, &serde_json::json!({ "name": "c1", "value": "echo hi" })));
+    assert!(!is_same_run(&text, &serde_json::json!({ "name": "c1", "value": "hello!" })));
+    assert!(!is_same_run(&text, &serde_json::json!({ "name": "c2", "value": "hello" })));
   }
 }

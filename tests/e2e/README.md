@@ -25,14 +25,19 @@ node compare.js results-v1.json results-v2.json
 `hotkeys`. The mouse should not be moved during `quickpaste` and `tray`. A run takes about six minutes.
 
 Expected differences are in `accepted.json`: a pattern for the place, optionally one for the new value (`to`), and the
-reason.
+reason. A rule with `replace` (`[pattern, with]`) accepts only that one change: the old value with it replaced must be
+the new value, so another change in the same text is still a difference.
+
+A build made before the version was raised reports the version before: give it with `E2E_APP_VERSION=0.8.0` for its
+run, so that its announcement is answered in the data as it is for the other build.
 
 Where the mouse is can change two things: the side on which the tray menu opens (`tray/popup/position`), and a button more
 on `/menu` when the mouse is on an item. Put it at the same place for both runs, next to the window.
 
 ## What it does not do
 
-- It never copies, pastes or sends keys, except for `press-hotkeys.js`, which presses hotkeys. `lib/app.js` refuses the commands that would. The history capture is off.
+- It never copies, pastes or sends keys, except for `press-hotkeys.js`, which presses hotkeys, and `clipboard.js`,
+  which uses the clipboard. `lib/app.js` refuses the commands that would. The history capture is off.
 - It sets no passcode, because that is saved for all builds together. Locking is tested without one.
 - It uses no network. The program cannot reach any other computer.
 - It does not open file dialogs, and drops no files.
@@ -72,6 +77,20 @@ three minutes, and moves the mouse inside the window:
 
 ```bash
 node boards.js <debug program> <its identifier>
+```
+
+## The clipboard of 0.8.1
+
+`clipboard.js` copies and pastes with the real clipboard and keys, with Notepad as the other app: Secret Apps and
+concealed copies are saved as Secret, a paste from the main window goes to the app that was in front and hides
+PasteBar, a clip with Space after it and a form with Space and Tab, Space, a history item, Quick Clip Paste, and
+the option that hides the main window while Quick Paste is open (it comes back behind Notepad, which keeps the focus).
+**It writes to the clipboard of the person at this computer and brings Notepad to the front, so run it only when
+that is allowed, and do not use the computer meanwhile.** The text that was on the clipboard is put back at the end.
+It takes about a minute:
+
+```bash
+node clipboard.js <debug program> <its identifier>
 ```
 
 ## Real hotkeys

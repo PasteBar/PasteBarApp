@@ -12,6 +12,8 @@ Add to: 新增至
 Add to Menu: 新增至選單
 AddTo:
   Add to Exclude and Delete: 新增至排除清單並刪除
+  Add to Secret Apps and Mask: '新增至密鑰應用程式並遮蓋'
+  Remove from Secret Apps: '從密鑰應用程式中移除'
   Add to Filter by Source: 依來源新增至篩選器
   Add to Ignore: 新增至忽略清單
   Clip on Board: 看板上的片段
@@ -108,3 +110,7 @@ Use Global Setting: 使用全域設定
 View: 檢視
 not a code: 非程式碼
 "Edit Image": "編輯圖片"
+'Clips Show': '剪輯顯示'
+'Title': '標題'
+'Title and Content': '標題和內容'
+'Content Only': '僅內容'

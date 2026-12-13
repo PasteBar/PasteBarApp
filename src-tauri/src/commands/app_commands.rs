@@ -14,7 +14,7 @@ use tauri::Emitter;
 
 use crate::db::{self, AppConstants};
 use crate::models::Setting;
-use crate::services::settings_service::{AppSettings, SettingsMap};
+use crate::services::settings_service::{self, AppSettings, SettingsMap};
 use crate::services::utils::debug_output;
 use crate::{app_lock, app_windows, hotkeys, main_window, quick_paste, start_log};
 
@@ -67,6 +67,114 @@ pub fn update_setting(app_handle: AppHandle, setting: Setting) -> Result<String,
     eprintln!("Failed to change the minimum size: {}", e);
   }
   Ok("ok".to_string())
+}
+
+/// Adds the app to the Secret Apps List and turns the list on, in one step with the list as it is saved now: an
+/// app that another window adds at the same time stays in it. Then masks the history item `history_id`, here
+/// too, so that it is masked also when the window that asked is closed meanwhile; every window is told, as after
+/// a mask from the menu. Gives the saved list, and whether the item was masked: the list is saved also when it was
+/// not, the windows show it so.
+#[tauri::command]
+pub fn add_to_secret_app_list(
+  app_handle: AppHandle,
+  app_name: String,
+  history_id: Option<String>,
+) -> Result<SecretAppAdded, String> {
+  let changed = app_handle
+    .state::<AppSettings>()
+    .update_with(|map| {
+      let saved = map
+        .get("historySecretAppList")
+        .and_then(|setting| setting.value_text.as_deref())
+        .unwrap_or("");
+      vec![
+        Setting {
+          name: "historySecretAppList".to_string(),
+          value_text: Some(settings_service::with_app_added(saved, &app_name)),
+          value_bool: None,
+          value_int: None,
+        },
+        Setting {
+          name: "isSecretAppListEnabled".to_string(),
+          value_text: None,
+          value_bool: Some(true),
+          value_int: None,
+        },
+      ]
+    })
+    .map_err(|e| e.to_string())?;
+  let list = changed[0].value_text.clone().unwrap_or_default();
+  // Every window shows the saved list, as after a change of a setting there (`settings-store-sync`), also when
+  // the window that asked is closed meanwhile
+  for (setting, value) in [
+    ("historySecretAppList", serde_json::json!(list)),
+    ("isSecretAppListEnabled", serde_json::json!(true)),
+  ] {
+    let _ = tauri::Emitter::emit(
+      &app_handle,
+      "settings-store-sync",
+      serde_json::json!({ "windowLabel": "backend", "payload": { "setting": setting, "value": value } }),
+    );
+  }
+  if let Some(history_id) = history_id {
+    // Saved, and every window and the tray menu told, as a mask from the menu
+    let result = crate::commands::history_commands::set_masked(&app_handle, &history_id, true);
+    if result != "ok" {
+      eprintln!("Failed to mask the history item: {}", result);
+      return Ok(SecretAppAdded {
+        list,
+        is_masked: false,
+      });
+    }
+  }
+  Ok(SecretAppAdded {
+    list,
+    is_masked: true,
+  })
+}
+
+/// Removes the app from the Secret Apps List (in any case), in one step with the list as it is saved now, and
+/// gives the saved list. Every window is told. The list stays on, and history items that are masked stay masked:
+/// only the next copies from the app are no longer Secret.
+#[tauri::command]
+pub fn remove_from_secret_app_list(
+  app_handle: AppHandle,
+  app_name: String,
+) -> Result<String, String> {
+  let changed = app_handle
+    .state::<AppSettings>()
+    .update_with(|map| {
+      let saved = map
+        .get("historySecretAppList")
+        .and_then(|setting| setting.value_text.as_deref())
+        .unwrap_or("");
+      vec![Setting {
+        name: "historySecretAppList".to_string(),
+        value_text: Some(settings_service::with_app_removed(saved, &app_name)),
+        value_bool: None,
+        value_int: None,
+      }]
+    })
+    .map_err(|e| e.to_string())?;
+  let list = changed[0].value_text.clone().unwrap_or_default();
+  let _ = tauri::Emitter::emit(
+    &app_handle,
+    "settings-store-sync",
+    serde_json::json!({
+      "windowLabel": "backend",
+      "payload": { "setting": "historySecretAppList", "value": list }
+    }),
+  );
+  Ok(list)
+}
+
+/// What `add_to_secret_app_list` saved
+#[derive(Serialize)]
+#[serde(rename_all = "camelCase")]
+pub struct SecretAppAdded {
+  list: String,
+  /// The history item is masked; true also when none was given
+  is_masked: bool,
 }
 
 /// A test build with another name has an entry of its own.

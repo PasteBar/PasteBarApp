@@ -1,0 +1,58 @@
+# Made-up clips and history for the demos of the What's New tour, in its first screens. They are not texts of the
+# app, and are loaded only when the tour opens: write examples that a user of your language would copy.
+# Keep the same number of tabs, boards, clips and history items: the demo moves through them by their place.
+quickClipPaste:
+  collection: マイクリップ
+  tabs:
+  - name: 仕事
+    boards:
+    - name: メール返信
+      clips:
+      - name: お礼
+        text: ご連絡ありがとうございます。本日中にご返信いたします。
+      - name: 打ち合わせ日程
+        text: 火曜日か木曜日の14時以降でしたら空いています。ご都合はいかがでしょうか。
+      - name: 署名
+        text: よろしくお願いいたします。山田 花子
+    - name: プロジェクト
+      clips:
+      - name: 進捗
+        text: 新しいバージョンのテスト準備ができました。リリースは金曜日の予定です。
+      - name: 会議リンク
+        text: https://meet.example.com/team-weekly
+  - name: プライベート
+    boards:
+    - name: 住所
+      clips:
+      - name: 自宅
+        text: 〒123-4567 東京都千代田区桜町1-2-3
+      - name: 会社
+        text: 〒100-0001 東京都千代田区丸の内1-1-1 4階
+    - name: 返信
+      clips:
+      - name: 向かっています
+        text: 今向かっています。10分で着きます！
+      - name: 誕生日
+        text: お誕生日おめでとう！素敵な一年になりますように。
+      - name: 折り返し
+        text: 電話に出られなくてごめんね。1時間後にかけ直します。
+  - name: コード
+    boards:
+    - name: Git
+      clips:
+      - name: ステータス
+        text: git status
+      - name: プル
+        text: git pull --rebase
+    - name: SQL
+      clips:
+      - name: 最新の注文
+        text: SELECT * FROM orders ORDER BY created_at DESC LIMIT 10;
+quickPaste:
+  history:
+  - 今向かっています。10分で着きます！
+  - https://www.example.com/blog/getting-started
+  - '注文番号: 4815-1623-42'
+  - 15時に駅前のカフェで会いましょう。
+  - いろはにほへと ちりぬるを
+  - AB 1234便は9時45分に12番ゲートから出発します。

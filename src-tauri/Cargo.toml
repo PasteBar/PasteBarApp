@@ -13,7 +13,7 @@ version = "2"
 features = []
 
 [target.'cfg(target_os = "windows")'.dependencies]
-winapi = { version = "0.3", features = ["winuser", "windef", "processthreadsapi", "winbase", "handleapi", "winnt", "winver"] }
+winapi = { version = "0.3", features = ["winuser", "windef", "processthreadsapi", "winbase", "handleapi", "winnt", "winver", "dwmapi"] }
 winreg = "0.52.0"
 clipboard-win = "5.4.0"
 
