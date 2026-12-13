@@ -3,6 +3,7 @@ import { UniqueIdentifier } from '@dnd-kit/core'
 import { useSortable } from '@dnd-kit/sortable'
 import { CSS } from '@dnd-kit/utilities'
 import { invoke } from '@tauri-apps/api/core'
+import { CLIP, TAB } from '~/libs/board-constants'
 import createBoardTree from '~/libs/create-board-tree'
 import {
   activeOverTabId,
@@ -80,7 +81,6 @@ import { useSignal } from '~/hooks/use-signal'
 
 import { CreateDashboardItemType, Tabs as TabsType } from '~/types/menu'
 
-import { CLIP, TAB } from '~/libs/board-constants'
 import { ClipSelectedIconMenu } from './ClipSelectedIconMenu'
 import ColorSelector from './ColorSelector'
 import TabsContextMenu from './context-menus/TabsContextMenu'
@@ -153,6 +153,12 @@ export default function BoardTabs({
 
   const { createNewItem } = useCreateItem(createClipBoardItemId.value === null)
   const { currentCollectionId, clipItems } = useAtomValue(collectionsStoreAtom)
+  // In the preferences: 0 to 5, also when a wrong value was saved
+  const { newClipBorderWidth } = useAtomValue(settingsStoreAtom)
+  const borderWidth = Math.min(
+    Math.max(Math.round(Number(newClipBorderWidth) || 0), 0),
+    5
+  )
 
   const currentTabColor = tabs.find(tab => tab.tabId === currentTab)?.tabColor
 
@@ -231,12 +237,13 @@ export default function BoardTabs({
 
       const boardColor = clipItems.find(board => board.itemId === boardId)?.color
 
+      // Not for a Secret: the page of the link would show again, in the name and the preview of the clip
+      const linkMetadata = clipboardItem?.isMasked ? null : clipboardItem?.linkMetadata
       const nameFromMetadata =
-        clipboardItem?.linkMetadata?.linkTrackArtist &&
-        clipboardItem?.linkMetadata?.linkTrackTitle
-          ? `${clipboardItem?.linkMetadata?.linkTrackTitle} - ${clipboardItem?.linkMetadata?.linkTrackArtist}`
-          : clipboardItem?.linkMetadata?.linkTitle
-            ? clipboardItem?.linkMetadata?.linkTitle
+        linkMetadata?.linkTrackArtist && linkMetadata?.linkTrackTitle
+          ? `${linkMetadata?.linkTrackTitle} - ${linkMetadata?.linkTrackArtist}`
+          : linkMetadata?.linkTitle
+            ? linkMetadata?.linkTitle
             : null
 
       const newClipData = {
@@ -277,7 +284,7 @@ export default function BoardTabs({
         tabId: currentTab,
         showDescription: false,
         color: boardColor,
-        borderWidth: 2,
+        borderWidth,
         parentId: boardId,
         collectionId: currentCollectionId,
         createdAt: 0,
@@ -288,9 +295,9 @@ export default function BoardTabs({
         item: newClipData,
       })
 
-      if (clipboardItem?.linkMetadata?.metadataId) {
+      if (linkMetadata?.metadataId) {
         await invoke('copy_link_metadata_to_new_item_id', {
-          metadataId: clipboardItem.linkMetadata.metadataId,
+          metadataId: linkMetadata.metadataId,
           itemId: newClipId,
         })
       }

@@ -17,6 +17,10 @@ import { Boarding } from '~/components/libs/boarding-js/lib'
 import { BoardingStepDefinition } from '~/components/libs/boarding-js/lib/types/boarding-types'
 import { Box } from '~/components/ui'
 
+import { loadDemoData, type DemoData } from './whats-new/demo-data'
+import { getIntroScreens } from './whats-new/intro-screens'
+import { useIntroKeys } from './whats-new/use-intro-keys'
+import WhatsNewIntro, { type IntroScreen } from './whats-new/WhatsNewIntro'
 import WhatsNewFixes from './WhatsNewFixes'
 
 const HOME = '/history'
@@ -74,9 +78,16 @@ function placeInPage(element: Element) {
   )
 }
 
-/** The new features, in the main window and then on the pages of the settings, and a list of fixes */
+/**
+ * The first screens: Quick Clip Paste, and Quick Paste while it has no hotkey, each with a demo and its hotkey.
+ * Without the hotkeys, Quick Clip Paste only.
+ */
+/**
+ * The new features: first screens with demos, then the steps in the main window and on the pages of the settings,
+ * and a list of fixes
+ */
 export default function WhatsNewTour() {
-  const { t } = useTranslation()
+  const { t, i18n } = useTranslation()
   const navigate = useNavigate()
   const { toast } = useToast()
   const {
@@ -86,13 +97,23 @@ export default function WhatsNewTour() {
     setAppToursSkippedList,
     isNotTourCompletedOrSkipped,
     isSavedClipsPanelVisibleOnly,
+    isHistoryPanelVisibleOnly,
+    isHistoryEnabled,
   } = useAtomValue(settingsStoreAtom)
-  const { isSplitPanelView } = useAtomValue(uiStoreAtom)
+  const { isSplitPanelView, isWindows } = useAtomValue(uiStoreAtom)
   // The number of screens, while the last one is open
   const [lastScreen, setLastScreen] = useState<number | null>(null)
+  // The first screens, and the one open
+  const [intro, setIntro] = useState<{
+    screens: IntroScreen[]
+    index: number | null
+    total: number
+  }>({ screens: [], index: null, total: 0 })
+  const [demo, setDemo] = useState<DemoData | null>(null)
   const skipRef = useRef(() => {})
   const doneRef = useRef(() => {})
   const previousRef = useRef(() => {})
+  const introNextRef = useRef((_index: number) => {})
 
   const end = (isFinished: boolean) => {
     openOnBoardingTourName.value = null
@@ -132,6 +153,10 @@ export default function WhatsNewTour() {
     // When the step on the screen appeared (performance.now). A press from before that was for a step
     // the user did not see any more, also when the browser hands it over later.
     let shownAt = 0
+    // The first screens, before the steps
+    let introCount = 0
+    // Back from the first step to the first screens: the steps are put away, the tour goes on
+    let isGoingToIntro = false
 
     const goTo = async ({ element, meta }: BoardingStepDefinition) => {
       const thisTurn = ++turn
@@ -175,9 +200,9 @@ export default function WhatsNewTour() {
       showButtons: true,
       keyboardControl: true,
       onReset: (_element, reason) => {
-        if (isClosed) return
+        if (isClosed || isGoingToIntro) return
         if (reason !== 'finish') return close(false)
-        setLastScreen(steps.length + 1)
+        setLastScreen(introCount + steps.length + 1)
         navigate(HOME, { replace: true })
       },
     })
@@ -193,21 +218,41 @@ export default function WhatsNewTour() {
     doneRef.current = () => close(true)
     previousRef.current = async () => {
       setLastScreen(null)
+      if (!steps.length) return showIntro(introCount - 1)
       await goTo(steps[steps.length - 1])
       if (!isClosed) boarding.start(steps.length - 1)
+    }
+    const showIntro = (index: number) => setIntro(current => ({ ...current, index }))
+    // After the last first screen, the first step
+    introNextRef.current = async (index: number) => {
+      if (index + 1 < introCount) return showIntro(index + 1)
+      setIntro(current => ({ ...current, index: null }))
+      if (!steps.length) return setLastScreen(introCount + 1)
+      // A key pressed until the first step is there is not for it, as between the steps
+      isMoving = true
+      await goTo(steps[0])
+      if (!isClosed) boarding.start(0)
+      setTimeout(() => {
+        isMoving = false
+      }, 0)
     }
 
     const start = async () => {
       if (window.location.pathname !== HOME) navigate(HOME, { replace: true })
-      const [link] = await Promise.all([
+      const [link, , , screens, demoData] = await Promise.all([
         loadStyles(),
         // In its own window or hidden, it does not come
         !isSplitPanelView &&
           !isSavedClipsPanelVisibleOnly &&
           findElement('#history-find_tour'),
+        // The boards can come after the history: Clips Show is shown on the header of one
+        !isHistoryPanelVisibleOnly && findElement('.board-panel-header_tour'),
+        getIntroScreens(),
+        loadDemoData(i18n.language),
       ])
       styles = link
       if (isClosed) return link.remove()
+      introCount = screens.length
 
       steps = (
         t(WHATS_NEW_TOUR, {
@@ -217,13 +262,31 @@ export default function WhatsNewTour() {
         }) as BoardingStepDefinition[]
       )
         .filter(step => step.meta?.path || query(step.element as string))
+        // The options of the capture are not on their page while the history is not captured
+        .filter(
+          step =>
+            isHistoryEnabled ||
+            !(step.element as string | undefined)?.includes('isSecretAppListEnabled')
+        )
+        // Only on Windows: on macOS Quick Paste always hides the windows
+        .filter(
+          step =>
+            isWindows ||
+            !(step.element as string | undefined)?.includes('isQuickPasteHidesWindows')
+        )
         .map((step, index, { length }) => ({
           ...step,
           onHighlighted: element => {
-            // The list of fixes counts too
+            // The first screens and the list of fixes count too
             const popover = element.getPopover()?.getPopoverElements()
             if (!popover) return
-            popover.popoverFooterCounter.innerText = `${index + 1}/${length + 1}`
+            popover.popoverFooterCounter.innerText = `${introCount + index + 1}/${
+              introCount + length + 1
+            }`
+            // The first step goes back to the first screens
+            if (index === 0 && introCount) {
+              popover.popoverPrevBtn.classList.remove('boarding-disabled')
+            }
             shownAt = performance.now()
             // It only has an icon
             popover.popoverCloseBtn.setAttribute(
@@ -231,6 +294,22 @@ export default function WhatsNewTour() {
               t('Skip Tour', { ns: 'help' })
             )
           },
+          onPrevious:
+            index === 0 && introCount
+              ? () => {
+                  // Put away after Boarding is done with this press: a reset now would let it go on to the next
+                  // step, as it does at the first step
+                  boarding.preventMove()
+                  setTimeout(() => {
+                    if (isClosed) return
+                    isGoingToIntro = true
+                    boarding.reset(true)
+                    isGoingToIntro = false
+                    navigate(HOME, { replace: true })
+                    showIntro(introCount - 1)
+                  }, 0)
+                }
+              : undefined,
           prepareElement: (initiator: string) => {
             if (initiator === 'init') return
             boarding.preventMove()
@@ -253,11 +332,16 @@ export default function WhatsNewTour() {
               })
           },
         }))
-      if (!steps.length) return close(false)
+      if (!steps.length && !introCount) return close(false)
 
+      boarding.defineSteps(steps)
+      if (introCount) {
+        setDemo(demoData)
+        setIntro({ screens, index: 0, total: introCount + steps.length + 1 })
+        return
+      }
       await goTo(steps[0])
       if (isClosed) return
-      boarding.defineSteps(steps)
       boarding.start()
     }
     // While a step changes, Boarding would take another press for the step that is left: on another
@@ -266,11 +350,29 @@ export default function WhatsNewTour() {
     // before the step on the screen appeared is ignored. Escape still ends the tour.
     // Keys that were pressed while a step changed. Their release is ignored too, also after the step.
     const ignoredKeys = new Set<string>()
+    // When each key went down. An arrow held already before the step appeared, as while Next was clicked,
+    // is not for it when it is released.
+    const downAt = new Map<string, number>()
     const ignoreWhileMoving = (event: Event) => {
       const key = event instanceof KeyboardEvent ? event.key : undefined
       const isRepeat = event instanceof KeyboardEvent && event.repeat
       // A new press: its release may have been missed, for example in another window
-      if (event.type === 'keydown' && key && !isRepeat) ignoredKeys.delete(key)
+      if (event.type === 'keydown' && key && !isRepeat) {
+        ignoredKeys.delete(key)
+        downAt.set(key, event.timeStamp)
+      }
+      const wentDownAt = key ? downAt.get(key) : undefined
+      if (event.type === 'keyup' && key) downAt.delete(key)
+      if (
+        event.type === 'keyup' &&
+        key?.startsWith('Arrow') &&
+        wentDownAt !== undefined &&
+        wentDownAt < shownAt
+      ) {
+        event.preventDefault()
+        event.stopImmediatePropagation()
+        return
+      }
       // The key is still held, or released now
       const isHeld = event.type === 'keydown' && isRepeat && key && ignoredKeys.has(key)
       if (isHeld || (event.type === 'keyup' && key && ignoredKeys.delete(key))) {
@@ -318,6 +420,34 @@ export default function WhatsNewTour() {
       window.removeEventListener('keyup', goBack)
     }
   }, [lastScreen])
+
+  const showPreviousIntro = () =>
+    setIntro(current =>
+      current.index ? { ...current, index: current.index - 1 } : current
+    )
+
+  // The first screens, as the steps. Escape is above.
+  useIntroKeys(intro.index !== null, intro.index, {
+    onNext: () => {
+      if (intro.index !== null) introNextRef.current(intro.index)
+    },
+    onPrevious: showPreviousIntro,
+  })
+
+  if (intro.index !== null) {
+    const index = intro.index
+    return (
+      <WhatsNewIntro
+        key={intro.screens[index]}
+        screen={intro.screens[index]}
+        step={`${index + 1}/${intro.total}`}
+        demo={demo}
+        onPrevious={index > 0 ? showPreviousIntro : undefined}
+        onNext={() => introNextRef.current(index)}
+        onSkip={() => skipRef.current()}
+      />
+    )
+  }
 
   if (lastScreen) {
     return (

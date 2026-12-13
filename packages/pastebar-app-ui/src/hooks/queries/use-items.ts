@@ -1,7 +1,9 @@
 import { UniqueIdentifier } from '@dnd-kit/core'
 import { useQueryClient } from '@tanstack/react-query'
+import { emit } from '@tauri-apps/api/event'
 import { trackClipCreated, trackClipStarred } from '~/lib/analytics'
 import { newBoardItemId, newClipItemId } from '~/store'
+import { CLIP_MASKED_EVENT } from '~/store/constants'
 
 import { LinkMetadata } from '~/types/history'
 
@@ -60,6 +62,14 @@ export function useUpdateItemById() {
         queryClient.invalidateQueries({
           queryKey: ['get_active_collection_with_clips'],
         })
+        // Made Secret or not: also an open Quick Clip Paste shows it so at once, not only when it is in front
+        // again
+        const masked = updatedItem as { itemId?: string; isMasked?: boolean } | undefined
+        if (masked?.isMasked !== undefined) {
+          // Masked there at once, also when the clips cannot be read again
+          emit(CLIP_MASKED_EVENT, { itemId: masked.itemId, isMasked: masked.isMasked })
+          emit('clips://clips-monitor/update', 'update')
+        }
       } else {
         console.log('update item error', data)
       }

@@ -1,4 +1,4 @@
-import { useEffect, useRef } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { useQueryClient } from '@tanstack/react-query'
 import { invoke } from '@tauri-apps/api/core'
 import { listen } from '@tauri-apps/api/event'
@@ -22,11 +22,19 @@ import {
 } from './lib/analytics'
 import { appSettings } from './lib/commands'
 import ClipboardHistoryQuickPastePage from './pages/main/ClipboardHistoryQuickPastePage'
-import { clipboardHistoryStoreAtom } from './store/clipboardHistoryStore'
+import QuickClipPastePage from './pages/main/QuickClipPastePage'
+import {
+  clipboardHistoryStoreAtom,
+  forgetLaterMask,
+  ShownText,
+  withMaskedItem,
+} from './store/clipboardHistoryStore'
+import { HISTORY_MASKED_EVENT } from './store/constants'
 import { readOptions } from './store/options'
 import { settingsStoreAtom } from './store/settingsStore'
 import { isAppLocked, isQuickPasteSelectionMoved } from './store/signalStore'
 import { uiStoreAtom } from './store/uiStore'
+import { ClipboardHistoryItem } from './types/history'
 
 function QuickPasteApp() {
   const settingsStore = useAtomValue(settingsStoreAtom)
@@ -36,6 +44,19 @@ function QuickPasteApp() {
   const queryClient = useQueryClient()
   const isOpenTrackedRef = useRef(false)
   const uiState = useAtomValue(uiStoreAtom)
+  // The hotkey of Quick Paste opens the history, the one of Quick Clip Paste the clips of the boards
+  // Given when it was opened, so that its page is there at once: a key pressed right away is not lost
+  const givenMode = window.quickPasteMode
+  const [mode, setMode] = useState<'history' | 'clips' | null>(
+    givenMode === 'clips' || givenMode === 'history' ? givenMode : null
+  )
+
+  useEffect(() => {
+    if (mode !== null) return
+    invoke<string>('get_quickpaste_mode')
+      .then(mode => setMode(mode === 'clips' ? 'clips' : 'history'))
+      .catch(() => setMode('history'))
+  }, [])
 
   useEffect(() => {
     // Otherwise another window is opened, see quick_paste.rs
@@ -180,6 +201,38 @@ function QuickPasteApp() {
       }
     })
 
+    // Made Secret or not, in any window: its rows change at once. The last change of an item counts,
+    // also when the text of an earlier one comes later.
+    const maskChanges = new Map<string, number>()
+    const listenToMaskedUnlisten = listen<{ historyId: string; isMasked: boolean }>(
+      HISTORY_MASKED_EVENT,
+      ({ payload }) => {
+        const change = (maskChanges.get(payload.historyId) ?? 0) + 1
+        maskChanges.set(payload.historyId, change)
+        if (payload.isMasked) {
+          clipboardHistoryStore.maskShownClipboardHistory(payload.historyId)
+          // The pinned panel shows its own list: masked at once too, before it is fetched again
+          queryClient.setQueriesData<ClipboardHistoryItem[]>(
+            { queryKey: ['get_clipboard_history_pinned'] },
+            list => withMaskedItem(list, payload.historyId)
+          )
+        } else {
+          // Also when its text below cannot be read: the refetched lists show it as it is now
+          forgetLaterMask(payload.historyId)
+          // Its text, also where the refetched pages do not reach: older rows and search results
+          // As the lists show it: its Auto Masking Words stay masked
+          invoke<ShownText | null>('get_shown_clipboard_history_by_id', {
+            historyId: payload.historyId,
+          }).then(item => {
+            if (item && maskChanges.get(payload.historyId) === change)
+              clipboardHistoryStore.unmaskShownClipboardHistory(payload.historyId, item)
+          })
+        }
+        queryClient.invalidateQueries({ queryKey: ['get_clipboard_history'] })
+        queryClient.invalidateQueries({ queryKey: ['get_clipboard_history_pinned'] })
+      }
+    )
+
     const listenToClipboardUnlisten = listen(
       'clipboard://clipboard-monitor/update',
       async e => {
@@ -251,6 +304,9 @@ function QuickPasteApp() {
       listenToClipboardUnlisten.then(unlisten => {
         unlisten()
       })
+      listenToMaskedUnlisten.then(unlisten => {
+        unlisten()
+      })
     }
   }, [])
 
@@ -261,7 +317,11 @@ function QuickPasteApp() {
   return (
     <>
       <ThemeProvider attribute="class" defaultTheme="system" enableSystem>
-        <ClipboardHistoryQuickPastePage />
+        {mode === 'clips' ? (
+          <QuickClipPastePage />
+        ) : mode === 'history' ? (
+          <ClipboardHistoryQuickPastePage />
+        ) : null}
       </ThemeProvider>
     </>
   )

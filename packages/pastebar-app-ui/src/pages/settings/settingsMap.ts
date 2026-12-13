@@ -138,6 +138,28 @@ export const SETTINGS_PAGES: { path: string; title: TextKey; settings: Setting[]
           words: 'ignore block blacklist password manager programs',
         },
         {
+          id: 'isSecretAppListEnabled',
+          title: ['settings2', 'Secret Apps List'],
+          texts: [
+            [
+              'settings2',
+              'Text copied from the applications listed below is saved as Secret, so it is masked in the history and in the menus. Case insensitive.',
+            ],
+          ],
+          words: 'password manager keepass mask hide programs',
+        },
+        {
+          id: 'isConcealedCopySecret',
+          title: ['settings2', 'Concealed Copies Are Secret'],
+          texts: [
+            [
+              'settings2',
+              'Password managers such as KeePass, KeePassXC, Bitwarden and 1Password mark the passwords they copy as concealed. When this is on, such a copy is saved as Secret, from any app.',
+            ],
+          ],
+          words: 'password manager keepass bitwarden mask hide',
+        },
+        {
           title: ['settings', 'Stop Words List'],
           texts: [
             [
@@ -532,6 +554,39 @@ export const SETTINGS_PAGES: { path: string; title: TextKey; settings: Setting[]
         words: 'mouse',
       },
       {
+        id: 'isPasteHidesPasteBar',
+        title: ['settings2', 'Paste Into the App Before PasteBar'],
+        texts: [
+          [
+            'settings2',
+            'A paste from the main window or the history window hides PasteBar and pastes at once into the app that was in front of it, as Quick Paste does, without the paste delay. A paste with its own delay, and the paste of several selected items, work as before.',
+          ],
+        ],
+        words: 'paste previous app focus hide close quick paste',
+      },
+      {
+        id: 'isQuickPasteHidesWindows',
+        title: ['settings2', 'Hide PasteBar While Quick Paste Is Open'],
+        texts: [
+          [
+            'settings2',
+            'Opening Quick Paste or Quick Clip Paste hides the main window and the history window, as on macOS. When it closes, they come back behind the app you pasted into.',
+          ],
+        ],
+        words: 'quick paste quick clip paste hide main window history window',
+        system: 'windows',
+      },
+      {
+        title: ['settings2', 'Default border size for new clips'],
+        texts: [
+          [
+            'settings2',
+            'The left border of a clip that is added to a board, also from the history. Each clip can still get its own size where its color is chosen.',
+          ],
+        ],
+        words: 'border width line edge',
+      },
+      {
         title: ['settings2', 'Keep multiple clips open'],
         texts: [
           [
@@ -601,6 +656,11 @@ export const SETTINGS_PAGES: { path: string; title: TextKey; settings: Setting[]
           title: ['settings2', 'Show/Hide Quick Paste Window'],
           words: 'hotkeys shortcuts keyboard keys',
         },
+        {
+          id: 'quickClipPaste',
+          title: ['settings2', 'Show/Hide Quick Clip Paste Window'],
+          words: 'hotkeys shortcuts keyboard keys clips boards tabs',
+        },
       ]),
       {
         title: ['settings2', 'Hide the App Dock Icon'],
@@ -633,13 +693,15 @@ export const SETTINGS_PAGES: { path: string; title: TextKey; settings: Setting[]
         words: 'tooltip',
       },
       {
-        title: ['settings2', 'Quick Paste Window Options'],
+        title: ['settings2', 'Quick Paste and Quick Clip Paste Options'],
+        id: 'Quick Paste Window Options',
         texts: [
           [
             'settings2',
-            'Configure the behavior of the Quick Paste window when selecting items',
+            'Configure the behavior of the Quick Paste and Quick Clip Paste windows when selecting items. The same options apply to both windows.',
           ],
         ],
+        words: 'clips boards',
       },
       ...inCard('Quick Paste Window Options', [
         {

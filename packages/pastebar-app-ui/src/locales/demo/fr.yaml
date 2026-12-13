@@ -1,0 +1,58 @@
+# Made-up clips and history for the demos of the What's New tour, in its first screens. They are not texts of the
+# app, and are loaded only when the tour opens: write examples that a user of your language would copy.
+# Keep the same number of tabs, boards, clips and history items: the demo moves through them by their place.
+quickClipPaste:
+  collection: Mes clips
+  tabs:
+  - name: Travail
+    boards:
+    - name: Réponses aux e-mails
+      clips:
+      - name: Merci
+        text: Merci pour votre message ! Je vous réponds dans la journée.
+      - name: Disponibilités
+        text: Je suis disponible mardi ou jeudi après 14 h. L’un de ces jours vous convient-il ?
+      - name: Signature
+        text: Bien cordialement, Camille Martin
+    - name: Projet
+      clips:
+      - name: État
+        text: La nouvelle version est prête à être testée. La sortie est prévue vendredi.
+      - name: Lien de réunion
+        text: https://meet.example.com/equipe-hebdo
+  - name: Perso
+    boards:
+    - name: Adresses
+      clips:
+      - name: Maison
+        text: 42 rue des Érables, 75011 Paris
+      - name: Bureau
+        text: 100 avenue de la République, 4e étage, 75011 Paris
+    - name: Réponses
+      clips:
+      - name: En route
+        text: Je suis en route, j’arrive dans 10 minutes !
+      - name: Anniversaire
+        text: Joyeux anniversaire ! Je te souhaite une merveilleuse année.
+      - name: Rappel
+        text: Désolé, j’ai manqué ton appel. Je te rappelle dans une heure.
+  - name: Code
+    boards:
+    - name: Git
+      clips:
+      - name: État
+        text: git status
+      - name: Pull
+        text: git pull --rebase
+    - name: SQL
+      clips:
+      - name: Dernières commandes
+        text: SELECT * FROM orders ORDER BY created_at DESC LIMIT 10;
+quickPaste:
+  history:
+  - Je suis en route, j’arrive dans 10 minutes !
+  - https://www.example.com/blog/premiers-pas
+  - 'Numéro de commande : 4815-1623-42'
+  - Retrouvons-nous au café de la rue principale à 15 h.
+  - Portez ce vieux whisky au juge blond qui fume.
+  - Le vol AB 1234 part à 9 h 45, porte 12.

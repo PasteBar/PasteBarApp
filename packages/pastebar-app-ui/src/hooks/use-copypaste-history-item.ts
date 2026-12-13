@@ -84,13 +84,25 @@ export const usePasteHistoryItem = ({
   (id: UniqueIdentifier, delayInSec?: number) => void,
   (ids: UniqueIdentifier[], isReverse?: boolean) => Promise<void>,
 ] => {
-  const { copyPasteDelay, copyPasteSequencePinnedDelay, copyPasteSequenceIsReversOrder } =
-    useAtomValue(settingsStoreAtom)
+  const {
+    copyPasteDelay,
+    copyPasteSequencePinnedDelay,
+    copyPasteSequenceIsReversOrder,
+    isPasteHidesPasteBar,
+  } = useAtomValue(settingsStoreAtom)
   const countdownRef = useRef<NodeJS.Timeout | undefined>(undefined)
 
-  const executePasteAction = (historyId: UniqueIdentifier, delay = 0): Promise<void> => {
+  const executePasteAction = (
+    historyId: UniqueIdentifier,
+    delay = 0,
+    isHidingPasteBar = false
+  ): Promise<void> => {
     return new Promise((resolve, reject) => {
-      invoke('copy_paste_history_item', { historyId, delay })
+      // PasteBar is hidden first, and the item is pasted into the app that was in front of it
+      ;(isHidingPasteBar
+        ? invoke('paste_and_hide', { historyId })
+        : invoke('copy_paste_history_item', { historyId, delay })
+      )
         .then(res => {
           requestAnimationFrame
           if (res === 'ok') {
@@ -136,7 +148,12 @@ export const usePasteHistoryItem = ({
     // Resolves with false when nothing was pasted (for example without the accessibility permission on macOS,
     // where PasteBar then shows its dialog): a sequence stops there, and onPasted is not called
     return new Promise(async resolve => {
-      delayInSec = delayInSec ?? copyPasteDelay
+      // Only a paste without its own delay: a sequence and "Paste Delay" need PasteBar in front between pastes
+      const isHidingPasteBar =
+        delayInSec === undefined &&
+        isPasteHidesPasteBar &&
+        (window.isMainWindow || window.isHistoryWindow)
+      delayInSec = isHidingPasteBar ? 0 : delayInSec ?? copyPasteDelay
 
       if (historyId) {
         pastedItem.value = historyId
@@ -144,7 +161,7 @@ export const usePasteHistoryItem = ({
         if (delayInSec > 0) {
           await pasteCountdown(delayInSec)
         }
-        const isPasted = await executePasteAction(historyId).then(
+        const isPasted = await executePasteAction(historyId, 0, isHidingPasteBar).then(
           () => true,
           () => false
         )

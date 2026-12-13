@@ -103,7 +103,7 @@ const CASES = [
     page.on('pageerror', e => console.log('   page error:', String(e).slice(0, 200)))
     await page.addInitScript(fakeTauri, { total: 20, pinned: 0, autoUpdate: true })
     await page.addInitScript(() => { window.__TAURI_METADATA__ = { __windows: [{ label: 'main' }], __currentWindow: { label: 'main' } } })
-    await page.addInitScript(extraInit, { multiple: false, settings: { appToursSkippedList: { valueText: 'all' }, appToursCompletedList: { valueText: 'WHATS_NEW_0_8_TOUR' } }, items: [] })
+    await page.addInitScript(extraInit, { multiple: false, settings: { appToursSkippedList: { valueText: 'all' }, appToursCompletedList: { valueText: 'WHATS_NEW_0_8_1_TOUR' } }, items: [] })
     await page.addInitScript(() => {
       const get = window.__commands.get_active_collection_with_clips
       window.__commands.get_active_collection_with_clips = args => {
@@ -161,7 +161,7 @@ const CASES = [
     page.on('pageerror', e => console.log('   page error:', String(e).slice(0, 200)))
     await page.addInitScript(fakeTauri, { total: 20, pinned: 0, autoUpdate: true })
     await page.addInitScript(() => { window.__TAURI_METADATA__ = { __windows: [{ label: 'main' }], __currentWindow: { label: 'main' } } })
-    await page.addInitScript(extraInit, { multiple: false, settings: { appToursSkippedList: { valueText: 'all' }, appToursCompletedList: { valueText: 'WHATS_NEW_0_8_TOUR' } }, items: [] })
+    await page.addInitScript(extraInit, { multiple: false, settings: { appToursSkippedList: { valueText: 'all' }, appToursCompletedList: { valueText: 'WHATS_NEW_0_8_1_TOUR' } }, items: [] })
     // A third tab, without boards
     await page.addInitScript(() => {
       const get = window.__commands.get_active_collection_with_clips

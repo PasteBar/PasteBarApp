@@ -248,7 +248,37 @@ SETTINGS_TOUR:
       alignment: start
       prefferedSide: right
 
-WHATS_NEW_0_8_TOUR:
+WHATS_NEW_0_8_1_TOUR:
+  - element: .board-panel-header_tour
+    popover:
+      title: 'Les clips affichent'
+      description: 'Dans le menu d’un tableau, <b>Les clips affichent</b> montre le contenu de ses clips sous leurs titres, ou à leur place, pour le voir sans ouvrir chaque clip. Vous pouvez aussi le choisir en modifiant un tableau.'
+      alignment: start
+      prefferedSide: right
+  - element: '[data-setting="isSecretAppListEnabled"]'
+    meta:
+      path: /app-settings/history
+    popover:
+      title: 'Liste des applications secrètes'
+      description: 'Le texte copié depuis les applications de cette liste, comme votre gestionnaire de mots de passe, est enregistré comme <b>Secret</b> et masqué. Vous pouvez aussi ajouter une application depuis le menu d’un élément de l’historique copié depuis elle. Désactivé tant que vous ne l’activez pas.'
+      alignment: center
+      prefferedSide: bottom
+  - element: '[data-setting="isPasteHidesPasteBar"]'
+    meta:
+      path: /app-settings/preferences
+    popover:
+      title: 'Coller dans l’application avant PasteBar'
+      description: 'Activez-le et un collage depuis la fenêtre principale ou l’historique <b>masque PasteBar</b> et colle aussitôt dans l’application que vous utilisiez, comme le collage rapide. Désactivé tant que vous ne l’activez pas.'
+      alignment: center
+      prefferedSide: bottom
+  - element: '[data-setting="isQuickPasteHidesWindows"]'
+    meta:
+      path: /app-settings/preferences
+    popover:
+      title: 'Masquer PasteBar pendant le collage rapide'
+      description: 'Sous Windows, le collage rapide et le collage rapide de clips peuvent <b>masquer la fenêtre principale</b> tant qu’ils sont ouverts, comme sur macOS. Elle revient à leur fermeture. Désactivé tant que vous ne l’activez pas.'
+      alignment: center
+      prefferedSide: bottom
   - element: '#history-find_tour'
     popover:
       title: 'Rechercher au clavier'
@@ -308,8 +338,29 @@ WHATS_NEW_0_8_TOUR:
       alignment: center
       prefferedSide: top
 
-WHATS_NEW_0_8_FIXES:
+WHATS_NEW_0_8_1_INTRO:
+  new: 'Nouveau'
+  play: 'Rejouer'
+  quickClipPaste:
+    title: 'Collage rapide de clips'
+    text: 'Une nouvelle fenêtre pour coller n’importe quel clip de vos tableaux dans l’application où vous travaillez, comme le collage rapide le fait pour l’historique. Parcourez onglets, tableaux et clips avec les <strong>flèches</strong> et appuyez sur <strong>Entrée</strong> pour coller, ou tapez simplement pour trouver un clip. Vous pouvez aussi l’ouvrir via <strong>Vue > Fenêtre de collage rapide de clips</strong>.'
+    hotkey: 'Définissez un raccourci pour l’ouvrir depuis n’importe quelle application'
+  quickPaste:
+    title: 'Collage rapide'
+    text: 'Le collage rapide ouvre votre historique du presse-papiers au-dessus de l’application où vous travaillez. Choisissez un élément avec les <strong>flèches</strong> et appuyez sur <strong>Entrée</strong> pour le coller, ou tapez simplement pour le trouver.'
+    hotkey: 'Définissez un raccourci pour l’ouvrir depuis n’importe quelle application'
+
+WHATS_NEW_0_8_1_FIXES:
   heading: 'Également corrigé dans cette version'
+  forms:
+    title: 'Cases à cocher dans les formulaires'
+    text: 'Pression de touche après le collage propose Space et Tab dans plusieurs ordres, pour cocher une case et passer au champ suivant. Le texte avant une pression de touche n’est plus perdu.'
+  historyMenu:
+    title: 'Fenêtre d’historique plus stable'
+    text: 'Le menu des éléments de l’historique et le menu des filtres n’arrêtent plus la fenêtre avec une erreur.'
+  done:
+    title: 'Terminé enregistre vos modifications'
+    text: 'Terminé sur un tableau enregistre un titre, un sous-titre ou un nom de clip encore ouvert.'
   quickPaste:
     title: 'Quick Paste plus rapide'
     text: 'Il s''ouvre beaucoup plus vite, garde les lettres tapées aussitôt et s''ouvre sur le bon écran.'

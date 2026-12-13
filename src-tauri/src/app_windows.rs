@@ -178,6 +178,9 @@ pub fn remember_open_windows(app: &AppHandle) {
 
 /// Opens a window also when it is minimized, which show() does not do.
 pub fn open_window(window: &WebviewWindow) -> tauri::Result<()> {
+  // Seen, also if Quick Paste could not uncloak it
+  #[cfg(target_os = "windows")]
+  crate::quick_paste::uncloak(window);
   window.show()?;
   window.unminimize()?;
   window.set_focus()
@@ -314,7 +317,7 @@ pub fn spawn_open(app: &AppHandle, windows: OpenWindows) {
 }
 
 #[cfg(target_os = "windows")]
-fn has_focus(app: &AppHandle, label: &str) -> bool {
+pub(crate) fn has_focus(app: &AppHandle, label: &str) -> bool {
   // Not is_focused(): the focus is in the web page, which is a window of its own
   let foreground = unsafe { winapi::um::winuser::GetForegroundWindow() } as isize;
   app
@@ -324,7 +327,7 @@ fn has_focus(app: &AppHandle, label: &str) -> bool {
 }
 
 #[cfg(not(target_os = "windows"))]
-fn has_focus(app: &AppHandle, label: &str) -> bool {
+pub(crate) fn has_focus(app: &AppHandle, label: &str) -> bool {
   app
     .get_webview_window(label)
     .map_or(false, |window| window.is_focused().unwrap_or(false))
@@ -461,6 +464,21 @@ pub async fn show_window(window: WebviewWindow, label: Option<String>) -> Result
     _ => OpenWindows::MAIN,
   };
   open(window.app_handle().clone(), windows).await
+}
+
+/// Hides the main and the history window that are open, before a paste into the app that was in front of
+/// PasteBar. On Windows that app gets the focus back, as after closing Quick Paste.
+/// As toggle does: the windows open now are remembered once, so that both open again with the next toggle.
+pub async fn hide_shown(app: &AppHandle) -> Result<(), String> {
+  let _change = CHANGE.lock().await;
+  remember_open_windows(app);
+  for label in [HISTORY, MAIN] {
+    // Not a minimized one: hidden, it would leave the taskbar, and would not come back
+    if is_open(app, label) {
+      hide_label(app, label)?;
+    }
+  }
+  Ok(())
 }
 
 /// Hides the window that calls this.

@@ -1,0 +1,58 @@
+# Made-up clips and history for the demos of the What's New tour, in its first screens. They are not texts of the
+# app, and are loaded only when the tour opens: write examples that a user of your language would copy.
+# Keep the same number of tabs, boards, clips and history items: the demo moves through them by their place.
+quickClipPaste:
+  collection: Meine Clips
+  tabs:
+  - name: Arbeit
+    boards:
+    - name: E-Mail-Antworten
+      clips:
+      - name: Danke
+        text: Vielen Dank für Ihre Nachricht! Ich melde mich heute noch bei Ihnen.
+      - name: Termine
+        text: Ich habe am Dienstag oder Donnerstag ab 14 Uhr Zeit. Passt Ihnen einer der Tage?
+      - name: Signatur
+        text: Mit freundlichen Grüßen, Anna Schmidt
+    - name: Projekt
+      clips:
+      - name: Stand
+        text: Die neue Version ist bereit zum Testen. Die Veröffentlichung ist für Freitag geplant.
+      - name: Meeting-Link
+        text: https://meet.example.com/team-woche
+  - name: Privat
+    boards:
+    - name: Adressen
+      clips:
+      - name: Zuhause
+        text: Ahornweg 42, 12345 Musterstadt
+      - name: Büro
+        text: Hauptstraße 100, 4. OG, 12345 Musterstadt
+    - name: Antworten
+      clips:
+      - name: Unterwegs
+        text: Bin unterwegs, in 10 Minuten bin ich da!
+      - name: Geburtstag
+        text: Alles Gute zum Geburtstag! Ich wünsche dir ein wunderbares Jahr.
+      - name: Rückruf
+        text: Sorry, ich habe deinen Anruf verpasst. Ich rufe dich in einer Stunde zurück.
+  - name: Code
+    boards:
+    - name: Git
+      clips:
+      - name: Status
+        text: git status
+      - name: Pull
+        text: git pull --rebase
+    - name: SQL
+      clips:
+      - name: Letzte Bestellungen
+        text: SELECT * FROM orders ORDER BY created_at DESC LIMIT 10;
+quickPaste:
+  history:
+  - Bin unterwegs, in 10 Minuten bin ich da!
+  - https://www.example.com/blog/erste-schritte
+  - 'Bestellnummer: 4815-1623-42'
+  - Treffen wir uns um 15 Uhr im Café in der Hauptstraße.
+  - Franz jagt im komplett verwahrlosten Taxi quer durch Bayern.
+  - Flug AB 1234 startet um 9:45 Uhr von Gate 12.

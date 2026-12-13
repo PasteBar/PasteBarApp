@@ -12,6 +12,8 @@ Add to: 添加到
 Add to Menu: 添加到菜单
 AddTo:
   Add to Exclude and Delete: 添加到排除并删除
+  Add to Secret Apps and Mask: '添加到密钥应用并遮盖'
+  Remove from Secret Apps: '从密钥应用中移除'
   Add to Filter by Source: 按来源添加到过滤器
   Add to Ignore: 添加到忽略
   Clip on Board: 面板上的剪辑
@@ -108,3 +110,7 @@ Note Icon Types File: 文件
 Note Icon Types Message: 消息
 Note Icon Types Notebook: 笔记本
 'Edit Image': '编辑图片'
+'Clips Show': '剪辑显示'
+'Title': '标题'
+'Title and Content': '标题和内容'
+'Content Only': '仅内容'

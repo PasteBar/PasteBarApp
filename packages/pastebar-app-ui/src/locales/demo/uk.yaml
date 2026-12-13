@@ -1,0 +1,58 @@
+# Made-up clips and history for the demos of the What's New tour, in its first screens. They are not texts of the
+# app, and are loaded only when the tour opens: write examples that a user of your language would copy.
+# Keep the same number of tabs, boards, clips and history items: the demo moves through them by their place.
+quickClipPaste:
+  collection: Мої кліпи
+  tabs:
+  - name: Робота
+    boards:
+    - name: Відповіді на листи
+      clips:
+      - name: Дякую
+        text: Дякую за ваше повідомлення! Відповім вам сьогодні.
+      - name: Час зустрічі
+        text: Я вільний у вівторок або четвер після 14:00. Вам підійде один із цих днів?
+      - name: Підпис
+        text: З повагою, Олена Коваленко
+    - name: Проєкт
+      clips:
+      - name: Статус
+        text: Нова версія готова до тестування. Випуск заплановано на п’ятницю.
+      - name: Посилання на зустріч
+        text: https://meet.example.com/team-weekly
+  - name: Особисте
+    boards:
+    - name: Адреси
+      clips:
+      - name: Дім
+        text: вул. Кленова, 42, кв. 7, Київ, 01001
+      - name: Офіс
+        text: вул. Хрещатик, 100, офіс 400, Київ, 01001
+    - name: Відповіді
+      clips:
+      - name: Вже їду
+        text: Вже їду, буду за 10 хвилин!
+      - name: З днем народження
+        text: З днем народження! Бажаю тобі чудового року.
+      - name: Передзвоню
+        text: Вибач, пропустив твій дзвінок. Передзвоню за годину.
+  - name: Код
+    boards:
+    - name: Git
+      clips:
+      - name: Статус
+        text: git status
+      - name: Pull
+        text: git pull --rebase
+    - name: SQL
+      clips:
+      - name: Останні замовлення
+        text: SELECT * FROM orders ORDER BY created_at DESC LIMIT 10;
+quickPaste:
+  history:
+  - Вже їду, буду за 10 хвилин!
+  - https://www.example.com/blog/getting-started
+  - 'Номер замовлення: 4815-1623-42'
+  - Зустріньмося в кав’ярні на Хрещатику о 15:00.
+  - Чуєш їх, доцю, га? Кумедна ж ти, прощайся без ґольфів!
+  - Рейс AB 1234 вилітає о 9:45 від виходу 12.

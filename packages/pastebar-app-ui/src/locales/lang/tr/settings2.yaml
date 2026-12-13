@@ -9,6 +9,8 @@ Hide collections menu dropdown on the navigation bar: Gezinme çubuğundaki kole
 Hide collections menu on the navbar: Gezinme çubuğundaki koleksiyonlar menüsünü gizle
 Hide the App Dock Icon: Uygulama Dock Simgesini Gizle
 Keep multiple clips open: Birden fazla klibi açık tut
+Default border size for new clips: 'Yeni kliplerin varsayılan kenarlık boyutu'
+The left border of a clip that is added to a board, also from the history. Each clip can still get its own size where its color is chosen.: 'Bir panoya eklenen klibin sol kenarlığı, geçmişten eklenenler dahil. Her klibe, renginin seçildiği yerde kendi boyutu verilebilir.'
 ? Keep saved clips open on any board when you open another one. When this is off, opening a clip closes the one that was open before.
 : Başka bir klip açtığınızda kayıtlı klipler tüm panolarda açık kalır. Kapalıyken bir klip açmak, önceden açık olanı kapatır.
 Keep the main application window hidden when the app restarts. You can reopen it using the menu bar or taskbar menu, or using global hotkeys.: Uygulama yeniden başladığında ana uygulama penceresini gizli tut. Menü çubuğu veya görev çubuğu menüsünü kullanarak veya global kısayol tuşlarını kullanarak yeniden açabilirsiniz.
@@ -16,6 +18,7 @@ No keys set: Tuş atanmadı
 PasteBar Quick Paste: PasteBar Hızlı Yapıştır
 Press keys: Tuşlara basın
 Quick Paste Window: Hızlı Yapıştır Penceresi
+Quick Clip Paste Window: "Hızlı Klip Yapıştır Penceresi"
 Remove PasteBar app icon from the macOS Dock while keeping the app running in the background. The app remains accessible via the menu bar icon. Requires an app restart to take effect.: PasteBar uygulama simgesini macOS Dock'tan kaldırır ancak uygulama arka planda çalışmaya devam eder. Uygulamaya menü çubuğu simgesi üzerinden erişilebilir. Etkili olması için uygulama yeniden başlatma gerekir.
 Set: Ayarla
 Set system OS hotkeys to show/hide the main app window and quick paste window: Ana uygulama penceresini ve hızlı yapıştır penceresini göstermek/gizlemek için sistem kısayol tuşlarını ayarla. 3 tuşa kadar kombinasyonları destekler.
@@ -38,6 +41,7 @@ Show collections menu on the navbar: Gezinme çubuğunda koleksiyonlar menüsün
 Show navbar elements on hover only: Gezinme çubuğu öğelerini yalnızca üzerine gelince göster
 Show/Hide Main App Window: Ana Uygulama Penceresini Göster/Gizle
 Show/Hide Quick Paste Window: Hızlı Yapıştır Penceresini Göster/Gizle
+Show/Hide Quick Clip Paste Window: "Hızlı Klip Yapıştır Penceresini Göster/Gizle"
 Show Note Icons on Clips: Kliplerde not simgelerini göster
 Display persistent icons on clips that have notes to improve visual organization and make notes easier to discover.: Görsel organizasyonu iyileştirmek ve notları keşfetmeyi kolaylaştırmak için notları olan kliplerde kalıcı simgeler görüntüle.
 Default Note Icon Type: Varsayılan not simgesi türü
@@ -134,3 +138,13 @@ Try again: 'Tekrar dene'
 'Set the pinned board and the boards in all tabs back to their default sizes': 'Sabitlenmiş panoyu ve tüm sekmelerdeki panoları varsayılan boyutlarına döndürür'
 'Reset Board Sizes to Default': 'Varsayılan boyutlara sıfırla'
 'The boards have their default sizes again': 'Panolar yeniden varsayılan boyutlarında'
+'Secret Apps List': 'Gizli Uygulamalar Listesi'
+'Text copied from the applications listed below is saved as Secret, so it is masked in the history and in the menus. Case insensitive.': 'Aşağıda listelenen uygulamalardan kopyalanan metin Gizli olarak kaydedilir, bu nedenle geçmişte ve menülerde maskelenir. Büyük/küçük harf duyarsız.'
+'Concealed Copies Are Secret': 'Gizlenmiş Kopyalar Gizlidir'
+'Password managers such as KeePass, KeePassXC, Bitwarden and 1Password mark the passwords they copy as concealed. When this is on, such a copy is saved as Secret, from any app.': 'KeePass, KeePassXC, Bitwarden ve 1Password gibi parola yöneticileri kopyaladıkları parolaları gizlenmiş olarak işaretler. Bu açıkken, böyle bir kopya hangi uygulamadan gelirse gelsin Gizli olarak kaydedilir.'
+'Paste Into the App Before PasteBar': 'PasteBar’dan Önceki Uygulamaya Yapıştır'
+'A paste from the main window or the history window hides PasteBar and pastes at once into the app that was in front of it, as Quick Paste does, without the paste delay. A paste with its own delay, and the paste of several selected items, work as before.': 'Ana pencereden veya geçmiş penceresinden yapılan bir yapıştırma, Hızlı Yapıştır’da olduğu gibi PasteBar’ı gizler ve yapıştırma gecikmesi olmadan, ondan önce öndeki uygulamaya hemen yapıştırır. Kendi gecikmesi olan yapıştırma ve birden çok seçili öğenin yapıştırılması eskisi gibi çalışır.'
+'Hide PasteBar While Quick Paste Is Open': 'Hızlı Yapıştır Açıkken PasteBar’ı Gizle'
+'Opening Quick Paste or Quick Clip Paste hides the main window and the history window, as on macOS. When it closes, they come back behind the app you pasted into.': 'Hızlı Yapıştır veya Hızlı Klip Yapıştır açıldığında, macOS’ta olduğu gibi ana pencere ve geçmiş penceresi gizlenir. Kapandığında, yapıştırdığınız uygulamanın arkasında geri gelirler.'
+'Quick Paste and Quick Clip Paste Options': 'Hızlı Yapıştır ve Hızlı Klip Yapıştır Seçenekleri'
+'Configure the behavior of the Quick Paste and Quick Clip Paste windows when selecting items. The same options apply to both windows.': 'Öğe seçerken Hızlı Yapıştır ve Hızlı Klip Yapıştır pencerelerinin davranışını yapılandırın. Aynı seçenekler iki pencere için de geçerlidir.'

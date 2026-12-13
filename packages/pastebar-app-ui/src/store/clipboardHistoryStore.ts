@@ -4,7 +4,7 @@ import { timeAgoCache, timeAgoInstance } from '~/locales/locales'
 import { atomWithStore } from 'jotai-zustand'
 import { createStore } from 'zustand/vanilla'
 
-import { hasEmoji } from '~/lib/utils'
+import { hasEmoji, maskValue } from '~/lib/utils'
 
 import { invokeFetcher } from '~/hooks/queries/use-invoke'
 
@@ -24,6 +24,9 @@ export interface ClipboardHistoryStoreState {
   clipboardHistory: ClipboardHistoryItem[]
   newClipboardHistory: ClipboardHistoryItem[]
   foundClipboardHistory: ClipboardHistoryItem[]
+  /** The search results that foundClipboardHistory shows, as the search gave them: masked since, they are
+   * another list, and they are still these results */
+  foundClipboardHistorySource: ClipboardHistoryItem[] | null
   newClipboardHistoryCount: number
   setHistoryListSimpleBar: (historyListSimpleBar: React.RefObject<HTMLElement>) => void
   generateLinkMetaData: (
@@ -37,12 +40,82 @@ export interface ClipboardHistoryStoreState {
   removeFromShownClipboardHistory: (historyIds: UniqueIdentifier[]) => void
   /** Adds the items after the last shown one, whatever was copied since. */
   loadOlderClipboardHistory: () => Promise<void>
+  /** Made Secret: masked at once in every list shown, also the older rows and the held back ones */
+  maskShownClipboardHistory: (historyId: UniqueIdentifier) => void
+  /** Not Secret any more: its text again in every list shown */
+  unmaskShownClipboardHistory: (historyId: UniqueIdentifier, shown: ShownText) => void
   setClipboardHistory: (
     history: ClipboardHistoryItem[],
     force?: boolean,
     isFound?: boolean,
     isPinned?: boolean
   ) => void
+}
+
+/** The text of a history item as the lists show it (`get_shown_clipboard_history_by_id`) */
+export type ShownText = Pick<
+  ClipboardHistoryItem,
+  | 'value'
+  | 'valuePreview'
+  | 'valueMorePreviewLines'
+  | 'valueMorePreviewChars'
+  | 'hasMaskedWords'
+  | 'isMasked'
+>
+
+/**
+ * Items made Secret while this window is open. A search or a page read before that can come later: its text
+ * of them is masked too.
+ */
+const maskedHistoryIds = new Set<UniqueIdentifier>()
+
+/**
+ * Not Secret any more: lists fetched from now on are shown as they come. Its rows already shown are unmasked
+ * by unmaskShownClipboardHistory, with its text read again.
+ */
+export function forgetLaterMask(historyId: UniqueIdentifier) {
+  maskedHistoryIds.delete(historyId)
+}
+
+/** The list with this item masked, as maskShownClipboardHistory masks it. The same list without it */
+export function withMaskedItem<T extends ClipboardHistoryItem>(
+  list: T[] | undefined,
+  historyId: UniqueIdentifier
+): T[] | undefined {
+  if (!list?.some(item => item.historyId === historyId && !item.isMasked)) return list
+  return list.map(item =>
+    item.historyId !== historyId || item.isMasked
+      ? item
+      : {
+          ...item,
+          isMasked: true,
+          value: maskValue(item.value),
+          valuePreview: maskValue(item.valuePreview),
+        }
+  )
+}
+
+/**
+ * The items made Secret meanwhile masked, as maskShownClipboardHistory does. The same list when none is: the
+ * pages know a result by its list.
+ */
+export function withLaterMasks(list: ClipboardHistoryItem[]) {
+  if (
+    maskedHistoryIds.size === 0 ||
+    !list.some(item => !item.isMasked && maskedHistoryIds.has(item.historyId))
+  ) {
+    return list
+  }
+  return list.map(item =>
+    item.isMasked || !maskedHistoryIds.has(item.historyId)
+      ? item
+      : {
+          ...item,
+          isMasked: true,
+          value: maskValue(item.value),
+          valuePreview: maskValue(item.valuePreview),
+        }
+  )
 }
 
 /** Adds the links and times that the list shows. */
@@ -100,6 +173,7 @@ export const clipboardHistoryStore = createStore<ClipboardHistoryStoreState>()(
     clipboardHistoryIdsURLErrors: [],
     newClipboardHistory: [],
     foundClipboardHistory: [],
+    foundClipboardHistorySource: null,
     clipboardHistoryGenerateLinkMetaDataInProgress: [],
     newClipboardHistoryCount: 0,
     historyListSimpleBar: null,
@@ -191,6 +265,8 @@ export const clipboardHistoryStore = createStore<ClipboardHistoryStoreState>()(
       force = false,
       isFound = false
     ) => {
+      const source = clipboardHistory
+      clipboardHistory = withLaterMasks(clipboardHistory)
       const shownHistory = get().clipboardHistory
       const isPaused =
         !settingsStore.getState().isHistoryAutoUpdateOnCaputureEnabled &&
@@ -211,7 +287,28 @@ export const clipboardHistoryStore = createStore<ClipboardHistoryStoreState>()(
             historyId !== firstShown.historyId && updatedAt > firstShown.updatedAt
         ).length
 
+        // Made Secret, or not: shown at once, a masked text must not stay readable
+        // In the list and in the search results
+        const fresh = new Map(clipboardHistory.map(item => [item.historyId, item]))
+        const reconcile = (list: ClipboardHistoryItem[]) => {
+          let isChanged = false
+          const changed = list.map(item => {
+            const freshItem = fresh.get(item.historyId)
+            if (!freshItem || Boolean(freshItem.isMasked) === Boolean(item.isMasked)) {
+              return item
+            }
+            isChanged = true
+            return freshItem
+          })
+          if (isChanged) addDisplayFields(changed)
+          return isChanged ? changed : list
+        }
+        const shown = reconcile(shownHistory)
+        const found = reconcile(get().foundClipboardHistory)
+
         set(() => ({
+          clipboardHistory: shown,
+          foundClipboardHistory: found,
           newClipboardHistoryCount,
           newClipboardHistory: clipboardHistory,
         }))
@@ -220,7 +317,10 @@ export const clipboardHistoryStore = createStore<ClipboardHistoryStoreState>()(
 
       // Search results do not show the captures waiting in newClipboardHistory
       if (isFound) {
-        set(() => ({ foundClipboardHistory: _clipboardHistory }))
+        set(() => ({
+          foundClipboardHistory: _clipboardHistory,
+          foundClipboardHistorySource: source,
+        }))
         return
       }
 
@@ -228,6 +328,40 @@ export const clipboardHistoryStore = createStore<ClipboardHistoryStoreState>()(
         clipboardHistory: _clipboardHistory,
         newClipboardHistory: [],
         newClipboardHistoryCount: 0,
+      }))
+    },
+    maskShownClipboardHistory: (historyId: UniqueIdentifier) => {
+      maskedHistoryIds.add(historyId)
+      // A list without it stays the same list
+      const mask = (list: ClipboardHistoryItem[]) =>
+        withMaskedItem(list, historyId) ?? list
+      set(({ clipboardHistory, foundClipboardHistory, newClipboardHistory }) => ({
+        clipboardHistory: mask(clipboardHistory),
+        foundClipboardHistory: mask(foundClipboardHistory),
+        newClipboardHistory: mask(newClipboardHistory),
+      }))
+    },
+    unmaskShownClipboardHistory: (historyId, shown) => {
+      // Made Secret again since: the event of the unmask came late, the item stays masked
+      if (shown.isMasked) {
+        maskedHistoryIds.add(historyId)
+        return
+      }
+      maskedHistoryIds.delete(historyId)
+      const text: ShownText = {
+        value: shown.value,
+        valuePreview: shown.valuePreview,
+        valueMorePreviewLines: shown.valueMorePreviewLines,
+        valueMorePreviewChars: shown.valueMorePreviewChars,
+        hasMaskedWords: shown.hasMaskedWords,
+        isMasked: false,
+      }
+      const unmask = (list: ClipboardHistoryItem[]) =>
+        list.map(item => (item.historyId === historyId ? { ...item, ...text } : item))
+      set(({ clipboardHistory, foundClipboardHistory, newClipboardHistory }) => ({
+        clipboardHistory: unmask(clipboardHistory),
+        foundClipboardHistory: unmask(foundClipboardHistory),
+        newClipboardHistory: unmask(newClipboardHistory),
       }))
     },
     removeFromShownClipboardHistory: (historyIds: UniqueIdentifier[]) => {
@@ -272,7 +406,7 @@ export const clipboardHistoryStore = createStore<ClipboardHistoryStoreState>()(
         }
         isSearchingBack = false
 
-        const olderHistory = page.filter(isOlder)
+        const olderHistory = withLaterMasks(page.filter(isOlder))
 
         if (olderHistory.length > 0) {
           const clipboardHistory = [...shownHistory, ...olderHistory]

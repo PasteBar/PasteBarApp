@@ -202,7 +202,7 @@ async function main() {
   // With a backup in the list: its age failed with React 19 at the step of the settings file (W33)
   const backupPath = await app.invoke('create_backup', { includeImages: false })
   equal('a backup of the made-up data is made', typeof backupPath === 'string' && /pastebar-data-backup-.*\.zip$/.test(backupPath), true)
-  await app.setting('appToursCompletedList', 'WHATS_NEW_0_8_TOUR')
+  await app.setting('appToursCompletedList', 'WHATS_NEW_0_8_1_TOUR')
   await goTo(page, '/app-settings/history')
   await sleep(1200)
   const link = await page.evaluate(() => { const l = document.querySelector('#app-settings-whats-new').getBoundingClientRect(), side = document.querySelector('#app-settings-back_tour').closest('[style*=overflow]').parentElement.getBoundingClientRect(); return [Math.round(side.right - l.right) < 40, Math.round(side.bottom - l.bottom) < 40, l.bottom <= innerHeight] })
@@ -210,11 +210,18 @@ async function main() {
   await page.evaluate(() => document.querySelector('#app-settings-whats-new').click())
   await sleep(2500)
   const title = () => page.evaluate(() => document.querySelector('#boarding-popover-item .boarding-popover-title')?.innerText ?? null)
-  equal('it starts, with the title bar in its place', [await title(), await page.evaluate(() => document.documentElement.classList.contains('title-bar-hidden'))], ['Find with the Keyboard', false])
+  equal('it starts, with the title bar in its place', [await title(), await page.evaluate(() => document.documentElement.classList.contains('title-bar-hidden'))], ['Quick Clip Paste', false])
   let times = []
-  for (let i = 0; i < 8; i++) {
+  // The steps of 0.8.1, then the 8 of 0.8.0, then the list of fixes (no title). The history is not captured
+  // here, so the Secret Apps List, an option of the capture, is left out.
+  for (let i = 0; i < 13 && (await title()) !== null; i++) {
     const was = await title()
     const started = Date.now()
+    // A step that does not come is in the list of times, and the test goes on
+    if (!(await page.evaluate(() => Boolean(document.querySelector('.boarding-next-btn'))))) {
+      times.push([`no next button after ${was}`, 0])
+      break
+    }
     await page.evaluate(() => document.querySelector('.boarding-next-btn').click())
     while ((await title()) === was && Date.now() - started < 5000) await sleep(25)
     times.push([await title(), Date.now() - started])
@@ -223,6 +230,7 @@ async function main() {
     }
   }
   console.log('   ', times.map(([t, ms]) => `${t} ${ms} ms`).join(', '))
+  equal('the steps, then the list of fixes', times.map(([t]) => t), ['Clips Show', 'A Hotkey for Quick Clip Paste', 'Paste Into the App Before PasteBar', 'Find with the Keyboard', 'More Space for Your History', 'Separate Windows', 'Find a Setting', 'Limit Your History', 'Compact Window', 'Date and Time in Clips', 'Take Your Settings with You', null])
   // Only to read: the spinner shows after 600 ms, and these times include the way to the page and back
   equal('each step comes, and none takes long', times.filter(([, ms]) => ms > 3000), [])
   equal('the list of fixes at the end', await page.evaluate(() => Boolean(document.querySelector('[role=dialog]')?.textContent.includes('Copying in other apps'))), true)

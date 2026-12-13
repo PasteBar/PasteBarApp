@@ -9,6 +9,8 @@ Hide collections menu dropdown on the navigation bar: Sammlungs-Dropdown-Menü i
 Hide collections menu on the navbar: Sammlungsmenü in der Navigationsleiste ausblenden
 Hide the App Dock Icon: App-Dock-Symbol ausblenden
 Keep multiple clips open: Mehrere Clips geöffnet lassen
+Default border size for new clips: 'Standard-Randbreite für neue Clips'
+The left border of a clip that is added to a board, also from the history. Each clip can still get its own size where its color is chosen.: 'Der linke Rand eines Clips, der einem Board hinzugefügt wird, auch aus dem Verlauf. Jeder Clip kann dort, wo seine Farbe gewählt wird, eine eigene Breite bekommen.'
 ? Keep saved clips open on any board when you open another one. When this is off, opening a clip closes the one that was open before.
 : Gespeicherte Clips bleiben auf allen Boards geöffnet, wenn Sie einen weiteren öffnen. Ist die Option aus, wird beim Öffnen eines Clips der zuvor geöffnete geschlossen.
 Keep the main application window hidden when the app restarts. You can reopen it using the menu bar or taskbar menu, or using global hotkeys.: Hauptanwendungsfenster beim Neustart verborgen halten. Sie können es über die Menüleiste oder das Taskleistenmenü oder mit globalen Tastenkombinationen wieder öffnen.
@@ -16,6 +18,7 @@ No keys set: Keine Tasten festgelegt
 PasteBar Quick Paste: PasteBar Schnelleinfügen
 Press keys: Tasten drücken
 Quick Paste Window: Schnelleinfügen-Fenster
+Quick Clip Paste Window: "Clip-Schnelleinfügen-Fenster"
 Remove PasteBar app icon from the macOS Dock while keeping the app running in the background. The app remains accessible via the menu bar icon. Requires an app restart to take effect.: PasteBar-App-Symbol aus dem macOS Dock entfernen, während die App im Hintergrund läuft. Die App bleibt über das Menüleistensymbol zugänglich. Erfordert einen App-Neustart, um wirksam zu werden.
 Set: Festlegen
 Set system OS hotkeys to show/hide the main app window and quick paste window. Supports up to 3-key combinations.: System-Tastenkombinationen zum Anzeigen/Verbergen des Hauptfensters und des Schnelleinfügen-Fensters festlegen. Unterstützt bis zu 3-Tasten-Kombinationen.
@@ -38,6 +41,7 @@ Show collections menu on the navbar: Sammlungsmenü in der Navigationsleiste anz
 Show navbar elements on hover only: Navigationsleistenelemente nur bei Hover anzeigen
 Show/Hide Main App Window: Hauptfenster anzeigen/verbergen
 Show/Hide Quick Paste Window: Schnelleinfügen-Fenster anzeigen/verbergen
+Show/Hide Quick Clip Paste Window: "Clip-Schnelleinfügen-Fenster anzeigen/verbergen"
 Show Note Icons on Clips: Notiz-Symbole auf Clips anzeigen
 Display persistent icons on clips that have notes to improve visual organization and make notes easier to discover.: Dauerhafte Symbole auf Clips mit Notizen anzeigen, um die visuelle Organisation zu verbessern und Notizen leichter auffindbar zu machen.
 Default Note Icon Type: Standard-Notiz-Symbol-Typ
@@ -130,3 +134,13 @@ Try again: 'Erneut versuchen'
 'Set the pinned board and the boards in all tabs back to their default sizes': 'Setzt das angeheftete Board und die Boards in allen Tabs auf ihre Standardgrößen zurück'
 'Reset Board Sizes to Default': 'Auf Standardgrößen zurücksetzen'
 'The boards have their default sizes again': 'Die Boards haben wieder ihre Standardgrößen'
+'Secret Apps List': 'Liste geheimer Apps'
+'Text copied from the applications listed below is saved as Secret, so it is masked in the history and in the menus. Case insensitive.': 'Text, der aus den unten aufgeführten Anwendungen kopiert wird, wird als Geheim gespeichert und ist daher im Verlauf und in den Menüs maskiert. Groß-/Kleinschreibung wird ignoriert.'
+'Concealed Copies Are Secret': 'Verborgene Kopien sind geheim'
+'Password managers such as KeePass, KeePassXC, Bitwarden and 1Password mark the passwords they copy as concealed. When this is on, such a copy is saved as Secret, from any app.': 'Passwortmanager wie KeePass, KeePassXC, Bitwarden und 1Password markieren die Passwörter, die sie kopieren, als verborgen. Wenn dies aktiviert ist, wird eine solche Kopie aus jeder App als Geheim gespeichert.'
+'Paste Into the App Before PasteBar': 'In die App vor PasteBar einfügen'
+'A paste from the main window or the history window hides PasteBar and pastes at once into the app that was in front of it, as Quick Paste does, without the paste delay. A paste with its own delay, and the paste of several selected items, work as before.': 'Beim Einfügen aus dem Hauptfenster oder dem Verlaufsfenster wird PasteBar ausgeblendet und sofort in die App eingefügt, die davor im Vordergrund war, wie beim Schnelleinfügen und ohne Einfügeverzögerung. Einfügen mit eigener Verzögerung und das Einfügen mehrerer ausgewählter Elemente funktionieren wie bisher.'
+'Hide PasteBar While Quick Paste Is Open': 'PasteBar ausblenden, solange Schnelleinfügen offen ist'
+'Opening Quick Paste or Quick Clip Paste hides the main window and the history window, as on macOS. When it closes, they come back behind the app you pasted into.': 'Beim Öffnen von Schnelleinfügen oder Clip-Schnelleinfügen werden das Hauptfenster und das Verlaufsfenster ausgeblendet, wie unter macOS. Beim Schließen kommen sie zurück, hinter die App, in die Sie eingefügt haben.'
+'Quick Paste and Quick Clip Paste Options': 'Optionen für Schnelleinfügen und Clip-Schnelleinfügen'
+'Configure the behavior of the Quick Paste and Quick Clip Paste windows when selecting items. The same options apply to both windows.': 'Konfigurieren Sie das Verhalten der Fenster Schnelleinfügen und Clip-Schnelleinfügen beim Auswählen von Elementen. Die Optionen gelten für beide Fenster.'

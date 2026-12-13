@@ -1,0 +1,58 @@
+# Made-up clips and history for the demos of the What's New tour, in its first screens. They are not texts of the
+# app, and are loaded only when the tour opens: write examples that a user of your language would copy.
+# Keep the same number of tabs, boards, clips and history items: the demo moves through them by their place.
+quickClipPaste:
+  collection: Le mie clip
+  tabs:
+  - name: Lavoro
+    boards:
+    - name: Risposte email
+      clips:
+      - name: Grazie
+        text: Grazie per il messaggio! Ti rispondo entro oggi.
+      - name: Orari
+        text: Sono libero martedì o giovedì dopo le 14. Ti va bene uno dei due?
+      - name: Firma
+        text: Cordiali saluti, Giulia Rossi
+    - name: Progetto
+      clips:
+      - name: Stato
+        text: La nuova versione è pronta per i test. Il rilascio è previsto per venerdì.
+      - name: Link riunione
+        text: https://meet.example.com/team-settimanale
+  - name: Personale
+    boards:
+    - name: Indirizzi
+      clips:
+      - name: Casa
+        text: Via degli Aceri 42, 00100 Roma
+      - name: Ufficio
+        text: Via Roma 100, 4° piano, 00100 Roma
+    - name: Risposte
+      clips:
+      - name: Sto arrivando
+        text: Sto arrivando, sono lì tra 10 minuti!
+      - name: Buon compleanno
+        text: Buon compleanno! Ti auguro un anno meraviglioso.
+      - name: Ti richiamo
+        text: Scusa, ho perso la tua chiamata. Ti richiamo tra un’ora.
+  - name: Codice
+    boards:
+    - name: Git
+      clips:
+      - name: Stato
+        text: git status
+      - name: Pull
+        text: git pull --rebase
+    - name: SQL
+      clips:
+      - name: Ultimi ordini
+        text: SELECT * FROM orders ORDER BY created_at DESC LIMIT 10;
+quickPaste:
+  history:
+  - Sto arrivando, sono lì tra 10 minuti!
+  - https://www.example.com/blog/primi-passi
+  - 'Numero d’ordine: 4815-1623-42'
+  - Ci vediamo al bar in via Roma alle 15.
+  - 'Quel vituperabile xenofobo zelante assaggia il whisky ed esclama: alleluja!'
+  - Il volo AB 1234 parte alle 9:45 dal gate 12.

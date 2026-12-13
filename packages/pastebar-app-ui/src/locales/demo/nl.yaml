@@ -1,0 +1,58 @@
+# Made-up clips and history for the demos of the What's New tour, in its first screens. They are not texts of the
+# app, and are loaded only when the tour opens: write examples that a user of your language would copy.
+# Keep the same number of tabs, boards, clips and history items: the demo moves through them by their place.
+quickClipPaste:
+  collection: Mijn clips
+  tabs:
+  - name: Werk
+    boards:
+    - name: E-mailantwoorden
+      clips:
+      - name: Bedankt
+        text: Bedankt voor je bericht! Ik kom er vandaag nog op terug.
+      - name: Afspraak
+        text: Ik kan dinsdag of donderdag na 14.00 uur. Past een van beide?
+      - name: Handtekening
+        text: Met vriendelijke groet, Sanne de Vries
+    - name: Project
+      clips:
+      - name: Status
+        text: De nieuwe versie is klaar om te testen. De release staat gepland voor vrijdag.
+      - name: Vergaderlink
+        text: https://meet.example.com/team-wekelijks
+  - name: Privé
+    boards:
+    - name: Adressen
+      clips:
+      - name: Thuis
+        text: Esdoornlaan 42, 1234 AB Amsterdam
+      - name: Kantoor
+        text: Hoofdstraat 100, 4e verdieping, 1234 CD Amsterdam
+    - name: Antwoorden
+      clips:
+      - name: Onderweg
+        text: Ik ben onderweg, over 10 minuten ben ik er!
+      - name: Gefeliciteerd
+        text: Gefeliciteerd met je verjaardag! Ik wens je een prachtig jaar.
+      - name: Terugbellen
+        text: Sorry, ik heb je oproep gemist. Ik bel je over een uur terug.
+  - name: Code
+    boards:
+    - name: Git
+      clips:
+      - name: Status
+        text: git status
+      - name: Pull
+        text: git pull --rebase
+    - name: SQL
+      clips:
+      - name: Laatste bestellingen
+        text: SELECT * FROM orders ORDER BY created_at DESC LIMIT 10;
+quickPaste:
+  history:
+  - Ik ben onderweg, over 10 minuten ben ik er!
+  - https://www.example.com/blog/aan-de-slag
+  - 'Bestelnummer: 4815-1623-42'
+  - Zullen we om 15.00 uur afspreken in het café aan de Hoofdstraat?
+  - Pa’s wijze lynx bezag vroom het fikse aquaduct.
+  - Vlucht AB 1234 vertrekt om 9.45 uur vanaf gate 12.

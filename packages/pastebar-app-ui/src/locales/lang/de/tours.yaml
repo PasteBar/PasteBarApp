@@ -252,7 +252,37 @@ SETTINGS_TOUR:
       alignment: start
       prefferedSide: right
 
-WHATS_NEW_0_8_TOUR:
+WHATS_NEW_0_8_1_TOUR:
+  - element: .board-panel-header_tour
+    popover:
+      title: 'Clips zeigen'
+      description: 'Im Menü eines Boards zeigt <b>Clips zeigen</b> den Inhalt seiner Clips unter ihren Titeln oder an ihrer Stelle, sodass Sie ihn sehen, ohne jeden Clip zu öffnen. Sie können es auch beim Bearbeiten eines Boards wählen.'
+      alignment: start
+      prefferedSide: right
+  - element: '[data-setting="isSecretAppListEnabled"]'
+    meta:
+      path: /app-settings/history
+    popover:
+      title: 'Liste geheimer Apps'
+      description: 'Text, der aus den Apps in dieser Liste kopiert wird, etwa aus Ihrem Passwort-Manager, wird als <b>Geheim</b> gespeichert und maskiert. Sie können eine App auch über das Menü eines daraus kopierten Verlaufseintrags hinzufügen. Dies ist aus, bis Sie es einschalten.'
+      alignment: center
+      prefferedSide: bottom
+  - element: '[data-setting="isPasteHidesPasteBar"]'
+    meta:
+      path: /app-settings/preferences
+    popover:
+      title: 'In die App vor PasteBar einfügen'
+      description: 'Schalten Sie dies ein, und ein Einfügen aus dem Haupt- oder Verlaufsfenster <b>blendet PasteBar aus</b> und fügt sofort in die zuvor verwendete App ein, wie Quick Paste. Dies ist aus, bis Sie es einschalten.'
+      alignment: center
+      prefferedSide: bottom
+  - element: '[data-setting="isQuickPasteHidesWindows"]'
+    meta:
+      path: /app-settings/preferences
+    popover:
+      title: 'PasteBar ausblenden, solange Quick Paste offen ist'
+      description: 'Unter Windows können Quick Paste und Quick Clip Paste <b>das Hauptfenster ausblenden</b>, solange sie offen sind, wie unter macOS. Beim Schließen kommt es zurück. Dies ist aus, bis Sie es einschalten.'
+      alignment: center
+      prefferedSide: bottom
   - element: '#history-find_tour'
     popover:
       title: 'Suchen mit der Tastatur'
@@ -312,8 +342,29 @@ WHATS_NEW_0_8_TOUR:
       alignment: center
       prefferedSide: top
 
-WHATS_NEW_0_8_FIXES:
+WHATS_NEW_0_8_1_INTRO:
+  new: 'Neu'
+  play: 'Erneut abspielen'
+  quickClipPaste:
+    title: 'Clip-Schnelleinfügen'
+    text: 'Ein neues Fenster, um jeden Clip Ihrer Boards in die App einzufügen, in der Sie gerade arbeiten, wie es Quick Paste für den Verlauf tut. Bewegen Sie sich mit den <strong>Pfeiltasten</strong> durch Tabs, Boards und Clips und drücken Sie <strong>Enter</strong> zum Einfügen, oder tippen Sie einfach, um einen Clip zu finden. Sie können es auch über <strong>Ansicht > Clip-Schnelleinfügen-Fenster</strong> öffnen.'
+    hotkey: 'Legen Sie einen Hotkey fest, um es aus jeder App zu öffnen'
+  quickPaste:
+    title: 'Quick Paste'
+    text: 'Quick Paste öffnet Ihren Zwischenablage-Verlauf über der App, in der Sie gerade arbeiten. Wählen Sie einen Eintrag mit den <strong>Pfeiltasten</strong> und drücken Sie <strong>Enter</strong>, um ihn dort einzufügen, oder tippen Sie einfach, um ihn zu finden.'
+    hotkey: 'Legen Sie einen Hotkey fest, um es aus jeder App zu öffnen'
+
+WHATS_NEW_0_8_1_FIXES:
   heading: 'In dieser Version auch behoben'
+  forms:
+    title: 'Kontrollkästchen in Formularen'
+    text: 'Tastendruck nach Einfügen bietet Space und Tab in mehreren Reihenfolgen, um ein Kontrollkästchen anzukreuzen und zum nächsten Feld zu gehen. Der Text vor einem Tastendruck geht nicht mehr verloren.'
+  historyMenu:
+    title: 'Stabileres Verlaufsfenster'
+    text: 'Das Menü der Verlaufseinträge und das Filtermenü stoppen das Fenster nicht mehr mit einem Fehler.'
+  done:
+    title: 'Fertig speichert Ihre Änderungen'
+    text: 'Fertig auf einem Board speichert einen Titel, Untertitel oder Clip-Namen, der noch geöffnet ist.'
   quickPaste:
     title: 'Schnelleres Quick Paste'
     text: 'Es öffnet sich viel schneller, behält sofort getippte Buchstaben und erscheint auf dem richtigen Monitor.'

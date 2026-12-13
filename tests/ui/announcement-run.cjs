@@ -17,8 +17,8 @@ const FOLDER = path.join(SRC, 'announcement')
 const FILES = fs.readdirSync(FOLDER).filter(name => !['README.md', 'index.ts', 'example'].includes(name))
 const VERSION = require('../announcement.cjs')
 // The welcome tour is done: the announcement comes at once. WELCOME: it is not, so it comes first.
-const NEW = { announcementShownIn: text(''), appToursSkippedList: text(''), appToursCompletedList: text('WHATS_NEW_0_8_TOUR,HISTORY_PANEL_TOUR') }
-const WELCOME = { appToursCompletedList: text('WHATS_NEW_0_8_TOUR') }
+const NEW = { announcementShownIn: text(''), appToursSkippedList: text(''), appToursCompletedList: text('WHATS_NEW_0_8_1_TOUR,HISTORY_PANEL_TOUR') }
+const WELCOME = { appToursCompletedList: text('WHATS_NEW_0_8_1_TOUR') }
 const UPDATED = { appToursCompletedList: text(''), appToursSkippedList: text('HISTORY_PANEL_TOUR') }
 
 // trusted: the permission on a Mac
@@ -196,7 +196,11 @@ async function takePictures() {
   check('new installation: the language first', [await t.title(), await t.page.getByText('Please select your preferred language').count()], [null, 1])
   await t.page.getByRole('button', { name: 'Deutsch' }).click(); await t.wait()
   await t.page.locator('[role=dialog] button.bg-blue-500').click(); await t.wait()
-  check('then the welcome tour, not the announcement', [await t.title(), await t.page.getByRole('button', { name: 'Alle Touren überspringen' }).count()], [null, 1])
+  // First Quick Clip Paste and Quick Paste with their hotkeys, in that language
+  const screen = () => t.page.evaluate(() => document.querySelector('[data-whats-new-intro]')?.getAttribute('data-whats-new-intro') ?? null)
+  check('then the screens with a demo, not the announcement', [await screen(), (await t.page.getByText('Clip-Schnelleinfügen').count()) > 0, await t.title()], ['quickClipPaste', true, null])
+  await t.page.keyboard.press('Escape'); await t.wait()
+  check('then the welcome tour, not the announcement', [await screen(), await t.title(), await t.page.getByRole('button', { name: 'Alle Touren überspringen' }).count()], [null, null, 1])
   await t.page.getByRole('button', { name: 'Alle Touren überspringen' }).click(); await t.page.waitForTimeout(1500)
   check('then the announcement, in that language', [await t.title(), await t.overlay.getByRole('button').allInnerTexts()], ['Das ist Example App', ['', 'Vielleicht später', 'Kostenlos testen']])
   await t.browser.close()

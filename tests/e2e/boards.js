@@ -124,7 +124,7 @@ async function main() {
     isFirstRun: false,
     isSkipAutoStartPrompt: true,
     appToursSkippedList: 'all',
-    appToursCompletedList: 'WHATS_NEW_0_8_TOUR',
+    appToursCompletedList: 'WHATS_NEW_0_8_1_TOUR',
   })
   await app.quit()
   const made = addData(work, app.db)

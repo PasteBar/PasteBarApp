@@ -56,6 +56,7 @@ import {
   themeStoreAtom,
   uiStoreAtom,
 } from '~/store'
+import { HISTORY_MASKED_EVENT } from '~/store/constants'
 import { useAtomValue } from 'jotai'
 import {
   ArrowDownFromLine,
@@ -1868,6 +1869,17 @@ export default function ClipboardHistoryPage() {
       })
     }
   }, [doRefetchFindClipboardHistory])
+
+  // Made Secret or not in any window: the Secret filter finds it, or no longer does
+  useEffect(() => {
+    if (!historyFilters.includes('secret')) return
+    const listenToMaskedUnlisten = listen(HISTORY_MASKED_EVENT, () => {
+      refetchFindClipboardHistory()
+    })
+    return () => {
+      listenToMaskedUnlisten.then(unlisten => unlisten())
+    }
+  }, [historyFilters, refetchFindClipboardHistory])
 
   useEffect(() => {
     createMenuItemFromHistoryId.value = null

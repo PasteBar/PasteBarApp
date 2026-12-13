@@ -9,6 +9,8 @@ declare global {
     isQuickPasteWindow: boolean
     /** Hidden until the user opens it. See quick_paste.rs */
     isQuickPastePrepared?: boolean
+    // The mode Quick Paste was opened in: 'history' or 'clips'
+    quickPasteMode?: string
     highlighter: unknown
     PasteBar: {
       APP_UI_VERSION: string

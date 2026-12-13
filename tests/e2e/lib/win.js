@@ -4,10 +4,11 @@ const readline = require('node:readline')
 
 /** Windows as the system sees them, through a small Python program */
 class Win {
-  constructor() {
+  /** @param {string} script win.py, or clip.py, which also uses the clipboard */
+  constructor(script = 'win.py') {
     this.waiting = new Map()
     this.nextId = 1
-    this.process = spawn(process.env.PYTHON || 'python', ['-I', path.join(__dirname, 'win.py')], {
+    this.process = spawn(process.env.PYTHON || 'python', ['-I', path.join(__dirname, script)], {
       stdio: ['pipe', 'pipe', 'inherit'],
     })
     readline.createInterface({ input: this.process.stdout }).on('line', line => {

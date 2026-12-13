@@ -1,0 +1,58 @@
+# Made-up clips and history for the demos of the What's New tour, in its first screens. They are not texts of the
+# app, and are loaded only when the tour opens: write examples that a user of your language would copy.
+# Keep the same number of tabs, boards, clips and history items: the demo moves through them by their place.
+quickClipPaste:
+  collection: My Clips
+  tabs:
+    - name: Work
+      boards:
+        - name: Email Replies
+          clips:
+            - name: Thank You
+              text: Thank you for your message! I will get back to you today.
+            - name: Meeting Times
+              text: I am free on Tuesday or Thursday after 2 pm. Does either work for you?
+            - name: Signature
+              text: Best regards, Alex Morgan
+        - name: Project
+          clips:
+            - name: Status
+              text: 'The new version is ready for testing. Release is planned for Friday.'
+            - name: Meeting Link
+              text: https://meet.example.com/team-weekly
+    - name: Personal
+      boards:
+        - name: Addresses
+          clips:
+            - name: Home
+              text: 42 Maple Street, Springfield, 12345
+            - name: Office
+              text: 100 Main Street, Suite 400, Springfield, 12345
+        - name: Replies
+          clips:
+            - name: On My Way
+              text: On my way, I will be there in 10 minutes!
+            - name: Happy Birthday
+              text: Happy birthday! Wishing you a wonderful year ahead.
+            - name: Call Back
+              text: Sorry I missed your call. I will call you back in an hour.
+    - name: Code
+      boards:
+        - name: Git
+          clips:
+            - name: Status
+              text: git status
+            - name: Pull
+              text: git pull --rebase
+        - name: SQL
+          clips:
+            - name: Last Orders
+              text: SELECT * FROM orders ORDER BY created_at DESC LIMIT 10;
+quickPaste:
+  history:
+    - On my way, I will be there in 10 minutes!
+    - https://www.example.com/blog/getting-started
+    - 'Order number: 4815-1623-42'
+    - Let us meet at the cafe on Main Street at 3 pm.
+    - The quick brown fox jumps over the lazy dog.
+    - 'Flight AB 1234 leaves at 9:45 from gate 12.'

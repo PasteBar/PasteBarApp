@@ -11,7 +11,7 @@ import { Dot } from 'lucide-react'
 import { Highlight, themes } from 'prism-react-renderer'
 import { useTranslation } from 'react-i18next'
 
-import { ensureUrlPrefix } from '~/lib/utils'
+import { ensureUrlPrefix, maskValue } from '~/lib/utils'
 
 import ImageWithFallback from '~/components/atoms/image/image-with-fallback-on-error'
 import ToolTip from '~/components/atoms/tooltip'
@@ -100,8 +100,11 @@ export function MenuCardViewBody({
 
   const { metadataLinkByItemId } = useGetLinkMetadataByItemId(isLink, itemId)
 
+  // Not for a secret: the card shows the page of the link
   const hasLinkCard =
-    isLink && Boolean(metadataLinkByItemId?.linkTitle && metadataLinkByItemId?.linkDomain)
+    !isMasked &&
+    isLink &&
+    Boolean(metadataLinkByItemId?.linkTitle && metadataLinkByItemId?.linkDomain)
 
   useEffect(() => {
     if (isExpanded.value) {
@@ -175,6 +178,11 @@ export function MenuCardViewBody({
               )
             }}
           </Highlight>
+        ) : isImageData && isMasked ? (
+          // A Secret image as text: its masked text, not the image
+          <Box className="text-ellipsis self-start text-xs overflow-hidden">
+            <code className="pb-0.5">{maskValue(textValue)}</code>
+          </Box>
         ) : isImageData ? (
           <Box className="text-ellipsis self-start text-xs overflow-hidden cursor-pointer">
             <Box className="flex px-0 py-1 items-center justify-center">
@@ -190,6 +198,11 @@ export function MenuCardViewBody({
               />
             </Box>
             <code className="pb-0.5 select-none">{valuePreview}</code>
+          </Box>
+        ) : isLink && isImage && isMasked ? (
+          // A Secret link to an image: neither the image nor its address
+          <Box className="text-ellipsis self-start text-xs overflow-hidden">
+            <code className="pb-0.5">{maskValue(textValue)}</code>
           </Box>
         ) : isLink && isImage ? (
           <Box className="text-ellipsis self-start text-xs cursor-pointer overflow-hidden">
@@ -234,7 +247,8 @@ export function MenuCardViewBody({
               </Box>
             </Box>
           </Box>
-        ) : detectedLanguage && isCode && valuePreview ? (
+        ) : detectedLanguage && isCode && valuePreview && !isMasked ? (
+          // A secret is shown masked as text below, not as code
           <Box className="text-ellipsis self-start text-sm w-full select-text">
             <CodeViewerMemo
               isDark={isDark}
@@ -257,7 +271,8 @@ export function MenuCardViewBody({
             isWrapped={isWrapText.value}
             isImageData={isImageData}
             isLargeView={false}
-            isCode={isCode}
+            // Masked as text: the viewer does not mask code
+            isCode={isCode && !isMasked}
             isMasked={isMasked}
             isImage={isImage}
             isDark={isDark}

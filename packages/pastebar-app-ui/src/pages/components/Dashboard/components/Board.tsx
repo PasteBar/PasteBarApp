@@ -10,9 +10,12 @@ import {
   hasDashboardItemCreate,
   highLightBoardId,
   isBoardNameEditing,
+  isClipNameEditing,
   isFullyExpandViewBoard,
   newBoardItemId,
   newClipItemId,
+  openBoardEditSave,
+  openClipEditSaves,
   playerStoreAtom,
   setBoardClipOpen,
   settingsStoreAtom,
@@ -78,6 +81,7 @@ import { Clip, ClipCardMemoized } from './ClipCard'
 import ClipIcon from './ClipIcon'
 import ClipsBoardContextMenu from './context-menus/BoardContextMenu'
 import ResizePanel from './ResizePanel/ResizePanel'
+import { getClipsShow } from './utils'
 
 const MAX_ITEMS_LAYOUT_WIDTH = [
   'max-w-min',
@@ -111,6 +115,7 @@ export interface Board {
   children?: Clip[] | Board[]
   description: string
   name: string
+  itemOptions?: string | null
 }
 
 export interface Column {
@@ -204,6 +209,7 @@ export function BoardComponent({
   const showFullDescription = useSignal(false)
   const isHovering = useSignal(false)
   const { isBoardHasChildren } = useAtomValue(collectionsStoreAtom)
+  const clipsShow = getClipsShow(board.itemOptions)
 
   const scollToRef = useRef<HTMLDivElement>(null)
 
@@ -375,6 +381,7 @@ export function BoardComponent({
                 boardColor={board.color}
                 boardBorderWidth={board.borderWidth ?? 0}
                 boardId={board.id}
+                boardItemOptions={board.itemOptions}
               />
             ) : (
               <div className="overflow-hidden">
@@ -589,6 +596,7 @@ export function BoardComponent({
             isEdit={isEditBoard}
             isShowDescription={board.showDescription}
             hasDescription={!!board.description}
+            itemOptions={board.itemOptions}
             setEditBoard={(boardId: UniqueIdentifier | null) => {
               editBoardItemId.value = boardId
             }}
@@ -768,6 +776,8 @@ export function BoardComponent({
                                         isSingleClickToCopyPaste={
                                           isSingleClickToCopyPaste
                                         }
+                                        // Not in search results, which show their clips as always
+                                        clipsShow={openClipIds ? clipsShow : undefined}
                                       />
                                     )
                                   )}
@@ -956,10 +966,24 @@ export function BoardComponent({
               <Button
                 variant="light"
                 title={`${hasChildren ? t('Done', { ns: 'common' }) : ''}`}
-                onClick={() => {
+                onClick={async () => {
+                  // A title, subtitle or new clip name still open is saved, as with their own Save
                   if (isBoardNameEditing.value) {
-                    showBoardNameNotSavedError.value = true
-                    return
+                    const openSave = openBoardEditSave.current
+                    if (openSave?.boardId !== board.id) {
+                      showBoardNameNotSavedError.value = true
+                      return
+                    }
+                    if (!(await openSave.save())) {
+                      return
+                    }
+                  }
+                  if (isClipNameEditing.value) {
+                    for (const save of [...openClipEditSaves]) {
+                      if (!(await save())) {
+                        return
+                      }
+                    }
                   }
 
                   closeEdit()

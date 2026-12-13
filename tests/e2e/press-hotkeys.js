@@ -67,7 +67,7 @@ async function main() {
     equal('Ctrl+Alt+` is accepted', await setBackquote({ ctrl: true, alt: true }), null)
   }
   equal('Ctrl+Alt+F10 is accepted', await app.invoke('set_hotkey', { action: 'quickPaste', keys: keys('F10', { ctrl: true, alt: true }) }), null)
-  equal('their names', (await app.invoke('get_hotkeys')).map(h => h.label), [backquoteName, 'Ctrl+Alt+F10'])
+  equal('their names', (await app.invoke('get_hotkeys')).map(h => h.label), [backquoteName, 'Ctrl+Alt+F10', null])
 
   await many(`30 times ${backquoteName} (main window)`, BACKQUOTE, isMainOpen, 30)
   await many('30 times Ctrl+Alt+F10 (Quick Paste)', CTRL_ALT_F10, isQuickPasteOpen, 30)

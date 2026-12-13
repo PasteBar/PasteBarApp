@@ -5,6 +5,7 @@ const check = (name, ok, detail) => {
   results.push(ok)
   console.log(`${ok ? 'PASS' : 'FAIL'}  ${name}\n      ${JSON.stringify(detail)}`)
 }
+const same = (actual, expected) => JSON.stringify(actual) === JSON.stringify(expected)
 const num = s => Number((s.selected || '').replace('item ', '')) || null
 
 const scenarios = {
@@ -99,6 +100,21 @@ const scenarios = {
     check('9  Up into the pinned items and back down', JSON.stringify(seen) === JSON.stringify(expected), seen)
     await browser.close()
   },
+  async 'a pinned item made Secret in another window'() {
+    const { browser, page } = await open({ pinned: 2 })
+    await page.waitForTimeout(500)
+    await press(page, 'ArrowUp', 1, 300)
+    const before = await page.evaluate(() => document.body.innerText.includes('item 9001 text'))
+    // Its list is not fetched again yet, here not at all: it is masked at once anyway
+    await page.evaluate(() => {
+      window.__historyCommands.get_clipboard_history_pinned = () => { throw new Error('not now') }
+      window.__emit('history://masked', { historyId: 'h9001', isMasked: true })
+    })
+    await page.waitForTimeout(500)
+    const after = await page.evaluate(() => [document.body.innerText.includes('item 9001 text'), document.body.innerText.includes('item 9000 text')])
+    check('14f a pinned item made Secret: masked in the pinned list at once, the other pinned item stays', same([before, ...after], [true, false, true]), [before, ...after])
+    await browser.close()
+  },
   async 'pinned items opened with the mouse'() {
     const { browser, page } = await open({ pinned: 3 })
     const row = () => page.evaluate(() => (document.querySelector('.history-item[aria-selected=true]')?.textContent.match(/item \d+/) || [''])[0])
@@ -149,6 +165,20 @@ const scenarios = {
     await run('36 also after another search', ['h45'], 15, async page => { await type(page, 'item 23'); await page.waitForTimeout(700); await press(page, 'Backspace', 2, 15); await type(page, '45'); await page.keyboard.press('Enter') })
     await run('37 Down and Enter at once: the second result', ['h230'], 15, async page => { await type(page, 'item 23'); await press(page, 'ArrowDown', 1, 10); await page.keyboard.press('Enter') })
     await run('38 nothing when nothing is found', [], 15, async page => { await type(page, 'zzz'); await page.keyboard.press('Enter') })
+    // A result made Secret while the search ran: the results are masked, and Enter still takes the first one
+    await run('38b after a result was made Secret during the search', ['h23'], 15, async page => {
+      await page.evaluate(() => {
+        const find = window.__historyCommands.find_clipboard_histories_by_value_or_filters
+        window.__historyCommands.find_clipboard_histories_by_value_or_filters = args => {
+          const found = JSON.parse(JSON.stringify(find(args)))
+          if (args.query === 'item 23') window.__mask('h230', true)
+          return found
+        }
+      })
+      await type(page, 'item 23')
+      await page.waitForTimeout(800)
+      await page.keyboard.press('Enter')
+    })
     await run('39 nothing when more is typed, or after Escape', [], 400, async page => { await type(page, 'item 2'); await page.keyboard.press('Enter'); await type(page, '3'); await page.waitForTimeout(900); await page.keyboard.press('Backspace'); await page.keyboard.press('Enter'); await page.keyboard.press('Escape') })
     await run('42 nothing after a click or in another program', [], 700, async page => { await type(page, 'item 23'); await page.keyboard.press('Enter'); await page.evaluate(() => window.dispatchEvent(new Event('blur'))) })
     await run('45 nothing when the cursor is moved to change the search', [], 700, async page => { await type(page, 'item 23'); await page.keyboard.press('Enter'); await page.keyboard.press('ArrowLeft') })
@@ -251,6 +281,96 @@ const scenarios = {
     await page.waitForTimeout(500)
     const s = await state(page)
     check('14 auto-update off, last shown item copied again: no duplicates', num(s) === 70 && s.visible, s)
+    await browser.close()
+  },
+  async 'paused list, an item made Secret'() {
+    const { browser, page } = await open({ autoUpdate: false })
+    await page.evaluate(() => { window.__capture(); window.__mask('h2') })
+    await page.waitForTimeout(1500)
+    const text = await page.evaluate(() => document.body.innerText)
+    const masked = [text.includes('item 2 text'), text.includes('********'), /item 301 text/.test(text)]
+    check('14b auto-update off, an item made Secret: masked at once, the new copy still held back', same(masked, [false, true, false]), masked)
+    await page.evaluate(() => window.__unmask('h2'))
+    await page.waitForTimeout(800)
+    const shown = await page.evaluate(() => document.body.innerText)
+    const unmasked = [shown.includes('item 2 text'), shown.includes('********'), /item 301 text/.test(shown)]
+    check('14c and not Secret again in another window: its text again, the new copy still held back', same(unmasked, [true, false, false]), unmasked)
+    await browser.close()
+  },
+  async 'a search that ends after its item was made Secret'() {
+    const { browser, page } = await open({})
+    // The search reads the item with its text; it is made Secret before the answer comes back
+    await page.evaluate(() => {
+      const find = window.__historyCommands.find_clipboard_histories_by_value_or_filters
+      window.__historyCommands.find_clipboard_histories_by_value_or_filters = args => {
+        const found = JSON.parse(JSON.stringify(find(args)))
+        if (args.query === 'item 2 text') window.__mask('h2', true)
+        return found
+      }
+    })
+    await page.keyboard.type('item 2 text', { delay: 15 })
+    await page.waitForTimeout(1500)
+    const text = await page.evaluate(() => document.body.innerText)
+    const found = [text.includes('item 2 text'), text.includes('•')]
+    check('14d a search read before its item was made Secret: shown masked', same(found, [false, true]), found)
+    await browser.close()
+  },
+  async 'unmasked, its text not read'() {
+    const { browser, page } = await open()
+    await page.waitForTimeout(500)
+    await page.evaluate(() => window.__mask('h2', true))
+    await page.waitForTimeout(500)
+    const masked = await page.evaluate(() => document.body.innerText.includes('item 2 text'))
+    // Its own text cannot be read: the history fetched again shows it
+    await page.evaluate(() => {
+      window.__historyCommands.get_shown_clipboard_history_by_id = () => { throw new Error('not now') }
+      window.__unmask('h2')
+    })
+    await page.waitForTimeout(800)
+    const shown = await page.evaluate(() => document.body.innerText.includes('item 2 text'))
+    check('14g unmasked while its text cannot be read: shown from the history fetched again', same([masked, shown], [false, true]), [masked, shown])
+    await browser.close()
+  },
+  async 'the mode given when the window opens'() {
+    // Given: the page starts with it, without asking first, so that a key pressed at once is not lost
+    const asked = async options => {
+      const { browser, page } = await open(options)
+      // Asked or not; in development StrictMode asks twice
+      const calls = await page.evaluate(() => window.__calls.some(c => c.startsWith('get_quickpaste_mode')))
+      const shown = await page.locator('[role=option]').count() > 0
+      await browser.close()
+      return [calls, shown]
+    }
+    const got = [await asked({ mode: 'history' }), await asked()]
+    check('14h the mode given: the history at once, not asked; not given: asked', same(got, [[false, true], [true, true]]), got)
+  },
+  async 'a late unmask event'() {
+    const { browser, page } = await open()
+    await page.waitForTimeout(500)
+    // In found rows: the lists that are fetched again do not reach them
+    await page.keyboard.type('item 2 text', { delay: 15 })
+    await page.waitForTimeout(1500)
+    // Masked, unmasked and masked again in another window; the event of the unmask comes last
+    // The rows marked Secret
+    const secret = () => page.evaluate(() => [...document.querySelectorAll('[role=option]')].filter(row => /\bSecret\b/.test(row.innerText)).length)
+    await page.evaluate(() => window.__mask('h2', true))
+    await page.waitForTimeout(400)
+    const masked = await secret()
+    await page.evaluate(() => window.__emit('history://masked', { historyId: 'h2', isMasked: false }))
+    await page.waitForTimeout(800)
+    const got = [masked, await secret()]
+    check('14i an unmask event that comes after the item was masked again: it stays masked', got[0] > 0 && got[1] === got[0], got)
+    await browser.close()
+  },
+  async 'a Secret link to an image'() {
+    const { browser, page } = await open({ first: [
+      { value: 'h••••••••••••••••png', valuePreview: 'h••••••••••••••••png', isLink: true, isImage: true, isMasked: true, isText: false },
+      { value: 'd••••••••••••••••••••=', valuePreview: 'd••••••••••••••••••••=', isImageData: true, isMasked: true, isText: false },
+      { value: 'h•••••••••••••••••••••••Q', valuePreview: 'h•••••••••••••••••••••••Q', isLink: true, isVideo: true, isMasked: true, isText: false },
+    ] })
+    await page.waitForTimeout(800)
+    const shown = await page.evaluate(() => [document.querySelectorAll('img, iframe').length, document.body.innerText.includes('h••••••••••••••••png'), document.body.innerText.includes('d••••••••••••••••••••='), document.body.innerText.includes('h•••••••••••••••••••••••Q')])
+    check('14e a Secret link to an image, a Secret image as text, and a Secret video link: their masked text, no image or video loaded', same(shown, [0, true, true, true]), shown)
     await browser.close()
   },
   async 'paused list, last item deleted'() {
@@ -383,6 +503,24 @@ const scenarios = {
       const got = [(await page.getByText(/ago$/).count()) > 0, label.x < 100]
       check(`${number} compact window ${name}`, String(got) === String(want), got)
       if (process.env.PICTURES) await page.screenshot({ path: `${process.env.PICTURES}/quick-${number}.png` })
+      await browser.close()
+    }
+  },
+  async 'paste with and without auto close'() {
+    // Pasted into the app before, also without auto close: then the window comes back for the next paste. Open, it
+    // would get the paste itself.
+    for (const [number, name, saved, want] of [
+      [60, 'auto close on: pasted, and closed', {}, [['h1', false], 0]],
+      [61, 'auto close off: pasted, and back for the next one', { isQuickPasteAutoClose: { valueBool: false } }, [['h1', true], 0]],
+    ]) {
+      const { browser, page } = await open({ saved })
+      await page.keyboard.press('Enter')
+      await page.waitForTimeout(500)
+      const got = await page.evaluate(() => [
+        window.__calls.filter(c => c.startsWith('quickpaste_hide_paste_close:')).map(c => JSON.parse(c.slice(28))).map(a => [a.historyId, a.keepOpen])[0],
+        window.__calls.filter(c => c.startsWith('copy_paste_history_item')).length,
+      ])
+      check(`${number} ${name}`, JSON.stringify(got) === JSON.stringify(want), got)
       await browser.close()
     }
   },

@@ -469,12 +469,100 @@ pub fn forget_last_text_copy() {
   *LAST_TEXT_COPY.lock().unwrap() = None;
 }
 
+/// History items that a copy made Secret, as their text was copied again from a secret app: the windows are told
+static MASKED_BY_COPY: std::sync::Mutex<Vec<String>> = std::sync::Mutex::new(Vec::new());
+
+/// Makes the newest item copied with this text Secret, when it is not. True when it was made Secret. Found by
+/// the hash of the text as it was copied: JSON is saved formatted.
+fn mask_newest_copy(text: &str) -> bool {
+  let mut hasher = Sha1::new();
+  hasher.update(text);
+  let copied_hash = format!("{:x}", hasher.finalize());
+  let connection = &mut establish_pool_db_connection();
+  let newest = clipboard_history
+    .filter(value_hash.eq(copied_hash))
+    .order(updated_date.desc())
+    .select((history_id, is_masked))
+    .first::<(String, Option<bool>)>(connection);
+  let Ok((newest_id, newest_is_masked)) = newest else {
+    return false;
+  };
+  if newest_is_masked == Some(true) {
+    return false;
+  }
+  match diesel::update(clipboard_history.filter(history_id.eq(&newest_id)))
+    .set(is_masked.eq(true))
+    .execute(connection)
+  {
+    Ok(_) => {
+      add_masked_by_copy([newest_id]);
+      true
+    }
+    Err(e) => {
+      eprintln!("Failed to make the copy Secret: {}", e);
+      false
+    }
+  }
+}
+
+fn add_masked_by_copy(ids: impl IntoIterator<Item = String>) {
+  if let Ok(mut masked) = MASKED_BY_COPY.lock() {
+    masked.extend(ids);
+  }
+}
+
+/// The history items that the last copy made Secret, once
+pub fn take_masked_by_copy() -> Vec<String> {
+  MASKED_BY_COPY
+    .lock()
+    .map(|mut masked| std::mem::take(&mut *masked))
+    .unwrap_or_default()
+}
+
+/// JSON copied from a secret app: older items that show this same JSON are made Secret too. JSON that is not a
+/// secret is saved formatted, so an item of it has another hash than its copy, and is found by its text: as
+/// copied, or as it is saved formatted.
+fn mask_shown_json_copies(text: &str) {
+  let start = text.trim_start();
+  if !(start.starts_with('{') || start.starts_with('[')) {
+    return;
+  }
+  // Only JSON: other text is not saved formatted, its older items are found by its hash
+  let json = match serde_json::from_str::<serde_json::Value>(text) {
+    Ok(json) if json.is_object() || json.is_array() => json,
+    _ => return,
+  };
+  let mut texts = vec![text.to_string()];
+  if let Ok(formatted) = serde_json::to_string_pretty(&json) {
+    texts.push(formatted);
+  }
+  let connection = &mut establish_pool_db_connection();
+  let shown: Vec<String> = clipboard_history
+    .filter(is_masked.is_null().or(is_masked.eq(false)))
+    .filter(value.eq_any(&texts))
+    .select(history_id)
+    .load::<String>(connection)
+    .unwrap_or_default();
+  if shown.is_empty() {
+    return;
+  }
+  match diesel::update(clipboard_history.filter(history_id.eq_any(&shown)))
+    .set(is_masked.eq(true))
+    .execute(connection)
+  {
+    Ok(_) => add_masked_by_copy(shown),
+    Err(e) => eprintln!("Failed to make the same JSON Secret: {}", e),
+  }
+}
+
 pub fn add_clipboard_history_from_text(
   text: String,
   detect_options: LanguageDetectOptions,
   should_auto_star_on_double_copy: bool,
   should_skip_same_text_copy: bool,
   _copied_from_app: Option<String>,
+  // Copied from an app in the Secret Apps List, or marked concealed by a password manager
+  is_secret: bool,
 ) -> String {
   // Before looking for an older item with this text, which would move to the top
   if should_skip_same_text_copy {
@@ -484,10 +572,19 @@ pub fn add_clipboard_history_from_text(
       time: Utc::now().timestamp_millis(),
     };
     let mut last_copy = LAST_TEXT_COPY.lock().unwrap();
-    if last_copy.as_ref().is_some_and(|last| is_same_copy_with_markdown(last, &copy)) {
+    if let Some(last) = last_copy.as_ref().filter(|last| is_same_copy_with_markdown(last, &copy)) {
+      // The other form of the copy saved just before: Secret when this one is, also in the open windows
+      if is_secret && mask_newest_copy(&last.text) {
+        return "ok".to_string();
+      }
       return "skipped".to_string();
     }
     *last_copy = Some(copy);
+  }
+
+  let is_secret = is_secret || is_copy_of_masked_json(&text);
+  if is_secret {
+    mask_shown_json_copies(&text);
   }
 
   let mut _is_image_data = is_base64_image(&text);
@@ -497,7 +594,11 @@ pub fn add_clipboard_history_from_text(
     match serde_json::from_str::<serde_json::Value>(&text) {
       Ok(val) => {
         if val.is_object() || val.is_array() {
-          _text_as_json = serde_json::to_string_pretty(&val).unwrap();
+          // A secret is kept as it was copied: copied again from the history, it is the same text, which
+          // finds this item and stays a secret
+          if !is_secret {
+            _text_as_json = serde_json::to_string_pretty(&val).unwrap();
+          }
           true
         } else {
           false
@@ -564,16 +665,46 @@ pub fn add_clipboard_history_from_text(
     }
 
     let connection = &mut establish_pool_db_connection();
+    let existing_id = &existing_history.history_id;
 
-    let _ = diesel::update(clipboard_history.filter(history_id.eq(&existing_history.history_id)))
-      .set((
-        is_favorite.eq(is_favorite_item),
-        updated_at.eq(Utc::now().timestamp_millis()),
-        updated_date.eq(Utc::now().naive_utc()),
-      ))
-      .execute(connection);
+    // At the top again, in one write with what follows: no other window reads it at the top and not yet masked
+    let saved = connection.transaction::<_, diesel::result::Error, _>(|connection| {
+      diesel::update(clipboard_history.filter(history_id.eq(existing_id)))
+        .set((
+          is_favorite.eq(is_favorite_item),
+          updated_at.eq(Utc::now().timestamp_millis()),
+          updated_date.eq(Utc::now().naive_utc()),
+        ))
+        .execute(connection)?;
 
-    "ok".to_string()
+      // The same text from a secret app again: it is a secret now, also when it was copied in plain view
+      // before. JSON that was saved formatted is saved as copied, as a new secret is: copied again from the
+      // history, it is the same text, which finds this item and stays a secret.
+      if is_secret {
+        diesel::update(clipboard_history.filter(history_id.eq(existing_id)))
+          .set(is_masked.eq(true))
+          .execute(connection)?;
+        if _is_json {
+          diesel::update(clipboard_history.filter(history_id.eq(existing_id)))
+            .set(value.eq(&text))
+            .execute(connection)?;
+        }
+      }
+      Ok(())
+    });
+
+    match saved {
+      Ok(()) => {
+        if is_secret && existing_history.is_masked != Some(true) {
+          add_masked_by_copy([existing_history.history_id.clone()]);
+        }
+        "ok".to_string()
+      }
+      Err(e) => {
+        eprintln!("Failed to update the history item copied again: {}", e);
+        format!("Failed to update the history item: {}", e)
+      }
+    }
   } else {
     let mut _is_link = false;
     let mut _is_video = false;
@@ -658,7 +789,7 @@ pub fn add_clipboard_history_from_text(
       image_width: None,
       image_hash: None,
       is_image_data: Some(_is_image_data),
-      is_masked: None,
+      is_masked: if is_secret { Some(true) } else { None },
       links: Some(found_links_json).filter(|_| _is_link),
       detected_language: detected_language_str,
       pinned_order_number: None,
@@ -732,6 +863,27 @@ pub fn get_clipboard_histories(
   }
 
   Ok(histories)
+}
+
+/// One history item as the lists show it: masked when it is Secret, with its Auto Masking Words
+/// masked and its preview
+pub fn get_shown_clipboard_history_by_id(
+  history_id_value: &String,
+  auto_mask_words_list: &Vec<String>,
+) -> Option<ClipboardHistoryWithMetaData> {
+  let connection = &mut establish_pool_db_connection();
+
+  let (history, link_metadata) = clipboard_history
+    .left_join(
+      link_metadata_dsl.on(link_metadata::history_id.eq(clipboard_history::history_id.nullable())),
+    )
+    .filter(clipboard_history::history_id.eq(history_id_value))
+    .first::<(ClipboardHistory, Option<LinkMetadata>)>(connection)
+    .ok()?;
+
+  let mut shown = ClipboardHistoryWithMetaData::from(history, link_metadata, auto_mask_words_list);
+  shown.transform_image_path_for_frontend();
+  Some(shown)
 }
 
 pub fn get_clipboard_history_by_id(history_id_value: &String) -> Option<ClipboardHistory> {
@@ -1160,6 +1312,23 @@ pub fn get_recent_image_hashes(limit: i64, hash: String) -> Result<Vec<Clipboard
     .load::<ClipboardHistory>(connection)
 }
 
+/// JSON is saved formatted, with the hash of the text as it was copied. Copied again from the history, the formatted
+/// text has another hash and would be a new item: when the item it comes from is Secret, it is Secret too. Only for
+/// text that can be JSON, which is looked up by its value.
+fn is_copy_of_masked_json(text: &str) -> bool {
+  let start = text.trim_start();
+  if !(start.starts_with('{') || start.starts_with('[')) {
+    return false;
+  }
+  let connection = &mut establish_pool_db_connection();
+  clipboard_history
+    .filter(is_masked.eq(true))
+    .filter(value.eq(text))
+    .select(history_id)
+    .first::<String>(connection)
+    .is_ok()
+}
+
 pub fn get_recent_value_hashes(limit: i64, hash: String) -> Result<Vec<ClipboardHistory>, Error> {
   let connection = &mut establish_pool_db_connection();
   clipboard_history
@@ -1229,11 +1398,24 @@ pub fn update_clipboard_history_by_id(
     };
   }
 
-  let _ = diesel::update(clipboard_history::table.filter(history_id.eq(history_id_value)))
+  // A write that fails is reported: a history item made Secret is masked only when it is saved
+  match diesel::update(clipboard_history::table.filter(history_id.eq(history_id_value)))
     .set(updated_data)
-    .execute(connection);
-
-  "ok".to_string()
+    .execute(connection)
+  {
+    Ok(0) => "History item not found".to_string(),
+    Ok(_) => "ok".to_string(),
+    // Nothing to change
+    Err(diesel::result::Error::QueryBuilderError(e))
+      if e.is::<diesel::result::EmptyChangeset>() =>
+    {
+      "ok".to_string()
+    }
+    Err(e) => {
+      eprintln!("Failed to update the history item: {}", e);
+      format!("Failed to update the history item: {}", e)
+    }
+  }
 }
 
 pub fn update_clipboard_history_by_ids(

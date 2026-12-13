@@ -30,6 +30,8 @@ History Item Preview Max Lines: Maximaal aantal regels in voorbeeld van geschied
 'How to set hotkeys:': 'Sneltoetsen instellen:'
 Keep Items on Clear: Items behouden bij wissen
 Keep multiple clips open: Meerdere clips open houden
+Default border size for new clips: 'Standaardranddikte voor nieuwe clips'
+The left border of a clip that is added to a board, also from the history. Each clip can still get its own size where its color is chosen.: 'De linkerrand van een clip die aan een bord wordt toegevoegd, ook vanuit de geschiedenis. Elke clip kan een eigen dikte krijgen waar de kleur wordt gekozen.'
 Keep Pinned Items: Vastgezette items behouden
 Keep saved clips open on any board when you open another one. When this is off, opening a clip closes the one that was open before.: Houd opgeslagen clips op elk bord open wanneer u een andere opent. Als dit uit staat, sluit het openen van een clip de clip die eerder open was.
 Keep Starred Items: Gemarkeerde items behouden
@@ -57,6 +59,7 @@ Press your key combination...: Druk op uw toetscombinatie...
 Prevents the context menu from appearing when left-clicking the tray icon: Voorkomt dat het contextmenu verschijnt bij linksklikken op het systeemvakpictogram
 Preview Max Lines: Max. voorbeeldregels
 Quick Paste Window: Venster Snel plakken
+Quick Clip Paste Window: "Venster Snel clips plakken"
 Quick Paste Window Options: Opties venster Snel plakken
 Recording...: Opnemen...
 Remove PasteBar app icon from the macOS Dock while keeping the app running in the background. The app remains accessible via the menu bar icon. Requires an app restart to take effect.: Verwijder het PasteBar-pictogram uit het macOS Dock terwijl de app op de achtergrond blijft draaien. De app blijft bereikbaar via het pictogram in de menubalk. Vereist het opnieuw starten van de app.
@@ -73,6 +76,7 @@ Show collections menu on the navbar: Collectiemenu in de navigatiebalk tonen
 Show navbar elements on hover only: Elementen van de navigatiebalk alleen tonen bij aanwijzen
 Show/Hide Main App Window: Hoofdvenster van de app tonen/verbergen
 Show/Hide Quick Paste Window: Venster Snel plakken tonen/verbergen
+Show/Hide Quick Clip Paste Window: "Venster Snel clips plakken tonen/verbergen"
 Simplified Panel Layout: Vereenvoudigde paneelindeling
 Single Click Copy/Paste: Kopiëren/plakken met één klik
 Single Click Copy/Paste action: Kopiëren/plakken met één klik
@@ -123,3 +127,13 @@ Board Sizes Reset: Bordgroottes resetten
 Set the pinned board and the boards in all tabs back to their default sizes: Zet het vastgezette bord en de borden in alle tabbladen terug naar hun standaardgrootte
 Reset Board Sizes to Default: Bordgroottes terugzetten naar standaard
 The boards have their default sizes again: De borden hebben weer hun standaardgrootte
+'Secret Apps List': 'Lijst met geheime apps'
+'Text copied from the applications listed below is saved as Secret, so it is masked in the history and in the menus. Case insensitive.': 'Tekst die uit de hieronder vermelde apps wordt gekopieerd, wordt als Geheim opgeslagen en is dus gemaskeerd in de geschiedenis en in de menu’s. Niet hoofdlettergevoelig.'
+'Concealed Copies Are Secret': 'Verborgen kopieën zijn geheim'
+'Password managers such as KeePass, KeePassXC, Bitwarden and 1Password mark the passwords they copy as concealed. When this is on, such a copy is saved as Secret, from any app.': 'Wachtwoordbeheerders zoals KeePass, KeePassXC, Bitwarden en 1Password markeren de wachtwoorden die ze kopiëren als verborgen. Als dit aan staat, wordt zo’n kopie als Geheim opgeslagen, uit elke app.'
+'Paste Into the App Before PasteBar': 'Plakken in de app vóór PasteBar'
+'A paste from the main window or the history window hides PasteBar and pastes at once into the app that was in front of it, as Quick Paste does, without the paste delay. A paste with its own delay, and the paste of several selected items, work as before.': 'Plakken vanuit het hoofdvenster of het geschiedenisvenster verbergt PasteBar en plakt meteen in de app die daarvoor op de voorgrond stond, zoals Snel plakken doet, zonder plakvertraging. Plakken met een eigen vertraging en het plakken van meerdere geselecteerde items werken zoals voorheen.'
+'Hide PasteBar While Quick Paste Is Open': 'PasteBar verbergen zolang Snel plakken open is'
+'Opening Quick Paste or Quick Clip Paste hides the main window and the history window, as on macOS. When it closes, they come back behind the app you pasted into.': 'Snel plakken of Snel clips plakken openen verbergt het hoofdvenster en het geschiedenisvenster, zoals op macOS. Als het sluit, komen ze terug achter de app waarin je hebt geplakt.'
+'Quick Paste and Quick Clip Paste Options': 'Opties voor Snel plakken en Snel clips plakken'
+'Configure the behavior of the Quick Paste and Quick Clip Paste windows when selecting items. The same options apply to both windows.': 'Stel in hoe de vensters Snel plakken en Snel clips plakken werken bij het kiezen van items. Dezelfde opties gelden voor beide vensters.'

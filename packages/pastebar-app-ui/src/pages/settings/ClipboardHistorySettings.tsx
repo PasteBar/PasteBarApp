@@ -60,6 +60,7 @@ import { useDebounce } from '~/hooks/use-debounce'
 import TextArea from '../../components/molecules/textarea'
 import HistoryLimitSettings from './HistoryLimitSettings'
 import { OptionSwitchCard } from './OptionSwitchCard'
+import SecretAppsCards from './SecretAppsCards'
 
 interface SortableItemProps {
   id: string
@@ -984,6 +985,8 @@ export default function ClipboardHistorySettings() {
                         </CardContent>
                       </Card>
                     </Box>
+
+                    <SecretAppsCards />
 
                     <Box className="max-w-xl animate-in fade-in mt-4">
                       <Card

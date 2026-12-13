@@ -80,6 +80,20 @@ impl AppSettings {
     self.save_with(&mut try_db_connection()?, changed)
   }
 
+  /// Changes settings from their current values and saves them, in one step: a save from another window waits,
+  /// so neither change is lost. Gives the saved ones.
+  pub fn update_with<F: FnOnce(&SettingsMap) -> Vec<Setting>>(
+    &self,
+    change: F,
+  ) -> Result<Vec<Setting>, Error> {
+    let _saving = self.saving.lock().unwrap_or_else(PoisonError::into_inner);
+    let changed = change(&self.all());
+    if !changed.is_empty() {
+      self.save_with(&mut try_db_connection()?, &changed)?;
+    }
+    Ok(changed)
+  }
+
   fn save_with(&self, connection: &mut DbConnection, changed: &[Setting]) -> Result<(), Error> {
     connection.immediate_transaction(|connection| {
       changed
@@ -110,6 +124,31 @@ impl AppSettings {
       .unwrap_or_else(PoisonError::into_inner) = Arc::new(map);
     Ok(())
   }
+}
+
+/// The list of apps, one per line, with the app added when it is not in it yet (in any case)
+pub fn with_app_added(list: &str, app: &str) -> String {
+  let app = app.trim();
+  let mut apps: Vec<&str> = list
+    .lines()
+    .map(str::trim)
+    .filter(|line| !line.is_empty())
+    .collect();
+  if !app.is_empty() && !apps.iter().any(|line| line.to_lowercase() == app.to_lowercase()) {
+    apps.push(app);
+  }
+  apps.join("\n")
+}
+
+/// The list of apps, one per line, without the app (in any case)
+pub fn with_app_removed(list: &str, app: &str) -> String {
+  let app = app.trim().to_lowercase();
+  list
+    .lines()
+    .map(str::trim)
+    .filter(|line| !line.is_empty() && line.to_lowercase() != app)
+    .collect::<Vec<_>>()
+    .join("\n")
 }
 
 /// The words that are masked in the history, when that is turned on
@@ -162,6 +201,25 @@ fn save_setting(connection: &mut SqliteConnection, setting: &Setting) -> Result<
 #[cfg(test)]
 mod tests {
   use super::*;
+
+  #[test]
+  fn an_app_is_added_to_the_list_once() {
+    assert_eq!(with_app_added("", "KeePass"), "KeePass");
+    assert_eq!(with_app_added("KeePass\n", " Bitwarden "), "KeePass\nBitwarden");
+    // Already in it, in another case; empty lines and spaces go
+    assert_eq!(with_app_added(" keepass \n\nBitwarden", "KeePass"), "keepass\nBitwarden");
+    assert_eq!(with_app_added("KeePass", "  "), "KeePass");
+  }
+
+  #[test]
+  fn an_app_is_removed_from_the_list() {
+    assert_eq!(with_app_removed("KeePass\nBitwarden", "KeePass"), "Bitwarden");
+    // In any case and with spaces; empty lines go
+    assert_eq!(with_app_removed(" keepass \n\nBitwarden", " KeePass "), "Bitwarden");
+    assert_eq!(with_app_removed("KeePass", "KeePass"), "");
+    // Not in it: the list stays
+    assert_eq!(with_app_removed("KeePass\nBitwarden", "Notepad"), "KeePass\nBitwarden");
+  }
 
   fn setting(setting_name: &str, text: Option<&str>, flag: Option<bool>) -> Setting {
     Setting {

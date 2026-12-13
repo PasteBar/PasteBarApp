@@ -60,11 +60,15 @@ export const useClipboardPaste = ({
 ] => {
   const [pastedText, setPastedText] = useState('')
   const [pastedItemCountDown, setPastedItemCountDown] = useState<number | null>(null)
-  const { copyPasteDelay } = useAtomValue(settingsStoreAtom)
+  const { copyPasteDelay, isPasteHidesPasteBar } = useAtomValue(settingsStoreAtom)
   const countdownRef = useRef<number>(0)
 
-  const executePasteAction = (text: string, delay = 0) => {
-    invoke('copy_paste', { text, delay })
+  const executePasteAction = (text: string, delay = 0, isHidingPasteBar = false) => {
+    // PasteBar is hidden first, and the text is pasted into the app that was in front of it
+    ;(isHidingPasteBar
+      ? invoke('paste_and_hide', { text })
+      : invoke('copy_paste', { text, delay })
+    )
       .then(res => {
         if (res === 'ok') {
           requestAnimationFrame(() => {
@@ -107,7 +111,12 @@ export const useClipboardPaste = ({
   }, [pastedItemCountDown, pastedText])
 
   const handlePaste = (text: string, delayInSec?: number) => {
-    delayInSec = delayInSec ?? copyPasteDelay
+    // Only a paste without its own delay
+    const isHidingPasteBar =
+      delayInSec === undefined &&
+      isPasteHidesPasteBar &&
+      (window.isMainWindow || window.isHistoryWindow)
+    delayInSec = isHidingPasteBar ? 0 : delayInSec ?? copyPasteDelay
 
     if (text && !pastedText) {
       setPastedText(text)
@@ -116,7 +125,7 @@ export const useClipboardPaste = ({
         setPastedItemCountDown(delayInSec)
       } else {
         setTimeout(() => {
-          executePasteAction(text, delayInSec)
+          executePasteAction(text, delayInSec, isHidingPasteBar)
         }, delay)
       }
     }

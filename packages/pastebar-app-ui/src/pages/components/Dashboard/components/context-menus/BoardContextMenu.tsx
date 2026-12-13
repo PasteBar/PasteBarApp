@@ -56,7 +56,12 @@ import { useSignal } from '~/hooks/use-signal'
 
 import { Board } from '../Board'
 import { Clip } from '../ClipCard'
-import { collectChildrenIds } from '../utils'
+import {
+  CLIPS_SHOW_CHOICES,
+  collectChildrenIds,
+  getClipsShow,
+  withClipsShow,
+} from '../utils'
 
 interface BoardContextMenuProps {
   itemId: UniqueIdentifier
@@ -70,6 +75,7 @@ interface BoardContextMenuProps {
   isEdit: boolean | undefined
   setEditBoard: (id: UniqueIdentifier | null) => void
   onShowDescriptionChange: (id: UniqueIdentifier, showDescription: boolean) => void
+  itemOptions?: string | null
 }
 
 const RecursiveSubMenu = ({
@@ -143,6 +149,7 @@ export default function BoardContextMenu({
   iconVisibility,
   icon,
   setEditBoard,
+  itemOptions,
 }: BoardContextMenuProps) {
   const { clipItems, tabs, currentTab, setClipItems, currentCollectionId } =
     useAtomValue(collectionsStoreAtom)
@@ -453,6 +460,31 @@ export default function BoardContextMenu({
             )}
           </>
         )}
+
+        <ContextMenuSub>
+          <ContextMenuSubTrigger>
+            {t('Clips Show', { ns: 'contextMenus' })} ...
+          </ContextMenuSubTrigger>
+          <ContextMenuSubContent>
+            {CLIPS_SHOW_CHOICES.map(([clipsShow, label]) => (
+              <ContextMenuCheckboxItem
+                key={clipsShow}
+                checked={getClipsShow(itemOptions) === clipsShow}
+                onSelect={() => {
+                  updateItemById({
+                    updatedItem: {
+                      itemOptions: withClipsShow(itemOptions, clipsShow),
+                      itemId,
+                    },
+                  })
+                }}
+                className={getClipsShow(itemOptions) === clipsShow ? 'font-semibold' : ''}
+              >
+                {t(label, { ns: 'contextMenus' })}
+              </ContextMenuCheckboxItem>
+            ))}
+          </ContextMenuSubContent>
+        </ContextMenuSub>
 
         <ContextMenuSub>
           <ContextMenuSubTrigger>

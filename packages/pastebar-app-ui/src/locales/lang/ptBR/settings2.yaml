@@ -30,6 +30,8 @@ History Item Preview Max Lines: Máximo de Linhas da Pré-visualização do Item
 'How to set hotkeys:': 'Como definir teclas de atalho:'
 Keep Items on Clear: Manter Itens ao Limpar
 Keep multiple clips open: Manter vários clipes abertos
+Default border size for new clips: 'Espessura padrão da borda de novos clipes'
+The left border of a clip that is added to a board, also from the history. Each clip can still get its own size where its color is chosen.: 'A borda esquerda de um clipe adicionado a um quadro, também a partir do histórico. Cada clipe ainda pode ter sua própria espessura onde a cor é escolhida.'
 Keep Pinned Items: Manter Itens Fixados
 Keep saved clips open on any board when you open another one. When this is off, opening a clip closes the one that was open before.: Mantém os clipes salvos abertos em qualquer painel quando você abre outro. Quando desativado, abrir um clipe fecha o que estava aberto antes.
 Keep Starred Items: Manter Itens com Estrela
@@ -57,6 +59,7 @@ Press your key combination...: Pressione sua combinação de teclas...
 Prevents the context menu from appearing when left-clicking the tray icon: Impede que o menu de contexto apareça ao clicar com o botão esquerdo no ícone da bandeja
 Preview Max Lines: Máximo de linhas
 Quick Paste Window: Janela de Colagem Rápida
+Quick Clip Paste Window: "Janela de Colagem Rápida de Clipes"
 Quick Paste Window Options: Opções da Janela de Colagem Rápida
 Recording...: Gravando...
 Remove PasteBar app icon from the macOS Dock while keeping the app running in the background. The app remains accessible via the menu bar icon. Requires an app restart to take effect.: Remova o ícone do aplicativo PasteBar da Dock do macOS, mantendo o aplicativo em execução em segundo plano. O aplicativo permanece acessível através do ícone da barra de menus. Requer a reinicialização do aplicativo para ter efeito.
@@ -73,6 +76,7 @@ Show collections menu on the navbar: Mostrar menu de coleções na barra de nave
 Show navbar elements on hover only: Mostrar elementos da barra de navegação apenas ao passar o mouse
 Show/Hide Main App Window: Mostrar/Ocultar Janela Principal do Aplicativo
 Show/Hide Quick Paste Window: Mostrar/Ocultar Janela de Colagem Rápida
+Show/Hide Quick Clip Paste Window: "Mostrar/Ocultar Janela de Colagem Rápida de Clipes"
 Simplified Panel Layout: Layout de Painel Simplificado
 Single Click Copy/Paste: Copiar/Colar com Clique Único
 Single Click Copy/Paste action: Ação de Copiar/Colar com Clique Único
@@ -123,3 +127,13 @@ Board Sizes Reset: Redefinir Tamanhos dos Painéis
 Set the pinned board and the boards in all tabs back to their default sizes: Volta o painel de fixados e os painéis de todas as abas aos seus tamanhos padrão
 Reset Board Sizes to Default: Redefinir Tamanhos dos Painéis para o Padrão
 The boards have their default sizes again: Os painéis voltaram aos seus tamanhos padrão
+'Secret Apps List': 'Lista de Apps Secretos'
+'Text copied from the applications listed below is saved as Secret, so it is masked in the history and in the menus. Case insensitive.': 'O texto copiado dos aplicativos listados abaixo é salvo como Segredo, por isso fica mascarado no histórico e nos menus. Não diferencia maiúsculas de minúsculas.'
+'Concealed Copies Are Secret': 'Cópias Ocultas São Secretas'
+'Password managers such as KeePass, KeePassXC, Bitwarden and 1Password mark the passwords they copy as concealed. When this is on, such a copy is saved as Secret, from any app.': 'Gerenciadores de senhas como KeePass, KeePassXC, Bitwarden e 1Password marcam como ocultas as senhas que copiam. Quando ativado, essa cópia é salva como Segredo, de qualquer aplicativo.'
+'Paste Into the App Before PasteBar': 'Colar no App Antes do PasteBar'
+'A paste from the main window or the history window hides PasteBar and pastes at once into the app that was in front of it, as Quick Paste does, without the paste delay. A paste with its own delay, and the paste of several selected items, work as before.': 'Colar a partir da janela principal ou da janela do histórico oculta o PasteBar e cola na hora no app que estava à frente dele, como faz a Colagem Rápida, sem o atraso de colagem. Uma colagem com atraso próprio e a colagem de vários itens selecionados funcionam como antes.'
+'Hide PasteBar While Quick Paste Is Open': 'Ocultar o PasteBar Enquanto a Colagem Rápida Está Aberta'
+'Opening Quick Paste or Quick Clip Paste hides the main window and the history window, as on macOS. When it closes, they come back behind the app you pasted into.': 'Abrir a Colagem Rápida ou a Colagem Rápida de Clipes oculta a janela principal e a janela do histórico, como no macOS. Ao fechar, elas voltam atrás do app em que você colou.'
+'Quick Paste and Quick Clip Paste Options': 'Opções de Colagem Rápida e Colagem Rápida de Clipes'
+'Configure the behavior of the Quick Paste and Quick Clip Paste windows when selecting items. The same options apply to both windows.': 'Configure o comportamento das janelas de Colagem Rápida e de Colagem Rápida de Clipes ao selecionar itens. As mesmas opções valem para as duas janelas.'

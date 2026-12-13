@@ -1,0 +1,58 @@
+# Made-up clips and history for the demos of the What's New tour, in its first screens. They are not texts of the
+# app, and are loaded only when the tour opens: write examples that a user of your language would copy.
+# Keep the same number of tabs, boards, clips and history items: the demo moves through them by their place.
+quickClipPaste:
+  collection: Мои клипы
+  tabs:
+  - name: Работа
+    boards:
+    - name: Ответы на письма
+      clips:
+      - name: Спасибо
+        text: Спасибо за ваше сообщение! Отвечу вам сегодня.
+      - name: Время встречи
+        text: Я свободен во вторник или четверг после 14:00. Вам подойдёт один из этих дней?
+      - name: Подпись
+        text: С уважением, Анна Иванова
+    - name: Проект
+      clips:
+      - name: Статус
+        text: Новая версия готова к тестированию. Выпуск запланирован на пятницу.
+      - name: Ссылка на встречу
+        text: https://meet.example.com/team-weekly
+  - name: Личное
+    boards:
+    - name: Адреса
+      clips:
+      - name: Дом
+        text: ул. Кленовая, д. 42, кв. 7, Москва, 123456
+      - name: Офис
+        text: ул. Тверская, д. 100, офис 400, Москва, 125009
+    - name: Ответы
+      clips:
+      - name: Уже еду
+        text: Уже еду, буду через 10 минут!
+      - name: С днём рождения
+        text: С днём рождения! Желаю тебе чудесного года.
+      - name: Перезвоню
+        text: Извини, пропустил твой звонок. Перезвоню через час.
+  - name: Код
+    boards:
+    - name: Git
+      clips:
+      - name: Статус
+        text: git status
+      - name: Pull
+        text: git pull --rebase
+    - name: SQL
+      clips:
+      - name: Последние заказы
+        text: SELECT * FROM orders ORDER BY created_at DESC LIMIT 10;
+quickPaste:
+  history:
+  - Уже еду, буду через 10 минут!
+  - https://www.example.com/blog/getting-started
+  - 'Номер заказа: 4815-1623-42'
+  - Давай встретимся в кафе на Тверской в 15:00.
+  - Съешь же ещё этих мягких французских булок да выпей чаю.
+  - Рейс AB 1234 вылетает в 9:45 от выхода 12.

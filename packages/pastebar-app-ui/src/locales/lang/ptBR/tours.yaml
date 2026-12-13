@@ -247,7 +247,37 @@ SETTINGS_TOUR:
       description: Clique para retornar das configurações para a visualização principal do aplicativo.
       alignment: start
       prefferedSide: right
-WHATS_NEW_0_8_TOUR:
+WHATS_NEW_0_8_1_TOUR:
+  - element: .board-panel-header_tour
+    popover:
+      title: 'Clipes Mostram'
+      description: 'No menu de um painel, <b>Clipes Mostram</b> exibe o conteúdo dos clipes abaixo dos títulos, ou no lugar deles, para você vê-lo sem abrir cada clipe. Você também pode escolher isso ao editar um painel.'
+      alignment: start
+      prefferedSide: right
+  - element: '[data-setting="isSecretAppListEnabled"]'
+    meta:
+      path: /app-settings/history
+    popover:
+      title: 'Lista de Apps Secretos'
+      description: 'O texto copiado dos apps desta lista, como seu gerenciador de senhas, é salvo como <b>Segredo</b> e mascarado. Você também pode adicionar um app pelo menu de um item do histórico copiado dele. Fica desativado até você ativar.'
+      alignment: center
+      prefferedSide: bottom
+  - element: '[data-setting="isPasteHidesPasteBar"]'
+    meta:
+      path: /app-settings/preferences
+    popover:
+      title: 'Colar no App Antes do PasteBar'
+      description: 'Ative e colar da janela principal ou do histórico <b>oculta o PasteBar</b> e cola na hora no app que você usava, como a Colagem Rápida. Fica desativado até você ativar.'
+      alignment: center
+      prefferedSide: bottom
+  - element: '[data-setting="isQuickPasteHidesWindows"]'
+    meta:
+      path: /app-settings/preferences
+    popover:
+      title: 'Ocultar o PasteBar Enquanto a Colagem Rápida Está Aberta'
+      description: 'No Windows, a Colagem Rápida e a Colagem Rápida de Clipes podem <b>ocultar a janela principal</b> enquanto estão abertas, como no macOS. Ela volta quando fecham. Fica desativado até você ativar.'
+      alignment: center
+      prefferedSide: bottom
   - element: '#history-find_tour'
     popover:
       title: Encontrar com o Teclado
@@ -306,8 +336,29 @@ WHATS_NEW_0_8_TOUR:
       description: Salve suas configurações em um arquivo e use-as em outro computador. Seus clipes e seu histórico <b>não</b> estão neste arquivo.
       alignment: center
       prefferedSide: top
-WHATS_NEW_0_8_FIXES:
+WHATS_NEW_0_8_1_INTRO:
+  new: 'Novo'
+  play: 'Reproduzir de novo'
+  quickClipPaste:
+    title: 'Colagem Rápida de Clipes'
+    text: 'Uma nova janela para colar qualquer clipe dos seus painéis no app em que você está trabalhando, como a Colagem Rápida faz com o histórico. Navegue por abas, painéis e clipes com as <strong>setas</strong> e pressione <strong>Enter</strong> para colar, ou apenas digite para encontrar um clipe. Você também pode abri-la em <strong>Visualizar > Janela de Colagem Rápida de Clipes</strong>.'
+    hotkey: 'Defina um atalho para abri-la de qualquer app'
+  quickPaste:
+    title: 'Colagem Rápida'
+    text: 'A Colagem Rápida abre seu histórico da área de transferência sobre o app em que você está trabalhando. Escolha um item com as <strong>setas</strong> e pressione <strong>Enter</strong> para colá-lo lá, ou apenas digite para encontrá-lo.'
+    hotkey: 'Defina um atalho para abri-la de qualquer app'
+
+WHATS_NEW_0_8_1_FIXES:
   heading: Também Corrigido Nesta Versão
+  forms:
+    title: 'Caixas de seleção em formulários'
+    text: 'Enviar tecla após colar tem Space e Tab em várias ordens, para marcar uma caixa e seguir para o próximo campo. O texto antes de uma tecla não se perde mais.'
+  historyMenu:
+    title: 'Janela do histórico mais estável'
+    text: 'O menu dos itens do histórico e o menu de filtros não param mais a janela com um erro.'
+  done:
+    title: 'Concluído salva suas edições'
+    text: 'Concluído em um painel salva um título, subtítulo ou nome de clipe que ainda esteja aberto.'
   quickPaste:
     title: Colagem Rápida Mais Rápida
     text: Abre muito mais rápido, mantém as letras que você digita imediatamente e abre no monitor certo.

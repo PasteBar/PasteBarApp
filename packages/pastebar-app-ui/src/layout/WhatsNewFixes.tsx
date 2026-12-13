@@ -7,9 +7,12 @@ import {
   ClipboardCheck,
   FolderInput,
   GripVertical,
+  History,
   Keyboard,
   Lock,
+  Save,
   ShieldCheck,
+  SquareCheck,
   X,
   Zap,
 } from 'lucide-react'
@@ -34,6 +37,9 @@ export default function WhatsNewFixes({
   const text = (key: string) => t(`${WHATS_NEW_FIXES}:::${key}`, { ns: 'tours' })
 
   const fixes = [
+    { name: 'forms', Icon: SquareCheck, isShown: true },
+    { name: 'historyMenu', Icon: History, isShown: true },
+    { name: 'done', Icon: Save, isShown: true },
     { name: 'quickPaste', Icon: Zap, isShown: true },
     { name: 'hotkeys', Icon: Keyboard, isShown: true },
     { name: 'dragging', Icon: GripVertical, isShown: true },

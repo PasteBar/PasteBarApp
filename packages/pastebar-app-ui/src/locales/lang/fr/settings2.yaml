@@ -9,6 +9,8 @@ Hide collections menu dropdown on the navigation bar: Masquer le menu déroulant
 Hide collections menu on the navbar: Masquer le menu des collections dans la barre de navigation
 Hide the App Dock Icon: Masquer l'icône de l'app dans le Dock
 Keep multiple clips open: Garder plusieurs clips ouverts
+Default border size for new clips: 'Épaisseur de bordure par défaut des nouveaux clips'
+The left border of a clip that is added to a board, also from the history. Each clip can still get its own size where its color is chosen.: 'La bordure gauche d’un clip ajouté à un tableau, y compris depuis l’historique. Chaque clip peut avoir sa propre épaisseur là où sa couleur est choisie.'
 ? Keep saved clips open on any board when you open another one. When this is off, opening a clip closes the one that was open before.
 : Les clips enregistrés restent ouverts sur tous les tableaux quand vous en ouvrez un autre. Si cette option est désactivée, ouvrir un clip ferme celui qui était ouvert.
 Keep the main application window hidden when the app restarts. You can reopen it using the menu bar or taskbar menu, or using global hotkeys.: Garder la fenêtre principale de l'application masquée au redémarrage. Vous pouvez la rouvrir en utilisant la barre de menu ou le menu de la barre des tâches, ou en utilisant les raccourcis clavier globaux.
@@ -16,6 +18,7 @@ No keys set: Aucune touche définie
 PasteBar Quick Paste: Collage rapide PasteBar
 Press keys: Appuyez sur les touches
 Quick Paste Window: Fenêtre de collage rapide
+Quick Clip Paste Window: "Fenêtre de collage rapide de clips"
 Remove PasteBar app icon from the macOS Dock while keeping the app running in the background. The app remains accessible via the menu bar icon. Requires an app restart to take effect.: Supprimer l'icône PasteBar du Dock macOS tout en gardant l'app en cours d'exécution en arrière-plan. L'app reste accessible via l'icône de la barre de menu. Nécessite un redémarrage de l'app pour prendre effet.
 Set: Définir
 Set system OS hotkeys to show/hide the main app window and quick paste window. Supports up to 3-key combinations.: Définir les raccourcis clavier du système pour afficher/masquer la fenêtre principale et la fenêtre de collage rapide. Prend en charge jusqu'à 3 combinaisons de touches.
@@ -37,6 +40,7 @@ Show Navbar Items Hover: Afficher éléments barre au survol
 Show collections menu on the navbar: Afficher le menu des collections dans la barre de navigation
 Show navbar elements on hover only: Afficher les éléments de la barre uniquement au survol
 Show/Hide Quick Paste Window: Afficher/Masquer fenêtre de collage rapide
+Show/Hide Quick Clip Paste Window: "Afficher/Masquer fenêtre de collage rapide de clips"
 Show/Hide Main App Window: Afficher/Masquer la fenêtre principale de l'application
 Show Note Icons on Clips: Afficher les icônes de notes sur les clips
 Display persistent icons on clips that have notes to improve visual organization and make notes easier to discover.: Afficher des icônes persistantes sur les clips qui ont des notes pour améliorer l'organisation visuelle et faciliter la découverte des notes.
@@ -133,3 +137,13 @@ Try again: 'Réessayer'
 'Set the pinned board and the boards in all tabs back to their default sizes': 'Rétablit la taille par défaut du tableau épinglé et des tableaux de tous les onglets'
 'Reset Board Sizes to Default': 'Rétablir les tailles par défaut'
 'The boards have their default sizes again': 'Les tableaux ont retrouvé leur taille par défaut'
+'Secret Apps List': 'Liste des applications secrètes'
+'Text copied from the applications listed below is saved as Secret, so it is masked in the history and in the menus. Case insensitive.': 'Le texte copié depuis les applications listées ci-dessous est enregistré comme Secret, il est donc masqué dans l’historique et dans les menus. Insensible à la casse.'
+'Concealed Copies Are Secret': 'Les copies masquées sont secrètes'
+'Password managers such as KeePass, KeePassXC, Bitwarden and 1Password mark the passwords they copy as concealed. When this is on, such a copy is saved as Secret, from any app.': 'Les gestionnaires de mots de passe comme KeePass, KeePassXC, Bitwarden et 1Password marquent comme masqués les mots de passe qu’ils copient. Si cette option est activée, une telle copie est enregistrée comme Secret, quelle que soit l’application.'
+'Paste Into the App Before PasteBar': 'Coller dans l’application avant PasteBar'
+'A paste from the main window or the history window hides PasteBar and pastes at once into the app that was in front of it, as Quick Paste does, without the paste delay. A paste with its own delay, and the paste of several selected items, work as before.': 'Un collage depuis la fenêtre principale ou la fenêtre de l’historique masque PasteBar et colle aussitôt dans l’application qui était au premier plan, comme le collage rapide, sans le délai de collage. Un collage avec son propre délai et le collage de plusieurs éléments sélectionnés fonctionnent comme avant.'
+'Hide PasteBar While Quick Paste Is Open': 'Masquer PasteBar pendant le collage rapide'
+'Opening Quick Paste or Quick Clip Paste hides the main window and the history window, as on macOS. When it closes, they come back behind the app you pasted into.': 'Ouvrir le collage rapide ou le collage rapide de clips masque la fenêtre principale et la fenêtre de l’historique, comme sur macOS. À sa fermeture, elles reviennent derrière l’application dans laquelle vous avez collé.'
+'Quick Paste and Quick Clip Paste Options': 'Options du collage rapide et du collage rapide de clips'
+'Configure the behavior of the Quick Paste and Quick Clip Paste windows when selecting items. The same options apply to both windows.': 'Configurez le comportement des fenêtres de collage rapide et de collage rapide de clips lors de la sélection d’éléments. Les mêmes options s’appliquent aux deux fenêtres.'

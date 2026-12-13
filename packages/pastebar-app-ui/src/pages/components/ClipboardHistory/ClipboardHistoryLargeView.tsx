@@ -94,8 +94,10 @@ export function ClipboardHistoryLargeViewComponent({
   const contextMenuTriggerRef = useRef<HTMLDivElement>(null)
 
   const textValue: string = clipboard?.value ?? ''
+  // Not for a secret: the card would show the page of the link
   const hasLinkCard =
     clipboard?.isLink &&
+    !clipboard?.isMasked &&
     clipboard?.linkMetadata?.linkTitle &&
     clipboard?.linkMetadata?.linkDomain
 
@@ -106,7 +108,8 @@ export function ClipboardHistoryLargeViewComponent({
     clipboard?.linkMetadata?.linkDomain === 'twitter.com'
   const isInstagram = clipboard?.linkMetadata?.linkDomain === 'www.instagram.com'
 
-  const isSocialEmbed = isTwitter || isInstagram
+  // Not for a secret either, also when it is made Secret while the post is shown
+  const isSocialEmbed = (isTwitter || isInstagram) && !clipboard?.isMasked
 
   return clipboard ? (
     <Box className="max-w-full max-h-full select-none">
@@ -134,7 +137,7 @@ export function ClipboardHistoryLargeViewComponent({
               }`}
             >
               <Box>
-                {clipboard.isImageData ? (
+                {clipboard.isImageData && !clipboard.isMasked ? (
                   <Box className="text-ellipsis self-start text-xs w-full select-text overflow-hidden">
                     <Box className="flex px-0 py-1 items-center justify-center">
                       <ImageWithFallback
@@ -156,7 +159,7 @@ export function ClipboardHistoryLargeViewComponent({
                       )}
                     </code>
                   </Box>
-                ) : clipboard.isLink && clipboard.isImage ? (
+                ) : clipboard.isLink && clipboard.isImage && !clipboard.isMasked ? (
                   <Box className="text-ellipsis self-start text-xs w-full select-text overflow-hidden">
                     <Box className="flex px-0 pt-1.5 pb-0.5 items-center justify-center">
                       <ImageWithFallback
@@ -261,7 +264,7 @@ export function ClipboardHistoryLargeViewComponent({
                     className="text-ellipsis self-start text-sm w-full overflow-hidden animate-in fade-in"
                     key={clipboard.historyId}
                   >
-                    {clipboard.isVideo ? (
+                    {clipboard.isVideo && !clipboard.isMasked ? (
                       <YoutubeEmbed url={textValue} minWidth={530} />
                     ) : isSocialEmbed ? (
                       <CardSocialEmbed
@@ -502,6 +505,7 @@ export function ClipboardHistoryLargeViewComponent({
           isFavorite={clipboard.isFavorite}
           isMp3={isMp3}
           isMasked={clipboard.isMasked}
+          copiedFromApp={clipboard.copiedFromApp}
           detectedLanguage={clipboard.detectedLanguage}
           setSavingItem={setSavingItem}
           value={clipboard.value}

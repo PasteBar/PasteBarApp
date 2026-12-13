@@ -224,7 +224,8 @@ export const CardValueViewer: FC<CardValueViewerProps> = ({
     metadataLinkByItemId?.linkDomain === 'twitter.com'
   const isInstagram = metadataLinkByItemId?.linkDomain === 'www.instagram.com'
 
-  const isSocialEmbed = isTwitter || isInstagram
+  // Not for a secret: the post would show what the link is
+  const isSocialEmbed = (isTwitter || isInstagram) && !isMasked
 
   const valuePreviewParsed = useMemo(() => {
     if (!isImageData && !isCode && !isImage && valuePreview) {

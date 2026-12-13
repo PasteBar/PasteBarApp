@@ -25,6 +25,16 @@ pub fn get_clipboard_history(
     .unwrap_or_else(|_| Vec::new())
 }
 
+/// One history item as the lists show it
+#[tauri::command]
+pub fn get_shown_clipboard_history_by_id(
+  history_id: String,
+  app_settings: tauri::State<AppSettings>,
+) -> Option<ClipboardHistoryWithMetaData> {
+  let auto_mask_words_list = auto_mask_words(&app_settings.all());
+  history_service::get_shown_clipboard_history_by_id(&history_id, &auto_mask_words_list)
+}
+
 #[tauri::command]
 pub fn get_clipboard_history_by_id(history_id: String) -> Option<ClipboardHistory> {
   history_service::get_clipboard_history_by_id(&history_id)
@@ -399,6 +409,40 @@ pub fn update_clipboard_history_by_id(
   updated_data: UpdatedHistoryData,
 ) -> String {
   history_service::update_clipboard_history_by_id(&history_id, updated_data)
+}
+
+/// Makes a history item Secret or not, and tells every window and the tray menu here, once it is saved: also
+/// when the window that asked is closed meanwhile.
+#[tauri::command]
+pub fn set_clipboard_history_masked(
+  app_handle: tauri::AppHandle,
+  history_id: String,
+  is_masked: bool,
+) -> String {
+  set_masked(&app_handle, &history_id, is_masked)
+}
+
+pub(crate) fn set_masked(app_handle: &tauri::AppHandle, history_id: &str, is_masked: bool) -> String {
+  let result = history_service::update_clipboard_history_by_id(
+    &history_id.to_string(),
+    UpdatedHistoryData {
+      history_id: Some(history_id.to_string()),
+      is_masked: Some(is_masked),
+      ..Default::default()
+    },
+  );
+  if result != "ok" {
+    return result;
+  }
+  let _ = tauri::Emitter::emit(
+    app_handle,
+    "history://masked",
+    serde_json::json!({ "historyId": history_id, "isMasked": is_masked }),
+  );
+  if let Err(e) = crate::menu::build_system_menu(app_handle.clone()) {
+    eprintln!("Failed to build the menu: {}", e);
+  }
+  result
 }
 
 #[tauri::command]

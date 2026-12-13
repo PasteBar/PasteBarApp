@@ -44,8 +44,15 @@ const parts = t => [...new Set(String(t).match(/\{\{\s*\w+/g) ?? [])].map(p => p
 for (const l of languages.filter(l => l !== 'en')) check(`${l}: the parts of the texts are the same`, Object.entries(texts.en).flatMap(([ns, t]) => [...t].filter(([k, v]) => { const own = texts[l][ns]?.get(k); return own && !isExample(k) && !/_(zero|one|two)$/.test(k) && parts(own) !== parts(v) }).map(([k]) => `${ns}: ${k}`)))
 
 // The tours ask for a whole list of steps at once
-const tour = l => [...texts[l].tours].filter(([k, v]) => /^(WHATS_NEW|SETTINGS_TOUR)/.test(k) && v).map(([k, v]) => /(title|description|text|heading)$/.test(k) ? k : `${k}=${v}`)
+const tour = l => [...texts[l].tours].filter(([k, v]) => /^(WHATS_NEW|SETTINGS_TOUR)/.test(k) && v).map(([k, v]) => /(title|description|text|heading|hotkey|new|play)$/.test(k) ? k : `${k}=${v}`)
 for (const l of languages.filter(l => l !== 'en')) check(`${l}: the tours have the same steps`, [...tour('en').filter(k => !tour(l).includes(k)), ...tour(l).filter(k => !tour('en').includes(k))])
+
+// The made-up clips of the demos in the What's New tour, in locales/demo: for each language, with the places that the
+// demos move through, as in English. Without it, or not complete, the demo is in English.
+const DEMO = path.join(SRC, 'locales/demo')
+const demoShape = d => { const q = d?.quickClipPaste; return JSON.stringify([typeof q?.collection, (q?.tabs ?? []).map(t => [typeof t?.name, (t?.boards ?? []).map(b => [typeof b?.name, (b?.clips ?? []).map(c => [typeof c?.name, typeof c?.text])])]), (d?.quickPaste?.history ?? []).map(h => typeof h)]) }
+const demoOf = l => { try { return yaml.load(fs.readFileSync(path.join(DEMO, `${l}.yaml`), 'utf8')) } catch { return null } }
+check('the demos of the tour have the same clips in all languages', languages.filter(l => demoShape(demoOf(l)) !== demoShape(demoOf('en')) || !demoOf(l)))
 
 console.log(`${pass} of ${all} passed`)
 process.exit(pass === all ? 0 : 1)

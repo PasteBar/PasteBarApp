@@ -128,6 +128,7 @@ fn spawn_action(app: &AppHandle, action: HotkeyAction) {
       HotkeyAction::QuickPaste => {
         quick_paste::open_quickpaste_window(app, Translations::get("quick_paste_title")).await
       }
+      HotkeyAction::QuickClipPaste => quick_paste::open_quickclip_window(app).await,
     };
     if let Err(e) = result {
       eprintln!("Failed to run the hotkey {:?}: {}", action, e);
@@ -167,7 +168,9 @@ async fn on_main_thread<T: Send + 'static>(
 pub fn has_quick_paste_hotkey(app: &AppHandle) -> bool {
   read_saved(app)
     .iter()
-    .any(|(action, text)| *action == HotkeyAction::QuickPaste && !text.trim().is_empty())
+    .any(|(action, text)| {
+      matches!(action, HotkeyAction::QuickPaste | HotkeyAction::QuickClipPaste) && !text.trim().is_empty()
+    })
 }
 
 /// Does not wait for a page, so the hotkeys work from the start.

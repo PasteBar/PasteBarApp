@@ -12,6 +12,8 @@ Add to: Adicionar a
 Add to Menu: Adicionar ao Menu
 AddTo:
   Add to Exclude and Delete: Ignorar este aplicativo e excluir o item
+  Add to Secret Apps and Mask: 'Adicionar aos apps secretos e mascarar'
+  Remove from Secret Apps: 'Remover dos apps secretos'
   Add to Filter by Source: Adicionar ao Filtro por Fonte
   Add to Ignore: Adicionar aos Ignorados
   Clip on Board: Clipe no Painel
@@ -108,3 +110,7 @@ Use Global Setting: Usar Configuração Global
 View: Visualizar
 not a code: não é um código
 Edit Image: Editar Imagem
+'Clips Show': 'Clipes Mostram'
+'Title': 'Título'
+'Title and Content': 'Título e Conteúdo'
+'Content Only': 'Somente Conteúdo'

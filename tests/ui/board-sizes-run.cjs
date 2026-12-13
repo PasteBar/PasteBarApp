@@ -13,7 +13,7 @@ async function open(saved, path = '/history', pinned = 1) {
   page.on('pageerror', e => console.log('   page error:', String(e).slice(0, 200)))
   await page.addInitScript(fakeTauri, { total: 20, pinned, autoUpdate: true })
   await page.addInitScript(() => { window.__TAURI_METADATA__ = { __windows: [{ label: 'main' }], __currentWindow: { label: 'main' } } })
-  await page.addInitScript(extraInit, { multiple: false, noPinned: pinned === 0, settings: { appToursSkippedList: { valueText: 'all' }, appToursCompletedList: { valueText: 'WHATS_NEW_0_8_TOUR' } } })
+  await page.addInitScript(extraInit, { multiple: false, noPinned: pinned === 0, settings: { appToursSkippedList: { valueText: 'all' }, appToursCompletedList: { valueText: 'WHATS_NEW_0_8_1_TOUR' } } })
   await page.addInitScript(tauri2.shim, tauri2.options())
   // Only before the first load, as the sizes a user had
   await page.addInitScript(saved => {

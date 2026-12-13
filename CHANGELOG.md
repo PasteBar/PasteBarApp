@@ -4,6 +4,26 @@
 
 ### Patch Changes
 
+- Quick Clip Paste: a new window to paste any clip of the current collection, as Quick Paste does for the history. Tabs, boards and clips are in three columns with their colors, the current tab first and a pinned board for the pinned clips. The arrow keys move through them, Enter pastes, and typing searches all clips, with the words found highlighted. Clips Show of a board is used. It opens with its own global hotkey, set in Settings, or from View > Quick Clip Paste Window
+- Forms: Space, Tab, Space, Space, Tab and Tab, Space, Tab in Key Press After Paste, to tick a checkbox and go on to the next field (#369)
+- Clips with a key press after paste: the text is pasted again before the key press. Pasted right after the copy, it could be lost while PasteBar saved the copy to its history, and only the key was pressed
+- Clipboard history: a Secret Apps List. Text copied from the apps in it, such as KeePass, is saved as Secret and masked. An app is added to it from the menu of a history item copied from that app, which masks the item too, and removed from it there again. Another switch saves as Secret what password managers mark as concealed when they copy it. Both are off until turned on (#326)
+- An option in User Preferences: a paste from the main or history window hides PasteBar and pastes at once into the app that was in front of it, as Quick Paste does. It is off until turned on (#332)
+- Windows: an option in User Preferences hides the main and history windows while Quick Paste or Quick Clip Paste is open, as on macOS. They come back when it closes, behind the app that was pasted into. It is off until turned on
+- Boards: Clips Show in the menu of a board, and in its edit view, shows the content of its closed clips, under their titles or instead of them. Title, as before, is the default (#332)
+- Preferences: Default border size for new clips, 0 to 5, for clips added to a board, also from the history. 2, as before, is the default
+- Clipboard history: Mask and Unmask in the menu of an item take effect at once in every open window, also when the history does not update by itself. A masked link shows no page title or picture, and a clip or menu item made from it is named with the masked text. Mask is not offered for a plain image
+- Clipboard history: when the same JSON is copied again from an app in the Secret Apps List, its older copy is masked too, also when it was formatted differently
+- A Secret history item dropped on a clip makes it a masked text clip, also a link or an image clip, and an open Quick Clip Paste window shows it masked at once
+- A masked link opens as a link, from the tray menu too, and mask tags over several lines are removed when the text is pasted
+- Quick Paste and Quick Clip Paste opened from a PasteBar window that stays in front only copy, and say so, instead of pasting into PasteBar. With "Hide PasteBar While Quick Paste Is Open" on, they paste into the app behind it. A form stops, with a message, when another app comes in front while it fills its fields. Nothing is pasted, copied or typed when PasteBar is locked meanwhile
+- Quick Paste with "Auto-close window after action" off: a paste now goes into the app that was in front, which keeps the focus, and the window stays open on top with the same item selected, for the next paste. Its hotkey then gives it the focus, and closes it when pressed again. Before, the paste went into the Quick Paste window itself. The same in Quick Clip Paste. Auto close stays on by default
+- Settings: the Quick Paste options card is now "Quick Paste and Quick Clip Paste Options", since the same options (Copy only, Single click, Auto-close) apply to both windows
+- Quick Clip Paste: a copied clip shows "Copied" for a moment, as on a board, with Copy only. With auto close off, a pasted clip shows "Pasted", or "Copied" when it could only be copied. A form, which Copy only does not run, says so on the clip
+- Help > App Guided Tours > What's New in 0.8.1 shows the new features. It starts with Quick Clip Paste, and with Quick Paste when it has no hotkey yet: a short demo with made-up clips in the language of the app, and its hotkey, which can be set right there. A new installation shows these screens after the choice of the language, before the welcome tour
+- Boards: Done saves a board title, a subtitle or a clip name that is still open, as their own Save does
+- View menu: Open History Window and Quick Paste Window no longer show a shortcut, which was not the one set as global hotkey
+- The history filter menu uses Radix dropdown-menu 2.2.4. A Tab key sent to PasteBar, such as one of a form pasted into PasteBar, could make it update without end, and the window failed
 - Clipboard history: a newer version of the context menu of the items. In 0.8.0 it could stop the window with an error (React error #185) on Windows and macOS. It now sets its position only when that changes, which makes the error less likely
 - Clipboard history: the items of the list are no longer made again each time the page changes. An open context menu stays open while new items come in, and the list does much less work, also with links in it
 

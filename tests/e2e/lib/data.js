@@ -43,7 +43,8 @@ const id = (prefix, n) => `${prefix}${String(n).padStart(21 - prefix.length, '0'
 
 const SETTINGS = {
   isFirstRun: false,
-  announcementShownIn: require('../../announcement.cjs'),
+  // The version of the program that is tested: a build made before the version was raised reports the one before
+  announcementShownIn: process.env.E2E_APP_VERSION || require('../../announcement.cjs'),
   isSkipAutoStartPrompt: true,
   isAnonymousAnalyticsEnabled: false,
   // The program must not save what the person at this computer copies
@@ -52,7 +53,7 @@ const SETTINGS = {
   hotKeysShowHideMainAppWindow: '',
   hotKeysShowHideQuickPasteWindow: '',
   isAutoClearSettingsEnabled: false,
-  appToursSkippedList: 'HISTORY_PANEL_TOUR,MENU_TOUR,DASHBOARD_CLIPS_TOUR,NAVBAR_TOUR,SETTINGS_TOUR,WHATS_NEW_0_8_TOUR',
+  appToursSkippedList: 'HISTORY_PANEL_TOUR,MENU_TOUR,DASHBOARD_CLIPS_TOUR,NAVBAR_TOUR,SETTINGS_TOUR,WHATS_NEW_0_8_TOUR,WHATS_NEW_0_8_1_TOUR',
   isAutoGenerateLinkCardsEnabled: false,
   isAutoPreviewLinkCardsEnabled: false,
   copyPasteDelay: 2,

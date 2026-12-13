@@ -20,7 +20,16 @@ import { useSignal } from '~/hooks/use-signal'
 import { ClipFormTemplateOptions } from './ClipCard'
 import { CopyPasteBadge } from './CopyPasteBadge'
 
-export const ClipFormAfterInputKeyPress = ['Tab', 'Enter', 'TabTab', 'TabEnter'] as const
+export const ClipFormAfterInputKeyPress = [
+  'Tab',
+  'Enter',
+  'TabTab',
+  'TabEnter',
+  'Space',
+  'TabSpace',
+  'SpaceTab',
+  'TabSpaceTab',
+] as const
 
 export const ClipFormKeyPressDisplayValueMap = {
   Tab: 'Tab',
@@ -29,6 +38,10 @@ export const ClipFormKeyPressDisplayValueMap = {
   TabTabTab: '3 Tabs',
   TabEnter: 'Tab, Enter',
   TabTabEnter: '2Tabs, Enter',
+  Space: 'Space',
+  TabSpace: 'Tab, Space',
+  SpaceTab: 'Space, Tab',
+  TabSpaceTab: 'Tab, Space, Tab',
 }
 export const ClipFormDelayTime = ['1s', '2s', '3s', '4s', '5s'] as const
 

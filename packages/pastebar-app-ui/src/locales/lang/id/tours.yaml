@@ -247,7 +247,37 @@ SETTINGS_TOUR:
       description: Klik untuk kembali dari pengaturan ke tampilan aplikasi utama.
       alignment: start
       prefferedSide: right
-WHATS_NEW_0_8_TOUR:
+WHATS_NEW_0_8_1_TOUR:
+  - element: .board-panel-header_tour
+    popover:
+      title: 'Klip Menampilkan'
+      description: 'Di menu papan, <b>Klip Menampilkan</b> memperlihatkan isi klipnya di bawah judul, atau sebagai gantinya, sehingga terlihat tanpa membuka setiap klip. Anda juga dapat memilihnya saat mengedit papan.'
+      alignment: start
+      prefferedSide: right
+  - element: '[data-setting="isSecretAppListEnabled"]'
+    meta:
+      path: /app-settings/history
+    popover:
+      title: 'Daftar Aplikasi Rahasia'
+      description: 'Teks yang disalin dari aplikasi dalam daftar ini, seperti pengelola kata sandi Anda, disimpan sebagai <b>Rahasia</b> dan disamarkan. Anda juga dapat menambahkan aplikasi dari menu item riwayat yang disalin darinya. Ini nonaktif sampai Anda mengaktifkannya.'
+      alignment: center
+      prefferedSide: bottom
+  - element: '[data-setting="isPasteHidesPasteBar"]'
+    meta:
+      path: /app-settings/preferences
+    popover:
+      title: 'Tempel ke Aplikasi Sebelum PasteBar'
+      description: 'Aktifkan ini, dan menempel dari jendela utama atau riwayat akan <b>menyembunyikan PasteBar</b> dan langsung menempel ke aplikasi yang Anda gunakan, seperti Tempel Cepat. Ini nonaktif sampai Anda mengaktifkannya.'
+      alignment: center
+      prefferedSide: bottom
+  - element: '[data-setting="isQuickPasteHidesWindows"]'
+    meta:
+      path: /app-settings/preferences
+    popover:
+      title: 'Sembunyikan PasteBar Saat Tempel Cepat Terbuka'
+      description: 'Di Windows, Tempel Cepat dan Tempel Cepat Klip dapat <b>menyembunyikan jendela utama</b> selama terbuka, seperti di macOS. Jendela itu kembali saat ditutup. Ini nonaktif sampai Anda mengaktifkannya.'
+      alignment: center
+      prefferedSide: bottom
   - element: '#history-find_tour'
     popover:
       title: Cari dengan Keyboard
@@ -306,8 +336,29 @@ WHATS_NEW_0_8_TOUR:
       description: Simpan pengaturan Anda ke sebuah file dan gunakan di komputer lain. Klip dan riwayat Anda <b>tidak</b> termasuk dalam file ini.
       alignment: center
       prefferedSide: top
-WHATS_NEW_0_8_FIXES:
+WHATS_NEW_0_8_1_INTRO:
+  new: 'Baru'
+  play: 'Putar Lagi'
+  quickClipPaste:
+    title: 'Tempel Cepat Klip'
+    text: 'Jendela baru untuk menempel klip mana pun dari papan Anda ke aplikasi yang sedang Anda gunakan, seperti Tempel Cepat untuk riwayat. Telusuri tab, papan, dan klip dengan <strong>tombol panah</strong> dan tekan <strong>Enter</strong> untuk menempel, atau cukup ketik untuk menemukan klip. Anda juga bisa membukanya dari <strong>Tampilan > Jendela Tempel Cepat Klip</strong>.'
+    hotkey: 'Atur pintasan untuk membukanya dari aplikasi mana pun'
+  quickPaste:
+    title: 'Tempel Cepat'
+    text: 'Tempel Cepat membuka riwayat papan klip Anda di atas aplikasi yang sedang Anda gunakan. Pilih item dengan <strong>tombol panah</strong> dan tekan <strong>Enter</strong> untuk menempelnya di sana, atau cukup ketik untuk menemukannya.'
+    hotkey: 'Atur pintasan untuk membukanya dari aplikasi mana pun'
+
+WHATS_NEW_0_8_1_FIXES:
   heading: Juga Diperbaiki di Versi Ini
+  forms:
+    title: 'Kotak centang di formulir'
+    text: 'Tekanan Tombol Setelah Tempel kini punya Space dan Tab dalam beberapa urutan, untuk mencentang kotak dan lanjut ke kolom berikutnya. Teks sebelum tekanan tombol tidak lagi hilang.'
+  historyMenu:
+    title: 'Jendela riwayat lebih stabil'
+    text: 'Menu item riwayat dan menu filter tidak lagi menghentikan jendela dengan kesalahan.'
+  done:
+    title: 'Selesai menyimpan perubahan Anda'
+    text: 'Selesai pada papan menyimpan judul, subjudul, atau nama klip yang masih terbuka.'
   quickPaste:
     title: Tempel Cepat yang Lebih Cepat
     text: Terbuka jauh lebih cepat, langsung menangkap huruf yang Anda ketik, dan terbuka di monitor yang tepat.

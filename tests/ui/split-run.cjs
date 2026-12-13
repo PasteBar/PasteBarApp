@@ -100,11 +100,14 @@ const toggle = page => page.locator('#navbar-toggle-history-split')
   await browser.close()
   // The tour of the new features leaves them separate, and leaves out what is in the other window
   ;({ browser, page } = await start({ settings: { isSplitView: true }, options: { appToursSkippedList: { valueText: 'HISTORY_PANEL_TOUR' } } }))
-  const step = () => page.evaluate(() => document.querySelector('.boarding-popover-title')?.innerText ?? null)
+  // A first screen, with a demo: intro:<its name>
+  const step = () => page.evaluate(() => { const intro = document.querySelector('[data-whats-new-intro]')?.getAttribute('data-whats-new-intro'); return intro ? `intro:${intro}` : document.querySelector('.boarding-popover-title')?.innerText ?? null })
   await cmds(page); await page.getByRole('button', { name: 'Start Tour' }).click(); await page.waitForTimeout(2200)
-  const steps = [await step()]; await page.keyboard.press('ArrowRight'); await page.waitForTimeout(1800); steps.push(await step())
+  const steps = [await step()]
+  for (let i = 0; i < 6; i++) { await page.keyboard.press('ArrowRight'); await page.waitForTimeout(1800); steps.push(await step()) }
   await page.keyboard.press('Escape'); await page.waitForTimeout(900)
-  check("What's new with separate windows", [steps, await step(), await view(page), await cmds(page)], [['Separate Windows', 'Find a Setting'], null, 'boards', []])
+  // The steps of the history are left out: after the new ones of 0.8.1 (Hide PasteBar only on Windows), Separate Windows
+  check("What's new with separate windows", [steps, await step(), await view(page), await cmds(page)], [['intro:quickClipPaste', 'intro:quickPaste', 'Clips Show', 'Secret Apps List', 'Paste Into the App Before PasteBar', 'Hide PasteBar While Quick Paste Is Open', 'Separate Windows'], null, 'boards', []])
   await browser.close()
   ;({ browser, page } = await start({ label: 'history', settings: { isSplitView: true }, options: { appToursSkippedList: { valueText: 'HISTORY_PANEL_TOUR' } } }))
   check('it is not offered in the history window', await page.getByText("What's New in PasteBar").count(), 0)

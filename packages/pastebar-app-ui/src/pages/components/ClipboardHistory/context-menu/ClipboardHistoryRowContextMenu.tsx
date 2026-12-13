@@ -6,12 +6,14 @@ import { emit } from '@tauri-apps/api/event'
 import { message } from '@tauri-apps/plugin-dialog'
 import { nextDeleteStep } from '~/libs/delete-question'
 import {
+  clipboardHistoryStoreAtom,
   createClipHistoryItemIds,
   createMenuItemFromHistoryId,
   DEFAULT_SPECIAL_PASTE_CATEGORIES,
   hasDashboardItemCreate,
   isCreatingMenuItem,
   isKeyAltPressed,
+  settingsStore,
   settingsStoreAtom,
 } from '~/store'
 import { useAtomValue } from 'jotai'
@@ -135,8 +137,10 @@ export default function ClipboardHistoryRowContextMenu({
   const { t } = useTranslation()
   const navigate = useNavigate()
   const queryClient = useQueryClient()
+  const { maskShownClipboardHistory } = useAtomValue(clipboardHistoryStoreAtom)
   const {
     copyPasteDelay,
+    isPasteHidesPasteBar,
     setCopyPasteDelay,
     historyDetectLanguagesEnabledList,
     setIsExclusionAppListEnabled,
@@ -144,7 +148,17 @@ export default function ClipboardHistoryRowContextMenu({
     enabledSpecialPasteOperations,
     specialPasteCategoriesOrder,
     isSpecialCopyPasteHistoryEnabled,
+    isSecretAppListEnabled,
+    historySecretAppList,
   } = useAtomValue(settingsStoreAtom)
+  // The app is in the Secret Apps List, which is on: its copies are saved as Secret. Matched as the clipboard
+  // monitor does: the lines without their spaces, in any case, and the name of the app as it is.
+  const isSecretApp =
+    !!copiedFromApp &&
+    isSecretAppListEnabled &&
+    historySecretAppList
+      .split('\n')
+      .some(line => line.trim().toLowerCase() === copiedFromApp.toLowerCase())
 
   const [specialActionInProgress, setSpecialActionInProgress] = useState<string | null>(
     null
@@ -153,6 +167,35 @@ export default function ClipboardHistoryRowContextMenu({
 
   // Moved hook declarations before useHotkeys to resolve TS errors
   const { updateClipboardHistoryById } = useUpdateClipboardHistoryById()
+
+  // PasteBar masks a Secret item before showing it: the history, the search results and the tray menu are made
+  // again. Not in a callback of the mutation, which is left out when the menu is gone before it is saved.
+  const updateMasked = async (isMaskedNow: boolean) => {
+    try {
+      // The backend tells every window and the tray menu once it is saved, also when this window is closed
+      // meanwhile
+      const result = await invoke('set_clipboard_history_masked', {
+        historyId,
+        isMasked: isMaskedNow,
+      })
+      if (result !== 'ok') {
+        console.error('Failed to mask the history item', result)
+        return
+      }
+      // Here at once, also in older rows and the found ones. The saved change, told to every window, fetches
+      // the lists again.
+      if (isMaskedNow) {
+        maskShownClipboardHistory(historyId)
+      }
+    } catch (error) {
+      console.error('Failed to mask the history item', error)
+    }
+  }
+  // Text, links and code can be masked. An image shows itself, also when it is Secret.
+  const canMask =
+    isMasked ||
+    ((!isImage || arrLinks?.length > 0) &&
+      (isText || arrLinks?.length > 0 || !!detectedLanguage))
   const { deleteClipboardHistoryByIds } = useDeleteClipboardHistoryByIds()
   const { pinnedClipboardHistoryByIds } = usePinnedClipboardHistoryByIds()
 
@@ -170,6 +213,9 @@ export default function ClipboardHistoryRowContextMenu({
   }, [])
 
   const { specialCopy, specialPaste } = useSpecialCopyPasteHistoryItem()
+  // As the paste hook decides: it pastes at once, without the delay
+  const isPasteHidingPasteBar =
+    isPasteHidesPasteBar && (window.isMainWindow || window.isHistoryWindow)
 
   // Ensure we always have an array of categories
   const categoriesOrder = specialPasteCategoriesOrder || [
@@ -321,7 +367,9 @@ export default function ClipboardHistoryRowContextMenu({
             <Flex className="text-gray-800 relative">
               <Box className="py-0 px-2 font-normal pr-2">
                 <Text className="text-xs text-gray-400/80">
-                  {copyPasteDelay > 0 ? `delay ${copyPasteDelay}s` : 'no delay'}
+                  {copyPasteDelay > 0 && !isPasteHidingPasteBar
+                    ? `delay ${copyPasteDelay}s`
+                    : 'no delay'}
                 </Text>
               </Box>
             </Flex>
@@ -382,7 +430,8 @@ export default function ClipboardHistoryRowContextMenu({
         </ContextMenuSub>
 
         {/* Special Copy/Paste submenu - only show for text items when enabled */}
-        {isSpecialCopyPasteHistoryEnabled && !isImage && value && (
+        {/* Not for a secret: its value here is masked */}
+        {isSpecialCopyPasteHistoryEnabled && !isImage && value && !isMasked && (
           <>
             <ContextMenuSub>
               <ContextMenuSubTrigger>
@@ -558,7 +607,7 @@ export default function ClipboardHistoryRowContextMenu({
 
         {arrLinks?.length > 0 && (
           <>
-            {arrLinks[0] === value && !isImage && !hasLinkCard && (
+            {arrLinks[0] === value && !isImage && !hasLinkCard && !isMasked && (
               <ContextMenuItem
                 onClick={async () => {
                   await generateLinkMetaData(historyId, ensureUrlPrefix(arrLinks[0]))
@@ -671,17 +720,20 @@ export default function ClipboardHistoryRowContextMenu({
           <ContextMenuSub>
             <ContextMenuSubTrigger>{copiedFromApp} ...</ContextMenuSubTrigger>
             <ContextMenuSubContent>
-              <ContextMenuItem
-                onClick={() => {
-                  setAppFilters([copiedFromApp])
-                  setHistoryFilters(['source'])
-                }}
-              >
-                {t('AddTo:::Add to Filter by Source', { ns: 'contextMenus' })}
-                <div className="ml-auto pl-2">
-                  <ListFilter size={15} />
-                </div>
-              </ContextMenuItem>
+              {/* The large view has no filters */}
+              {!isLargeView && (
+                <ContextMenuItem
+                  onClick={() => {
+                    setAppFilters([copiedFromApp])
+                    setHistoryFilters(['source'])
+                  }}
+                >
+                  {t('AddTo:::Add to Filter by Source', { ns: 'contextMenus' })}
+                  <div className="ml-auto pl-2">
+                    <ListFilter size={15} />
+                  </div>
+                </ContextMenuItem>
+              )}
               <ContextMenuItem
                 onClick={() => {
                   addToHistoryExclusionAppList(copiedFromApp)
@@ -694,32 +746,96 @@ export default function ClipboardHistoryRowContextMenu({
                   <ClipboardX size={15} />
                 </div>
               </ContextMenuItem>
+              {isSecretApp && (
+                <ContextMenuItem
+                  onClick={async () => {
+                    // Its next copies are no longer Secret. Items that are masked stay masked. Removed from the
+                    // list as it is saved, in one step. The backend tells every window, this one too, in the order
+                    // of the saves: an app that another window adds meanwhile stays shown.
+                    try {
+                      await invoke<string>('remove_from_secret_app_list', {
+                        appName: copiedFromApp,
+                      })
+                    } catch (error) {
+                      console.error(
+                        'Failed to remove the app from the Secret Apps List',
+                        error
+                      )
+                    }
+                  }}
+                >
+                  {t('AddTo:::Remove from Secret Apps', { ns: 'contextMenus' })}
+                  <div className="ml-auto pl-2">
+                    <MinusSquare size={15} />
+                  </div>
+                </ContextMenuItem>
+              )}
+              {!isSecretApp && canMask && (
+                <ContextMenuItem
+                  onClick={async () => {
+                    // Its next copies are saved as Secret, and this item is masked now: both in the backend,
+                    // also when this window is closed meanwhile. Added to the list as it is saved, in one step:
+                    // an app that another window adds at the same time stays in it. The list is saved first:
+                    // masked only when its next copies will be Secret too. Not saved, it stays as it is, which
+                    // shows that it did not work. Every window is told that it is masked, this one too.
+                    let list: string
+                    try {
+                      const added = await invoke<{ list: string; isMasked: boolean }>(
+                        'add_to_secret_app_list',
+                        {
+                          appName: copiedFromApp,
+                          historyId: isMasked ? null : historyId,
+                        }
+                      )
+                      list = added.list
+                      // The list is saved and shown also when the item could not be masked, deleted meanwhile
+                      if (!added.isMasked) {
+                        console.error('Failed to mask the history item', historyId)
+                      }
+                    } catch (error) {
+                      console.error(
+                        'Failed to add the app to the Secret Apps List',
+                        error
+                      )
+                      return
+                    }
+                    // Shown so here at once. The backend tells the other windows, also when this one is
+                    // closed meanwhile.
+                    settingsStore.setState({
+                      historySecretAppList: list,
+                      isSecretAppListEnabled: true,
+                    })
+                  }}
+                >
+                  {t('AddTo:::Add to Secret Apps and Mask', { ns: 'contextMenus' })}
+                  <div className="ml-auto pl-2">
+                    <SquareAsterisk size={15} />
+                  </div>
+                </ContextMenuItem>
+              )}
             </ContextMenuSubContent>
           </ContextMenuSub>
         )}
 
         <ContextMenuSeparator />
-        {(arrLinks?.length > 0 && !detectedLanguage) ||
-          (isText && (
-            <>
-              <ContextMenuItem
-                onClick={() => {
-                  updateClipboardHistoryById({
-                    historyId,
-                    updatedData: { isMasked: !Boolean(isMasked), historyId },
-                  })
-                }}
-              >
-                {isMasked
-                  ? t('Unmask Secret', { ns: 'contextMenus' })
-                  : t('Mask Secret', { ns: 'contextMenus' })}
-                <div className="ml-auto">
-                  <SquareAsterisk size={15} />
-                </div>
-              </ContextMenuItem>
-              <ContextMenuSeparator />
-            </>
-          ))}
+        {/* Text, links and code can be masked and unmasked: they can be saved as a secret when copied */}
+        {canMask && (
+          <>
+            <ContextMenuItem
+              onClick={() => {
+                updateMasked(!Boolean(isMasked))
+              }}
+            >
+              {isMasked
+                ? t('Unmask Secret', { ns: 'contextMenus' })
+                : t('Mask Secret', { ns: 'contextMenus' })}
+              <div className="ml-auto">
+                <SquareAsterisk size={15} />
+              </div>
+            </ContextMenuItem>
+            <ContextMenuSeparator />
+          </>
+        )}
         {detectedLanguage && (
           <>
             <ContextMenuSub>

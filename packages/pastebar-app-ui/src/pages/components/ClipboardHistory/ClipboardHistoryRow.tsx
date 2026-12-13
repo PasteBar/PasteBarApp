@@ -347,8 +347,10 @@ export function ClipboardHistoryRowComponent({
   ])
 
   const stringValue: string = clipboard?.value ?? ''
+  // Not for a secret: the card would show the page of the link
   const hasLinkCard =
     clipboard?.isLink &&
+    !clipboard?.isMasked &&
     clipboard?.linkMetadata?.linkTitle &&
     clipboard?.linkMetadata?.linkDomain
 
@@ -389,6 +391,7 @@ export function ClipboardHistoryRowComponent({
     if (
       !hasLinkCard &&
       clipboard?.isLink &&
+      !clipboard?.isMasked &&
       clipboard?.value &&
       !isEmailNotUrl(stringValue) &&
       !hasClipboardHistoryURLErrors &&
@@ -418,7 +421,7 @@ export function ClipboardHistoryRowComponent({
           addToClipboardHistoryIdsURLErrors(clipboard.historyId)
         })
     }
-  }, [clipboard?.isLink, hasLinkCard])
+  }, [clipboard?.isLink, clipboard?.isMasked, hasLinkCard])
 
   const showCopyPasteIndexNumber =
     ((isKeyCtrlPressed.value && isWindows) || (isKeyAltPressed.value && !isWindows)) &&
@@ -797,7 +800,7 @@ export function ClipboardHistoryRowComponent({
                     </Box>
                   )
                 )}
-                {clipboard.isImageData ? (
+                {clipboard.isImageData && !clipboard.isMasked ? (
                   <Box className="text-ellipsis self-start text-xs w-full _select-text overflow-hidden cursor-pointer">
                     <Box className="flex px-0 py-1 items-center justify-center w-full">
                       <ImageWithFallback
@@ -822,7 +825,7 @@ export function ClipboardHistoryRowComponent({
                       )}
                     </code>
                   </Box>
-                ) : clipboard.isLink && clipboard.isImage ? (
+                ) : clipboard.isLink && clipboard.isImage && !clipboard.isMasked ? (
                   <Box className="text-ellipsis self-start text-xs w-full _select-text cursor-pointer overflow-hidden">
                     <Box className="flex px-0 pt-1.5 pb-0.5 items-center justify-center w-full">
                       <ImageWithFallback
@@ -846,7 +849,7 @@ export function ClipboardHistoryRowComponent({
                         : hyperlinkText(stringValue, clipboard.arrLinks)}
                     </code>
                   </Box>
-                ) : clipboard.isLink && clipboard.isVideo ? (
+                ) : clipboard.isLink && clipboard.isVideo && !clipboard.isMasked ? (
                   <Box className="text-ellipsis self-start text-xs w-full _select-text cursor-pointer overflow-hidden">
                     <YoutubeEmbed url={stringValue} />
                     <code className="pb-0.5">

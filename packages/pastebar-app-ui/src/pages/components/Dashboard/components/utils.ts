@@ -10,6 +10,7 @@ import {
   UniqueIdentifier,
 } from '@dnd-kit/core'
 import { bbCode } from '~/libs/bbcode'
+import { BOARD, CLIP, TAB } from '~/libs/board-constants'
 import {
   BookOpenText,
   Contact,
@@ -18,7 +19,8 @@ import {
   NotebookPen,
 } from 'lucide-react'
 
-import { BOARD, CLIP, TAB } from '~/libs/board-constants'
+import { maskValue } from '~/lib/utils'
+
 import type { Board, BoardDragData } from './Board'
 import type { TabDragData } from './BoardTabs'
 import type { Clip, ClipDragData } from './ClipCard'
@@ -356,8 +358,127 @@ export interface NoteOptions {
   iconColor?: string
 }
 
+/** On a board: what its closed clips show. `title` is what they always showed */
+export type ClipsShow = 'title' | 'titleAndContent' | 'content'
+
 export interface ItemOptions {
   noteOptions?: NoteOptions
+  clipsShow?: ClipsShow
+}
+
+/** The text a closed clip shows with "Clips Show" of its board: its first lines, masked when it is a secret.
+ * None for a clip whose content is not a text to read (forms, templates, commands, requests, images) */
+export function getClipContentText(clip: {
+  value?: string | null
+  isMasked?: boolean
+  isForm?: boolean
+  isTemplate?: boolean
+  isCommand?: boolean
+  isWebRequest?: boolean
+  isWebScraping?: boolean
+  isImage?: boolean
+  isImageData?: boolean
+  isLink?: boolean
+  isCode?: boolean
+  hasMaskedWords?: boolean
+}): string | null {
+  // The card shows three lines: only the start of a long value is read, so that it does not slow the board
+  const value = clip.value?.slice(0, 1000).trim()
+  if (
+    !value ||
+    clip.isForm ||
+    clip.isTemplate ||
+    clip.isCommand ||
+    clip.isWebRequest ||
+    clip.isWebScraping ||
+    clip.isImageData ||
+    (clip.isImage && !clip.isLink) ||
+    // Saved from history with words of Auto Masking Words: history masks them when it shows the item, but
+    // the clip has the words as they are. Its closed card shows only the title, as before.
+    clip.hasMaskedWords
+  ) {
+    return null
+  }
+  const start = value.split('\n', 3).join('\n').slice(0, 400)
+  // Hidden as the open clip hides it. Other tags are left out, but not in code, where [b] can be code
+  const shown = clip.isMasked
+    ? maskValue(bbCode.remove(start))
+    : clip.isCode
+      ? start // Code is shown as it is, as in the open clip: [mask] can be a part of it
+      : hideMaskedParts(start, true)
+  return shown.slice(0, 300)
+}
+
+/**
+ * The text of a clip that a search looks in, as an open clip shows it: its [mask] and [blank] parts hidden. None for
+ * a Secret clip, one with masked words, a form or an image, which are found by their names only.
+ */
+export function getClipSearchText(clip: {
+  value?: string | null
+  isMasked?: boolean | null
+  hasMaskedWords?: boolean | null
+  isForm?: boolean | null
+  isImage?: boolean | null
+  isImageData?: boolean | null
+  isLink?: boolean | null
+  isCode?: boolean | null
+}): string | null {
+  // All of it: a word near the end is found too. Only the line found is shown.
+  const value = clip.value
+  if (
+    !value ||
+    clip.isMasked ||
+    clip.hasMaskedWords ||
+    clip.isForm ||
+    clip.isImageData ||
+    (clip.isImage && !clip.isLink)
+  ) {
+    return null
+  }
+  // Code is searched as it is shown, with its [mask] and [blank] as written
+  return clip.isCode ? value : hideMaskedParts(value, true)
+}
+
+/** [mask] and [blank] parts of the start of a value, hidden as in the open clip. A part that the start cuts
+ * off, before its closing tag, is hidden to the end */
+function hideMaskedParts(start: string, isRemovingTags: boolean): string {
+  const mask = (part: string) => maskValue(part)
+  const blank = (part: string) => part.replace(/\S/g, '█')
+  let hidden = start
+    .replace(/\[mask\]([\s\S]+?)\[\/mask\]/gi, (_, part: string) => mask(part))
+    .replace(/\[blank\]([\s\S]+?)\[\/blank\]/gi, (_, part: string) => blank(part))
+  const open = /\[(mask|blank)\]/i.exec(hidden)
+  if (open) {
+    const rest = hidden.slice(open.index + open[0].length)
+    hidden =
+      hidden.slice(0, open.index) +
+      (open[1].toLowerCase() === 'mask' ? mask(rest) : blank(rest))
+  }
+  return isRemovingTags ? bbCode.remove(hidden) : hidden
+}
+
+/** What the closed clips of a board show, from the options of the board */
+export function getClipsShow(itemOptions: string | null | undefined): ClipsShow {
+  const { clipsShow } = parseItemOptions(itemOptions)
+  return clipsShow === 'titleAndContent' || clipsShow === 'content' ? clipsShow : 'title'
+}
+
+/** The choices of Clips Show, with their labels in the contextMenus namespace */
+export const CLIPS_SHOW_CHOICES: [ClipsShow, string][] = [
+  ['title', 'Title'],
+  ['titleAndContent', 'Title and Content'],
+  ['content', 'Content Only'],
+]
+
+/** The options of a board with this Clips Show. The other options stay; Title, the default, is not saved */
+export function withClipsShow(
+  itemOptions: string | null | undefined,
+  clipsShow: ClipsShow
+): string {
+  const { clipsShow: _, ...otherOptions } = parseItemOptions(itemOptions)
+  return JSON.stringify(
+    clipsShow === 'title' ? otherOptions : { ...otherOptions, clipsShow }
+  )
 }
 
 export function parseItemOptions(itemOptions: string | null | undefined): ItemOptions {

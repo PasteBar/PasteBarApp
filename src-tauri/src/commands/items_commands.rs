@@ -8,7 +8,7 @@ use crate::services::collections_service::{add_item_to_collection, add_menu_to_c
 use crate::services::history_service;
 use crate::services::items_service::{self, CreateItem};
 use crate::services::utils::{
-  ensure_url_prefix, is_base64_image, pretty_print_json, pretty_print_struct,
+  ensure_url_prefix, is_base64_image, mask_value,
 };
 use base64::{engine::general_purpose, Engine as _};
 use chrono::Local;
@@ -95,7 +95,11 @@ pub fn upload_image_file_to_item_id(
 }
 
 #[tauri::command]
-pub fn update_item_value_by_history_id(history_id: String, item_id: String) -> String {
+pub fn update_item_value_by_history_id(
+  app_handle: tauri::AppHandle,
+  history_id: String,
+  item_id: String,
+) -> String {
   let history_item = history_service::get_clipboard_history_by_id(&history_id);
 
   if let Some(history_item) = history_item {
@@ -123,6 +127,23 @@ pub fn update_item_value_by_history_id(history_id: String, item_id: String) -> S
       }
     }
 
+    // A Secret history item makes the clip Secret, as when a clip is made from it
+    if history_item.is_masked == Some(true) {
+      if let Some(secret_value) = history_item.value {
+        let result = items_service::update_item_value_secret_by_id(item_id.clone(), secret_value);
+        // The other windows show it masked at once, as Quick Clip Paste in front of the main window, also
+        // when they cannot read the clips again
+        if result == "ok" {
+          let _ = tauri::Emitter::emit(
+            &app_handle,
+            "clips://masked",
+            serde_json::json!({ "itemId": item_id, "isMasked": true }),
+          );
+          let _ = tauri::Emitter::emit(&app_handle, "clips://clips-monitor/update", "update");
+        }
+        return result;
+      }
+    }
     let updated_value = history_item.value;
     items_service::update_item_value_by_id(item_id, updated_value)
   } else {
@@ -271,11 +292,23 @@ pub fn link_clip_to_menu_item(
 }
 
 #[tauri::command]
-pub fn create_item(item: CreateItem) -> Result<String, String> {
+pub fn create_item(mut item: CreateItem) -> Result<String, String> {
   let value = match &item.history_id {
     Some(history_id) => {
       if let Some(h_item) = history_service::get_clipboard_history_by_id(history_id) {
-        let masked_value = if *(&item.is_masked) == Some(true) && h_item.value.is_some() {
+        // A Secret history item makes a Secret clip or menu item, also when the page that asked did not know
+        // it was one
+        if h_item.is_masked == Some(true) && item.is_masked != Some(true) {
+          item.is_masked = Some(true);
+          // Its name was made from its text before it was Secret: masked as the text is
+          item.name = mask_value(&item.name);
+        }
+        // A menu item keeps its value as it is: the tray copies it and opens it as a link. Its Secret flag masks
+        // how it is shown.
+        let masked_value = if item.is_masked == Some(true)
+          && item.is_menu != Some(true)
+          && h_item.value.is_some()
+        {
           format!("[mask]{}[/mask]", h_item.value.unwrap())
         } else {
           h_item.value.unwrap_or_else(|| "".to_string())

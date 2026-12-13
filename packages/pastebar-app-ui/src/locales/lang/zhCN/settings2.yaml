@@ -9,6 +9,8 @@ Hide collections menu dropdown on the navigation bar: 隐藏导航栏上的收�
 Hide collections menu on the navbar: 在导航栏上隐藏收藏集菜单
 Hide the App Dock Icon: 隐藏应用Dock图标
 Keep multiple clips open: 同时打开多个剪辑
+Default border size for new clips: '新剪辑的默认边框大小'
+The left border of a clip that is added to a board, also from the history. Each clip can still get its own size where its color is chosen.: '添加到看板的剪辑（包括从历史记录添加的）的左边框。每个剪辑仍可在选择颜色的地方设置自己的大小。'
 ? Keep saved clips open on any board when you open another one. When this is off, opening a clip closes the one that was open before.
 : 打开其他剪辑时，任何面板上已打开的剪辑都会保持打开。关闭此选项后，打开一个剪辑会关闭之前打开的剪辑。
 Keep the main application window hidden when the app restarts. You can reopen it using the menu bar or taskbar menu, or using global hotkeys.: 应用重启时保持主窗口隐藏。您可以使用菜单栏或任务栏菜单，或使用全局热键重新打开它。
@@ -36,7 +38,9 @@ Show collections menu on the navbar: 在导航栏上显示收藏集菜单
 Show navbar elements on hover only: 仅在悬停时显示导航栏元素
 Show/Hide Main App Window: 显示/隐藏主应用窗口
 Show/Hide Quick Paste Window: 显示/隐藏快速粘贴窗口
+Show/Hide Quick Clip Paste Window: "显示/隐藏快速粘贴剪辑窗口"
 Quick Paste Window: 快速粘贴窗口
+Quick Clip Paste Window: "快速粘贴剪辑窗口"
 PasteBar Quick Paste: PasteBar 快速粘贴
 Show Note Icons on Clips: 在剪辑上显示笔记图标
 Display persistent icons on clips that have notes to improve visual organization and make notes easier to discover.: 在有笔记的剪辑上显示持久图标，以改善视觉组织并使笔记更容易发现。
@@ -135,3 +139,13 @@ Try again: '重试'
 'Set the pinned board and the boards in all tabs back to their default sizes': '将固定面板和所有标签页中的面板恢复为默认大小'
 'Reset Board Sizes to Default': '恢复默认大小'
 'The boards have their default sizes again': '面板已恢复默认大小'
+'Secret Apps List': '密钥应用列表'
+'Text copied from the applications listed below is saved as Secret, so it is masked in the history and in the menus. Case insensitive.': '从下列应用复制的文本会保存为密钥，因此在历史记录和菜单中会被遮盖。不区分大小写。'
+'Concealed Copies Are Secret': '隐藏的复制内容视为密钥'
+'Password managers such as KeePass, KeePassXC, Bitwarden and 1Password mark the passwords they copy as concealed. When this is on, such a copy is saved as Secret, from any app.': 'KeePass、KeePassXC、Bitwarden 和 1Password 等密码管理器会将其复制的密码标记为隐藏。开启后，来自任何应用的此类复制内容都会保存为密钥。'
+'Paste Into the App Before PasteBar': '粘贴到 PasteBar 之前的应用'
+'A paste from the main window or the history window hides PasteBar and pastes at once into the app that was in front of it, as Quick Paste does, without the paste delay. A paste with its own delay, and the paste of several selected items, work as before.': '从主窗口或历史窗口粘贴时，会像快速粘贴一样隐藏 PasteBar，并立即粘贴到它之前位于前台的应用中，没有粘贴延迟。带有自身延迟的粘贴以及多个选中项目的粘贴与以前相同。'
+'Hide PasteBar While Quick Paste Is Open': '快速粘贴打开时隐藏 PasteBar'
+'Opening Quick Paste or Quick Clip Paste hides the main window and the history window, as on macOS. When it closes, they come back behind the app you pasted into.': '打开快速粘贴或快速粘贴剪辑时，会像在 macOS 上一样隐藏主窗口和历史窗口。关闭后，它们会回到你粘贴到的应用后面。'
+'Quick Paste and Quick Clip Paste Options': '快速粘贴和快速粘贴剪辑选项'
+'Configure the behavior of the Quick Paste and Quick Clip Paste windows when selecting items. The same options apply to both windows.': '配置选择项目时快速粘贴窗口和快速粘贴剪辑窗口的行为。相同的选项适用于这两个窗口。'

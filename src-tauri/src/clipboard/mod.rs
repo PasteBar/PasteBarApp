@@ -21,7 +21,7 @@ use active_win_pos_rs::get_active_window;
 
 use crate::cron_jobs;
 use crate::services::history_service;
-use crate::services::settings_service::AppSettings;
+use crate::services::settings_service::{AppSettings, SettingsMap};
 use crate::services::utils::debug_output;
 
 // How long the clipboard must be unchanged before it is read: 5 checks, 10 ms apart.
@@ -113,6 +113,81 @@ fn decode_windows_text(bytes: &[u8]) -> Result<String, String> {
     .take_while(|unit| *unit != 0)
     .collect();
   String::from_utf16(&text).map_err(|e| e.to_string())
+}
+
+/// True when the app that copied marks the copy as one not to keep, as password managers do (KeePass,
+/// KeePassXC, Bitwarden): `ExcludeClipboardContentFromMonitorProcessing`, `Clipboard Viewer Ignore`, or
+/// `CanIncludeInClipboardHistory` set to 0, which keeps it out of the clipboard history of Windows.
+#[cfg(target_os = "windows")]
+fn is_concealed_copy() -> bool {
+  let is_available = |name: &str| {
+    clipboard_win::register_format(name).is_some_and(|format| clipboard_win::is_format_avail(format.get()))
+  };
+  if is_available("ExcludeClipboardContentFromMonitorProcessing") || is_available("Clipboard Viewer Ignore") {
+    return true;
+  }
+
+  let Some(format) = clipboard_win::register_format("CanIncludeInClipboardHistory") else {
+    return false;
+  };
+  if !clipboard_win::is_format_avail(format.get()) {
+    return false;
+  }
+  // When its value cannot be read it counts as concealed: apps set it mostly to keep a copy out
+  let Ok(_clipboard) = clipboard_win::Clipboard::new_attempts(10) else {
+    return true;
+  };
+  clipboard_win::get::<Vec<u8>, _>(formats::RawData(format.get()))
+    .map(|bytes| bytes.len() < 4 || u32::from_ne_bytes([bytes[0], bytes[1], bytes[2], bytes[3]]) == 0)
+    .unwrap_or(true)
+}
+
+/// True when the app that copied marks the copy as concealed (`org.nspasteboard.ConcealedType`, see
+/// nspasteboard.org), as password managers do
+#[cfg(target_os = "macos")]
+fn is_concealed_copy() -> bool {
+  use cocoa::appkit::NSPasteboard;
+  use cocoa::base::{id, nil};
+  use cocoa::foundation::{NSArray, NSAutoreleasePool, NSString};
+
+  unsafe {
+    // The monitor thread has no pool of its own: the list of types is released here
+    let pool: id = NSAutoreleasePool::new(nil);
+    let pasteboard: id = NSPasteboard::generalPasteboard(nil);
+    let types: id = if pasteboard == nil { nil } else { pasteboard.types() };
+    let is_concealed = types != nil
+      && (0..types.count()).any(|index| {
+        let pasteboard_type: id = types.objectAtIndex(index);
+        let name = pasteboard_type.UTF8String();
+        !name.is_null()
+          && std::ffi::CStr::from_ptr(name).to_bytes() == b"org.nspasteboard.ConcealedType"
+      });
+    pool.drain();
+    is_concealed
+  }
+}
+
+/// Changes with each copy: the text and the concealed mark are from the same copy when it is the same
+/// before and after reading them
+#[cfg(target_os = "macos")]
+fn pasteboard_change_count() -> Option<isize> {
+  use cocoa::appkit::NSPasteboard;
+  use cocoa::base::{id, nil};
+
+  unsafe {
+    let pasteboard: id = NSPasteboard::generalPasteboard(nil);
+    (pasteboard != nil).then(|| pasteboard.changeCount() as isize)
+  }
+}
+
+#[cfg(not(any(target_os = "windows", target_os = "macos")))]
+fn pasteboard_change_count() -> Option<isize> {
+  None
+}
+
+#[cfg(not(any(target_os = "windows", target_os = "macos")))]
+fn is_concealed_copy() -> bool {
+  false
 }
 
 /// The app of the window that owns the clipboard, named like the app in front. None when no
@@ -281,6 +356,28 @@ impl ClipboardSource {
   }
 }
 
+/// A copy from an app in the Secret Apps List, or one that a password manager marks as concealed: it is
+/// saved as Secret. Both are off unless turned on.
+fn is_secret_copy(settings_map: &SettingsMap, source: &ClipboardSource, is_concealed: bool) -> bool {
+  let is_on = |name: &str| settings_map.get(name).and_then(|s| s.value_bool).unwrap_or(false);
+
+  let is_secret_app = is_on("isSecretAppListEnabled")
+    && source.may_be_one_of(
+      &settings_map
+        .get("historySecretAppList")
+        .and_then(|s| s.value_text.as_ref())
+        .map_or(Vec::new(), |list| {
+          list
+            .lines()
+            .map(|line| line.trim().to_string())
+            .filter(|line| !line.is_empty())
+            .collect()
+        }),
+    );
+
+  is_secret_app || (is_concealed && is_on("isConcealedCopySecret"))
+}
+
 /// Waits until the clipboard is quiet and reads it. Starts over when it changed during the
 /// read, so that the content always belongs to the source. Reading can also change the
 /// sequence number by itself, when an app only provides its data on request.
@@ -431,7 +528,7 @@ where
     }
 
     #[cfg(target_os = "windows")]
-    let (source, content) = {
+    let (source, content, is_concealed) = {
       // Offering and storing the data are two changes. When the first one was handled
       // after both, there is nothing new for the second.
       let sequence_number = clipboard_win::seq_num();
@@ -439,13 +536,22 @@ where
         return CallbackResult::Next;
       }
 
-      let (mut new_sequence_number, mut source, content) = capture_quiet_clipboard(
+      let is_concealed_secret_on = self.get_bool_setting("isConcealedCopySecret", false);
+      // The concealed mark with the text: both are from the copy that the sequence number shows was read
+      let (mut new_sequence_number, mut source, read) = capture_quiet_clipboard(
         clipboard_win::seq_num,
         cached_active_app_name(),
         clipboard_owner_app_name,
         || std::thread::sleep(CLIPBOARD_CHECK_INTERVAL),
-        || self.read_text().unwrap_or_else(|| self.read_image()),
+        || match self.read_text() {
+          Some(text) => (text, is_concealed_secret_on && is_concealed_copy()),
+          None => (self.read_image(), false),
+        },
       );
+      let (content, is_concealed) = match read {
+        Some((content, is_concealed)) => (Some(content), is_concealed),
+        None => (None, false),
+      };
 
       // Compared with the number at the start: reading can change it
       if let Some((unread_sequence_number, app_names)) = self.unread_content.take() {
@@ -476,15 +582,21 @@ where
         self.last_sequence_number = new_sequence_number;
       }
 
-      (source, content)
+      (source, content, is_concealed)
     };
 
     #[cfg(not(target_os = "windows"))]
-    let (source, content) = {
+    let (source, content, is_concealed) = {
+      let is_concealed_secret_on = self.get_bool_setting("isConcealedCopySecret", false);
+      let change_count = pasteboard_change_count();
       let text = self.read_text();
+      // Another copy came in between: the mark could be of that one, so this one counts as concealed
+      let is_concealed = text.is_some()
+        && is_concealed_secret_on
+        && (is_concealed_copy() || pasteboard_change_count() != change_count);
       // Before the image, which can take a while to read
       let source = ClipboardSource::new(get_active_app_name());
-      (source, text.unwrap_or_else(|| self.read_image()))
+      (source, text.unwrap_or_else(|| self.read_image()), is_concealed)
     };
 
     let settings_map = self.app_handle.state::<AppSettings>().all();
@@ -624,6 +736,8 @@ where
             }
           };
 
+          let is_secret = is_secret_copy(&settings_map, &source, is_concealed);
+
           let detect_options = LanguageDetectOptions {
             should_detect_language,
             min_lines_required,
@@ -641,6 +755,7 @@ where
               .and_then(|s| s.value_bool)
               .unwrap_or(false),
             source.app_name,
+            is_secret,
           ));
         }
       }
@@ -684,6 +799,13 @@ where
         let settings = self.app_handle.state::<AppSettings>().all();
         if let Err(e) = history_service::apply_history_limit(&settings) {
           eprintln!("Failed to apply the history limit: {}", e);
+        }
+        // Made Secret by this copy: every window masks it, as when it is masked from its menu
+        for history_id in history_service::take_masked_by_copy() {
+          let _ = self.app_handle.emit(
+            "history://masked",
+            serde_json::json!({ "historyId": history_id, "isMasked": true }),
+          );
         }
         let _ = self.app_handle.emit(
           "clipboard://clipboard-monitor/update",
@@ -991,6 +1113,50 @@ mod tests {
         content
       },
     )
+  }
+
+  fn secret_settings(list: &str, is_list_on: bool, is_concealed_on: bool) -> SettingsMap {
+    let setting = |name: &str, value_bool: Option<bool>, value_text: Option<&str>| {
+      (
+        name.to_string(),
+        crate::models::Setting {
+          name: name.to_string(),
+          value_text: value_text.map(str::to_string),
+          value_bool,
+          value_int: None,
+        },
+      )
+    };
+    SettingsMap::from([
+      setting("isSecretAppListEnabled", Some(is_list_on), None),
+      setting("historySecretAppList", None, Some(list)),
+      setting("isConcealedCopySecret", Some(is_concealed_on), None),
+    ])
+  }
+
+  #[test]
+  fn secret_copies() {
+    let keepass = ClipboardSource::new(Some("KeePass".to_string()));
+    let chrome = ClipboardSource::new(Some("Chrome".to_string()));
+    let unknown = ClipboardSource::new(None);
+
+    // Off: nothing is a secret, also not a concealed copy from a listed app
+    assert!(!is_secret_copy(&secret_settings("KeePass", false, false), &keepass, true));
+    assert!(!is_secret_copy(&SettingsMap::new(), &keepass, true));
+
+    // The list: names in any case, with spaces and empty lines around them
+    let list = secret_settings("Notepad\n\n  keepass  \n", true, false);
+    assert!(is_secret_copy(&list, &keepass, false));
+    assert!(!is_secret_copy(&list, &chrome, false));
+    assert!(!is_secret_copy(&list, &unknown, false));
+    // A concealed copy is not a secret when only the list is on
+    assert!(!is_secret_copy(&list, &chrome, true));
+
+    // Concealed copies: from any app, also an unknown one, but only when marked
+    let concealed = secret_settings("", false, true);
+    assert!(is_secret_copy(&concealed, &chrome, true));
+    assert!(is_secret_copy(&concealed, &unknown, true));
+    assert!(!is_secret_copy(&concealed, &chrome, false));
   }
 
   fn is_excluded(source: &ClipboardSource) -> bool {

@@ -1,0 +1,58 @@
+# Made-up clips and history for the demos of the What's New tour, in its first screens. They are not texts of the
+# app, and are loaded only when the tour opens: write examples that a user of your language would copy.
+# Keep the same number of tabs, boards, clips and history items: the demo moves through them by their place.
+quickClipPaste:
+  collection: Mis clips
+  tabs:
+  - name: Trabajo
+    boards:
+    - name: Respuestas de correo
+      clips:
+      - name: Gracias
+        text: ¡Gracias por tu mensaje! Te respondo hoy mismo.
+      - name: Horarios
+        text: Estoy libre el martes o el jueves a partir de las 14:00. ¿Te viene bien alguno?
+      - name: Firma
+        text: Un saludo, Lucía García
+    - name: Proyecto
+      clips:
+      - name: Estado
+        text: La nueva versión está lista para probar. El lanzamiento está previsto para el viernes.
+      - name: Enlace de reunión
+        text: https://meet.example.com/equipo-semanal
+  - name: Personal
+    boards:
+    - name: Direcciones
+      clips:
+      - name: Casa
+        text: Calle del Arce 42, 28001 Madrid
+      - name: Oficina
+        text: Calle Mayor 100, 4.º piso, 28013 Madrid
+    - name: Respuestas
+      clips:
+      - name: Voy de camino
+        text: ¡Voy de camino, llego en 10 minutos!
+      - name: Cumpleaños
+        text: ¡Feliz cumpleaños! Te deseo un año maravilloso.
+      - name: Te llamo
+        text: Perdona, no vi tu llamada. Te llamo en una hora.
+  - name: Código
+    boards:
+    - name: Git
+      clips:
+      - name: Estado
+        text: git status
+      - name: Pull
+        text: git pull --rebase
+    - name: SQL
+      clips:
+      - name: Últimos pedidos
+        text: SELECT * FROM orders ORDER BY created_at DESC LIMIT 10;
+quickPaste:
+  history:
+  - ¡Voy de camino, llego en 10 minutos!
+  - https://www.example.com/blog/primeros-pasos
+  - 'Número de pedido: 4815-1623-42'
+  - Nos vemos en la cafetería de la calle Mayor a las 15:00.
+  - El veloz murciélago hindú comía feliz cardillo y kiwi.
+  - El vuelo AB 1234 sale a las 9:45 por la puerta 12.

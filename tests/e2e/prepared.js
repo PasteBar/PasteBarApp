@@ -9,7 +9,10 @@ const [exe, identifier] = process.argv.slice(2)
 const work = path.join(os.tmpdir(), 'pastebar-e2e-prepared')
 const win = new Win()
 const app = new App({ exe: path.resolve(exe), version: 'v2', identifier, work, port: 9361, win })
-process.on('exit', () => app.kill())
+process.on('exit', () => {
+  app.kill()
+  app.removeFromAutostart()
+})
 
 let failed = 0
 function equal(name, got, want) {
