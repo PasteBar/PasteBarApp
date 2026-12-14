@@ -144,3 +144,5 @@ Try again: 'Erneut versuchen'
 'Opening Quick Paste or Quick Clip Paste hides the main window and the history window, as on macOS. When it closes, they come back behind the app you pasted into.': 'Beim Öffnen von Schnelleinfügen oder Clip-Schnelleinfügen werden das Hauptfenster und das Verlaufsfenster ausgeblendet, wie unter macOS. Beim Schließen kommen sie zurück, hinter die App, in die Sie eingefügt haben.'
 'Quick Paste and Quick Clip Paste Options': 'Optionen für Schnelleinfügen und Clip-Schnelleinfügen'
 'Configure the behavior of the Quick Paste and Quick Clip Paste windows when selecting items. The same options apply to both windows.': 'Konfigurieren Sie das Verhalten der Fenster Schnelleinfügen und Clip-Schnelleinfügen beim Auswählen von Elementen. Die Optionen gelten für beide Fenster.'
+"Show Keyboard Help in Quick Clip Paste": "Tastaturhilfe im Clip-Schnelleinfügen-Fenster anzeigen"
+"The line of keys at the bottom of the Quick Clip Paste window. You can also hide it with the X at its end.": "Die Zeile mit den Tasten unten im Clip-Schnelleinfügen-Fenster. Sie lässt sich auch mit dem X an ihrem Ende ausblenden."

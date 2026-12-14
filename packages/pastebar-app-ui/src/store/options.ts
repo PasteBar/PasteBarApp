@@ -1,5 +1,6 @@
 /**
- * Options that change nothing until somebody turns them on. Only `isBottomBarHidden` is on.
+ * Options that change nothing until somebody turns them on. Only `isBottomBarHidden` and
+ * `isQuickClipPasteKeyHelpShown` are on.
  *
  * This is the only place with their defaults. The main, history and Quick Paste windows read them
  * here, and changes reach all open windows at once. A name must not change, because it is saved in
@@ -15,6 +16,8 @@ export const defaultOptions = {
   historyLimit: 1000,
   /** Only in the Quick Paste window */
   isQuickPastePlainLinks: false,
+  /** The line of keys at the bottom of the Quick Clip Paste window. Its X turns it off */
+  isQuickClipPasteKeyHelpShown: true,
   /** The card "Compact Window". `isSmallWindowAllowed` is read in Rust. */
   isHistoryTimeHidden: false,
   isMoreLinesOnRight: false,

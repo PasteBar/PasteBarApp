@@ -13,7 +13,7 @@ import { invoke } from '@tauri-apps/api/core'
 import { listen } from '@tauri-apps/api/event'
 import { settingsStore, settingsStoreAtom } from '~/store'
 import { useAtomValue } from 'jotai'
-import { Check, ChevronDown, ChevronUp, Pin, Search } from 'lucide-react'
+import { Check, ChevronDown, ChevronUp, CircleHelp, Pin, Search, X } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
 
 import { bgColor } from '~/lib/utils'
@@ -22,6 +22,7 @@ import { appWindow } from '~/lib/window'
 import { Box, Input } from '~/components/ui'
 
 import { CLIP_MASKED_EVENT } from '~/store/constants'
+import { readOptions } from '~/store/options'
 
 import { useInvokeQuery } from '~/hooks/queries/use-invoke'
 
@@ -133,6 +134,7 @@ export default function QuickClipPastePage() {
   const {
     isAppReady,
     isQuickPasteCopyOnly,
+    isQuickClipPasteKeyHelpShown,
     isSingleClickToCopyPaste,
     isSingleClickToCopyPasteQuickWindow: isSingleClickQuickWindow,
   } = useAtomValue(settingsStoreAtom)
@@ -211,6 +213,8 @@ export default function QuickClipPastePage() {
               settings.isSingleClickToCopyPaste?.valueBool ?? false,
             isSingleClickToCopyPasteQuickWindow:
               settings.isSingleClickToCopyPasteQuickWindow?.valueBool ?? false,
+            isQuickClipPasteKeyHelpShown:
+              readOptions(settings).isQuickClipPasteKeyHelpShown,
           })
           return true
         })
@@ -945,6 +949,29 @@ export default function QuickClipPastePage() {
                 '200'
               )} bg-opacity-70 dark:bg-opacity-70 items-start gap-1.5`}
               label={tq('Clips')}
+              corner={
+                // The key help is hidden: this shows it again, as its switch in User Preferences does. Only while
+                // the clips do not scroll, as the arrows would be in the way
+                !isQuickClipPasteKeyHelpShown && (
+                  <button
+                    type="button"
+                    tabIndex={-1}
+                    data-key-help-show
+                    title={tq('Show help panel')}
+                    aria-label={tq('Show help panel')}
+                    className="absolute right-1 bottom-1 flex items-center justify-center w-5 h-5 rounded-full text-slate-500 dark:text-slate-400 opacity-40 hover:opacity-100 hover:bg-white/60 dark:hover:bg-slate-900/50 transition-opacity"
+                    onMouseDown={event => event.preventDefault()}
+                    onClick={() => {
+                      settingsStore.setState({ isQuickClipPasteKeyHelpShown: true })
+                      settingsStore
+                        .getState()
+                        .setOption('isQuickClipPasteKeyHelpShown', true)
+                    }}
+                  >
+                    <CircleHelp size={14} />
+                  </button>
+                )
+              }
             >
               {clips.length === 0 ? (
                 <Empty>{tq('No clips')}</Empty>
@@ -977,23 +1004,44 @@ export default function QuickClipPastePage() {
         </Box>
       )}
 
-      <div className="shrink-0 flex flex-wrap items-center gap-x-3 gap-y-1 px-0.5 text-[11px] leading-4 text-slate-400 dark:text-slate-500">
-        <Hint keys="↑ ↓">{tq('move')}</Hint>
-        <Hint keys="← →">{tq('tabs · boards · clips')}</Hint>
-        <Hint keys="Tab">{tq('next tab')}</Hint>
-        <Hint keys="Enter">
-          {!isQuickPasteCopyOnly
-            ? tq('paste')
-            : // A form is not run with Copy only: its keys would go to the window in front
-              (isSearching ? found[foundIndex]?.clip : clip)?.isForm
-              ? tq('a form is not copied')
-              : tq('copy')}
-        </Hint>
-        <span>{tq('type to find')}</span>
-        <Hint keys="Esc">
-          {isSearching ? tq('clear') : isShowSearch ? tq('hide find') : tq('close')}
-        </Hint>
-      </div>
+      {isQuickClipPasteKeyHelpShown && (
+        <div className="shrink-0 flex flex-wrap items-center gap-x-3 gap-y-1 px-0.5 text-[11px] leading-4 text-slate-400 dark:text-slate-500">
+          <Hint keys="↑ ↓">{tq('move')}</Hint>
+          <Hint keys="← →">{tq('tabs · boards · clips')}</Hint>
+          <Hint keys="Tab">{tq('next tab')}</Hint>
+          <Hint keys="Enter">
+            {!isQuickPasteCopyOnly
+              ? tq('paste')
+              : // A form is not run with Copy only: its keys would go to the window in front
+                (isSearching ? found[foundIndex]?.clip : clip)?.isForm
+                ? tq('a form is not copied')
+                : tq('copy')}
+          </Hint>
+          <span>{tq('type to find')}</span>
+          <Hint keys="Esc">
+            {isSearching ? tq('clear') : isShowSearch ? tq('hide find') : tq('close')}
+          </Hint>
+          {/* Turns the option off, as its switch in User Preferences does. Keeps the focus where it is, and
+              is left out of Tab, which goes to the next tab here */}
+          <button
+            type="button"
+            tabIndex={-1}
+            data-key-help-hide
+            title={tq('Hide help panel')}
+            aria-label={tq('Hide help panel')}
+            className="ml-auto p-0.5 rounded text-slate-400 hover:text-slate-600 hover:bg-slate-100 dark:text-slate-500 dark:hover:text-slate-300 dark:hover:bg-slate-800"
+            onMouseDown={event => event.preventDefault()}
+            onClick={() => {
+              settingsStore.setState({ isQuickClipPasteKeyHelpShown: false })
+              settingsStore
+                .getState()
+                .setOption('isQuickClipPasteKeyHelpShown', false)
+            }}
+          >
+            <X size={12} />
+          </button>
+        </div>
+      )}
       <div className="sr-only" aria-live="polite" aria-atomic="true">
         {selectedName ?? ''}
       </div>
@@ -1010,13 +1058,17 @@ function Heading({ children }: { children: ReactNode }) {
 }
 
 /** A rounded, colored list that scrolls by itself */
+/** corner: a button over the bottom right corner, where the down arrow would be: shown only while the
+ * list does not scroll */
 function Panel({
   className,
   label,
+  corner,
   children,
 }: {
   className: string
   label: string
+  corner?: ReactNode
   children: ReactNode
 }) {
   const listRef = useRef<HTMLDivElement>(null)
@@ -1062,6 +1114,7 @@ function Panel({
       >
         {children}
       </div>
+      {!canScroll.up && !canScroll.down && corner}
       {canScroll.up && <ScrollArrow isUp onClick={() => scrollBy(-1)} />}
       {canScroll.down && <ScrollArrow onClick={() => scrollBy(1)} />}
     </div>

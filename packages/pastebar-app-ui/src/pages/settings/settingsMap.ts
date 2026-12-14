@@ -744,6 +744,16 @@ export const SETTINGS_PAGES: { path: string; title: TextKey; settings: Setting[]
           ],
           words: 'url website',
         },
+        {
+          title: ['settings2', 'Show Keyboard Help in Quick Clip Paste'],
+          texts: [
+            [
+              'settings2',
+              'The line of keys at the bottom of the Quick Clip Paste window. You can also hide it with the X at its end.',
+            ],
+          ],
+          words: 'hints shortcuts keys',
+        },
       ]),
       {
         title: ['settings2', 'Show Note Icons on Clips'],

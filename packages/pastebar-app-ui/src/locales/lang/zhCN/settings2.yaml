@@ -149,3 +149,5 @@ Try again: '重试'
 'Opening Quick Paste or Quick Clip Paste hides the main window and the history window, as on macOS. When it closes, they come back behind the app you pasted into.': '打开快速粘贴或快速粘贴剪辑时，会像在 macOS 上一样隐藏主窗口和历史窗口。关闭后，它们会回到你粘贴到的应用后面。'
 'Quick Paste and Quick Clip Paste Options': '快速粘贴和快速粘贴剪辑选项'
 'Configure the behavior of the Quick Paste and Quick Clip Paste windows when selecting items. The same options apply to both windows.': '配置选择项目时快速粘贴窗口和快速粘贴剪辑窗口的行为。相同的选项适用于这两个窗口。'
+"Show Keyboard Help in Quick Clip Paste": "在快速粘贴剪辑窗口中显示键盘帮助"
+"The line of keys at the bottom of the Quick Clip Paste window. You can also hide it with the X at its end.": "快速粘贴剪辑窗口底部的按键说明。也可以点击其末尾的 X 将其隐藏。"

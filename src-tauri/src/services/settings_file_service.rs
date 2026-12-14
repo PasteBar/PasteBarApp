@@ -104,6 +104,7 @@ const SETTINGS: &[(&str, Kind)] = &[
   ("isMultipleClipsOpenEnabled", Bool),
   ("isNoteIconsEnabled", Bool),
   ("isPasteHidesPasteBar", Bool),
+  ("isQuickClipPasteKeyHelpShown", Bool),
   ("isQuickPasteAutoClose", Bool),
   ("isQuickPasteCopyOnly", Bool),
   ("isQuickPasteHidesWindows", Bool),

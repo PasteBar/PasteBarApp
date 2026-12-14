@@ -137,3 +137,5 @@ The boards have their default sizes again: Papan telah kembali ke ukuran default
 'Opening Quick Paste or Quick Clip Paste hides the main window and the history window, as on macOS. When it closes, they come back behind the app you pasted into.': 'Membuka Tempel Cepat atau Tempel Cepat Klip menyembunyikan jendela utama dan jendela riwayat, seperti di macOS. Saat ditutup, keduanya kembali di belakang aplikasi tempat Anda menempel.'
 'Quick Paste and Quick Clip Paste Options': 'Opsi Tempel Cepat dan Tempel Cepat Klip'
 'Configure the behavior of the Quick Paste and Quick Clip Paste windows when selecting items. The same options apply to both windows.': 'Atur perilaku jendela Tempel Cepat dan Tempel Cepat Klip saat memilih item. Opsi yang sama berlaku untuk kedua jendela.'
+"Show Keyboard Help in Quick Clip Paste": "Tampilkan bantuan keyboard di Jendela Tempel Cepat Klip"
+"The line of keys at the bottom of the Quick Clip Paste window. You can also hide it with the X at its end.": "Baris tombol di bagian bawah Jendela Tempel Cepat Klip. Anda juga dapat menyembunyikannya dengan X di ujungnya."

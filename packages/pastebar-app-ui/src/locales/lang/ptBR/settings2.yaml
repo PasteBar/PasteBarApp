@@ -137,3 +137,5 @@ The boards have their default sizes again: Os painéis voltaram aos seus tamanho
 'Opening Quick Paste or Quick Clip Paste hides the main window and the history window, as on macOS. When it closes, they come back behind the app you pasted into.': 'Abrir a Colagem Rápida ou a Colagem Rápida de Clipes oculta a janela principal e a janela do histórico, como no macOS. Ao fechar, elas voltam atrás do app em que você colou.'
 'Quick Paste and Quick Clip Paste Options': 'Opções de Colagem Rápida e Colagem Rápida de Clipes'
 'Configure the behavior of the Quick Paste and Quick Clip Paste windows when selecting items. The same options apply to both windows.': 'Configure o comportamento das janelas de Colagem Rápida e de Colagem Rápida de Clipes ao selecionar itens. As mesmas opções valem para as duas janelas.'
+"Show Keyboard Help in Quick Clip Paste": "Mostrar a ajuda do teclado na Janela de Colagem Rápida de Clipes"
+"The line of keys at the bottom of the Quick Clip Paste window. You can also hide it with the X at its end.": "A linha de teclas na parte inferior da Janela de Colagem Rápida de Clipes. Você também pode ocultá-la com o X no final."

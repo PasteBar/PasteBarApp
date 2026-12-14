@@ -147,3 +147,5 @@ Try again: 'Reintentar'
 'Opening Quick Paste or Quick Clip Paste hides the main window and the history window, as on macOS. When it closes, they come back behind the app you pasted into.': 'Al abrir el pegado rápido o el pegado rápido de clips se ocultan la ventana principal y la ventana del historial, como en macOS. Al cerrarlo, vuelven detrás de la aplicación en la que pegaste.'
 'Quick Paste and Quick Clip Paste Options': 'Opciones de pegado rápido y pegado rápido de clips'
 'Configure the behavior of the Quick Paste and Quick Clip Paste windows when selecting items. The same options apply to both windows.': 'Configure el comportamiento de las ventanas de pegado rápido y de pegado rápido de clips al seleccionar elementos. Las mismas opciones se aplican a ambas ventanas.'
+"Show Keyboard Help in Quick Clip Paste": "Mostrar la ayuda de teclado en la ventana de pegado rápido de clips"
+"The line of keys at the bottom of the Quick Clip Paste window. You can also hide it with the X at its end.": "La línea de teclas en la parte inferior de la ventana de pegado rápido de clips. También puedes ocultarla con la X al final."

@@ -147,3 +147,5 @@ Try again: 'Réessayer'
 'Opening Quick Paste or Quick Clip Paste hides the main window and the history window, as on macOS. When it closes, they come back behind the app you pasted into.': 'Ouvrir le collage rapide ou le collage rapide de clips masque la fenêtre principale et la fenêtre de l’historique, comme sur macOS. À sa fermeture, elles reviennent derrière l’application dans laquelle vous avez collé.'
 'Quick Paste and Quick Clip Paste Options': 'Options du collage rapide et du collage rapide de clips'
 'Configure the behavior of the Quick Paste and Quick Clip Paste windows when selecting items. The same options apply to both windows.': 'Configurez le comportement des fenêtres de collage rapide et de collage rapide de clips lors de la sélection d’éléments. Les mêmes options s’appliquent aux deux fenêtres.'
+"Show Keyboard Help in Quick Clip Paste": "Afficher l’aide du clavier dans la fenêtre de collage rapide de clips"
+"The line of keys at the bottom of the Quick Clip Paste window. You can also hide it with the X at its end.": "La ligne des touches en bas de la fenêtre de collage rapide de clips. Vous pouvez aussi la masquer avec le X à sa fin."

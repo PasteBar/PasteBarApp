@@ -148,3 +148,5 @@ Try again: 'Tekrar dene'
 'Opening Quick Paste or Quick Clip Paste hides the main window and the history window, as on macOS. When it closes, they come back behind the app you pasted into.': 'Hızlı Yapıştır veya Hızlı Klip Yapıştır açıldığında, macOS’ta olduğu gibi ana pencere ve geçmiş penceresi gizlenir. Kapandığında, yapıştırdığınız uygulamanın arkasında geri gelirler.'
 'Quick Paste and Quick Clip Paste Options': 'Hızlı Yapıştır ve Hızlı Klip Yapıştır Seçenekleri'
 'Configure the behavior of the Quick Paste and Quick Clip Paste windows when selecting items. The same options apply to both windows.': 'Öğe seçerken Hızlı Yapıştır ve Hızlı Klip Yapıştır pencerelerinin davranışını yapılandırın. Aynı seçenekler iki pencere için de geçerlidir.'
+"Show Keyboard Help in Quick Clip Paste": "Hızlı Klip Yapıştır Penceresinde klavye yardımını göster"
+"The line of keys at the bottom of the Quick Clip Paste window. You can also hide it with the X at its end.": "Hızlı Klip Yapıştır Penceresinin altındaki tuşlar satırı. Sonundaki X ile de gizleyebilirsiniz."
