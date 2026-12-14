@@ -137,3 +137,5 @@ The boards have their default sizes again: De borden hebben weer hun standaardgr
 'Opening Quick Paste or Quick Clip Paste hides the main window and the history window, as on macOS. When it closes, they come back behind the app you pasted into.': 'Snel plakken of Snel clips plakken openen verbergt het hoofdvenster en het geschiedenisvenster, zoals op macOS. Als het sluit, komen ze terug achter de app waarin je hebt geplakt.'
 'Quick Paste and Quick Clip Paste Options': 'Opties voor Snel plakken en Snel clips plakken'
 'Configure the behavior of the Quick Paste and Quick Clip Paste windows when selecting items. The same options apply to both windows.': 'Stel in hoe de vensters Snel plakken en Snel clips plakken werken bij het kiezen van items. Dezelfde opties gelden voor beide vensters.'
+"Show Keyboard Help in Quick Clip Paste": "Toetsenbordhulp tonen in het venster Snel clips plakken"
+"The line of keys at the bottom of the Quick Clip Paste window. You can also hide it with the X at its end.": "De regel met toetsen onderaan het venster Snel clips plakken. Je kunt die ook verbergen met de X aan het eind."

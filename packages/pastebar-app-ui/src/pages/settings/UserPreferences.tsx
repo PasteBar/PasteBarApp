@@ -122,6 +122,7 @@ export default function UserPreferences() {
     newClipBorderWidth,
     deleteConfirmation,
     isQuickPastePlainLinks,
+    isQuickClipPasteKeyHelpShown,
     setOption,
     setIsSingleClickToCopyPaste,
     isSingleClickKeyboardFocus, // New state
@@ -1751,6 +1752,34 @@ export default function UserPreferences() {
                             checked={isQuickPastePlainLinks}
                             onCheckedChange={checked => {
                               setOption('isQuickPastePlainLinks', checked)
+                            }}
+                          />
+                        </div>
+
+                        <div
+                          data-setting="Show Keyboard Help in Quick Clip Paste"
+                          className="flex items-center justify-between"
+                        >
+                          <div>
+                            <Text className="text-[15px] font-semibold">
+                              {t('Show Keyboard Help in Quick Clip Paste', {
+                                ns: 'settings2',
+                              })}
+                            </Text>
+                            <Text className="text-xs text-muted-foreground">
+                              {t(
+                                'The line of keys at the bottom of the Quick Clip Paste window. You can also hide it with the X at its end.',
+                                { ns: 'settings2' }
+                              )}
+                            </Text>
+                          </div>
+                          <Switch
+                            aria-label={t('Show Keyboard Help in Quick Clip Paste', {
+                              ns: 'settings2',
+                            })}
+                            checked={isQuickClipPasteKeyHelpShown}
+                            onCheckedChange={checked => {
+                              setOption('isQuickClipPasteKeyHelpShown', checked)
                             }}
                           />
                         </div>

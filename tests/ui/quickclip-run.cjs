@@ -571,6 +571,42 @@ const press = async (page, ...keys) => { for (const key of keys) { await page.ke
   check('code with [mask] in it is searched as written', await page.evaluate(() => [...document.querySelectorAll('[data-selected]')].map(r => r.innerText.split('\n').pop())), ['print(codeword)'])
   await browser.close()
 
+  // The line of keys at the bottom: shown by default, its X hides it and saves the option, which User Preferences
+  // turns on again
+  const keyHelp = page => page.evaluate(() => {
+    const x = document.querySelector('[data-key-help-hide]')
+    return [document.body.innerText.includes('type to find'), x?.title ?? null, x?.getAttribute('aria-label') ?? null]
+  })
+  ;({ browser, page } = await open())
+  check('key help: shown by default, with its X', await keyHelp(page), [true, 'Hide help panel', 'Hide help panel'])
+  check('key help: shown, no (?) in the corner', await page.locator('[data-key-help-show]').count(), 0)
+  await press(page, 'ArrowRight')
+  await page.click('[data-key-help-hide]')
+  await page.waitForTimeout(300)
+  check('key help: the X hides it and saves the option off', [(await keyHelp(page))[0], await page.evaluate(() => window.__saved.isQuickClipPasteKeyHelpShown)], [false, false])
+  check('key help: the keys still work after the X', [await press(page, 'ArrowDown'), (await state(page)).selected[2]][1], 'clip12')
+  const showButton = page => page.evaluate(() => { const b = document.querySelector('[data-key-help-show]'); return b && [b.title, b.getAttribute('aria-label'), !!b.parentElement.querySelector('[aria-label="Clips"]')] })
+  check('key help: hidden, a (?) in the corner of the clips shows it again', await showButton(page), ['Show help panel', 'Show help panel', true])
+  check('key help: the (?) is in the bottom right corner of the clips', await page.evaluate(() => { const b = document.querySelector('[data-key-help-show]').getBoundingClientRect(), list = document.querySelector('[aria-label="Clips"]').getBoundingClientRect(); return [list.right - b.right < 12, list.bottom - b.bottom < 12] }), [true, true])
+  await page.setViewportSize({ width: 780, height: 220 })
+  await page.waitForTimeout(400)
+  check('key help: the clips scroll, so no (?) over the arrows', [await page.evaluate(() => document.querySelectorAll('[data-scroll-arrow]').length > 0), await showButton(page)], [true, null])
+  await page.setViewportSize({ width: 780, height: 460 })
+  await page.waitForTimeout(400)
+  check('key help: no arrows again, the (?) is back', (await showButton(page))?.[2], true)
+  await page.click('[data-key-help-show]')
+  await page.waitForTimeout(300)
+  check('key help: the (?) shows it, saves the option on, and is gone', [(await keyHelp(page))[0], await page.evaluate(() => window.__saved.isQuickClipPasteKeyHelpShown), await showButton(page)], [true, true, null])
+  await page.click('[data-key-help-hide]')
+  await page.waitForTimeout(300)
+  await page.evaluate(() => { window.__settings.isQuickClipPasteKeyHelpShown = { valueBool: true }; window.__emit('tauri://focus', null) })
+  await page.waitForTimeout(400)
+  check('key help: turned on in User Preferences, shown again when the window is in front', (await keyHelp(page))[0], true)
+  await browser.close()
+  ;({ browser, page } = await open({}, { isQuickClipPasteKeyHelpShown: { valueBool: false } }))
+  check('key help: off in the settings, not shown', await keyHelp(page), [false, null, null])
+  await browser.close()
+
   // The border of a clip, as on its board: the width chosen for it, none without one
   ;({ browser, page } = await open({}, {}, {}, [], { borders: { clip11: 1, clip12: 5 } }))
   check('the border width of each clip, as on the board', await page.evaluate(() => Object.fromEntries([...document.querySelectorAll('[role=option]')].filter(row => /^clip1[123]/.test(row.innerText)).map(row => [row.innerText.slice(0, 6), [getComputedStyle(row).borderLeftWidth, getComputedStyle(row).borderTopWidth]]))), { clip11: ['1px', '1px'], clip12: ['5px', '1px'], clip13: ['0px', '0px'] })

@@ -148,3 +148,5 @@ Try again: 'Riprova'
 'Opening Quick Paste or Quick Clip Paste hides the main window and the history window, as on macOS. When it closes, they come back behind the app you pasted into.': 'Aprire l’incolla rapido o l’incolla rapido clip nasconde la finestra principale e la finestra della cronologia, come su macOS. Alla chiusura tornano dietro l’app in cui hai incollato.'
 'Quick Paste and Quick Clip Paste Options': 'Opzioni di incolla rapido e incolla rapido clip'
 'Configure the behavior of the Quick Paste and Quick Clip Paste windows when selecting items. The same options apply to both windows.': 'Configura il comportamento delle finestre incolla rapido e incolla rapido clip quando si selezionano gli elementi. Le stesse opzioni valgono per entrambe le finestre.'
+"Show Keyboard Help in Quick Clip Paste": "Mostra l’aiuto della tastiera nella finestra incolla rapido clip"
+"The line of keys at the bottom of the Quick Clip Paste window. You can also hide it with the X at its end.": "La riga dei tasti in fondo alla finestra incolla rapido clip. Puoi anche nasconderla con la X alla sua fine."

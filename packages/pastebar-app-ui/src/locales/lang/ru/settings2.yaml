@@ -148,3 +148,5 @@ Try again: 'Повторить'
 'Opening Quick Paste or Quick Clip Paste hides the main window and the history window, as on macOS. When it closes, they come back behind the app you pasted into.': 'При открытии быстрой вставки или быстрой вставки клипов главное окно и окно истории скрываются, как в macOS. После закрытия они возвращаются за приложение, в которое вы вставили.'
 'Quick Paste and Quick Clip Paste Options': 'Параметры быстрой вставки и быстрой вставки клипов'
 'Configure the behavior of the Quick Paste and Quick Clip Paste windows when selecting items. The same options apply to both windows.': 'Настройте поведение окон быстрой вставки и быстрой вставки клипов при выборе элементов. Одни и те же параметры действуют в обоих окнах.'
+"Show Keyboard Help in Quick Clip Paste": "Показывать подсказки клавиш в окне быстрой вставки клипов"
+"The line of keys at the bottom of the Quick Clip Paste window. You can also hide it with the X at its end.": "Строка с клавишами внизу окна быстрой вставки клипов. Её также можно скрыть крестиком в конце строки."

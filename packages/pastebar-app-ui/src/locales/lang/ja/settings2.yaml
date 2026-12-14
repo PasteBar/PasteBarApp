@@ -137,3 +137,5 @@ The boards have their default sizes again: ボードがデフォルトのサイ�
 'Opening Quick Paste or Quick Clip Paste hides the main window and the history window, as on macOS. When it closes, they come back behind the app you pasted into.': 'クイックペーストまたはクイッククリップペーストを開くと、macOS と同じようにメインウィンドウと履歴ウィンドウが隠れます。閉じると、貼り付け先のアプリの後ろに戻ります。'
 'Quick Paste and Quick Clip Paste Options': 'クイックペーストとクイッククリップペーストのオプション'
 'Configure the behavior of the Quick Paste and Quick Clip Paste windows when selecting items. The same options apply to both windows.': '項目を選択したときのクイックペーストウィンドウとクイッククリップペーストウィンドウの動作を設定します。同じオプションが両方のウィンドウに適用されます。'
+"Show Keyboard Help in Quick Clip Paste": "クイッククリップペーストウィンドウにキーボードのヘルプを表示"
+"The line of keys at the bottom of the Quick Clip Paste window. You can also hide it with the X at its end.": "クイッククリップペーストウィンドウ下部のキーの一覧です。末尾の × でも非表示にできます。"

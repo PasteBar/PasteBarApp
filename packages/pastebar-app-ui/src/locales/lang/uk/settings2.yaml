@@ -148,3 +148,5 @@ Try again: 'Повторити'
 'Opening Quick Paste or Quick Clip Paste hides the main window and the history window, as on macOS. When it closes, they come back behind the app you pasted into.': 'Відкриття швидкої вставки або швидкої вставки кліпів приховує головне вікно і вікно історії, як у macOS. Після закриття вони повертаються позаду застосунку, у який ви вставили.'
 'Quick Paste and Quick Clip Paste Options': 'Параметри швидкої вставки і швидкої вставки кліпів'
 'Configure the behavior of the Quick Paste and Quick Clip Paste windows when selecting items. The same options apply to both windows.': 'Налаштуйте поведінку вікон швидкої вставки і швидкої вставки кліпів під час вибору елементів. Ті самі параметри діють в обох вікнах.'
+"Show Keyboard Help in Quick Clip Paste": "Показувати підказки клавіш у вікні швидкої вставки кліпів"
+"The line of keys at the bottom of the Quick Clip Paste window. You can also hide it with the X at its end.": "Рядок із клавішами внизу вікна швидкої вставки кліпів. Його також можна приховати хрестиком у кінці рядка."

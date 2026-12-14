@@ -5,6 +5,7 @@
 ### Patch Changes
 
 - Quick Clip Paste: a new window to paste any clip of the current collection, as Quick Paste does for the history. Tabs, boards and clips are in three columns with their colors, the current tab first and a pinned board for the pinned clips. The arrow keys move through them, Enter pastes, and typing searches all clips, with the words found highlighted. Clips Show of a board is used. It opens with its own global hotkey, set in Settings, or from View > Quick Clip Paste Window
+- Quick Clip Paste: the line of keys at the bottom of the window can be hidden with the X at its end. A small (?) in the bottom right corner of the clips, when they do not scroll, then shows it again, as does Show Keyboard Help in Quick Clip Paste in User Preferences. It is shown by default
 - Forms: Space, Tab, Space, Space, Tab and Tab, Space, Tab in Key Press After Paste, to tick a checkbox and go on to the next field (#369)
 - Clips with a key press after paste: the text is pasted again before the key press. Pasted right after the copy, it could be lost while PasteBar saved the copy to its history, and only the key was pressed
 - Clipboard history: a Secret Apps List. Text copied from the apps in it, such as KeePass, is saved as Secret and masked. An app is added to it from the menu of a history item copied from that app, which masks the item too, and removed from it there again. Another switch saves as Secret what password managers mark as concealed when they copy it. Both are off until turned on (#326)
