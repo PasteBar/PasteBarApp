@@ -347,8 +347,11 @@ extern "C" {
 /// its dialog (the picture of the list, checked every second) and lets macOS ask too, once in a run. Checked
 /// each time: the user can skip the dialog at the start, or turn the permission off later.
 pub fn can_press_keys(app: &AppHandle) -> bool {
+  // The live answer first: the request of the App Store build (CGRequestPostEventAccess) keeps its first
+  // answer until PasteBar starts again, so after the switch is turned on it alone would still say no, and
+  // the dialog would open after each paste
   #[cfg(target_os = "macos")]
-  if !ask_for_accessibility() {
+  if !is_accessibility_trusted() && !ask_for_accessibility() {
     // A paste from Quick Paste with "auto-close" off: its window stays on top and would cover the dialog
     crate::quick_paste::close_shown_without_hiding(app);
     app_windows::spawn_open(app, app_windows::OpenWindows::MAIN);
