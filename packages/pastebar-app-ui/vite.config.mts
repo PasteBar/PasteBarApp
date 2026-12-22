@@ -17,7 +17,7 @@ const ReactCompilerConfig = {
   target: '19', // '17' | '18' | '19'
 }
 
-let pastebarAppPackage
+let pastebarAppPackage: { default: { version: string } }
 const pastebarUIVersion = require('./package.json').version
 
 

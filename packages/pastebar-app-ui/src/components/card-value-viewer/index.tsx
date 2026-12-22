@@ -58,7 +58,7 @@ const highlightSearchTermInNode = (
         part
       )
     })
-  } else if (isValidElement(node)) {
+  } else if (isValidElement<{ text?: unknown; children?: ReactNode }>(node)) {
     if (node?.props?.text && typeof node.props.text === 'string') {
       const parts = node.props.text.split(searchRegex)
       const ref = createRef()

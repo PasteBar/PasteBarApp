@@ -1,10 +1,13 @@
 {
   "compilerOptions": {
     "composite": true,
+    "target": "ESNext",
+    "strict": true,
+    "skipLibCheck": true,
     "module": "ESNext",
-    "moduleResolution": "Node",
+    "moduleResolution": "bundler",
     "resolveJsonModule": true,
     "allowSyntheticDefaultImports": true
   },
-  "include": ["vite.config.mts", "src/lib/i18n-vite-loaded/loader.ts"]
+  "include": ["vite.config.mts", "src/lib/i18n-vite-loaded"]
 }

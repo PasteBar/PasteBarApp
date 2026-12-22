@@ -9,7 +9,7 @@ import { Button } from '~/components/ui'
 import { useWindowDimensions } from '~/hooks/use-window-dimensions'
 
 type ModalState = {
-  portalRef: React.RefObject<HTMLDivElement> | undefined
+  portalRef: React.RefObject<HTMLDivElement | null> | undefined
   onOutsideClick?: () => void
   noFooter?: boolean
   isLargeModal?: boolean
@@ -131,7 +131,7 @@ const Modal: ModalType = ({
   onOutsideClick = () => {},
   children,
 }) => {
-  const portalRef = React.useRef(null)
+  const portalRef = React.useRef<HTMLDivElement>(null)
   return (
     <Dialog.Root open={open} onOpenChange={handleClose}>
       <Portal.Portal ref={portalRef}>

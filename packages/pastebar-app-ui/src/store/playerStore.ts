@@ -21,8 +21,8 @@ export type Song = {
 }
 
 export interface PlayerStoreState {
-  audioPlayerRef: React.RefObject<HTMLAudioElement> | null
-  setAudioPlayerRef: (audioPlayerRef: React.RefObject<HTMLAudioElement>) => void
+  audioPlayerRef: React.RefObject<HTMLAudioElement | null> | null
+  setAudioPlayerRef: (audioPlayerRef: React.RefObject<HTMLAudioElement | null>) => void
   setSongList: (songs: Song[]) => void
   trustedAudioIds: UniqueIdentifier[]
   addTrustedAudioId: (id: UniqueIdentifier) => void
@@ -290,7 +290,7 @@ export const playerStore = createStore<PlayerStoreState>()(
           currentSongIndex: index,
         }))
       },
-      setAudioPlayerRef: (audioPlayerRef: React.RefObject<HTMLAudioElement>) =>
+      setAudioPlayerRef: (audioPlayerRef: React.RefObject<HTMLAudioElement | null>) =>
         set(() => ({
           audioPlayerRef,
         })),

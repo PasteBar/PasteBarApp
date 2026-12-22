@@ -20,7 +20,7 @@ export interface ClipboardHistoryStoreState {
   addToGenerateLinkMetaDataInProgress: (historyId: UniqueIdentifier) => void
   removeToGenerateLinkMetaDataInProgress: (historyId: UniqueIdentifier) => void
   clipboardHistoryGenerateLinkMetaDataInProgress: UniqueIdentifier[]
-  historyListSimpleBar: React.RefObject<HTMLElement> | null
+  historyListSimpleBar: React.RefObject<HTMLElement | null> | null
   clipboardHistory: ClipboardHistoryItem[]
   newClipboardHistory: ClipboardHistoryItem[]
   foundClipboardHistory: ClipboardHistoryItem[]
@@ -28,7 +28,7 @@ export interface ClipboardHistoryStoreState {
    * another list, and they are still these results */
   foundClipboardHistorySource: ClipboardHistoryItem[] | null
   newClipboardHistoryCount: number
-  setHistoryListSimpleBar: (historyListSimpleBar: React.RefObject<HTMLElement>) => void
+  setHistoryListSimpleBar: (historyListSimpleBar: React.RefObject<HTMLElement | null>) => void
   generateLinkMetaData: (
     historyId: UniqueIdentifier,
     url: string,
@@ -207,7 +207,7 @@ export const clipboardHistoryStore = createStore<ClipboardHistoryStoreState>()(
         historyListSimpleBar?.current.scrollTo({ top: 0, behavior: 'auto' })
       }
     },
-    setHistoryListSimpleBar(historyListSimpleBar: React.RefObject<HTMLElement>) {
+    setHistoryListSimpleBar(historyListSimpleBar: React.RefObject<HTMLElement | null>) {
       set(() => ({
         historyListSimpleBar,
       }))

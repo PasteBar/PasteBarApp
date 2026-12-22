@@ -39,7 +39,7 @@ export function BoardEdit({
   boardName: string
   boardSubtitle: string
   isNewBoard: boolean
-  scrollRef?: React.RefObject<HTMLDivElement>
+  scrollRef?: React.RefObject<HTMLDivElement | null>
   boardId: UniqueIdentifier
   boardColor: string | null
   boardBorderWidth: number

@@ -35,6 +35,7 @@ export const ClipFormKeyPressDisplayValueMap = {
   Tab: 'Tab',
   Enter: 'Enter',
   TabTab: '2 Tabs',
+  EnterEnter: '2 Enters',
   TabTabTab: '3 Tabs',
   TabEnter: 'Tab, Enter',
   TabTabEnter: '2Tabs, Enter',

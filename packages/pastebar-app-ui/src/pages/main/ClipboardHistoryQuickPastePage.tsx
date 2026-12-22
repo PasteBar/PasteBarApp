@@ -1361,7 +1361,7 @@ const SearchInput = React.memo(
   }: {
     searchTerm: string
     setSearchTerm: (value: string) => void
-    searchHistoryInputRef: React.RefObject<HTMLInputElement>
+    searchHistoryInputRef: React.RefObject<HTMLInputElement | null>
     t: (key: string, options?: Record<string, unknown>) => string
   }) => (
     <Box className="flex flex-row bg-slate-100 dark:bg-slate-700 rounded-md p-0 items-center h-[40px] mb-3">

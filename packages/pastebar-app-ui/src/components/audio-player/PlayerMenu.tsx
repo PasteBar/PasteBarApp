@@ -256,7 +256,7 @@ export function SortableSong({
   hasDragged: boolean
   playSong: (id: UniqueIdentifier) => void
   currentProgress: number
-  currentSongRef: React.RefObject<HTMLLIElement>
+  currentSongRef: React.RefObject<HTMLLIElement | null>
 }) {
   const { setNodeRef, listeners, transform, transition, isDragging } = useSortable({
     id: song.id,

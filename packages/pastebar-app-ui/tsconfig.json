@@ -10,7 +10,7 @@
     "strict": true,
     "forceConsistentCasingInFileNames": true,
     "module": "ESNext",
-    "moduleResolution": "Node",
+    "moduleResolution": "bundler",
     "resolveJsonModule": true,
     "isolatedModules": true,
     "noEmit": true,
@@ -22,7 +22,26 @@
     }
   },
   "include": ["src"],
-  "exclude": ["node_modules", "src-tauri", "dist-ui", ".next"],
+  "exclude": [
+    "node_modules",
+    "src-tauri",
+    "dist-ui",
+    ".next",
+    // Part of the Vite config: tsconfig.node.json checks it
+    "src/lib/i18n-vite-loaded",
+    // Not used by the app, and made for packages and files that are not here
+    "src/components/atoms/date-picker",
+    "src/components/libs/react-twitter-embed/tests",
+    "src/components/molecules/modal/side-modal.tsx",
+    "src/components/molecules/modal/stepped-modal.tsx",
+    "src/components/molecules/search-bar.tsx",
+    "src/components/molecules/select",
+    "src/components/molecules/tag-grid.tsx",
+    "src/components/molecules/tag-input",
+    "src/components/notification",
+    "src/components/search-modal",
+    "src/libs/hooks/_useAuth.ts"
+  ],
   "references": [
     {
       "path": "./tsconfig.node.json"

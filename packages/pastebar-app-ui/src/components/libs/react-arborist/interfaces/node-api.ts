@@ -17,7 +17,7 @@ type Params<T> = {
 export class NodeApi<T = any> {
   tree: TreeApi<T>
   id: string
-  data: Record<string, any>
+  data: T & Record<string, any>
   level: number
   children: NodeApi<T>[] | null
   parent: NodeApi<T> | null
@@ -27,7 +27,7 @@ export class NodeApi<T = any> {
   constructor(params: Params<T>) {
     this.tree = params.tree
     this.id = params.id
-    this.data = params.data
+    this.data = params.data as T & Record<string, any>
     this.level = params.level
     this.children = params.children
     this.parent = params.parent

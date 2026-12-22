@@ -183,7 +183,7 @@ export default class BBCodeParser {
     this.codes = Object.keys(codes).map(regex => {
       const replacement = codes[regex]
       const tagNameMatch = regex.match(/\\\[(.+?)\\\]/)
-      const tagName = tagNameMatch ? tagNameMatch[1] : null ?? 'unknown'
+      const tagName = tagNameMatch ? tagNameMatch[1] : 'unknown'
 
       return {
         tag: tagName,
@@ -318,7 +318,7 @@ const MaskComponent = ({ txt, id }: { txt: string | React.ReactNode; id: number 
           .split(/(\s+)/) // Split by whitespace but keep the whitespace in the result
           .map(segment => (/\s/.test(segment) ? segment : maskWord(segment)))
           .join('')
-      : React.isValidElement(txt)
+      : React.isValidElement<{ children?: React.ReactNode }>(txt)
         ? React.cloneElement(
             txt,
             { ...txt.props, key: 'parent-' + Math.random() * 1000 },
@@ -349,7 +349,7 @@ const BlankComponent = ({ txt, id }: { txt: string | React.ReactNode; id: number
           .split('')
           .map(char => (/\s/.test(char) ? char : '█'))
           .join('')
-      : React.isValidElement(txt)
+      : React.isValidElement<{ children?: React.ReactNode }>(txt)
         ? React.cloneElement(
             txt,
             { ...txt.props, key: 'parent-' + Math.random() * 1000 },
