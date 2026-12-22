@@ -24,6 +24,7 @@ import { appSettings } from './lib/commands'
 import ClipboardHistoryQuickPastePage from './pages/main/ClipboardHistoryQuickPastePage'
 import QuickClipPastePage from './pages/main/QuickClipPastePage'
 import {
+  clipboardHistoryStore as historyStore,
   clipboardHistoryStoreAtom,
   forgetLaterMask,
   ShownText,
@@ -253,21 +254,14 @@ function QuickPasteApp() {
             queryKey: ['get_clipboard_history_pinned'],
           })
 
-          // Show the new item and start again with the first page, unless the user is
-          // already moving through the list
-          if (!isQuickPasteSelectionMoved.value) {
-            setTimeout(() => {
-              if (isQuickPasteSelectionMoved.value) return
+          // Never scrolls: at the top the new item is there anyway, and further down the user is looking at
+          // something. Starts again with the first page only at the top, or the list would become too short.
+          setTimeout(() => {
+            const list = historyStore.getState().historyListSimpleBar?.current
+            if (isQuickPasteSelectionMoved.value || (list?.scrollTop ?? 0) > 0) return
 
-              clipboardHistoryStore.scrollToTopHistoryList()
-            }, 100)
-
-            setTimeout(() => {
-              if (isQuickPasteSelectionMoved.value) return
-
-              keepFirstClipboardHistoryPage(queryClient)
-            }, 1000)
-          }
+            keepFirstClipboardHistoryPage(queryClient)
+          }, 1000)
 
           invoke('build_system_menu')
         }

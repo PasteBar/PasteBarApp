@@ -88,6 +88,22 @@ const scenarios = {
     check('8  wheel down, then Down shows item 6', num(s) === 6 && s.visible, { scrolled, s })
     await browser.close()
   },
+  async 'scrolling away from the selected item'() {
+    const { browser, page } = await open()
+    await press(page, 'ArrowDown', 5)
+    await page.waitForTimeout(100)
+    await page.mouse.move(150, 250)
+    const tops = [(await state(page)).scroll]
+    // Down, and back past the selected item, whose row is rendered again on the way
+    for (const dy of [...Array(8).fill(200), ...Array(10).fill(-200)]) {
+      await page.mouse.wheel(0, dy)
+      await page.waitForTimeout(120)
+      tops.push((await state(page)).scroll)
+    }
+    const isEven = tops.every((top, i) => !i || top === 0 || Math.abs(Math.abs(top - tops[i - 1]) - 200) <= 2)
+    check('8b the wheel right after the keys: each step moves by its own size', isEven && Math.max(...tops) > 1500 && tops.at(-1) === 0, tops)
+    await browser.close()
+  },
   async 'pinned items'() {
     const { browser, page } = await open({ pinned: 3 })
     const seen = []
@@ -263,6 +279,32 @@ const scenarios = {
     await page.waitForTimeout(1600)
     const s = await state(page)
     check('12 nothing selected by the user: the new copy is selected', num(s) === 61 && s.visible, s)
+    await browser.close()
+  },
+  async 'a copy made elsewhere after scrolling with the mouse'() {
+    const { browser, page } = await open()
+    // The visible rows from the top: the item, and where it is
+    const visible = () => page.evaluate(() => {
+      const list = document.querySelector('#quick-paste-history-list div[style*="overflow"]')
+      const from = list.getBoundingClientRect().top
+      return [...list.querySelectorAll('.history-item')]
+        .map(e => ({ item: e.textContent.match(/item (\d+)/)[1], box: e.getBoundingClientRect() }))
+        .filter(({ box }) => box.bottom > from + 1)
+        .sort((a, b) => a.box.top - b.box.top)
+        .map(({ item, box }) => [item, Math.round(box.top)])
+    })
+    await page.mouse.move(150, 250)
+    const seen = []
+    // Near the top, the first visible item itself copied again, and far down after more pages are loaded
+    for (const [copy, turns] of [['new', 4], ['again', 8], ['new', 60]]) {
+      for (let i = 0; i < turns; i++) { await page.mouse.wheel(0, 120); await page.waitForTimeout(25) }
+      await page.waitForTimeout(700)
+      const [[first], [item, before]] = await visible()
+      await page.evaluate(id => id ? window.__recapture(id) : window.__capture(), copy === 'again' ? `h${first}` : null)
+      const at = async ms => { await page.waitForTimeout(ms); return (await visible()).find(row => row[0] === item)?.[1] ?? null }
+      seen.push([copy, item, before, await at(300), await at(1400)])
+    }
+    check('12b scrolled with the mouse, then new copies: the visible items stay', seen.every(([, , before, soon, later]) => Math.abs(before - soon) < 2 && Math.abs(before - later) < 2 && later !== null), seen)
     await browser.close()
   },
   async 'auto-update off'() {

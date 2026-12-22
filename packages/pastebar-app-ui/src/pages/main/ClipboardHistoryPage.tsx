@@ -5,7 +5,6 @@ import {
   useRef,
   useState,
   type CSSProperties,
-  type ReactNode,
 } from 'react'
 import {
   defaultDropAnimation,
@@ -76,7 +75,7 @@ import { flushSync } from 'react-dom'
 import { useHotkeys } from 'react-hotkeys-hook'
 import { useTranslation } from 'react-i18next'
 import { useLocation, useNavigate } from 'react-router-dom'
-import { VariableSizeList, type ListChildComponentProps } from 'react-window'
+import { VariableSizeList } from 'react-window'
 import InfiniteLoader from 'react-window-infinite-loader'
 import useResizeObserver from 'use-resize-observer'
 
@@ -87,7 +86,6 @@ import {
   BatchProcessor,
   calculateDynamicOverscan,
   // PerformanceMonitor,
-  RowHeightCache,
   // ScrollVelocityTracker,
 } from '~/lib/performance-utils'
 import {
@@ -149,6 +147,7 @@ import { useDebounce } from '~/hooks/use-debounce'
 import useDeleteConfirmationTimer from '~/hooks/use-delete-confirmation-items'
 import { wasLayerOpenAtEscape } from '~/hooks/use-escape-hides-window'
 import useKeyboardDeleteConfirmation from '~/hooks/use-keyboard-delete-confirmation'
+import { useHistoryRowHeights } from '~/hooks/use-history-row-heights'
 import { useSignal } from '~/hooks/use-signal'
 import {
   specialCopiedItem,
@@ -169,6 +168,7 @@ import {
   HistorySearchBar,
   useIsSearchAboveList,
 } from '../components/ClipboardHistory/HistorySearchBar'
+import { HistoryListRow } from '../components/ClipboardHistory/HistoryListRow'
 import { ClipboardHistoryWindowIcons } from '../components/ClipboardHistory/ClipboardHistoryWindowIcons'
 import { Dashboard } from '../components/Dashboard'
 import { ClipCardLargeView } from '../components/Dashboard/components/ClipCardLargeView'
@@ -223,20 +223,8 @@ const loadPrismComponents = async () => {
   Prism.languages['shell'] = Prism.languages['shell-session']
 }
 
-// A row of the history list. Its content comes from the page as itemData, so the row stays the same component.
-function HistoryListRow({
-  data: renderRow,
-  index,
-  style,
-}: ListChildComponentProps<
-  (props: { index: number; style: CSSProperties }) => ReactNode
->) {
-  return <>{renderRow({ index, style })}</>
-}
-
 export default function ClipboardHistoryPage() {
   // Performance optimization instances
-  const rowHeightCache = useRef(new RowHeightCache(60))
 
   // Batch processors for state updates
   const expandedBatchProcessor = useRef(
@@ -329,6 +317,8 @@ export default function ClipboardHistoryPage() {
 
   // Add pinned item navigation state using navigation context approach
   const keyboardIndexSelectedPinnedItem = useSignal<number>(-1)
+  // The selected item when the user scrolled with the mouse: the list does not go back to it until a key is used
+  const scrolledAwayFromItemId = useRef<UniqueIdentifier | null>(null)
   
   // Track if pinned history panel was auto-opened by keyboard navigation
   const pinnedPanelAutoOpenedByKeyboard = useSignal<boolean>(false)
@@ -1265,6 +1255,8 @@ export default function ClipboardHistoryPage() {
           if (showLargeViewHistoryId.value) {
             showLargeViewHistoryId.value = nextItem.historyId
           }
+        } else {
+          showSelectedItem()
         }
       }
     },
@@ -1543,6 +1535,9 @@ export default function ClipboardHistoryPage() {
       ) {
         // Navigate to first history item
         if (clipboardHistory.length > 0) {
+          if (keyboardSelectedItemId.value === clipboardHistory[0].historyId) {
+            showSelectedItem()
+          }
           keyboardSelectedItemId.value = clipboardHistory[0].historyId
           scrollToTopHistoryList()
           if (showLargeViewHistoryId.value) {
@@ -1603,6 +1598,9 @@ export default function ClipboardHistoryPage() {
           : -1
         const newIndex = Math.max(0, currentIndex - 5)
         if (clipboardHistory[newIndex]) {
+          if (newIndex === currentIndex) {
+            showSelectedItem()
+          }
           keyboardSelectedItemId.value = clipboardHistory[newIndex].historyId
           if (showLargeViewHistoryId.value) {
             showLargeViewHistoryId.value = clipboardHistory[newIndex].historyId
@@ -1654,6 +1652,9 @@ export default function ClipboardHistoryPage() {
           : -1
         const newIndex = Math.min(clipboardHistory.length - 1, currentIndex + 5)
         if (clipboardHistory[newIndex]) {
+          if (newIndex === currentIndex) {
+            showSelectedItem()
+          }
           keyboardSelectedItemId.value = clipboardHistory[newIndex].historyId
           if (showLargeViewHistoryId.value) {
             showLargeViewHistoryId.value = clipboardHistory[newIndex].historyId
@@ -1842,7 +1843,16 @@ export default function ClipboardHistoryPage() {
   }, [currentNavigationContext.value, keyboardSelectedItemId.value, clipboardHistory])
 
   useEffect(() => {
-    if (keyboardSelectedItemId.value && listRef.current) {
+    // Another item is selected: the list follows it
+    scrolledAwayFromItemId.current = null
+  }, [keyboardSelectedItemId.value])
+
+  useEffect(() => {
+    if (
+      keyboardSelectedItemId.value &&
+      keyboardSelectedItemId.value !== scrolledAwayFromItemId.current &&
+      listRef.current
+    ) {
       const selectedIndex = keyboardSelectedItemId.value
         ? historyIndexMap.get(keyboardSelectedItemId.value) ?? -1
         : -1
@@ -1852,6 +1862,22 @@ export default function ClipboardHistoryPage() {
       }
     }
   }, [keyboardSelectedItemId.value, clipboardHistory])
+
+  function onUserScroll() {
+    scrolledAwayFromItemId.current = keyboardSelectedItemId.value
+  }
+
+  // For a key that cannot move the selection any further
+  function showSelectedItem() {
+    scrolledAwayFromItemId.current = null
+    const selectedIndex = keyboardSelectedItemId.value
+      ? historyIndexMap.get(keyboardSelectedItemId.value) ?? -1
+      : -1
+    if (selectedIndex !== -1) {
+      // @ts-expect-error - scrollToItem is not in the types
+      listRef.current?.scrollToItem?.(selectedIndex, 'smart')
+    }
+  }
 
   useEffect(() => {
     const listenToClipboardUnlisten = listen(
@@ -1897,7 +1923,6 @@ export default function ClipboardHistoryPage() {
 
     // Cleanup on unmount
     return () => {
-      rowHeightCache.current.clear()
       expandedBatchProcessor.current.clear()
       wrappedTextBatchProcessor.current.clear()
     }
@@ -1968,15 +1993,12 @@ export default function ClipboardHistoryPage() {
     }
   }
 
-  function getRowHeight(index: number): number {
-    return rowHeightCache.current.get(index)
-  }
-
-  function setRowHeight(index: number, size: number) {
-    rowHeightCache.current.set(index, size)
-    // @ts-expect-error - resetAfterIndex is not in the types
-    listRef.current?.resetAfterIndex?.(index)
-  }
+  const { getRowHeight, setRowHeight, keepMountedList, keepMountedScroller } =
+    useHistoryRowHeights({
+      clipboardHistory,
+      historyPreviewLineLimit,
+      isHistoryTimeHidden,
+    })
 
   // Create sensors at the top level
   const pointerSensor = useSensor(PointerSensor, {
@@ -2126,6 +2148,7 @@ export default function ClipboardHistoryPage() {
     return (
       <ClipboardHistoryRow
         isScrolling={isScrolling}
+        isScrolledAway={() => historyId === scrolledAwayFromItemId.current}
         isLargeView={historyId === showLargeViewHistoryId.value}
         isWindows={isWindows}
         isAutoGenerateLinkCardsEnabled={isAutoGenerateLinkCardsEnabled}
@@ -3096,6 +3119,8 @@ export default function ClipboardHistoryPage() {
                           onScroll={(_e: Event, isScroll) => {
                             setIsScrolling(isScroll)
                           }}
+                          onWheelCapture={onUserScroll}
+                          onPointerDownCapture={onUserScroll}
                           className={`animate-in fade-in mr-[-10px] ${
                             hasSearchOrFilter ? 'mt-[20px]' : ''
                           }`}
@@ -3276,9 +3301,10 @@ export default function ClipboardHistoryPage() {
                                           }
                                           !debouncedSearchTerm && onItemsRendered(e)
                                         }}
-                                        ref={mergeRefs(listRef, ref)}
+                                        ref={mergeRefs(listRef, keepMountedList, ref)}
                                         outerRef={mergeRefs(
                                           historyListSimpleBarRef,
+                                          keepMountedScroller,
                                           scrollableNodeRef
                                         )}
                                         innerRef={contentNodeRef}

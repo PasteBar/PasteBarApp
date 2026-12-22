@@ -3,7 +3,6 @@ import {
   Dispatch,
   SetStateAction,
   useEffect,
-  useLayoutEffect,
   useMemo,
   useRef,
 } from 'react'
@@ -19,6 +18,7 @@ import { Check, Dot, Star } from 'lucide-react'
 import { Highlight, themes } from 'prism-react-renderer'
 import { useTranslation } from 'react-i18next'
 
+import { getImagePreviewStyle } from '~/lib/history-row-height'
 import { ensureUrlPrefix, getSelectedText } from '~/lib/utils'
 
 import ImageWithFallback from '~/components/atoms/image/image-with-fallback-on-error'
@@ -28,6 +28,7 @@ import ToolTip from '~/components/atoms/tooltip'
 import { Badge, Box } from '~/components/ui'
 import YoutubeEmbed from '~/components/video-player/YoutubeEmbed'
 
+import { useMeasureHistoryRow, type SetRowHeight } from '~/hooks/use-history-row-heights'
 import { useSignal } from '~/hooks/use-signal'
 
 import { ClipboardHistoryItem, LinkMetadata } from '~/types/history'
@@ -101,7 +102,7 @@ interface ClipboardHistoryQuickPasteRowProps {
   setSelectHistoryItem?: (id: UniqueIdentifier) => void
   clipboard?: ClipboardHistoryItem
   isDark: boolean
-  setRowHeight?: (index: number, height: number) => void
+  setRowHeight?: SetRowHeight
   setHistoryFilters?: Dispatch<SetStateAction<string[]>>
   setAppFilters?: Dispatch<SetStateAction<string[]>>
   isSingleClickToCopyPaste?: boolean
@@ -189,27 +190,21 @@ export function ClipboardHistoryQuickPasteRowComponent({
     id: isPinnedTop ? `${clipboard?.historyId}::pinned` : clipboard?.historyId ?? 'id',
   })
 
-  useLayoutEffect(() => {
-    if (
-      rowRef.current?.clientHeight &&
-      contentElementRendered.value &&
-      index !== undefined
-    ) {
-      requestAnimationFrame(() => {
-        requestAnimationFrame(() => {
-          rowRef?.current && setRowHeight(index, rowRef?.current.clientHeight + 4)
-        })
-      })
-    }
-    // eslint-disable-next-line
-  }, [
-    contentElementRendered.value,
-    rowRef.current?.clientHeight,
-    setRowHeight,
-    timeAgo,
-    showTimeAgo,
+  useMeasureHistoryRow({
+    rowRef,
     index,
-  ])
+    rowTop: style?.top,
+    clipboard,
+    setRowHeight,
+    dependencies: [
+      contentElementRendered.value,
+      historyPreviewLineLimit,
+      timeAgo,
+      showTimeAgo,
+      isExpanded,
+      isWrapText,
+    ],
+  })
 
   useEffect(() => {
     if (isKeyboardSelected && rowKeyboardRef.current && !isScrolling) {
@@ -218,16 +213,6 @@ export function ClipboardHistoryQuickPasteRowComponent({
       })
     }
   }, [isKeyboardSelected, rowKeyboardRef.current, isScrolling])
-
-  useEffect(() => {
-    requestAnimationFrame(() => {
-      requestAnimationFrame(() => {
-        index !== undefined &&
-          rowRef?.current &&
-          setRowHeight(index, rowRef?.current.clientHeight + 4)
-      })
-    })
-  }, [isExpanded, isWrapText])
 
   if (!clipboard) {
     return null
@@ -532,6 +517,14 @@ export function ClipboardHistoryQuickPasteRowComponent({
                 // Single-click in quick paste mode triggers copy+paste
                 onCopyPaste(clipboard.historyId)
               } else {
+                // The first click only selects the item, also on a link. The next one opens it.
+                if (
+                  !isPinnedTop &&
+                  !isKeyboardSelected &&
+                  (e.target as Element).closest('[data-opens-link]')
+                ) {
+                  e.stopPropagation()
+                }
                 setKeyboardSelected(clipboard.historyId)
                 hoveringHistoryRowId.value = !isPinnedTop
                   ? clipboard.historyId
@@ -653,7 +646,10 @@ export function ClipboardHistoryQuickPasteRowComponent({
                     src={clipboard.imageDataUrl}
                     draggable={false}
                     decoding="async"
-                    height={clipboard.imageHeight}
+                    style={getImagePreviewStyle(
+                      clipboard.imageWidth,
+                      clipboard.imageHeight
+                    )}
                     onLoad={() => {
                       contentElementRendered.value = true
                     }}

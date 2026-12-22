@@ -120,48 +120,6 @@ export class ScrollVelocityTracker {
 }
 
 /**
- * Efficient row height cache using Map instead of object spread
- */
-export class RowHeightCache {
-  private heights: Map<number, number>
-  private defaultHeight: number
-
-  constructor(defaultHeight: number = 60) {
-    this.heights = new Map()
-    this.defaultHeight = defaultHeight
-  }
-
-  get(index: number): number {
-    return this.heights.get(index) ?? this.defaultHeight
-  }
-
-  set(index: number, height: number): void {
-    // Only update if height actually changed
-    if (this.heights.get(index) !== height) {
-      this.heights.set(index, height)
-    }
-  }
-
-  clear(): void {
-    this.heights.clear()
-  }
-
-  clearAfterIndex(index: number): void {
-    const keysToDelete: number[] = []
-    for (const key of this.heights.keys()) {
-      if (key >= index) {
-        keysToDelete.push(key)
-      }
-    }
-    keysToDelete.forEach(key => this.heights.delete(key))
-  }
-
-  get size(): number {
-    return this.heights.size
-  }
-}
-
-/**
  * Performance monitoring utility
  */
 export class PerformanceMonitor {

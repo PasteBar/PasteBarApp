@@ -16,7 +16,6 @@ import {
   settingsStoreAtom,
 } from '~/store'
 import { useAtomValue } from 'jotai'
-import { throttle } from 'lodash-es'
 import { ArrowDownFromLine, ArrowUpToLine, Search } from 'lucide-react'
 import { OverlayScrollbarsComponent } from 'overlayscrollbars-react'
 import { Prism } from 'prism-react-renderer'
@@ -47,10 +46,12 @@ import {
 } from '~/hooks/queries/use-history-items'
 import { useCopyPasteHistoryItem } from '~/hooks/use-copypaste-history-item'
 import { useDebounce } from '~/hooks/use-debounce'
+import { useHistoryRowHeights } from '~/hooks/use-history-row-heights'
 import { useShowLinksWithKey } from '~/hooks/use-show-links-with-key'
 import { useSignal } from '~/hooks/use-signal'
 
 import { ClipboardHistoryQuickPasteRow } from '../components/ClipboardHistory/ClipboardHistoryQuickPasteRow'
+import { HistoryListRow } from '../components/ClipboardHistory/HistoryListRow'
 
 const altKeys = ['Alt', 'Meta']
 const ctrlKeys = ['Control']
@@ -257,7 +258,6 @@ export default function ClipboardHistoryQuickPastePage() {
   const [currentTopItemTimeAgo, setCurrentTopItemTimeAgo] = useState('')
 
   const listRef = useRef(null)
-  const rowHeights = useRef<{ [key: string]: number }>({})
   const searchHistoryInputRef = useRef<HTMLInputElement | null>(null)
   // From the letter that opens the search until its field has the focus
   const isSearchOpeningRef = useRef(false)
@@ -272,15 +272,12 @@ export default function ClipboardHistoryQuickPastePage() {
     }
   }, [debouncedSearchTerm])
 
-  const onScrollCallback = throttle(
-    () => {
-      if (Date.now() - lastKeyboardMoveRef.current > 500) {
-        setIsScrolling(true)
-      }
-    },
-    300,
-    { leading: true }
-  )
+  // While the user scrolls, the selected row does not scroll itself into view
+  const onListScroll = () => {
+    if (!isScrolling && Date.now() - lastKeyboardMoveRef.current > 500) {
+      setIsScrolling(true)
+    }
+  }
 
   // The next scroll event is from the user, also right after a key press
   const onUserScroll = () => {
@@ -578,11 +575,8 @@ export default function ClipboardHistoryQuickPastePage() {
   }, [])
 
   useEffect(() => {
-    if (historyListSimpleBarRef.current) {
-      setHistoryListSimpleBar(historyListSimpleBarRef)
-      historyListSimpleBarRef.current.addEventListener('scroll', onScrollCallback)
-    }
-  }, [historyListSimpleBarRef.current])
+    setHistoryListSimpleBar(historyListSimpleBarRef)
+  }, [])
 
   useEffect(() => {
     if (
@@ -605,15 +599,13 @@ export default function ClipboardHistoryQuickPastePage() {
     }
   }
 
-  function getRowHeight(index: number): number {
-    return rowHeights.current[index] || 60
-  }
-
-  function setRowHeight(index: number, size: number) {
-    // @ts-expect-error - resetAfterIndex is not in the types
-    listRef.current?.resetAfterIndex && listRef.current?.resetAfterIndex(0)
-    rowHeights.current = { ...rowHeights.current, [index]: size }
-  }
+  const { getRowHeight, setRowHeight, keepMountedList, keepMountedScroller } =
+    useHistoryRowHeights({
+      clipboardHistory,
+      historyPreviewLineLimit,
+      isHistoryTimeHidden,
+      keepPlaceKey: searchKey,
+    })
 
   const setBrokenImageItem = useCallback(
     (id: UniqueIdentifier) => {
@@ -951,6 +943,93 @@ export default function ClipboardHistoryQuickPastePage() {
     }
   }, [])
 
+  // Not inline in the list, see HistoryListRow
+  const renderHistoryListRow = ({
+    index,
+    style,
+  }: {
+    index: number
+    style: React.CSSProperties
+  }) => {
+    const clipboard = clipboardHistory[index]
+    const { historyId, showTimeAgo, timeAgo } = clipboard
+
+    return (
+      <ClipboardHistoryQuickPasteRow
+        hasClipboardHistoryURLErrors={clipboardHistoryIdsURLErrors.includes(
+          historyId
+        )}
+        addToGenerateLinkMetaDataInProgress={
+          addToGenerateLinkMetaDataInProgress
+        }
+        isLinkCardPreviewEnabled={isAutoPreviewLinkCardsEnabled}
+        isAutoGenerateLinkCardsEnabled={
+          isAutoGenerateLinkCardsEnabled
+        }
+        isScrolling={isScrolling}
+        removeToGenerateLinkMetaDataInProgress={
+          removeToGenerateLinkMetaDataInProgress
+        }
+        addToClipboardHistoryIdsURLErrors={
+          addToClipboardHistoryIdsURLErrors
+        }
+        hasGenerateLinkMetaDataInProgress={clipboardHistoryGenerateLinkMetaDataInProgress.includes(
+          historyId
+        )}
+        isWindows={isWindows}
+        setHistoryFilters={setHistoryFilters}
+        setAppFilters={setAppFilters}
+        setSelectHistoryItem={() => {}}
+        onCopy={onCopyHistoryItem}
+        onCopyPaste={onCopyPasteHistoryItem}
+        isKeyboardSelected={keyboardSelectedItemId === historyId}
+        setKeyboardSelected={id => {
+          const index = clipboardHistory.findIndex(
+            item => item.historyId === id
+          )
+          if (index > -1) {
+            isQuickPasteSelectionMoved.value = true
+            keyboardIndexSelectedItem.value = index
+            keyboardIndexSelectedPinnedItem.value = -1
+          }
+        }}
+        setSavingItem={setSavingItem}
+        key={historyId}
+        isDeleting={false}
+        isSelected={false}
+        setBrokenImageItem={setBrokenImageItem}
+        isBrokenImage={brokenImageItems.includes(historyId)}
+        showTimeAgo={showTimeAgo && !isHistoryTimeHidden}
+        timeAgo={timeAgo}
+        isMoreLinesOnRight={isMoreLinesOnRight}
+        isExpanded={expandedItems.includes(historyId)}
+        isWrapText={wrappedTextItems.includes(historyId)}
+        searchTerm={hasSearchOrFilter ? debouncedSearchTerm : ''}
+        showSelectHistoryItems={false}
+        invalidateClipboardHistoryQuery={() => {
+          invalidateClipboardHistoryQuery()
+          doRefetchFindClipboardHistory()
+        }}
+        setExpanded={setExpanded}
+        setWrapText={setWrapText}
+        isDark={isDark}
+        setRowHeight={setRowHeight}
+        clipboard={clipboard}
+        removeLinkMetaData={removeLinkMetaData}
+        generateLinkMetaData={generateLinkMetaData}
+        isSingleClickToCopyPaste={
+          isSingleClickToCopyPaste ||
+          isSingleClickToCopyPasteQuickWindow
+        }
+        isSingleClickKeyboardFocus={isSingleClickKeyboardFocus}
+        isPlainLinks={isQuickPastePlainLinks}
+        historyPreviewLineLimit={historyPreviewLineLimit}
+        index={index}
+        style={style}
+      />
+    )
+  }
+
   return (
     isPrismLoaded && (
       <Box
@@ -1164,6 +1243,7 @@ export default function ClipboardHistoryQuickPastePage() {
               <div
                 className="relative"
                 id="quick-paste-history-list"
+                onScrollCapture={onListScroll}
                 onWheel={onUserScroll}
                 onPointerDownCapture={onUserScroll}
               >
@@ -1242,88 +1322,14 @@ export default function ClipboardHistoryQuickPastePage() {
                           }
                           !debouncedSearchTerm && onItemsRendered(e)
                         }}
-                        outerRef={historyListSimpleBarRef}
-                        ref={mergeRefs(listRef, ref)}
+                        outerRef={mergeRefs(
+                          historyListSimpleBarRef,
+                          keepMountedScroller
+                        )}
+                        ref={mergeRefs(listRef, keepMountedList, ref)}
+                        itemData={renderHistoryListRow}
                       >
-                        {({ index, style }) => {
-                          const clipboard = clipboardHistory[index]
-                          const { historyId, showTimeAgo, timeAgo } = clipboard
-
-                          return (
-                            <ClipboardHistoryQuickPasteRow
-                              hasClipboardHistoryURLErrors={clipboardHistoryIdsURLErrors.includes(
-                                historyId
-                              )}
-                              addToGenerateLinkMetaDataInProgress={
-                                addToGenerateLinkMetaDataInProgress
-                              }
-                              isLinkCardPreviewEnabled={isAutoPreviewLinkCardsEnabled}
-                              isAutoGenerateLinkCardsEnabled={
-                                isAutoGenerateLinkCardsEnabled
-                              }
-                              isScrolling={isScrolling}
-                              removeToGenerateLinkMetaDataInProgress={
-                                removeToGenerateLinkMetaDataInProgress
-                              }
-                              addToClipboardHistoryIdsURLErrors={
-                                addToClipboardHistoryIdsURLErrors
-                              }
-                              hasGenerateLinkMetaDataInProgress={clipboardHistoryGenerateLinkMetaDataInProgress.includes(
-                                historyId
-                              )}
-                              isWindows={isWindows}
-                              setHistoryFilters={setHistoryFilters}
-                              setAppFilters={setAppFilters}
-                              setSelectHistoryItem={() => {}}
-                              onCopy={onCopyHistoryItem}
-                              onCopyPaste={onCopyPasteHistoryItem}
-                              isKeyboardSelected={keyboardSelectedItemId === historyId}
-                              setKeyboardSelected={id => {
-                                const index = clipboardHistory.findIndex(
-                                  item => item.historyId === id
-                                )
-                                if (index > -1) {
-                                  isQuickPasteSelectionMoved.value = true
-                                  keyboardIndexSelectedItem.value = index
-                                  keyboardIndexSelectedPinnedItem.value = -1
-                                }
-                              }}
-                              setSavingItem={setSavingItem}
-                              key={historyId}
-                              isDeleting={false}
-                              isSelected={false}
-                              setBrokenImageItem={setBrokenImageItem}
-                              isBrokenImage={brokenImageItems.includes(historyId)}
-                              showTimeAgo={showTimeAgo && !isHistoryTimeHidden}
-                              timeAgo={timeAgo}
-                              isMoreLinesOnRight={isMoreLinesOnRight}
-                              isExpanded={expandedItems.includes(historyId)}
-                              isWrapText={wrappedTextItems.includes(historyId)}
-                              searchTerm={hasSearchOrFilter ? debouncedSearchTerm : ''}
-                              showSelectHistoryItems={false}
-                              invalidateClipboardHistoryQuery={() => {
-                                invalidateClipboardHistoryQuery()
-                                doRefetchFindClipboardHistory()
-                              }}
-                              setExpanded={setExpanded}
-                              setWrapText={setWrapText}
-                              isDark={isDark}
-                              setRowHeight={setRowHeight}
-                              clipboard={clipboard}
-                              removeLinkMetaData={removeLinkMetaData}
-                              generateLinkMetaData={generateLinkMetaData}
-                              isSingleClickToCopyPaste={
-                                isSingleClickToCopyPaste ||
-                                isSingleClickToCopyPasteQuickWindow
-                              }
-                              isSingleClickKeyboardFocus={isSingleClickKeyboardFocus}
-                              isPlainLinks={isQuickPastePlainLinks}
-                              historyPreviewLineLimit={historyPreviewLineLimit}
-                              index={index}
-                              style={style}
-                            />
-                          )
-                        }}
+                        {HistoryListRow}
                       </VariableSizeList>
                     )
                   }}

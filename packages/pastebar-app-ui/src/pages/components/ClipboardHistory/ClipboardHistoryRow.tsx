@@ -3,7 +3,6 @@ import {
   Dispatch,
   SetStateAction,
   useEffect,
-  useLayoutEffect,
   useMemo,
   useRef,
 } from 'react'
@@ -37,6 +36,7 @@ import {
 import { Highlight, themes } from 'prism-react-renderer'
 import { useTranslation } from 'react-i18next'
 
+import { getImagePreviewStyle } from '~/lib/history-row-height'
 import { ensureUrlPrefix, getSelectedText } from '~/lib/utils'
 
 import ImageWithFallback from '~/components/atoms/image/image-with-fallback-on-error'
@@ -46,6 +46,7 @@ import ToolTip from '~/components/atoms/tooltip'
 import { Badge, Box, Flex, Text } from '~/components/ui'
 import YoutubeEmbed from '~/components/video-player/YoutubeEmbed'
 
+import { useMeasureHistoryRow, type SetRowHeight } from '~/hooks/use-history-row-heights'
 import { useSignal } from '~/hooks/use-signal'
 
 import { ClipboardHistoryItem, LinkMetadata } from '~/types/history'
@@ -80,6 +81,8 @@ interface ClipboardHistoryRowProps {
   isSaved?: boolean
   isLargeView?: boolean
   isScrolling?: boolean
+  /** The user scrolled with the mouse since this item was selected: it does not scroll itself into view */
+  isScrolledAway?: () => boolean
   isPinnedTop?: boolean
   isPinnedTopFirst?: boolean
   isDisabledPinnedMoveUp?: boolean
@@ -121,7 +124,7 @@ interface ClipboardHistoryRowProps {
   selectedHistoryItems?: UniqueIdentifier[]
   clipboard?: ClipboardHistoryItem
   isDark: boolean
-  setRowHeight?: (index: number, height: number) => void
+  setRowHeight?: SetRowHeight
   setKeyboardHistorySelectedItemId?: (id: UniqueIdentifier | null) => void
   setHistoryFilters?: Dispatch<SetStateAction<string[]>>
   setAppFilters?: Dispatch<SetStateAction<string[]>>
@@ -149,6 +152,7 @@ export function ClipboardHistoryRowComponent({
   isOverPinned = false,
   isKeyboardSelected = false,
   isScrolling = false,
+  isScrolledAway = () => false,
   hasClipboardHistoryURLErrors = false,
   addToClipboardHistoryIdsURLErrors = () => {},
   hasGenerateLinkMetaDataInProgress = false,
@@ -223,78 +227,33 @@ export function ClipboardHistoryRowComponent({
     id: isPinnedTop ? `${clipboard?.historyId}::pinned` : clipboard?.historyId ?? 'id',
   })
 
-  // A row that moves keeps its pending measurements: they are for its old place when the index changed before they ran
-  const indexRef = useRef(index)
-  indexRef.current = index
-
-  useLayoutEffect(() => {
-    if (
-      rowRef.current?.clientHeight &&
-      contentElementRendered.value &&
-      index !== undefined
-    ) {
-      requestAnimationFrame(() => {
-        requestAnimationFrame(() => {
-          rowRef?.current &&
-            indexRef.current === index &&
-            setRowHeight(index, rowRef?.current.clientHeight + 4)
-        })
-      })
-    }
-    // eslint-disable-next-line
-  }, [
-    contentElementRendered.value,
-    historyPreviewLineLimit,
-    rowRef.current?.clientHeight,
-    setRowHeight,
-    timeAgo,
-    showTimeAgo,
+  useMeasureHistoryRow({
+    rowRef,
     index,
-  ])
+    rowTop: style?.top,
+    clipboard,
+    setRowHeight,
+    dependencies: [
+      contentElementRendered.value,
+      historyPreviewLineLimit,
+      timeAgo,
+      showTimeAgo,
+      isExpanded,
+      isWrapText,
+    ],
+  })
 
   useEffect(() => {
     if (isKeyboardSelected && rowKeyboardRef.current && !isScrolling) {
-      if (!isScrolling) {
-        rowKeyboardRef.current.scrollIntoView({
+      if (!isScrolledAway()) {
+        // The whole row, with its time
+        rowRef.current?.scrollIntoView({
           block: 'nearest',
         })
-        rowKeyboardRef.current.focus({ preventScroll: true })
       }
+      rowKeyboardRef.current.focus({ preventScroll: true })
     }
   }, [isKeyboardSelected, isScrolling])
-
-  useEffect(() => {
-    requestAnimationFrame(() => {
-      requestAnimationFrame(() => {
-        index !== undefined &&
-          rowRef?.current &&
-          indexRef.current === index &&
-          setRowHeight(index, rowRef?.current.clientHeight + 4)
-      })
-    })
-    // The heights are kept by index, and a row stays mounted when it moves: measure it at its new place.
-    // Rows without contentElementRendered, such as videos, are measured only here.
-  }, [isExpanded, isWrapText, index])
-
-  // A mounted row can also change its height in place, such as a video when the history gets wider, or when its time
-  // is shown or hidden: measure it again then
-  const setRowHeightRef = useRef(setRowHeight)
-  setRowHeightRef.current = setRowHeight
-  useEffect(() => {
-    const element = rowRef.current
-    if (!element || index === undefined || typeof ResizeObserver === 'undefined') {
-      return
-    }
-    let height = element.clientHeight
-    const observer = new ResizeObserver(() => {
-      if (element.clientHeight !== height) {
-        height = element.clientHeight
-        setRowHeightRef.current(index, height + 4)
-      }
-    })
-    observer.observe(element)
-    return () => observer.disconnect()
-  }, [index])
 
   useEffect(() => {
     if (showKeyboardNavContextMenuHistoryId.value === clipboard?.historyId) {
@@ -864,7 +823,10 @@ export function ClipboardHistoryRowComponent({
                       src={clipboard.imageDataUrl}
                       draggable={false}
                       decoding="async"
-                      height={clipboard.imageHeight}
+                      style={getImagePreviewStyle(
+                        clipboard.imageWidth,
+                        clipboard.imageHeight
+                      )}
                       onLoad={() => {
                         contentElementRendered.value = true
                       }}
