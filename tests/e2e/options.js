@@ -209,31 +209,44 @@ async function main() {
   equal('the link is at the bottom right of the sidebar', link, [true, true, true])
   await page.evaluate(() => document.querySelector('#app-settings-whats-new').click())
   await sleep(2500)
-  const title = () => page.evaluate(() => document.querySelector('#boarding-popover-item .boarding-popover-title')?.innerText ?? null)
-  equal('it starts, with the title bar in its place', [await title(), await page.evaluate(() => document.documentElement.classList.contains('title-bar-hidden'))], ['Quick Clip Paste', false])
+  // The first screens are a dialog with a demo, the others are shown next to what they are about
+  const title = () => page.evaluate(() => {
+    const intro = document.querySelector('[data-whats-new-intro]')
+    return intro ? `intro:${intro.dataset.whatsNewIntro}` : document.querySelector('#boarding-popover-item .boarding-popover-title')?.innerText ?? null
+  })
+  const next = click => page.evaluate(click => {
+    const intro = document.querySelector('[data-whats-new-intro]')
+    const button = intro ? [...intro.querySelectorAll('button')].find(b => b.textContent === 'Next') : document.querySelector('.boarding-next-btn')
+    if (click) button?.click()
+    return Boolean(button)
+  }, click)
+  equal('it starts, with the title bar in its place', [await title(), await page.evaluate(() => document.documentElement.classList.contains('title-bar-hidden'))], ['intro:quickClipPaste', false])
+  const isFixes = () => page.evaluate(() => Boolean(document.querySelector('[role=dialog]')?.textContent.includes('Copying in other apps')))
+  // Between two of them there is nothing for a moment
+  const hasMoved = async was => { const now = await title(); return now === null ? isFixes() : now !== was }
   let times = []
-  // The steps of 0.8.1, then the 8 of 0.8.0, then the list of fixes (no title). The history is not captured
+  // The steps of 0.8.1 (Quick Paste only without a hotkey, as here), then the 8 of 0.8.0, then the list of fixes (no title). The history is not captured
   // here, so the Secret Apps List, an option of the capture, is left out.
-  for (let i = 0; i < 13 && (await title()) !== null; i++) {
+  for (let i = 0; i < 20 && (await title()) !== null; i++) {
     const was = await title()
     const started = Date.now()
     // A step that does not come is in the list of times, and the test goes on
-    if (!(await page.evaluate(() => Boolean(document.querySelector('.boarding-next-btn'))))) {
+    if (!(await next(false))) {
       times.push([`no next button after ${was}`, 0])
       break
     }
-    await page.evaluate(() => document.querySelector('.boarding-next-btn').click())
-    while ((await title()) === was && Date.now() - started < 5000) await sleep(25)
+    await next(true)
+    while (!(await hasMoved(was)) && Date.now() - started < 5000) await sleep(25)
     times.push([await title(), Date.now() - started])
     if ((await title()) === 'Compact Window') {
       equal('Compact Window: its card has the frame', await page.evaluate(() => document.querySelector('.boarding-highlighted-element')?.id), 'CompactWindow')
     }
   }
   console.log('   ', times.map(([t, ms]) => `${t} ${ms} ms`).join(', '))
-  equal('the steps, then the list of fixes', times.map(([t]) => t), ['Clips Show', 'A Hotkey for Quick Clip Paste', 'Paste Into the App Before PasteBar', 'Find with the Keyboard', 'More Space for Your History', 'Separate Windows', 'Find a Setting', 'Limit Your History', 'Compact Window', 'Date and Time in Clips', 'Take Your Settings with You', null])
+  equal('the steps, then the list of fixes', times.map(([t]) => t), ['intro:quickPaste', 'Clips Show', 'Paste Into the App Before PasteBar', 'Hide PasteBar While Quick Paste Is Open', 'Find with the Keyboard', 'More Space for Your History', 'Separate Windows', 'Find a Setting', 'Limit Your History', 'Compact Window', 'Date and Time in Clips', 'Take Your Settings with You', null])
   // Only to read: the spinner shows after 600 ms, and these times include the way to the page and back
   equal('each step comes, and none takes long', times.filter(([, ms]) => ms > 3000), [])
-  equal('the list of fixes at the end', await page.evaluate(() => Boolean(document.querySelector('[role=dialog]')?.textContent.includes('Copying in other apps'))), true)
+  equal('the list of fixes at the end', await isFixes(), true)
   await page.keyboard.press('Escape')
   await sleep(800)
   equal('closed, and the title bar is hidden again', await page.evaluate(() => [document.querySelector('[role=dialog]') === null, document.documentElement.classList.contains('title-bar-hidden')]), [true, true])

@@ -9,9 +9,6 @@ import type { ClipboardHistoryItem } from '~/types/history'
 /** rowTop: where the list shows the row now */
 export type SetRowHeight = (index: number, height: number, rowTop: number) => void
 
-/** Heights kept for items that are no longer in the list, before they are removed */
-const MAX_HEIGHTS_OUTSIDE_LIST = 500
-
 interface RowHeightsOptions {
   clipboardHistory: ClipboardHistoryItem[]
   historyPreviewLineLimit?: number | null
@@ -25,8 +22,7 @@ interface RowHeightsOptions {
 export function useHistoryRowHeights(options: RowHeightsOptions) {
   const optionsRef = useRef(options)
   optionsRef.current = options
-  const { clipboardHistory, keepPlaceKey, historyPreviewLineLimit, isHistoryTimeHidden } =
-    options
+  const { clipboardHistory, keepPlaceKey } = options
 
   // By the id of the item: a new item at the top moves all indexes
   const heights = useRef(new Map<string, number>())
@@ -49,51 +45,40 @@ export function useHistoryRowHeights(options: RowHeightsOptions) {
     }
   }, [])
 
-  // The list keeps the heights it got for its rows. Those of rows that were not measured yet are estimated from the
-  // width and the settings below: when they change, it gets the new estimates, so that a row measured later is
-  // compared with the height the list gave it.
-  const widthObserver = useRef<ResizeObserver | null>(null)
-
   const keepMountedScroller = useCallback((element: HTMLElement | null) => {
-    if (!element || element === mountedScroller.current) {
-      return
+    if (element) {
+      mountedScroller.current = element
     }
-    mountedScroller.current = element
-    widthObserver.current?.disconnect()
-    if (typeof ResizeObserver === 'undefined') {
-      return
-    }
-    let width = element.clientWidth
-    widthObserver.current = new ResizeObserver(() => {
-      if (element.clientWidth !== width) {
-        width = element.clientWidth
-        mountedList.current?.resetAfterIndex(0)
-      }
-    })
-    widthObserver.current.observe(element)
   }, [])
 
-  useEffect(() => () => widthObserver.current?.disconnect(), [])
-
-  useEffect(() => {
-    mountedList.current?.resetAfterIndex(0)
-  }, [historyPreviewLineLimit, isHistoryTimeHidden])
+  // The estimates that the list was given for rows that are not measured yet. It keeps them, and a measured row is
+  // compared with them: an estimate made again for another width or preview setting would differ.
+  const estimates = useRef(new Map<string, number>())
 
   const getItemHeight = useCallback((item: ClipboardHistoryItem): number => {
+    const id = String(item.historyId)
+    const known = heights.current.get(id) ?? estimates.current.get(id)
+    if (known !== undefined) {
+      return known
+    }
     const { historyPreviewLineLimit, isHistoryTimeHidden } = optionsRef.current
-    return (
-      heights.current.get(String(item.historyId)) ??
-      estimateHistoryRowHeight(item, {
-        listWidth: mountedScroller.current?.clientWidth || 340,
-        previewLineLimit: historyPreviewLineLimit,
-        isTimeShown: Boolean(item.showTimeAgo) && !isHistoryTimeHidden,
-      })
-    )
+    return estimateHistoryRowHeight(item, {
+      listWidth: mountedScroller.current?.clientWidth || 340,
+      previewLineLimit: historyPreviewLineLimit,
+      isTimeShown: Boolean(item.showTimeAgo) && !isHistoryTimeHidden,
+    })
   }, [])
 
   const getRowHeight = useCallback((index: number): number => {
     const item = optionsRef.current.clipboardHistory[index]
-    return item ? getItemHeight(item) : 60
+    if (!item) {
+      return 60
+    }
+    const height = getItemHeight(item)
+    if (!heights.current.has(String(item.historyId))) {
+      estimates.current.set(String(item.historyId), height)
+    }
+    return height
   }, [])
 
   const shiftScroll = useCallback((shift: number) => {
@@ -129,6 +114,7 @@ export function useHistoryRowHeights(options: RowHeightsOptions) {
     const isFirstTime = !heights.current.has(id)
     const oldSize = getRowHeight(index)
     heights.current.set(id, size)
+    estimates.current.delete(id)
 
     // The rows are measured before the effect below: it compares the whole lists
     const { keepPlaceKey, clipboardHistory } = optionsRef.current
@@ -167,25 +153,6 @@ export function useHistoryRowHeights(options: RowHeightsOptions) {
     previousHeights.current = new Map()
     mountedList.current?.resetAfterIndex(0)
 
-    keepPlace(previous, oldHeights)
-
-    // The heights would otherwise grow with every copy while the window is open. Not at each change: an item that is
-    // copied again can be missing from the list for a moment, and its height is needed to keep the place.
-    if (heights.current.size > clipboardHistory.length + MAX_HEIGHTS_OUTSIDE_LIST) {
-      const ids = new Set(clipboardHistory.map(item => String(item.historyId)))
-      for (const id of heights.current.keys()) {
-        if (!ids.has(id)) {
-          heights.current.delete(id)
-        }
-      }
-    }
-  }, [clipboardHistory])
-
-  /** The first visible item that is still in the list stays where it was */
-  function keepPlace(
-    previous: { items: ClipboardHistoryItem[]; keepPlaceKey?: string },
-    oldHeights: Map<string, number>
-  ) {
     const scrollTop = mountedScroller.current?.scrollTop ?? 0
     if (
       keepPlaceKey === undefined ||
@@ -220,7 +187,7 @@ export function useHistoryRowHeights(options: RowHeightsOptions) {
     if (candidate?.shift) {
       shiftScroll(candidate.shift)
     }
-  }
+  }, [clipboardHistory])
 
   return { getRowHeight, setRowHeight, keepMountedList, keepMountedScroller }
 }

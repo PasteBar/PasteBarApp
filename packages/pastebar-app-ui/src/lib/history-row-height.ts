@@ -12,7 +12,6 @@ const ROW_SIDES = 38
 const IMAGE_MAX_HEIGHT = 224
 const IMAGE_MIN_HEIGHT = 40
 const THUMBNAIL_SIZE = 400
-const DEFAULT_PREVIEW_LINES = 5
 
 /** The size of the preview of a copied image, known before the image is loaded */
 function getPreviewSize(imageWidth?: number | null, imageHeight?: number | null) {
@@ -87,8 +86,9 @@ export function estimateHistoryRowHeight(
     }
   }
 
-  const text = item.isMasked || previewLineLimit ? item.value : item.valuePreview
-  const lines = countLines(text ?? '', previewLineLimit || DEFAULT_PREVIEW_LINES)
+  const text = previewLineLimit ? item.value : item.valuePreview
+  // Without a limit, the preview is cut after 160 characters, whatever number of lines that is
+  const lines = countLines(text ?? '', previewLineLimit || Infinity)
   const hasCard =
     item.isLink &&
     !item.isMasked &&

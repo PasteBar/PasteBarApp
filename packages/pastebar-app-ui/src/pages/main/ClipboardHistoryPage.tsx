@@ -3131,7 +3131,24 @@ export default function ClipboardHistoryPage() {
                           {({ scrollableNodeRef, contentNodeRef }) => {
                             return (
                               <div
-                                className="pr-[10px] relative h-full"
+                                // The labels over the list do not cover the row that is selected with the keys
+                                className={`pr-[10px] relative h-full ${
+                                  currentTopItemTimeAgo
+                                    ? newClipboardHistoryCount > 0
+                                      ? '[&_[role=option]]:scroll-mt-14'
+                                      : '[&_[role=option]]:scroll-mt-7'
+                                    : newClipboardHistoryCount > 0 && !hasSearchOrFilter
+                                      ? '[&_[role=option]]:scroll-mt-8'
+                                      : ''
+                                } ${
+                                  hasSearchOrFilter
+                                    ? ''
+                                    : !isHistoryEnabled
+                                      ? '[&_[role=option]]:scroll-mb-16'
+                                      : !isHistoryAutoUpdateOnCaputureEnabled
+                                        ? '[&_[role=option]]:scroll-mb-8'
+                                        : ''
+                                }`}
                                 id="history-list_tour"
                               >
                                 {currentTopItemTimeAgo && (

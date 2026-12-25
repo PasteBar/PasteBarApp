@@ -375,6 +375,16 @@ async function open(settings, options = {}) {
   check('settings: and is back at once', await t.bar(), true)
   await t.browser.close()
 
+  // The smallest width with the boards, and a long name
+  const inside = async width => { const b = await t.box(t.page.locator('#navbar-close-window_tour')); return Boolean(b) && b.x + b.width <= width }
+  const name = () => t.page.locator('#navbar-collections_tour').evaluate(e => { const n = e.querySelector('.text-ellipsis'); return n.scrollWidth > n.clientWidth ? 'cut' : 'whole' })
+  t = await open({}, { viewport: { width: 720, height: 620 }, collectionTitle: 'The collection of my whole team' })
+  check('narrow window: the close button is inside, and the name of the collection gets shorter', [await inside(720), await name()], [true, 'cut'])
+  await picture(t.page, 'narrow')
+  await t.page.setViewportSize({ width: 1200, height: 700 }); await t.page.waitForTimeout(500)
+  check('wide window: the whole name', [await inside(1200), await name()], [true, 'whole'])
+  await t.browser.close()
+
   console.log(`${pass} of ${all} passed`)
   process.exit(pass === all ? 0 : 1)
 })().catch(e => { console.log('ERROR', String(e).slice(0, 900)); process.exit(1) })

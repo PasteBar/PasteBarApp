@@ -1259,13 +1259,14 @@ export function NavBar() {
           !isHistoryPanelVisibleOnly && (
             <MenubarMenu>
               <MenubarTrigger
-                className={`font-normal min-w-fit px-2.5 ${
+                // The name gets shorter first in a narrow window, so that the window buttons stay inside
+                className={`font-normal min-w-0 px-2.5 ${
                   isShowNavBarItems ? 'opacity-1' : 'opacity-0'
                 }`}
                 id="navbar-collections_tour"
               >
                 <Flex className="flex justify-start items-center whitespace-nowrap overflow-hidden">
-                  <LibrarySquare className="mr-1.5 text-slate-500" size={18} />
+                  <LibrarySquare className="mr-1.5 shrink-0 text-slate-500" size={18} />
                   <Box className="overflow-hidden text-ellipsis max-w-[16rem]">
                     {isShowCollectionNameOnNavBar
                       ? collections.find(
@@ -1374,7 +1375,7 @@ export function NavBar() {
 
         <div
           data-tauri-drag-region
-          className={`inline-flex h-full w-full items-center justify-center ${
+          className={`inline-flex h-full flex-1 items-center justify-center ${
             isShowNavBarItems ? 'opacity-1' : 'opacity-0'
           }`}
         >

@@ -2,7 +2,7 @@
 const { chromium, fakeTauri } = require('./harness.cjs')
 const tauri2 = require('./tauri2.cjs')
 const URL = process.env.QP_URL
-function extra({ multiple, settings = {}, items = [], noPinned = false }) {
+function extra({ multiple, settings = {}, items = [], noPinned = false, collectionTitle = 'Test' }) {
   const now = Date.now() - 1e9
   const item = (id, o) => ({ itemId: id, name: id, value: null, color: 'slate', isActive: true, isMenu: false, isBoard: false, isClip: false, isFolder: false, isSeparator: false, isDisabled: false, isPinned: false, isFavorite: false, isLink: false, isImage: false, isCode: false, isText: true, isDeleted: false, layout: 'auto', layoutSplit: 1, layoutItemsMaxWidth: 'auto', showDescription: false, tabId: 't1', parentId: null, orderNumber: 1, pinnedOrderNumber: 0, links: null, createdAt: now, updatedAt: now, ...o })
   const clips = []
@@ -27,7 +27,7 @@ function extra({ multiple, settings = {}, items = [], noPinned = false }) {
   // Changed in the main window: quiet, this window sees it when it comes in front
   window.__changeClip = (id, fields) => Object.assign(clips.find(c => c.itemId === id), fields)
   window.__deleteClip = (id, quiet) => { clips.splice(clips.findIndex(c => c.itemId === id), 1); if (!quiet) window.__emit('clips://clips-monitor/update', 'update') }
-  const collection = { collectionId: 'c1', title: 'Test', isSelected: true, isEnabled: true, isDefault: true, createdAt: now }
+  const collection = { collectionId: 'c1', title: collectionTitle, isSelected: true, isEnabled: true, isDefault: true, createdAt: now }
   const saved = {}
   window.__saved = saved
   const commands = {
@@ -64,7 +64,7 @@ function extra({ multiple, settings = {}, items = [], noPinned = false }) {
   window.__TAURI_INVOKE__ = (cmd, a) => new Promise(r => window.__TAURI_IPC__({ cmd, ...a, callback: (() => { const k = 'x' + Math.random(); window['_' + k] = r; return k })() }))
 }
 // settings: as they are in the database, such as { isSplitView: { valueBool: true } }
-async function start(multiple, { settings = {}, items = [], pinned = 0, viewport = { width: 1500, height: 900 }, history = {}, system = 'Windows NT 10.0; Win64; x64', label = 'main' } = {}) {
+async function start(multiple, { settings = {}, items = [], collectionTitle, pinned = 0, viewport = { width: 1500, height: 900 }, history = {}, system = 'Windows NT 10.0; Win64; x64', label = 'main' } = {}) {
   const browser = await chromium.launch({ channel: 'chrome', headless: true })
   const userAgent = `Mozilla/5.0 (${system}) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/140.0.0.0 Safari/537.36`
   const page = await browser.newPage({ viewport, userAgent })
@@ -72,7 +72,7 @@ async function start(multiple, { settings = {}, items = [], pinned = 0, viewport
   await page.addInitScript(fakeTauri, { total: 20, pinned, autoUpdate: true, ...history })
   // label: 'history' opens the history window
   await page.addInitScript(l => { window.__TAURI_METADATA__ = { __windows: [{ label: 'main' }, ...(l === 'main' ? [] : [{ label: l }])], __currentWindow: { label: l } } }, label)
-  await page.addInitScript(extra, { multiple, settings, items })
+  await page.addInitScript(extra, { multiple, settings, items, collectionTitle })
   await page.addInitScript(tauri2.shim, tauri2.options())
   if (system.startsWith('Mac')) await page.addInitScript(() => Object.assign(window.__TAURI_OS_PLUGIN_INTERNALS__, { os_type: 'macos', platform: 'macos', version: '14.0.0', family: 'unix' }))
   // Tauri serves the page of the history window without the extension

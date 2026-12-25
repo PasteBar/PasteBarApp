@@ -3,8 +3,8 @@ const { start } = require('./clips.cjs')
 let pass = 0, all = 0
 const check = (name, ok, detail) => { all++; if (ok) pass++; console.log(`${ok ? 'PASS' : 'FAIL'}  ${name}: ${JSON.stringify(detail)}`) }
 
-async function open() {
-  const t = await start(false, { history: { total: 300 }, viewport: { width: 1200, height: 700 } })
+async function open({ first, settings, autoUpdate = true } = {}) {
+  const t = await start(false, { settings, history: { total: 300, first, autoUpdate }, viewport: { width: 1200, height: 700 } })
   const { page } = t
   const wait = ms => page.waitForTimeout(ms)
   const press = async (key, times = 1) => { for (let i = 0; i < times; i++) { await page.keyboard.press(key); await wait(60) } await wait(500) }
@@ -27,8 +27,20 @@ async function open() {
     await page.mouse.up(); await wait(900)
     return [moved.top, held.top, (await state()).top]
   }
+  // Where the rows are in the list, by the minutes above them, and the labels over the list
+  const places = () => page.evaluate(() => {
+    const tour = document.querySelector('#history-list_tour')
+    const top = tour.getBoundingClientRect().top
+    const place = e => { const r = e.getBoundingClientRect(); return { top: Math.round(r.top - top), bottom: Math.round(r.bottom - top) } }
+    const selected = tour.querySelector('[role=option] [aria-selected=true]')
+    return {
+      rows: Object.fromEntries([...tour.querySelectorAll('[role=option]')].filter(e => !e.parentElement.closest('[role=option]') && /\d+ minutes? ago/.test(e.innerText)).map(e => [e.innerText.match(/(\d+) minutes? ago/)[1], place(e)])),
+      selected: selected && place(selected),
+      labels: [...tour.querySelectorAll(':scope > .absolute .text-xs')].filter(e => e.innerText.trim()).map(e => ({ text: e.innerText.trim(), ...place(e) })),
+    }
+  })
   const closing = () => new Promise(resolve => setTimeout(resolve, 5000))
-  return { ...t, closing, wait, press, state, wheel, drag }
+  return { ...t, closing, places, wait, press, state, wheel, drag }
 }
 const near = (a, b) => Math.abs(a - b) <= 2
 
@@ -56,6 +68,8 @@ const scenarios = {
     check('7 Page Down and Page Up are followed', pd.item === up.item + 30 && pd.visible && pu.item === pd.item - 15 && pu.visible, { pd, pu })
     await t.press('Home'); await t.wheel(400, 5); await t.wait(400); const away = await t.state(); await t.press('PageUp'); const top = await t.state()
     check('8 a key that cannot move further shows the selected item again', away.top > 1000 && top.item === 1 && top.visible, { away, top })
+    await t.wheel(400, 5); await t.wait(400); const awayAgain = await t.state(); await t.press('ArrowUp'); const first = await t.state()
+    check('8b also Up on the first item, with nothing above it', awayAgain.top > 1000 && !awayAgain.visible && first.item === 1 && first.visible, { awayAgain, first })
     // Chrome sometimes does not answer; it ends with this process
     await Promise.race([t.browser.close(), t.closing()])
   },
@@ -69,6 +83,54 @@ const scenarios = {
     await t.press('ArrowDown'); const s = await t.state()
     check('11 then Down shows the next item', s.item === 7 && s.visible, s)
     // Chrome sometimes does not answer; it ends with this process
+    await Promise.race([t.browser.close(), t.closing()])
+  },
+  // Images are lower in a narrower history, also the ones above the visible rows
+  async width() {
+    const pixel = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg=='
+    const image = { isImage: true, isText: false, value: null, valuePreview: null, imageDataUrl: pixel, imageWidth: 600, imageHeight: 300 }
+    const t = await open({ first: Array.from({ length: 60 }, (_, i) => (i % 3 === 1 ? image : undefined)) })
+    const resize = async dx => {
+      const handle = await t.page.locator('[data-split-view-resize-handle]').first().boundingBox(), x = handle.x + handle.width / 2
+      await t.page.mouse.move(x, 300); await t.page.mouse.down(); await t.page.mouse.move(x + dx, 300); await t.page.mouse.up(); await t.wait(700)
+    }
+    // Then narrower: higher images would push the selected item out, and the list follows it
+    await resize(90)
+    await t.press('ArrowDown', 26)
+    const before = await t.places(); await resize(-90); const after = await t.places()
+    const height = (rows, id) => rows[id].bottom - rows[id].top
+    const row = Object.keys(before.rows).find(id => before.rows[id].bottom > 2)
+    const lower = Object.keys(before.rows).filter(id => Number(id) < Number(row) && after.rows[id] && height(after.rows, id) < height(before.rows, id)).length
+    check('12 another width of the history after the keys: the rows stay', lower > 1 && near(before.rows[row].top, after.rows[row]?.top), { row, lower, before: before.rows[row], after: after.rows[row] })
+    await Promise.race([t.browser.close(), t.closing()])
+  },
+  // The preview of an item is cut after 160 characters, which can be many short lines
+  async 'many lines'() {
+    const many = Array.from({ length: 12 }, (_, i) => `l ${i}`).join('\n')
+    const t = await open({ first: Array.from({ length: 300 }, (_, i) => (i % 2 ? { value: many, valuePreview: many } : undefined)) })
+    await t.page.evaluate(() => { [...document.querySelectorAll('#history-list_tour div')].find(e => /auto|scroll/.test(e.style.overflow) && e.scrollHeight > e.clientHeight).scrollTop = 4000 }); await t.wait(900)
+    const tops = [(await t.state()).top]
+    for (let i = 0; i < 10; i++) { await t.wheel(-250); await t.wait(180); tops.push((await t.state()).top) }
+    check('13 up through items that were never shown: each step moves by its own size', tops.at(-1) > 0 && tops.every((v, i) => !i || near(tops[i - 1] - v, 250)), tops)
+    await Promise.race([t.browser.close(), t.closing()])
+  },
+  async labels() {
+    const createdAt = Date.now() - 3 * 3600e3
+    const t = await open({ first: Array.from({ length: 300 }, () => ({ createdAt, updatedAt: createdAt })), settings: { isHistoryEnabled: { valueBool: false } } })
+    const covered = async () => { const { selected, labels } = await t.places(); return { labels: labels.length, selected, by: labels.filter(l => l.top < selected.bottom && l.bottom > selected.top) } }
+    await t.press('ArrowDown', 40); const down = await covered()
+    check('14 Down: the labels at the bottom do not cover the selected item', down.labels === 3 && !down.by.length, down)
+    await t.press('ArrowUp', 25); const up = await covered()
+    check('15 Up: nor does the label at the top', up.labels === 3 && !up.by.length, up)
+    await Promise.race([t.browser.close(), t.closing()])
+  },
+  // Near the top of the list there is no label with the time, only the one of the new items
+  async 'new items'() {
+    const createdAt = Date.now() - 3 * 3600e3
+    const t = await open({ autoUpdate: false, first: Array.from({ length: 300 }, () => ({ createdAt, updatedAt: createdAt })), settings: { isHistoryAutoUpdateOnCaputureEnabled: { valueBool: false } } })
+    await t.press('ArrowDown', 30); await t.page.evaluate(() => window.__capture()); await t.wait(700); await t.press('ArrowUp', 24)
+    const { selected, labels } = await t.places(), texts = labels.map(l => l.text)
+    check('16 Up near the top: nor does the label of the new items', texts.length === 2 && texts[0].startsWith('+ 1') && !labels.some(l => l.top < selected.bottom && l.bottom > selected.top), { selected, labels })
     await Promise.race([t.browser.close(), t.closing()])
   },
 }
