@@ -49,7 +49,7 @@ export const APP_TOURS = {
  */
 export const WHATS_NEW_TOUR = 'WHATS_NEW_0_8_1_TOUR'
 /** In its name in the menu and in the settings */
-export const WHATS_NEW_VERSION = '0.8.1'
+export const WHATS_NEW_VERSION = '0.8.2'
 /** Its last screen, in `tours.yaml` too */
 export const WHATS_NEW_FIXES = 'WHATS_NEW_0_8_1_FIXES'
 /** Saved with the skipped tours by a new installation. It is in the menu there, but not offered. */

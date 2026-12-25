@@ -140,7 +140,7 @@ const FIXES = ['Checkboxes in forms', 'Steadier history window', 'Done saves you
   // Over the first menu to the second one, as with the mouse
   await t.page.keyboard.press('ArrowRight'); await t.wait(400)
   if (pictures) await t.page.screenshot({ path: path.join(pictures, 'menu.png') })
-  check('it is the first one in the Help menu', await t.page.evaluate(() => document.activeElement.innerText.trim()), "What's New in 0.8.1")
+  check('it is the first one in the Help menu', await t.page.evaluate(() => document.activeElement.innerText.trim()), "What's New in 0.8.2")
   await t.page.keyboard.press('Enter'); await t.wait(2000)
   check('from the Help menu', await t.title(), STEPS[0][0])
   await t.page.getByRole('button', { name: 'Skip Tour' }).click(); await t.wait()

@@ -129,8 +129,8 @@
   },
   {
     "path": "^pages/pages//app-settings/[\\w/-]+/text$",
-    "replace": ["What's New in 0\\.8\\.0", "What's New in 0.8.1"],
-    "reason": "0.8.1: the What's New link of the settings is for 0.8.1"
+    "replace": ["What's New in 0\\.8\\.0", "What's New in 0.8.2"],
+    "reason": "0.8.1: the What's New link of the settings is for 0.8.2"
   },
   {
     "path": "^pages/pages//app-settings/preferences/controls/(switch|input|button)$",

@@ -1,5 +1,14 @@
 # pastebar-app
 
+## 0.8.2
+
+### Patch Changes
+
+- Clipboard history and Quick Paste: the list no longer jumps while scrolling. The visible items stay in place when images load, when long items come into view, and when the width of the list changes
+- Clipboard history: after scrolling with the mouse or the scrollbar, the list stays there until a key is used, instead of going back to the selected item. Quick Paste keeps its place when something new is copied
+- The close button stays visible in a narrow window: a long collection name gets shorter instead of pushing it out
+- Clipboard history: the time and status labels no longer cover the item selected with the arrow keys
+
 ## 0.8.1
 
 ### Patch Changes
@@ -27,10 +36,6 @@
 - The history filter menu uses Radix dropdown-menu 2.2.4. A Tab key sent to PasteBar, such as one of a form pasted into PasteBar, could make it update without end, and the window failed
 - c998f6f: Clipboard history: a newer version of the context menu of the items. In 0.8.0 it could stop the window with an error (React error #185) on Windows and macOS. It now sets its position only when that changes, which makes the error less likely
 - b16be0b: Clipboard history: the items of the list are no longer made again each time the page changes. An open context menu stays open while new items come in, and the list does much less work, also with links in it
-- Clipboard history and Quick Paste: the list no longer jumps while scrolling. The visible items stay in place when images load, when long items come into view, and when the width of the list changes
-- Clipboard history: after scrolling with the mouse or the scrollbar, the list stays there until a key is used, instead of going back to the selected item. Quick Paste keeps its place when something new is copied
-- The close button stays visible in a narrow window: a long collection name gets shorter instead of pushing it out
-- Clipboard history: the time and status labels no longer cover the item selected with the arrow keys
 
 ## 0.8.0
 
