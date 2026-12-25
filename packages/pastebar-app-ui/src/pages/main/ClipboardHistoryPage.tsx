@@ -1412,6 +1412,9 @@ export default function ClipboardHistoryPage() {
             currentNavigationContext.value = 'pinned'
             keyboardSelectedItemId.value = null
             keyboardIndexSelectedPinnedItem.value = pinnedClipboardHistory.length - 1
+          } else {
+            // Nothing above it: it is shown again, also after scrolling away from it
+            showSelectedItem()
           }
         }
       }
