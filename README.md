@@ -37,6 +37,15 @@ Fill in the current date and time in clips, templates and menu items.
 ### 📖 **[View Complete Release Notes](WHATS_NEW_0.8.0.md)**
 See all features, improvements, and bug fixes in detail.
 
+## 💼 Portable Mode on Windows
+Keep PasteBar and all its data in one folder, for example on a USB drive:
+
+1. Unpack the portable zip from the [latest release](https://github.com/PasteBar/PasteBarApp/releases/latest), 0.8.2 or newer
+2. Create a folder named `pastebar-data` next to `PasteBar.exe`
+3. Start PasteBar. If it already has data on this computer, it offers to copy it into the folder
+
+To update, replace `PasteBar.exe` with the new one and keep the folder. Only autostart (when you turn it on), `pastebar://` links and passwords in the Windows Credential Manager belong to the computer. Close an installed PasteBar first, because only one can run at a time.
+
 ## What's New in Version 0.7.0
 
 ### 🔐 **Protected Collections**

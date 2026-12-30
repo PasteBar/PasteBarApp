@@ -164,6 +164,7 @@ Paste Delay: 粘贴间隔时间
 Paste Menu: 粘贴菜单
 'Paste in {{pastingCountDown}}...': 将在 {{pastingCountDown}} 后粘贴...
 PasteBar: PasteBar
+portable: 便携版
 PasteBar Application Error: PasteBar 应用程序错误
 PasteBar History: PasteBar 历史
 PasteBar application now can access the clipboard and perform copy and paste operations across applications.: PasteBar 应用程序现在可以访问剪贴板并在应用程序间执行复制和粘贴操作。

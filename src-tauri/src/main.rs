@@ -21,6 +21,7 @@ mod main_window;
 mod menu;
 mod metadata;
 mod models;
+mod portable;
 mod quick_paste;
 mod quickpaste_position;
 mod schema;
@@ -47,6 +48,7 @@ fn main() {
 
   let context = tauri::generate_context!();
   let version = context.config().version.clone().unwrap_or_default();
+  portable::init(&context.config().identifier);
   start_log::set_starting(&context.config().identifier, &version);
 
   tauri::Builder::default()
@@ -298,6 +300,7 @@ fn main() {
       window_state::Builder::default()
         // Opens next to the cursor, and saves its size itself
         .with_denylist(&[quick_paste::LABEL])
+        .with_dir(portable::data_dir())
         .build(),
     )
     .build(context)

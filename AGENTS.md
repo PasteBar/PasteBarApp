@@ -270,6 +270,14 @@ src-tauri/src/
 - All file operations must use `get_data_dir()`, `get_clip_images_dir()`, etc.
 - Path transformation ensures image references work across location changes
 
+**Portable mode** (`src-tauri/src/portable.rs`, Windows only): with a folder `pastebar-data` next to `PasteBar.exe`, and no
+`uninstall.exe` there, all data is in that folder and nothing in AppData. `is_old_copy` leaves out a folder that is only an
+old custom location.
+
+- Something new that is saved outside of the database has to go there too: use `get_data_dir()`, or ask `portable::data_dir()`
+- A new window needs `portable::with_webview_dir()`, or WebView2 saves its data in AppData
+- Do not add the folder to the portable zip: unpacked over an older copy, it would start with an empty history
+
 ### History Lists
 
 The history panel and Quick Paste share `hooks/use-history-row-heights.ts` and `HistoryListRow.tsx`.

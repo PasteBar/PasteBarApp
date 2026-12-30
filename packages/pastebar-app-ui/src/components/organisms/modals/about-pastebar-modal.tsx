@@ -8,7 +8,7 @@ import { useTranslation } from 'react-i18next'
 
 import Spacer from '~/components/atoms/spacer'
 import Modal from '~/components/molecules/modal'
-import { Button, Flex, Text } from '~/components/ui'
+import { Badge, Button, Flex, Text } from '~/components/ui'
 
 import { SocialContacts } from './SocialContacts'
 
@@ -27,7 +27,7 @@ export default function ModalAboutPasteBar({
 }: Props) {
   const { t } = useTranslation()
 
-  const { checkForUpdate } = useAtomValue(settingsStoreAtom)
+  const { checkForUpdate, isPortable } = useAtomValue(settingsStoreAtom)
 
   const buildDate = dayjs(BUILD_DATE).format('MMMM, YYYY')
 
@@ -50,6 +50,14 @@ export default function ModalAboutPasteBar({
             <Text className="font-semibold text-2xl">
               {t('PasteBar', { ns: 'common' })}
             </Text>
+            {isPortable && (
+              <Badge
+                variant="graySecondary"
+                className="mb-1 px-2 bg-slate-200 font-normal"
+              >
+                {t('portable', { ns: 'common' })}
+              </Badge>
+            )}
             <Text className="font-light text-center">
               {t('Version', { ns: 'common' })}: {APP_VERSION}
             </Text>

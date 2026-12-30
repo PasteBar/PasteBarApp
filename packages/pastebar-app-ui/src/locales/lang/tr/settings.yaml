@@ -183,6 +183,7 @@ Copy data: Veriyi kopyala
 Current data folder: Mevcut veri klasörü
 Custom Application Data Location: Özel Uygulama Veri Konumu
 Custom data location is active. You can change it or revert to the default location. Changes require an application restart.: Özel veri konumu aktif. Değiştirebilir veya varsayılan konuma geri dönebilirsiniz. Değişiklikler uygulama yeniden başlatma gerektirir.
+Portable mode is on. Clips, history, images and settings are saved in the folder next to PasteBar.exe.: Taşınabilir mod açık. Klipler, geçmiş, resimler ve ayarlar PasteBar.exe'nin yanındaki klasöre kaydedilir.
 Default: Varsayılan
 Enable custom data location to store application data in a directory of your choice instead of the default location.: Uygulama verilerini varsayılan konum yerine seçtiğiniz bir dizinde depolamak için özel veri konumunu etkinleştirin.
 Failed to apply custom database location.: Özel veritabanı konumu uygulanamadı.

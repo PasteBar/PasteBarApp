@@ -1,6 +1,7 @@
 use serde::{Deserialize, Serialize};
 use serde_yaml;
 use std::collections::HashMap;
+use std::path::Path;
 
 use crate::db::get_config_file_path;
 
@@ -15,12 +16,15 @@ pub struct UserConfig {
 }
 
 pub fn load_user_config() -> UserConfig {
-  let path = get_config_file_path();
+  load_user_config_from(&get_config_file_path())
+}
+
+pub fn load_user_config_from(path: &Path) -> UserConfig {
   if !path.exists() {
     return UserConfig::default();
   }
 
-  match std::fs::read_to_string(&path) {
+  match std::fs::read_to_string(path) {
     Ok(contents) => match serde_yaml::from_str::<UserConfig>(&contents) {
       Ok(cfg) => cfg,
       Err(e) => {

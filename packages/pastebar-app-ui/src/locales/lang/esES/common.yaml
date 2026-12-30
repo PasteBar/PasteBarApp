@@ -166,6 +166,7 @@ Paste Delay: Retraso Pegado
 Paste Menu: Menú Pegado
 Paste in {{pastingCountDown}}...: Pegar en {{pastingCountDown}}...
 PasteBar: PasteBar
+portable: portátil
 PasteBar Application Error: Error de Aplicación PasteBar
 PasteBar History: Historial de PasteBar
 PasteBar application now can access the clipboard and perform copy and paste operations across applications.: La aplicación PasteBar ahora puede acceder al portapapeles y realizar operaciones de copiar y pegar entre aplicaciones.

@@ -167,6 +167,7 @@ Paste Delay: Einfügeverzögerung
 Paste Menu: Einfügemenü
 Paste in {{pastingCountDown}}...: Einfügen in {{pastingCountDown}}...
 PasteBar: PasteBar
+portable: portabel
 PasteBar Application Error: PasteBar-Anwendungsfehler
 PasteBar History: PasteBar-Verlauf
 PasteBar application now can access the clipboard and perform copy and paste operations across applications.: PasteBar kann jetzt auf die Zwischenablage zugreifen und Kopier- und Einfügevorgänge über Anwendungen hinweg durchführen.

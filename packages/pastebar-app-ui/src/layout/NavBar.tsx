@@ -194,6 +194,7 @@ export function NavBar() {
     relaunchApp,
     checkForUpdate,
     installUpdate,
+    isPortable,
     appToursCompletedList,
     appToursSkippedList,
     setAppToursCompletedList,
@@ -448,6 +449,11 @@ export function NavBar() {
     showUpdateErrorDownloadError.value,
   ])
 
+  // Without an installer, it opens the page with the downloads
+  const installUpdateText = isPortable
+    ? t('Download Update', { ns: 'updater' })
+    : t('Install Update', { ns: 'updater' })
+
   const isShowNavBarItems =
     !isShowNavBarItemsOnHoverOnly ||
     isNavBarHovering.value ||
@@ -579,6 +585,14 @@ export function NavBar() {
               }}
             >
               {t('About PasteBar', { ns: 'common' })}
+              {isPortable && (
+                <Badge
+                  variant="graySecondary"
+                  className="ml-2 mr-4 bg-slate-200 font-normal"
+                >
+                  {t('portable', { ns: 'common' })}
+                </Badge>
+              )}
               <MenubarShortcut>
                 <ToolTip
                   text={t('Build on {{buildDate}}', { ns: 'common', buildDate })}
@@ -1521,7 +1535,7 @@ export function NavBar() {
                     {!showRestartAfterUpdate.value
                       ? showUpdateError.value
                         ? t('Try Install Again', { ns: 'updater' })
-                        : t('Install Update', { ns: 'updater' })
+                        : installUpdateText
                       : t('Restart to Update', { ns: 'updater' })}
                     <MenubarShortcut className="ml-auto pl-2">
                       v{availableVersionNumber.value}
@@ -2001,7 +2015,7 @@ export function NavBar() {
                         ) : showRestartAfterUpdate.value ? (
                           t('Restart', { ns: 'updater' })
                         ) : (
-                          t('Install Update', { ns: 'updater' })
+                          installUpdateText
                         )}
                         <MenubarShortcut className="ml-auto pl-2">
                           v{availableVersionNumber.value}

@@ -173,6 +173,7 @@ Paste Delay: Задержка вставки
 Paste Menu: Меню вставки
 Paste in {{pastingCountDown}}...: Вставка через {{pastingCountDown}}...
 PasteBar: PasteBar
+portable: портативная
 PasteBar Application Error: Ошибка приложения PasteBar
 PasteBar application now can access the clipboard and perform copy and paste operations across applications.: Приложение PasteBar теперь имеет доступ к буферу обмена и может выполнять операции копирования и вставки между приложениями.
 PasteBar was successfuly added to Accessibility settings: PasteBar был успешно добавлен в настройки Специальных возможностей

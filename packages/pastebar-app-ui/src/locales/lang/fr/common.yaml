@@ -169,6 +169,7 @@ Paste Delay: Délai de collage
 Paste Menu: Menu de collage
 Paste in {{pastingCountDown}}...: Coller dans {{pastingCountDown}}...
 PasteBar: PasteBar
+portable: portable
 PasteBar Application Error: Erreur d'application PasteBar
 PasteBar History: Historique PasteBar
 PasteBar application now can access the clipboard and perform copy and paste operations across applications.: L'application PasteBar peut maintenant accéder au presse-papiers et effectuer des opérations de copier-coller entre les applications.

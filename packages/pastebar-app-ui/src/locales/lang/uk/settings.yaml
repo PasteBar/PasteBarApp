@@ -56,6 +56,7 @@ Custom: Інший
 Custom Application Data Location: Користувацьке розташування даних додатка
 Custom Database Location: Користувацьке розташування бази даних
 Custom data location is active. You can change it or revert to the default location. Changes require an application restart.: Користувацьке розташування даних активне. Ви можете змінити його або повернутися до розташування за замовчуванням. Зміни вимагають перезапуску додатка.
+Portable mode is on. Clips, history, images and settings are saved in the folder next to PasteBar.exe.: Портативний режим увімкнено. Кліпи, історія, зображення та налаштування зберігаються в папці поруч із PasteBar.exe.
 Custom themes: Користувацькі теми
 Decrease UI Font Size: Зменшити шрифт інтерфейсу
 Default: За замовчуванням

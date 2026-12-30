@@ -217,6 +217,7 @@ function App() {
           app_dev_data_dir: appDevDataDir,
           app_data_dir: appDataDir,
           app_detect_languages_supported: appDetectLanguageSupport,
+          is_portable: isPortable,
         } = constants
 
         if (
@@ -238,6 +239,7 @@ function App() {
           ...readOptions(settings),
           appDataDir: import.meta.env.TAURI_ENV_DEBUG ? appDevDataDir : appDataDir,
           // Initialize new DB path settings for type conformity; actual value loaded by loadInitialCustomDbPath
+          isPortable: Boolean(isPortable),
           customDbPath: null,
           isCustomDbPathValid: null,
           customDbPathError: null,
@@ -411,7 +413,8 @@ function App() {
 
         // Welcome tour logic moved to a separate useEffect
 
-        if (!settings.isSkipAutoStartPrompt?.valueBool) {
+        // A portable PasteBar changes nothing on the computer until the user asks for it
+        if (!isPortable && !settings.isSkipAutoStartPrompt?.valueBool) {
           invoke('is_autostart_enabled').then(async isAutoStartEnabled => {
             if (!isAutoStartEnabled) {
               try {

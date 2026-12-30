@@ -58,6 +58,7 @@ Custom: Benutzerdefiniert
 Custom Application Data Location: Benutzerdefinierter Anwendungsdaten-Speicherort
 Custom Database Location: Benutzerdefinierter Datenbankstandort
 Custom data location is active. You can change it or revert to the default location. Changes require an application restart.: Benutzerdefinierter Datenspeicherort ist aktiv. Sie können ihn ändern oder zum Standardort zurückkehren. Änderungen erfordern einen Anwendungsneustart.
+Portable mode is on. Clips, history, images and settings are saved in the folder next to PasteBar.exe.: Der portable Modus ist aktiv. Clips, Verlauf, Bilder und Einstellungen werden im Ordner neben PasteBar.exe gespeichert.
 Custom themes: Benutzerdefinierte Themen
 Decrease UI Font Size: UI-Schriftgröße verkleinern
 Default: Standard

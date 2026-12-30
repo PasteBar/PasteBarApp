@@ -21,7 +21,7 @@ use window_state::{AppHandleExt, StateFlags};
 use crate::app_windows::{self, OpenWindows};
 use crate::commands::clipboard_commands;
 use crate::services::translations::translations::Translations;
-use crate::{app_lock, quickpaste_position};
+use crate::{app_lock, portable, quickpaste_position};
 
 pub const LABEL: &str = "quickpaste";
 
@@ -1183,7 +1183,7 @@ fn build_window(
 ) -> Result<WebviewWindow, String> {
   IS_PAGE_STARTED.store(false, Ordering::SeqCst);
 
-  let window = WebviewWindowBuilder::new(app, LABEL, WebviewUrl::App("quickpaste-index".into()))
+  let window_builder = WebviewWindowBuilder::new(app, LABEL, WebviewUrl::App("quickpaste-index".into()))
     .use_https_scheme(true)
     // Set when it opens
     .title("")
@@ -1209,7 +1209,9 @@ fn build_window(
     .min_inner_size(min_size.0, min_size.1)
     .minimizable(false)
     .inner_size(size.0, size.1)
-    .visible(false)
+    .visible(false);
+
+  let window = portable::with_webview_dir(window_builder)
     .build()
     .map_err(|e| e.to_string())?;
 

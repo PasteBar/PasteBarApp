@@ -182,6 +182,7 @@ Copy data: Copier les données
 Current data folder: Dossier de données actuel
 Custom Application Data Location: Emplacement de données d'application personnalisé
 Custom data location is active. You can change it or revert to the default location. Changes require an application restart.: L'emplacement de données personnalisé est actif. Vous pouvez le modifier ou revenir à l'emplacement par défaut. Les modifications nécessitent un redémarrage de l'application.
+Portable mode is on. Clips, history, images and settings are saved in the folder next to PasteBar.exe.: Le mode portable est activé. Les clips, l'historique, les images et les paramètres sont enregistrés dans le dossier à côté de PasteBar.exe.
 Default: Par défaut
 Enable custom data location to store application data in a directory of your choice instead of the default location.: Activer l'emplacement de données personnalisé pour stocker les données d'application dans un répertoire de votre choix au lieu de l'emplacement par défaut.
 Failed to apply custom database location.: Échec de l'application de l'emplacement de base de données personnalisé.

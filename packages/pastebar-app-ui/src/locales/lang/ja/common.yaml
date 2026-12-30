@@ -170,6 +170,7 @@ Paste Delay: ペースト遅延
 Paste Menu: ペーストメニュー
 Paste in {{pastingCountDown}}...: '{{pastingCountDown}}秒後にペースト...'
 PasteBar: PasteBar
+portable: ポータブル
 PasteBar Application Error: PasteBarアプリケーションエラー
 PasteBar History: PasteBar履歴
 PasteBar application now can access the clipboard and perform copy and paste operations across applications.: PasteBarアプリケーションはクリップボードにアクセスし、アプリ間でコピー＆ペースト操作が可能になりました。

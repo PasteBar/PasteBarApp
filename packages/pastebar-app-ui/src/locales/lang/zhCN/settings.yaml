@@ -183,6 +183,7 @@ Copy data: 复制数据
 Current data folder: 当前数据文件夹
 Custom Application Data Location: 自定义应用数据位置
 Custom data location is active. You can change it or revert to the default location. Changes require an application restart.: 自定义数据位置已激活。您可以更改它或恢复到默认位置。更改需要重新启动应用。
+Portable mode is on. Clips, history, images and settings are saved in the folder next to PasteBar.exe.: 便携模式已启用。剪辑、历史记录、图片和设置都保存在 PasteBar.exe 旁边的文件夹中。
 Default: 默认
 Enable custom data location to store application data in a directory of your choice instead of the default location.: 启用自定义数据位置，将应用数据存储在您选择的目录中，而不是默认位置。
 Failed to apply custom database location.: 应用自定义数据库位置失败。

@@ -58,6 +58,7 @@ Custom: Custom
 Custom Application Data Location: Custom Application Data Location
 Custom Database Location: Custom Database Location
 Custom data location is active. You can change it or revert to the default location. Changes require an application restart.: Custom data location is active. You can change it or revert to the default location. Changes require an application restart.
+Portable mode is on. Clips, history, images and settings are saved in the folder next to PasteBar.exe.: Portable mode is on. Clips, history, images and settings are saved in the folder next to PasteBar.exe.
 Custom themes: Custom themes
 Decrease UI Font Size: Decrease UI Font Size
 Default: Default

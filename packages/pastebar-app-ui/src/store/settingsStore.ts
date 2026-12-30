@@ -1,5 +1,6 @@
 import { invoke } from '@tauri-apps/api/core'
 import { relaunch } from '@tauri-apps/plugin-process'
+import { openUrl } from '@tauri-apps/plugin-opener'
 import { check } from '@tauri-apps/plugin-updater'
 import { rememberAnalyticsChoice, trackUpdateAvailable } from '~/lib/analytics'
 import { semverCompare } from '~/libs/utils'
@@ -18,6 +19,7 @@ import DOMPurify from '../components/libs/dompurify'
 import {
   DEFAULT_SPECIAL_PASTE_CATEGORIES,
   DEFAULT_SPECIAL_PASTE_OPERATIONS,
+  LATEST_RELEASE_URL,
 } from './constants'
 import { closeAllButLastClip } from './openClips'
 import {
@@ -39,6 +41,7 @@ type Settings = Options & {
   appLastUpdateVersion: string
   appLastUpdateDate: string
   appDataDir: string // This might be the old customDbPath or a general app data dir. We'll add a specific one.
+  isPortable: boolean // All data is in the folder next to PasteBar.exe
   customDbPath: string | null // Path to the custom database directory
   isCustomDbPathValid: boolean | null // Validation status of the entered customDbPath
   customDbPathError: string | null // Error message if validation fails or operation fails
@@ -267,6 +270,7 @@ const initialState: SettingsStoreState & Settings = {
   appLastUpdateDate: '',
   isAppReady: false,
   appDataDir: '', // Default app data dir if needed for other things
+  isPortable: false,
   customDbPath: null,
   isCustomDbPathValid: null,
   customDbPathError: null,
@@ -1050,6 +1054,14 @@ export const settingsStore = createStore<SettingsStoreState & Settings>()((set, 
     )
   },
   installUpdate: async () => {
+    if (get().isPortable) {
+      // The installer would install another PasteBar, and leave this one as it is
+      await openUrl(LATEST_RELEASE_URL).catch(e =>
+        console.error('Open Download Page Error:', e)
+      )
+      return
+    }
+
     showUpdateInstalling.value = true
     showUpdateError.value = false
     showUpdateErrorPermissionDenied.value = false

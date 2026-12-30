@@ -6,6 +6,7 @@ use fns::debounce;
 use tauri::{App, AppHandle, LogicalSize, Manager, WebviewUrl, WebviewWindow, WebviewWindowBuilder, WindowEvent};
 use window_state::{AppHandleExt, StateFlags, WindowExt};
 
+use crate::portable;
 use crate::services::settings_service::{AppSettings, SettingsMap};
 #[cfg(target_os = "macos")]
 use crate::window_ext::WindowButtons;
@@ -104,7 +105,7 @@ pub fn create(app: &App) -> tauri::Result<()> {
     .shadow(false)
     .transparent(true);
 
-  let window = window_builder.build()?;
+  let window = portable::with_webview_dir(window_builder).build()?;
 
   window.set_title("PasteBar")?;
 

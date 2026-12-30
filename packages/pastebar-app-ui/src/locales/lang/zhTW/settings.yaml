@@ -58,6 +58,7 @@ Custom: 自訂
 Custom Application Data Location: 自訂應用程式資料位置
 Custom Database Location: 自訂資料庫位置
 Custom data location is active. You can change it or revert to the default location. Changes require an application restart.: 自訂資料位置已啟用。您可以變更或還原至預設位置。變更需要重新啟動應用程式。
+Portable mode is on. Clips, history, images and settings are saved in the folder next to PasteBar.exe.: 可攜模式已啟用。片段、歷史記錄、圖片和設定都儲存在 PasteBar.exe 旁邊的資料夾中。
 Custom themes: 自訂主題
 Decrease UI Font Size: 縮小介面字型
 Default: 預設

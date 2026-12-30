@@ -58,6 +58,7 @@ Custom: Kustom
 Custom Application Data Location: Lokasi Data Aplikasi Kustom
 Custom Database Location: Lokasi Basis Data Kustom
 Custom data location is active. You can change it or revert to the default location. Changes require an application restart.: Lokasi data kustom aktif. Anda dapat mengubahnya atau kembali ke lokasi default. Perubahan memerlukan restart aplikasi.
+Portable mode is on. Clips, history, images and settings are saved in the folder next to PasteBar.exe.: Mode portabel aktif. Klip, riwayat, gambar, dan pengaturan disimpan di folder di samping PasteBar.exe.
 Custom themes: Tema kustom
 Decrease UI Font Size: Kurangi Ukuran Font UI
 Default: Default

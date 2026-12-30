@@ -20,6 +20,8 @@ node run.js
 - `texts-run.cjs`: every text of the app is there in all languages. Needs no browser: `node texts-run.cjs`
 - `compact-run.cjs`: the switches of the card "Compact Window", the bar below the history and the search above it
 - `settings-file-run.cjs`: exporting and importing the settings, and the age of a backup in the list
+- `portable-run.cjs`: portable mode on Windows: the badges, the card with its folder, no autostart by itself, and an update that opens the page
+  with the downloads
 - `error-page-run.cjs`: the error page and what its report sends. Only in a production build, so it is not in `run.js`:
   `npx vite build` and `npx vite preview --port 4472` in `packages/pastebar-app-ui`, then here
   `QP_URL=http://localhost:4472 node error-page-run.cjs`

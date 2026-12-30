@@ -13,6 +13,7 @@ use tauri::{
 use std::{
   collections::{HashMap, HashSet},
   fs::{create_dir_all, read, rename, write},
+  path::{Path, PathBuf},
   sync::Mutex,
 };
 
@@ -99,6 +100,7 @@ impl WindowState {
 struct WindowStateCache {
   states: Mutex<HashMap<String, WindowState>>,
   denylist: HashSet<String>,
+  dir: Option<PathBuf>,
 }
 
 impl WindowStateCache {
@@ -127,7 +129,7 @@ impl WindowStateCache {
   }
 
   fn write_to_disk<R: Runtime>(&self, app: &tauri::AppHandle<R>) -> Result<()> {
-    if let Ok(app_dir) = app.path().app_config_dir() {
+    if let Some(app_dir) = state_dir(app, self.dir.as_deref()) {
       create_dir_all(&app_dir)?;
 
       // Replaced at once, so that the old file stays if PasteBar is closed while writing.
@@ -139,6 +141,13 @@ impl WindowStateCache {
     }
     Ok(())
   }
+}
+
+/// Of the app, if no other one is given
+fn state_dir<R: Runtime>(app: &tauri::AppHandle<R>, dir: Option<&Path>) -> Option<PathBuf> {
+  dir
+    .map(Path::to_path_buf)
+    .or_else(|| app.path().app_config_dir().ok())
 }
 
 pub trait AppHandleExt {
@@ -434,6 +443,7 @@ impl<R: Runtime> WindowExtInternal for Window<R> {
 
 #[derive(Default)]
 pub struct Builder {
+  dir: Option<PathBuf>,
   denylist: HashSet<String>,
   skip_initial_state: HashSet<String>,
   state_flags: StateFlags,
@@ -447,6 +457,12 @@ impl Builder {
   /// Sets the state flags to control what state gets restored and saved.
   pub fn with_state_flags(mut self, flags: StateFlags) -> Self {
     self.state_flags = flags;
+    self
+  }
+
+  /// Saves the state in this folder, instead of the one of the app
+  pub fn with_dir(mut self, dir: Option<&Path>) -> Self {
+    self.dir = dir.map(Path::to_path_buf);
     self
   }
 
@@ -466,6 +482,7 @@ impl Builder {
   pub fn build<R: Runtime>(self) -> TauriPlugin<R> {
     let flags = self.state_flags;
     let denylist = self.denylist.clone();
+    let dir = self.dir.clone();
     PluginBuilder::new("window-state")
       .invoke_handler(tauri::generate_handler![
         cmd::save_window_state,
@@ -473,7 +490,7 @@ impl Builder {
       ])
       .setup(move |app, _api| {
         let states: HashMap<String, WindowState> =
-          if let Ok(app_dir) = app.path().app_config_dir() {
+          if let Some(app_dir) = state_dir(app, dir.as_deref()) {
             let state_path = app_dir.join(STATE_FILENAME);
             if state_path.exists() {
               read(state_path)
@@ -489,6 +506,7 @@ impl Builder {
         app.manage(WindowStateCache {
           states: Mutex::new(states),
           denylist,
+          dir,
         });
         Ok(())
       })
@@ -648,6 +666,7 @@ mod tests {
     let cache = WindowStateCache {
       states: Mutex::new(HashMap::from([("main".to_string(), state(1100.))])),
       denylist: HashSet::new(),
+      dir: None,
     };
 
     // The first time, the window stays as it is

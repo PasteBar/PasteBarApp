@@ -1,5 +1,8 @@
 import dayjs from 'dayjs'
 
+export const LATEST_RELEASE_URL =
+  'https://github.com/PasteBar/PasteBarApp/releases/latest'
+
 export const MINIMAL_ITEM_NAME_LENGTH = 1
 export const MAX_ITEM_NAME_LENGTH = 150
 export const MAX_MENU_LABEL_LENGTH = 60

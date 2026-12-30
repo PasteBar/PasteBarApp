@@ -14,6 +14,7 @@ use window_state::{AppHandleExt, StateFlags, WindowExt};
 
 use crate::menu;
 use crate::models::Setting;
+use crate::portable;
 use crate::services::settings_service::{AppSettings, SettingsMap};
 use crate::services::utils::debug_output;
 
@@ -244,7 +245,9 @@ fn create_history_window(app: &AppHandle) -> Result<WebviewWindow, String> {
     .shadow(false)
     .transparent(true);
 
-  let window = window_builder.build().map_err(|e| e.to_string())?;
+  let window = portable::with_webview_dir(window_builder)
+    .build()
+    .map_err(|e| e.to_string())?;
 
   #[cfg(target_os = "macos")]
   {

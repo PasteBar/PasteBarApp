@@ -58,6 +58,7 @@ Custom: カスタム
 Custom Application Data Location: カスタムアプリデータ場所
 Custom Database Location: カスタムデータベース場所
 Custom data location is active. You can change it or revert to the default location. Changes require an application restart.: カスタムデータ場所が有効です。変更やデフォルトへの復元にはアプリ再起動が必要です。
+Portable mode is on. Clips, history, images and settings are saved in the folder next to PasteBar.exe.: ポータブルモードが有効です。クリップ、履歴、画像、設定は PasteBar.exe と同じ場所にあるフォルダーに保存されます。
 Custom themes: カスタムテーマ
 Decrease UI Font Size: UIフォントサイズを縮小
 Default: デフォルト

@@ -84,18 +84,22 @@ fn get_path() -> Option<PathBuf> {
 }
 
 fn log_path(identifier: &str) -> Option<PathBuf> {
-  let dir = if cfg!(target_os = "macos") {
+  let dir = if let Some(portable_dir) = crate::portable::data_dir() {
+    portable_dir.join("logs")
+  } else if cfg!(target_os = "macos") {
     dirs::home_dir()?.join("Library/Logs").join(identifier)
   } else {
     dirs::data_local_dir()?.join(identifier).join("logs")
   };
-  create_dir_all(&dir).ok()?;
   Some(dir.join("pastebar.log"))
 }
 
 fn write_line(line: &str) {
-  let file: Option<File> = get_path()
-    .and_then(|path| OpenOptions::new().create(true).append(true).open(path).ok());
+  // The folder is made here: before set_starting it is not known yet whether PasteBar is portable
+  let file: Option<File> = get_path().and_then(|path| {
+    create_dir_all(path.parent()?).ok()?;
+    OpenOptions::new().create(true).append(true).open(path).ok()
+  });
   if let Some(mut file) = file {
     let time = chrono::Local::now().format("%Y-%m-%d %H:%M:%S");
     let _ = writeln!(file, "{} {}", time, line);
@@ -113,6 +117,7 @@ fn message(info: &PanicHookInfo) -> String {
 
 fn show(message: &str) {
   let details = get_path()
+    .filter(|path| path.exists())
     .map(|path| format!("\n\nMore details are in {}", path.display()))
     .unwrap_or_default();
   rfd::MessageDialog::new()

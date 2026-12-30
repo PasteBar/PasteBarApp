@@ -8,6 +8,8 @@
 - Clipboard history: after scrolling with the mouse or the scrollbar, the list stays there until a key is used, instead of going back to the selected item. Quick Paste keeps its place when something new is copied
 - The close button stays visible in a narrow window: a long collection name gets shorter instead of pushing it out
 - Clipboard history: the time and status labels no longer cover the item selected with the arrow keys
+- Windows: portable mode. With a folder named `pastebar-data` next to `PasteBar.exe`, PasteBar keeps its clips, history, images, settings, window positions and logs in it, and nothing in AppData. The PasteBar menu and About show "portable". The first time, it offers to copy the data from the computer. It does not turn on its autostart by itself, and an update opens the page with the downloads instead of starting the installer
+- When the custom data folder is missing, for example on a drive that is not connected, PasteBar says so and offers to start with the default folder this time, instead of failing to start or making an empty one
 
 ## 0.8.1
 

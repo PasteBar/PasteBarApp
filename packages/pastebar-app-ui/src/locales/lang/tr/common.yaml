@@ -164,6 +164,7 @@ Paste Delay: Yapıştırma Gecikmesi
 Paste Menu: Yapıştırma Menüsü
 Paste in {{pastingCountDown}}...: Yapıştırılıyor {{pastingCountDown}}...
 PasteBar: PasteBar
+portable: taşınabilir
 PasteBar Application Error: PasteBar Uygulama Hatası
 PasteBar History: PasteBar Geçmişi
 PasteBar application now can access the clipboard and perform copy and paste operations across applications.: PasteBar uygulaması artık panoya erişebiliyor ve uygulamalar arasında kopyalama ve yapıştırma işlemleri gerçekleştirebiliyor.

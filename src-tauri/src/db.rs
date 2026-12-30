@@ -5,6 +5,7 @@ use serde::Serialize;
 use std::fs;
 use std::path::Path;
 use std::path::PathBuf;
+use std::sync::atomic::{AtomicBool, Ordering};
 use std::sync::RwLock;
 use std::time::Duration;
 
@@ -12,6 +13,7 @@ use diesel::connection::SimpleConnection;
 use diesel::prelude::*;
 use diesel::r2d2 as diesel_r2d2;
 
+use crate::portable;
 use crate::services::user_settings_service::load_user_config;
 use diesel::sqlite::SqliteConnection;
 
@@ -23,6 +25,17 @@ use crate::services::utils::debug_output;
 
 const MIGRATIONS: EmbeddedMigrations = embed_migrations!();
 
+pub const DB_NAME: &str = if cfg!(debug_assertions) {
+  "local.pastebar-db.data"
+} else {
+  "pastebar-db.data"
+};
+
+pub const CONFIG_NAME: &str = "pastebar_settings.yaml";
+
+/// The folder that the user chose is missing, and the default one is used until PasteBar ends.
+static IS_CUSTOM_DIR_SKIPPED: AtomicBool = AtomicBool::new(false);
+
 type Pool = r2d2::Pool<diesel_r2d2::ConnectionManager<SqliteConnection>>;
 
 #[derive(Serialize)]
@@ -30,6 +43,7 @@ pub struct AppConstants<'a> {
   pub app_data_dir: std::path::PathBuf,
   pub app_dev_data_dir: std::path::PathBuf,
   pub app_detect_languages_supported: [&'a str; 23],
+  pub is_portable: bool,
 }
 pub static APP_CONSTANTS: OnceCell<AppConstants> = OnceCell::new();
 
@@ -123,16 +137,27 @@ pub fn init(app: &mut tauri::App) {
     println!("Local App dev path is {}", &local_dev_path.display());
   }
 
-  ensure_dir_exists(&app_data_dir); // canonicalize will work only if path exists
+  if let Some(portable_dir) = portable::data_dir() {
+    // The message is shown, because PasteBar is starting
+    portable::prepare(portable_dir, &app_data_dir).unwrap_or_else(|e| panic!("{}", e));
+  } else {
+    ensure_dir_exists(&app_data_dir); // canonicalize will work only if path exists
+  }
 
   let _ = APP_CONSTANTS.set(AppConstants {
     #[cfg(not(debug_assertions))]
     app_dev_data_dir: std::path::PathBuf::from(resource_path),
     #[cfg(debug_assertions)]
-    app_dev_data_dir: std::path::PathBuf::from(local_dev_path),
-    app_data_dir: app_data_dir
-      .canonicalize()
-      .expect("Failed to canonicalize app_data_dir"),
+    app_dev_data_dir: portable::data_dir()
+      .unwrap_or(local_dev_path)
+      .to_path_buf(),
+    app_data_dir: match portable::data_dir() {
+      Some(portable_dir) => portable_dir.to_path_buf(),
+      None => app_data_dir
+        .canonicalize()
+        .expect("Failed to canonicalize app_data_dir"),
+    },
+    is_portable: portable::is_on(),
     app_detect_languages_supported: [
       "c",
       "cpp",
@@ -160,11 +185,32 @@ pub fn init(app: &mut tauri::App) {
     ],
   });
 
+  check_custom_dir();
+
   if !db_file_exists() {
     create_db_file();
   }
 
   run_migrations();
+}
+
+/// The folder that the user chose can be on a drive that is not connected now. A new one there
+/// would look as if all data is lost.
+fn check_custom_dir() {
+  let Some(custom_dir) = load_user_config().custom_db_path else {
+    return;
+  };
+  if Path::new(&custom_dir).is_dir() {
+    return;
+  }
+  let is_default_used = portable::ask(&format!(
+    "PasteBar cannot find its data folder:\n{}\n\nIf it is on another drive, choose No, connect the drive and start PasteBar again.\n\nStart with the default data folder this time? Your setting is not changed.",
+    custom_dir
+  ));
+  if !is_default_used {
+    std::process::exit(0);
+  }
+  IS_CUSTOM_DIR_SKIPPED.store(true, Ordering::SeqCst);
 }
 
 pub fn ensure_dir_exists(path: &PathBuf) {
@@ -254,6 +300,9 @@ fn db_file_exists() -> bool {
 /// Returns the base directory for application data.
 /// This will be a `pastebar-data` subdirectory if a custom path is set.
 pub fn get_data_dir() -> PathBuf {
+  if IS_CUSTOM_DIR_SKIPPED.load(Ordering::SeqCst) {
+    return get_default_data_dir();
+  }
   let user_config = load_user_config();
   if let Some(custom_path_str) = user_config.custom_db_path {
     PathBuf::from(custom_path_str)
@@ -262,7 +311,7 @@ pub fn get_data_dir() -> PathBuf {
   }
 }
 
-/// Returns the default application data directory.
+/// Returns the default application data directory. In portable mode, the one next to PasteBar.exe.
 pub fn get_default_data_dir() -> PathBuf {
   if cfg!(debug_assertions) {
     APP_CONSTANTS.get().unwrap().app_dev_data_dir.clone()
@@ -272,13 +321,7 @@ pub fn get_default_data_dir() -> PathBuf {
 }
 
 pub fn get_db_path() -> String {
-  let filename = if cfg!(debug_assertions) {
-    "local.pastebar-db.data"
-  } else {
-    "pastebar-db.data"
-  };
-
-  let db_path = get_data_dir().join(filename);
+  let db_path = get_data_dir().join(DB_NAME);
   db_path.to_string_lossy().into_owned()
 }
 

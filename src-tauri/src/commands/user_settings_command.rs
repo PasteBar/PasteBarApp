@@ -123,12 +123,22 @@ pub fn cmd_validate_custom_db_path(path_str: String) -> Result<bool, String> {
   }
 }
 
+/// There, the folder is always the one next to PasteBar.exe
+fn refuse_in_portable_mode() -> Result<(), String> {
+  if crate::portable::is_on() {
+    return Err("The data folder cannot be changed in portable mode".to_string());
+  }
+  Ok(())
+}
+
 /// Sets the custom data path, and moves/copies the data directory.
 #[command]
 pub fn cmd_set_and_relocate_data(
   new_parent_dir_path: String,
   operation: String,
 ) -> Result<String, String> {
+  refuse_in_portable_mode()?;
+
   let current_data_dir = get_data_dir();
   let new_data_dir = PathBuf::from(&new_parent_dir_path);
 
@@ -174,6 +184,8 @@ pub fn cmd_set_and_relocate_data(
 /// Clears the custom data path setting.
 #[command]
 pub fn cmd_revert_to_default_data_location() -> Result<String, String> {
+  refuse_in_portable_mode()?;
+
   // Simply remove the custom database path setting
   remove_custom_db_path()?;
   crate::db::reinitialize_connection_pool();

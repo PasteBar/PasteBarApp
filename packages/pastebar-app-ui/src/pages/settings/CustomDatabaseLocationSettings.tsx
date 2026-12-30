@@ -23,6 +23,8 @@ import {
 export default function CustomDatabaseLocationSettings() {
   const { t } = useTranslation()
   const {
+    appDataDir,
+    isPortable,
     customDbPath,
     customDbPathError: storeCustomDbPathError,
     dbRelocationInProgress,
@@ -526,6 +528,34 @@ export default function CustomDatabaseLocationSettings() {
   const isSwitchChecked = !!customDbPath || isSetupSectionExpanded
   // Disable switch only when loading or when custom path is already set (to prevent toggling off)
   const isSwitchDisabled = isLoading || !!customDbPath
+
+  if (isPortable) {
+    return (
+      <Box className="animate-in fade-in max-w-xl mt-4">
+        <Card data-setting="Custom Application Data Location">
+          <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-1">
+            <CardTitle className="animate-in fade-in text-md font-medium">
+              {t('Custom Application Data Location', { ns: 'settings' })}
+            </CardTitle>
+          </CardHeader>
+          <CardContent>
+            <Text className="text-sm text-muted-foreground">
+              {t(
+                'Portable mode is on. Clips, history, images and settings are saved in the folder next to PasteBar.exe.',
+                { ns: 'settings' }
+              )}
+            </Text>
+            <Text className="text-sm text-muted-foreground mt-4">
+              {t('Current data folder', { ns: 'settings' })}:
+            </Text>
+            <Text className="text-sm font-semibold text-foreground mt-1 break-all">
+              {appDataDir}
+            </Text>
+          </CardContent>
+        </Card>
+      </Box>
+    )
+  }
 
   return (
     <Box className="animate-in fade-in max-w-xl mt-4">

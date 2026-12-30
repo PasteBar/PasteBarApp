@@ -58,6 +58,7 @@ Custom: Personalizado
 Custom Application Data Location: Local Personalizado dos Dados do Aplicativo
 Custom Database Location: Local Personalizado do Banco de Dados
 Custom data location is active. You can change it or revert to the default location. Changes require an application restart.: O local de dados personalizado está ativo. Você pode alterá-lo ou reverter para o local padrão. As alterações exigem que o aplicativo seja reiniciado.
+Portable mode is on. Clips, history, images and settings are saved in the folder next to PasteBar.exe.: O modo portátil está ativado. Clipes, histórico, imagens e configurações são salvos na pasta ao lado do PasteBar.exe.
 Custom themes: Temas personalizados
 Decrease UI Font Size: Diminuir Tamanho da Fonte da UI
 Default: Padrão
