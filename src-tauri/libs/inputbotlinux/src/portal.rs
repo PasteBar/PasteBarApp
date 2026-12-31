@@ -6,8 +6,9 @@
 use std::fs;
 use std::io::Write;
 use std::os::unix::fs::OpenOptionsExt;
+use std::pin::pin;
 use std::sync::atomic::{AtomicBool, Ordering};
-use std::sync::mpsc::{sync_channel, SyncSender};
+use std::sync::mpsc::{sync_channel, RecvTimeoutError, SyncSender};
 use std::sync::OnceLock;
 use std::thread;
 use std::time::Duration;
@@ -30,6 +31,9 @@ const CLOSE_AFTER: Duration = Duration::from_secs(3);
 /// dialog, or it is very busy, and the user can be in another window already.
 const TOO_LATE: Duration = Duration::from_secs(5);
 
+/// After this time without an answer, a paste most likely opened the dialog, and nobody has to wait for it.
+const QUESTION_AFTER: Duration = Duration::from_secs(1);
+
 /// For the question whether the desktop has the portal
 const ANSWER_TIME: Duration = Duration::from_secs(5);
 
@@ -37,7 +41,8 @@ enum Task {
   Register(oneshot::Sender<()>),
   Access(SyncSender<Access>),
   Ask(Option<u32>, SyncSender<Access>),
-  Press(Vec<Key>, SyncSender<Result<(), Error>>),
+  /// The time is when the key was asked for
+  Press(Vec<Key>, Instant, SyncSender<Result<(), Error>>),
 }
 
 struct Open {
@@ -74,7 +79,21 @@ pub fn access() -> Access {
   if IS_ASKING.load(Ordering::SeqCst) {
     return Access::NotAsked;
   }
-  run(Task::Access).unwrap_or(Access::Unavailable)
+  let (sender, receiver) = sync_channel(1);
+  if tasks().send(Task::Access(sender)).is_err() {
+    return Access::Unavailable;
+  }
+  loop {
+    match receiver.recv_timeout(Duration::from_millis(50)) {
+      Ok(access) => return access,
+      // A paste before it opened the dialog
+      Err(RecvTimeoutError::Timeout) if IS_ASKING.load(Ordering::SeqCst) => {
+        return Access::NotAsked
+      }
+      Err(RecvTimeoutError::Timeout) => {}
+      Err(RecvTimeoutError::Disconnected) => return Access::Unavailable,
+    }
+  }
 }
 
 pub fn ask(parent: Option<u32>) -> Access {
@@ -91,7 +110,8 @@ pub fn press(keys: &[Key]) -> Result<(), Error> {
     return Err(Error::NotAllowed);
   }
   let keys = keys.to_vec();
-  run(|sender| Task::Press(keys, sender)).unwrap_or(Err(Error::Failed))
+  let asked_at = Instant::now();
+  run(|sender| Task::Press(keys, asked_at, sender)).unwrap_or(Err(Error::Failed))
 }
 
 /// Waits until the desktop knows which app this is. Whoever uses other portals calls it first: it is the
@@ -121,8 +141,11 @@ async fn register() {
 
 async fn work(mut tasks: mpsc::UnboundedReceiver<Task>) {
   let mut open: Option<Open> = None;
+  let mut stopped_at: Option<Instant> = None;
 
-  register().await;
+  if timeout(ANSWER_TIME, register()).await.is_err() {
+    eprintln!("The desktop did not answer the name of the app");
+  }
 
   loop {
     let task = if open.is_some() {
@@ -158,12 +181,27 @@ async fn work(mut tasks: mpsc::UnboundedReceiver<Task>) {
         };
         let _ = answer.send(result);
       }
-      Some(Task::Press(keys, answer)) => {
-        let _ = answer.send(press_keys(&mut open, &keys).await);
+      Some(Task::Press(keys, asked_at, answer)) => {
+        // It waited behind a question of the desktop: the user can be in another window now
+        let result = if asked_at.elapsed() > TOO_LATE || is_stopped(stopped_at) {
+          Err(Error::JustAllowed)
+        } else {
+          press_keys(&mut open, &keys).await
+        };
+        if result == Err(Error::JustAllowed) {
+          close(open.take()).await;
+          stopped_at = Some(Instant::now());
+        }
+        let _ = answer.send(result);
       }
     }
   }
   close(open).await;
+}
+
+/// The rest of a form comes right after a paste that was too late, and must not be pressed either.
+fn is_stopped(stopped_at: Option<Instant>) -> bool {
+  stopped_at.is_some_and(|at| at.elapsed() < CLOSE_AFTER)
 }
 
 async fn get_access() -> Access {
@@ -196,7 +234,17 @@ async fn press_keys(open: &mut Option<Open>, keys: &[Key]) -> Result<(), Error> 
     return Err(Error::NotAllowed);
   }
   let started_at = Instant::now();
-  let session = open.insert(start(None).await?);
+  let mut starting = pin!(start(None));
+  let started = match timeout(QUESTION_AFTER, &mut starting).await {
+    Ok(started) => started,
+    Err(_) => {
+      let was_asking = IS_ASKING.swap(true, Ordering::SeqCst);
+      let started = starting.await;
+      IS_ASKING.store(was_asking, Ordering::SeqCst);
+      started
+    }
+  };
+  let session = open.insert(started?);
   if started_at.elapsed() > TOO_LATE {
     return Err(Error::JustAllowed);
   }
@@ -235,12 +283,15 @@ async fn start(parent: Option<u32>) -> Result<Open, Error> {
     Error::Failed
   })?;
 
-  // Each token works once, and the answer has the next one
-  write_token(selected.restore_token());
+  let open = Open { portal, session };
   if !selected.devices().contains(DeviceType::Keyboard) {
+    write_token(None);
+    close(Some(open)).await;
     return Err(Error::NotAllowed);
   }
-  Ok(Open { portal, session })
+  // Each token works once, and the answer has the next one
+  write_token(selected.restore_token());
+  Ok(open)
 }
 
 async fn send(open: &Open, keys: &[Key]) -> ashpd::Result<()> {

@@ -115,6 +115,10 @@ impl KeybdKey {
   pub fn press_tab(self) {
     log_error(press(&[keys::TAB]));
   }
+
+  pub fn press_space(self) {
+    log_error(press(&[keys::SPACE]));
+  }
 }
 
 pub fn try_paste() -> Result<(), Error> {

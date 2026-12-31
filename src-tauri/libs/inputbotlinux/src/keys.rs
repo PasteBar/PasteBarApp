@@ -21,3 +21,7 @@ pub const TAB: Key = Key {
   keysym: 0xff09,
   code: 15,
 };
+pub const SPACE: Key = Key {
+  keysym: 0x20,
+  code: 57,
+};
