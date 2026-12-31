@@ -1,7 +1,11 @@
 [package]
 name = "inputbotlinux"
-version = "0.1.0"
+version = "0.2.0"
+description = "The part of inputbot that PasteBar uses, for Linux: pastes into the app in front without root"
 edition = "2021"
 
-[dependencies]
-libxdo-sys = "0.11"
+# Only Linux has these. On other systems the package is empty.
+[target.'cfg(target_os = "linux")'.dependencies]
+ashpd = { version = "0.11", default-features = false, features = ["tokio"] }
+tokio = { version = "1", features = ["rt", "sync", "time"] }
+x11rb = { version = "0.13", features = ["xtest"] }
